@@ -171,7 +171,7 @@ public class GradleUseJunitJupiter extends Recipe {
     @RequiredArgsConstructor
     private static class AddJUnitPlatformToExistingTestDsl extends JavaIsoVisitor<ExecutionContext> {
         // Configuring only the `test` task would leave other `Test` tasks, e.g. from plugins or `tasks.register(.., Test)`,
-        // on JUnit 4, so only do so when switching every `Test` task could break a TestNG one
+        // on JUnit 4, so configure only `test` when the build uses TestNG somewhere
         private final boolean onlyTestTask;
 
         @Override
@@ -190,6 +190,9 @@ public class GradleUseJunitJupiter extends Recipe {
             // tasks.named<Test>("test") { }
             switch (mName) {
                 case "test":
+                    if (!onlyTestTask) {
+                        return m;
+                    }
                     if (!(m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Lambda)) {
                         return m;
                     }
@@ -198,19 +201,19 @@ public class GradleUseJunitJupiter extends Recipe {
                         return m;
                     }
                     // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
-                    if (getCursor().getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) != null || !onlyTestTask) {
+                    if (getCursor().getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) != null) {
                         return m;
                     }
                     break;
                 case "named":
-                    if (m.getArguments().isEmpty()) {
+                    if (!onlyTestTask || m.getArguments().isEmpty()) {
                         return m;
                     }
                     if (!(m.getArguments().get(0) instanceof J.Literal && "test".equals(((J.Literal) m.getArguments().get(0)).getValue()))) {
                         return m;
                     }
                     // The final argument must be a J.Lambda
-                    if (!(m.getArguments().get(m.getArguments().size() - 1) instanceof J.Lambda) || !onlyTestTask) {
+                    if (!(m.getArguments().get(m.getArguments().size() - 1) instanceof J.Lambda)) {
                         return m;
                     }
                     break;

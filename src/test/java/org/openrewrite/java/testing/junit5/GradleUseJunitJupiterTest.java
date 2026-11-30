@@ -406,6 +406,36 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         }
 
         @Test
+        void onlyTestTaskWhenBuildUsesTestNG() {
+            rewriteRun(
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+                  tasks.test {
+                  }
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  """,
+                """
+                  plugins {
+                      java
+                  }
+                  tasks.test {
+                      useJUnitPlatform()
+                  }
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void tasksTestUseJUnit() {
             rewriteRun(
               //language=kotlin
