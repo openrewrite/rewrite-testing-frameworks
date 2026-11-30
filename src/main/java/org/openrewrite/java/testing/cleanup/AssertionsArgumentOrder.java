@@ -28,9 +28,11 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -54,10 +56,9 @@ public class AssertionsArgumentOrder extends Recipe {
             new MethodMatcher("org.junit.Assert assert*Null(String, Object)")
     };
 
-    private static final MethodMatcher[] JUNIT_ASSERT_WITH_MESSAGE_MATCHERS = new MethodMatcher[]{
-            new MethodMatcher("org.junit.Assert assertEquals(String, ..)"),
-            new MethodMatcher("org.junit.Assert assertArrayEquals(String, ..)")
-    };
+    // JUnit 4 puts the optional message first, e.g. `assertSame(String, Object, Object)`
+    private static final MethodMatcher JUNIT_ASSERT_WITH_MESSAGE_MATCHER = new MethodMatcher("org.junit.Assert *(String, *, *, ..)");
+
     private static final MethodMatcher JUPITER_ASSERT_ITERABLE_EQUALS_MATCHER = new MethodMatcher("org.junit.jupiter.api.Assertions assertIterableEquals(..)");
 
     // `assertNull("message", result())` should be `assertNull(result(), "message")`
@@ -119,37 +120,58 @@ public class AssertionsArgumentOrder extends Recipe {
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
 
-            final Expression expected;
-            final Expression actual;
-            if (isJunitAssertEqualsWithMessage(mi)) {
-                expected = mi.getArguments().get(1);
-                actual = mi.getArguments().get(2);
-            } else if (isJunitAssertion(mi) || isJupiterAssertion(mi)) {
-                expected = mi.getArguments().get(0);
-                actual = mi.getArguments().get(1);
+            final int expectedIndex;
+            final int actualIndex;
+            if (isJunitAssertion(mi)) {
+                expectedIndex = JUNIT_ASSERT_WITH_MESSAGE_MATCHER.matches(mi) ? 1 : 0;
+                actualIndex = expectedIndex + 1;
+            } else if (isJupiterAssertion(mi)) {
+                expectedIndex = 0;
+                actualIndex = 1;
             } else if (isTestNgAssertion(mi)) {
-                expected = mi.getArguments().get(1);
-                actual = mi.getArguments().get(0);
+                expectedIndex = 1;
+                actualIndex = 0;
             } else {
                 return mi;
             }
+            List<Expression> arguments = mi.getArguments();
+            Expression expected = arguments.get(expectedIndex);
+            Expression actual = arguments.get(actualIndex);
 
             if (isEqualityAssertion(mi) && (isNullLiteral(expected) || isNullLiteral(actual))) {
                 return mi;
             }
 
-            if (!isCorrectOrder(expected, actual, mi)) {
-                mi = maybeAutoFormat(mi, mi.withArguments(ListUtils.map(mi.getArguments(), arg -> {
-                    if (arg.equals(actual)) {
-                        return expected;
-                    }
-                    if (arg.equals(expected)) {
-                        return actual;
-                    }
-                    return arg;
-                })), ctx, getCursor().getParentOrThrow());
+            if (!isCorrectOrder(expected, actual, mi) && isSwapTypeSafe(mi, expectedIndex, actualIndex)) {
+                mi = maybeAutoFormat(mi, mi.withArguments(ListUtils.map(arguments, (i, arg) ->
+                        i == expectedIndex ? actual : i == actualIndex ? expected : arg)), ctx, getCursor().getParentOrThrow());
             }
             return mi;
+        }
+
+        // The swapped call must still compile, so each argument has to fit the parameter it moves into
+        private boolean isSwapTypeSafe(J.MethodInvocation mi, int expectedIndex, int actualIndex) {
+            JavaType.Method methodType = mi.getMethodType();
+            if (methodType == null) {
+                return false;
+            }
+            List<JavaType> parameterTypes = methodType.getParameterTypes();
+            JavaType expectedParameter = parameterTypes.get(expectedIndex);
+            JavaType actualParameter = parameterTypes.get(actualIndex);
+            if (TypeUtils.isOfType(expectedParameter, actualParameter)) {
+                return true;
+            }
+            // e.g. `assertEquals(Long, long)` needs a mirrored `assertEquals(long, Long)`
+            List<JavaType> swappedParameterTypes = new ArrayList<>(parameterTypes);
+            Collections.swap(swappedParameterTypes, expectedIndex, actualIndex);
+            if (TypeUtils.findDeclaredMethod(methodType.getDeclaringType(), methodType.getName(), swappedParameterTypes).isPresent()) {
+                return true;
+            }
+            // `isAssignableTo` allows boxing, which can leave the swapped call ambiguous
+            return !(expectedParameter instanceof JavaType.Primitive) &&
+                   !(actualParameter instanceof JavaType.Primitive) &&
+                   TypeUtils.isAssignableTo(expectedParameter, mi.getArguments().get(actualIndex).getType()) &&
+                   TypeUtils.isAssignableTo(actualParameter, mi.getArguments().get(expectedIndex).getType());
         }
 
         private boolean isEqualityAssertion(J.MethodInvocation mi) {
@@ -227,15 +249,6 @@ public class AssertionsArgumentOrder extends Recipe {
         private boolean isJunitAssertion(J.MethodInvocation mi) {
             for (MethodMatcher assertionMethodMatcher : JUNIT_ASSERT_MATCHERS) {
                 if (assertionMethodMatcher.matches(mi)) {
-                    return true;
-                }
-            }
-            return false;
-        }
-
-        private boolean isJunitAssertEqualsWithMessage(J.MethodInvocation mi) {
-            for (MethodMatcher actExpMatcher : JUNIT_ASSERT_WITH_MESSAGE_MATCHERS) {
-                if (actExpMatcher.matches(mi)) {
                     return true;
                 }
             }
