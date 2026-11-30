@@ -26,3 +26,4 @@ preconditions:
 recipeList:
   - org.openrewrite.java.testing.awaitility.AwaitilityUseDuration
   - org.openrewrite.java.testing.awaitility.AwaitilityUntilAsserted
+  - org.openrewrite.java.testing.awaitility.AwaitilityUseUntilThrown
