@@ -65,7 +65,6 @@ public class JUnitAssertThrowsToAssertExceptionType extends Recipe {
                 return sourceFile instanceof J.CompilationUnit;
             }
 
-
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
