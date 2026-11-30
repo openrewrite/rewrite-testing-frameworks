@@ -225,6 +225,84 @@ class TestsShouldNotBePublicTest implements RewriteTest {
         );
     }
 
+    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1359")
+    @Test
+    void removePublicClassModifierWhenTestMethodsAreInherited() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+
+              public abstract class AbstractSmokeTest {
+                  @Test
+                  void smokeTest() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              public class ConcreteSmokeTest extends AbstractSmokeTest {
+              }
+              """,
+            """
+              class ConcreteSmokeTest extends AbstractSmokeTest {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void removePublicClassModifierWhenTestMethodsAreInheritedFromInterface() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+
+              interface SmokeTests {
+                  @Test
+                  default void smokeTest() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              public class ConcreteSmokeTest implements SmokeTests {
+              }
+              """,
+            """
+              class ConcreteSmokeTest implements SmokeTests {
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPublicClassModifierWhenSuperclassHasNoTestMethods() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              public abstract class AbstractHelper {
+                  void help() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              public class Helper extends AbstractHelper {
+              }
+              """
+          )
+        );
+    }
+
     @Test
     void ignorePublicClassWithPublicVariables() {
         //language=java
