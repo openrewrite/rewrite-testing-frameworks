@@ -20,10 +20,12 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 @SuppressWarnings({"UnnecessaryBoxing", "ExcessiveLambdaUsage"})
 class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
@@ -581,6 +583,86 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
                   }
                   private String notification() {
                       return "joe";
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinAfterOtherStatementsUnchanged() {
+        rewriteRun(
+          spec -> spec.parser(KotlinParser.builder()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+          //language=kotlin
+          kotlin(
+            """
+              import org.junit.jupiter.api.Assertions.assertEquals
+              import org.junit.jupiter.api.Test
+              import java.util.concurrent.atomic.AtomicInteger
+
+              class GateClientTest {
+                  @Test
+                  fun `a save that times out is sent again`() {
+                      val posts = AtomicInteger(2)
+                      val refreshed = "A-NEW"
+                      assertEquals(2, posts.get())
+                      assertEquals(listOf("python3", "python"), listOf("python3", "python"))
+                      assertEquals(0, emptyList<String>().size)
+                      assertEquals("A-NEW", refreshed)
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinSingleStatementUnchanged() {
+        rewriteRun(
+          spec -> spec.parser(KotlinParser.builder()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+          //language=kotlin
+          kotlin(
+            """
+              import org.junit.jupiter.api.Assertions.assertEquals
+              import org.junit.jupiter.api.Test
+              import java.util.concurrent.atomic.AtomicInteger
+
+              class GateClientTest {
+                  private val posts = AtomicInteger(2)
+
+                  @Test
+                  fun `a save that times out is sent again`() {
+                      assertEquals(2, posts.get())
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinTrailingCommaUnchanged() {
+        rewriteRun(
+          spec -> spec.parser(KotlinParser.builder()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+          //language=kotlin
+          kotlin(
+            """
+              import org.junit.jupiter.api.Assertions.assertEquals
+              import org.junit.jupiter.api.Test
+
+              class LiveIndexTest {
+                  @Test
+                  fun `augmentLiveIndex merges them`() {
+                      val result = mapOf("all" to mapOf("clean-all" to "uuid-clean-all"))
+                      assertEquals(
+                          mapOf("clean-all" to "uuid-clean-all"),
+                          result["all"],
+                          "must resolve the pass-2-only `all` application's live UUIDs",
+                      )
                   }
               }
               """
