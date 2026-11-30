@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.junit5;
 
 import lombok.EqualsAndHashCode;
+import lombok.RequiredArgsConstructor;
 import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.Cursor;
@@ -57,7 +58,8 @@ public class GradleUseJunitJupiter extends Recipe {
 
     String description = "By default Gradle's `Test` tasks use JUnit 4. " +
                 "Gradle `Test` tasks must be configured with `useJUnitPlatform()` to run JUnit Jupiter tests. " +
-                "This recipe adds the `useJUnitPlatform()` method call to the `Test` task configuration in `build.gradle` and `build.gradle.kts` files.";
+                "This recipe adds the `useJUnitPlatform()` method call to the configuration of all `Test` tasks in `build.gradle` and `build.gradle.kts` files, " +
+                "or to the `test` task alone when the build also uses TestNG.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -78,7 +80,7 @@ public class GradleUseJunitJupiter extends Recipe {
                     return cu;
                 }
                 // No useJUnit(), but there might already be configuration of a Test task, add useJUnitPlatform() to it
-                cu = (JavaSourceFile) new AddJUnitPlatformToExistingTestDsl().visitNonNull(cu, ctx, getCursor());
+                cu = (JavaSourceFile) new AddJUnitPlatformToExistingTestDsl(usesTestNG(cu)).visitNonNull(cu, ctx, getCursor());
                 if (cu != compilationUnit) {
                     return cu;
                 }
@@ -152,7 +154,26 @@ public class GradleUseJunitJupiter extends Recipe {
         return gcu.withStatements(concat(gcu.getStatements(), task));
     }
 
+    // A `Test` task switched to TestNG would silently run no tests once `useJUnitPlatform()` applies to every `Test` task
+    private static boolean usesTestNG(JavaSourceFile cu) {
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
+                if ("useTestNG".equals(m.getSimpleName())) {
+                    found.set(true);
+                    return m;
+                }
+                return super.visitMethodInvocation(m, found);
+            }
+        }.reduce(cu, new AtomicBoolean(false)).get();
+    }
+
+    @RequiredArgsConstructor
     private static class AddJUnitPlatformToExistingTestDsl extends JavaIsoVisitor<ExecutionContext> {
+        // Configuring only the `test` task would leave other `Test` tasks, e.g. from plugins or `tasks.register(.., Test)`,
+        // on JUnit 4, so only do so when switching every `Test` task could break a TestNG one
+        private final boolean onlyTestTask;
+
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
@@ -177,7 +198,7 @@ public class GradleUseJunitJupiter extends Recipe {
                         return m;
                     }
                     // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
-                    if (getCursor().getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) != null) {
+                    if (getCursor().getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) != null || !onlyTestTask) {
                         return m;
                     }
                     break;
@@ -189,7 +210,7 @@ public class GradleUseJunitJupiter extends Recipe {
                         return m;
                     }
                     // The final argument must be a J.Lambda
-                    if (!(m.getArguments().get(m.getArguments().size() - 1) instanceof J.Lambda)) {
+                    if (!(m.getArguments().get(m.getArguments().size() - 1) instanceof J.Lambda) || !onlyTestTask) {
                         return m;
                     }
                     break;

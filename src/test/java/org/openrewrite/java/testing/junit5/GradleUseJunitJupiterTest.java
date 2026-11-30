@@ -79,7 +79,69 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   id 'java'
               }
               test {
+              }
+              tasks.withType(Test).configureEach {
                   useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void otherTestTasks() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+                  maxParallelForks = 2
+              }
+              tasks.register('integrationTest', Test)
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+                  maxParallelForks = 2
+              }
+              tasks.register('integrationTest', Test)
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void onlyTestTaskWhenBuildUsesTestNG() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+                  useJUnitPlatform()
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
               }
               """
           )
@@ -193,6 +255,8 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   id 'java'
               }
               tasks.named('test', Test) {
+              }
+              tasks.withType(Test).configureEach {
                   useJUnitPlatform()
               }
               """
@@ -217,6 +281,8 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   id 'java'
               }
               tasks.named('test') {
+              }
+              tasks.withType(Test).configureEach {
                   useJUnitPlatform()
               }
               """
@@ -330,6 +396,8 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   }
                   tasks.test {
                       maxHeapSize = "1g"
+                  }
+                  tasks.withType<Test>().configureEach {
                       useJUnitPlatform()
                   }
                   """
@@ -451,6 +519,8 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                       java
                   }
                   tasks.named<Test>("test") {
+                  }
+                  tasks.withType<Test>().configureEach {
                       useJUnitPlatform()
                   }
                   """
