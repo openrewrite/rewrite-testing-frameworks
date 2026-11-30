@@ -630,39 +630,7 @@ class AssertionsArgumentOrderTest implements RewriteTest {
     }
 
     @Test
-    void doNotSwapIntoParameterOfIncompatibleType() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.junit.Assert.assertNotNull;
-
-              class MyTest {
-                  static final Integer LIMIT = 0;
-                  void someMethod(String name) {
-                      assertNotNull("limit of " + name, LIMIT);
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              class MyJupiterTest {
-                  static final Integer LIMIT = 0;
-                  void someMethod(String name) {
-                      assertNotNull(LIMIT, "limit of " + name);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotSwapStringValueOfNullAssertions() {
+    void doNotSwapNonLiteralValueOfNullAssertions() {
         rewriteRun(
           //language=java
           java(
@@ -672,8 +640,10 @@ class AssertionsArgumentOrderTest implements RewriteTest {
 
               class MyTest {
                   static final String NAME = "name";
+                  static final Integer LIMIT = 0;
                   void someMethod(String message) {
                       assertNotNull("value of " + message, NAME);
+                      assertNotNull("limit of " + message, LIMIT);
                       assertNull(message, NAME);
                       assertNull(message, null);
                   }
@@ -688,8 +658,10 @@ class AssertionsArgumentOrderTest implements RewriteTest {
 
               class MyJupiterTest {
                   static final String NAME = "name";
+                  static final Integer LIMIT = 0;
                   void someMethod(String message) {
                       assertNotNull(NAME, "value of " + message);
+                      assertNotNull(LIMIT, "limit of " + message);
                       assertNull(NAME, message);
                       assertNull(null, message);
                   }
