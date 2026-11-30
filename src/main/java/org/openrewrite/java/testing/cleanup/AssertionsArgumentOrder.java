@@ -197,10 +197,10 @@ public class AssertionsArgumentOrder extends Recipe {
         private boolean isCorrectOrder(Expression expected, Expression actual, J.MethodInvocation mi) {
             // A constant can be the asserted value, so only a String literal counts as the message
             if (JUPITER_ASSERT_NULL_MATCHER.matches(mi)) {
-                return isStringLiteral(actual) || !isStringLiteral(expected);
+                return isConstant(actual, mi) || !isStringLiteral(expected);
             }
             if (JUNIT_ASSERT_NULL_MATCHER.matches(mi)) {
-                return isStringLiteral(expected) || !isStringLiteral(actual);
+                return isConstant(expected, mi) || !isStringLiteral(actual);
             }
             return isConstant(expected, mi) || !isConstant(actual, mi);
         }

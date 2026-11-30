@@ -700,6 +700,40 @@ class AssertionsArgumentOrderTest implements RewriteTest {
     }
 
     @Test
+    void doNotSwapConstantMessageOfNullAssertions() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.Assert.assertNotNull;
+              import static org.junit.Assert.assertNull;
+
+              class MyTest {
+                  static final String MESSAGE = "message";
+                  void someMethod() {
+                      assertNull(MESSAGE, "value");
+                      assertNotNull(null, "value");
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertNull;
+
+              class MyJupiterTest {
+                  static final String MESSAGE = "message";
+                  void someMethod() {
+                      assertNull("value", MESSAGE);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void swapBoxedAndPrimitiveArguments() {
         rewriteRun(
           //language=java
