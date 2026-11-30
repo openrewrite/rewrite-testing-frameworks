@@ -48,12 +48,15 @@ public class AssertionsArgumentOrder extends Recipe {
             new MethodMatcher("org.junit.jupiter.api.Assertions assertNotSame(..)")
     };
 
+    // `assertNull(result(), "message")` should be `assertNull("message", result())`
+    private static final MethodMatcher JUNIT_ASSERT_NULL_MATCHER = new MethodMatcher("org.junit.Assert assert*Null(String, Object)");
+
     private static final MethodMatcher[] JUNIT_ASSERT_MATCHERS = new MethodMatcher[]{
             new MethodMatcher("org.junit.Assert assertEquals(..)"),
             new MethodMatcher("org.junit.Assert assertArrayEquals(..)"),
             new MethodMatcher("org.junit.Assert assertSame(..)"),
             new MethodMatcher("org.junit.Assert assertNotSame(..)"),
-            new MethodMatcher("org.junit.Assert assert*Null(String, Object)")
+            JUNIT_ASSERT_NULL_MATCHER
     };
 
     // JUnit 4 puts the optional message first, e.g. `assertSame(String, Object, Object)`
@@ -192,10 +195,18 @@ public class AssertionsArgumentOrder extends Recipe {
         }
 
         private boolean isCorrectOrder(Expression expected, Expression actual, J.MethodInvocation mi) {
+            // A constant can be the asserted value, so only a String literal counts as the message
             if (JUPITER_ASSERT_NULL_MATCHER.matches(mi)) {
-                return isConstant(actual, mi) || !isConstant(expected, mi);
+                return isStringLiteral(actual) || !isStringLiteral(expected);
+            }
+            if (JUNIT_ASSERT_NULL_MATCHER.matches(mi)) {
+                return isStringLiteral(expected) || !isStringLiteral(actual);
             }
             return isConstant(expected, mi) || !isConstant(actual, mi);
+        }
+
+        private boolean isStringLiteral(Expression expression) {
+            return expression instanceof J.Literal && TypeUtils.isString(expression.getType());
         }
 
         private boolean isConstant(Expression expression, J.MethodInvocation mi) {
