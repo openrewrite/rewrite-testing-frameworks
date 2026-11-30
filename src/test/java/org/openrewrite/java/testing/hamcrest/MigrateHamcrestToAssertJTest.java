@@ -25,15 +25,20 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
+import org.openrewrite.Recipe;
+import org.openrewrite.RecipeRun;
 import org.openrewrite.config.Environment;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
+import org.openrewrite.test.RewriteRunner;
 import org.openrewrite.test.RewriteTest;
 
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static java.util.Objects.requireNonNull;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.java.Assertions.*;
@@ -665,6 +670,167 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
                     .formatted(Pattern.compile("(assertj-core:[^\"]*)").matcher(requireNonNull(after)).results().findFirst().orElseThrow().group(1))
                   )
                 )
+              )
+            );
+        }
+
+        @Test
+        void exportedHamcrestDependenciesStay() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()),
+              mavenProject("project",
+                //language=java
+                srcMainJava(java(
+                  """
+                    class A {
+                    }
+                    """
+                )),
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        api "org.hamcrest:hamcrest:2.2"
+                        compileOnly "org.hamcrest:hamcrest-core:2.2"
+                        testImplementation "org.hamcrest:hamcrest-library:2.2"
+                    }
+                    """,
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        api "org.hamcrest:hamcrest:2.2"
+                        compileOnly "org.hamcrest:hamcrest-core:2.2"
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void compileScopedHamcrestStays() {
+            rewriteRun(
+              mavenProject("project",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest</artifactId>
+                                <version>2.2</version>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void unusedHamcrestIsRemovedWithoutAnotherCycle() {
+            AtomicInteger cycles = new AtomicInteger();
+            rewriteRun(
+              spec -> spec.runner(new RewriteRunner() {
+                  @Override
+                  public RecipeRun run(Recipe recipe, Context context) {
+                      RecipeRun run = recipe.run(context.getSources(), context.getExecutionContext(), 3, 1);
+                      cycles.set(context.getExecutionContext().getCycle());
+                      return run;
+                  }
+              }),
+              mavenProject("project",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest</artifactId>
+                                <version>2.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                    </project>
+                    """
+                )
+              )
+            );
+            assertThat(cycles).hasValue(1);
+        }
+    }
+
+    @Nested
+    class WithoutHamcrestAssertions {
+        @Test
+        void handWrittenSatisfiesStays() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class ATest {
+                      void test(String name) {
+                          assertThat(name)
+                                  .satisfies(n -> assertThat(n).startsWith("a").endsWith("z"));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void hamcrestMatcherOutsideAnAssertionStays() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Map;
+
+                  import org.hamcrest.collection.IsMapContaining;
+
+                  class Metadata {
+                      boolean matches(Map<String, Object> parameters, String key, Object value) {
+                          return IsMapContaining.hasEntry(key, value).matches(parameters);
+                      }
+                  }
+                  """
               )
             );
         }

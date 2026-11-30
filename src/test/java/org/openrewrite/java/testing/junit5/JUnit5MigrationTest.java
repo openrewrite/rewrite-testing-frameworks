@@ -92,13 +92,41 @@ class JUnit5MigrationTest implements RewriteTest {
               import org.junit.jupiter.api.Test;
 
               import static java.util.Arrays.asList;
-              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.containsInAnyOrder;
 
               public class SampleTest {
                   @SuppressWarnings("ALL")
                   @Test
                   public void filterShouldRemoveUnusedConfig() {
-                      assertThat(asList("1", "2", "3")).containsExactlyInAnyOrder("3", "2", "1");
+                      assertThat(asList("1", "2", "3"),
+                              containsInAnyOrder("3", "2", "1"));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void jupiterTestWithHandWrittenSatisfiesStays() {
+        rewriteRun(
+          spec -> spec
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
+          //language=java
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class SampleTest {
+                  @Test
+                  void test() {
+                      String name = "abz";
+                      assertThat(name)
+                              .satisfies(n -> assertThat(n).startsWith("a").endsWith("z"));
                   }
               }
               """

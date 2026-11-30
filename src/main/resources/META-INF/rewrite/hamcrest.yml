@@ -62,8 +62,6 @@ type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJ
 displayName: Migrate Hamcrest assertions to AssertJ
 description: Migrate Hamcrest `assertThat(..)` to AssertJ `Assertions`.
-# the Hamcrest dependencies go in the cycle after the last use of Hamcrest is migrated
-causesAnotherCycle: true
 preconditions:
   - org.openrewrite.Singleton
 tags:
@@ -78,15 +76,25 @@ recipeList:
       version: 3.x
       onlyIfUsing: org.hamcrest..*
       acceptTransitive: true
-  # and for AssertJ that the migration wrote from Hamcrest that recipes ahead of it introduced, such as
-  # `ExpectedExceptionToAssertThrows` in the JUnit 4 to 5 migration
-  - org.openrewrite.java.dependencies.AddDependency:
-      groupId: org.assertj
-      artifactId: assertj-core
-      version: 3.x
-      onlyIfUsing: org.assertj..*
-      acceptTransitive: true
-
+  - org.openrewrite.java.testing.hamcrest.MigrateHamcrestAssertionsToAssertJ
+  - org.openrewrite.java.testing.hamcrest.RemoveUnusedHamcrestTestDependencies
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.MigrateHamcrestAssertionsToAssertJ
+displayName: Migrate Hamcrest assertions in a source file to AssertJ
+description: >-
+  Migrate the Hamcrest `assertThat(..)` and `assumeThat(..)` calls, and the JUnit 4 `ExpectedException` expectations
+  that take Hamcrest matchers, of the source files that have any, to AssertJ. Source files without them stay as they
+  are, even where they use AssertJ or Hamcrest matchers otherwise.
+# the Hamcrest dependencies go in the cycle after the last use of Hamcrest is migrated
+causesAnotherCycle: true
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.FindHamcrestAssertionsToMigrate
+tags:
+  - testing
+  - hamcrest
+  - assertj
+recipeList:
   # JUnit 4's deprecated `Assert.assertThat` and Hamcrest JUnit's `MatcherAssert` take Hamcrest matchers as
   # Hamcrest's own `MatcherAssert` does
   - org.openrewrite.java.ChangeMethodTargetToStatic:
@@ -107,34 +115,35 @@ recipeList:
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
   - org.openrewrite.java.testing.hamcrest.InlineSatisfiesOfOneAssertion
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest-core
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest-library
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest-all
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: java-hamcrest
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest-junit
-      unlessUsing: org.hamcrest..*
-  - org.openrewrite.java.dependencies.RemoveDependency:
-      groupId: org.hamcrest
-      artifactId: hamcrest-integration
-      unlessUsing: org.hamcrest..*
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.FindHamcrestAssertionsToMigrate
+displayName: Find Hamcrest assertions to migrate to AssertJ
+description: >-
+  Find the Hamcrest `assertThat(..)` and `assumeThat(..)` calls and the JUnit 4 `ExpectedException` expectations that
+  take Hamcrest matchers, which the migration to AssertJ rewrites, and the `HamcrestAdapters` class it generates.
+tags:
+  - testing
+  - hamcrest
+  - assertj
+recipeList:
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.hamcrest.MatcherAssert assertThat(..)
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.hamcrest.junit.MatcherAssert assertThat(..)
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.junit.Assert assertThat(..)
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.hamcrest.junit.MatcherAssume assumeThat(..)
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.junit.Assume assumeThat(..)
+  - org.openrewrite.java.search.HasMethod:
+      methodPattern: org.junit.rules.ExpectedException expect*(org.hamcrest.Matcher)
+  - org.openrewrite.java.search.HasType:
+      fullyQualifiedTypeName: org.hamcrest.junit.ExpectedException
+  # an adapter that a later pass needs goes in the class an earlier one generated
+  - org.openrewrite.FindSourceFiles:
+      filePattern: '**/HamcrestAdapters.java'
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.hamcrest.MigrateHamcrestJUnitExpectedExceptionToAssertJ
