@@ -34,11 +34,9 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
         spec
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
             "awaitility-4",
-            "hamcrest-3",
             "assertj-core-3"))
           .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
             "awaitility-4",
-            "hamcrest-3",
             "assertj-core-3"))
           .recipe(new AwaitilityUseUntilThrown());
     }
