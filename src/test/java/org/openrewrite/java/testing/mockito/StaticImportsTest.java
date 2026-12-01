@@ -64,10 +64,7 @@ class StaticImportsTest implements RewriteTest {
 
               import static org.mockito.ArgumentMatchers.anyString;
               import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
-              import static org.mockito.Mockito.when;
+              import static org.mockito.Mockito.*;
 
               class MyTest {
                   void test() {
@@ -182,9 +179,7 @@ class StaticImportsTest implements RewriteTest {
               }
               """,
             """
-              import org.mockito.Mockito.mock
-              import org.mockito.Mockito.verify
-              import org.mockito.Mockito.`when`
+              import org.mockito.Mockito.*
 
               class MyTest {
                   fun test() {
