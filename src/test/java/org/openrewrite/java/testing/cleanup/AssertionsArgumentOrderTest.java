@@ -587,4 +587,275 @@ class AssertionsArgumentOrderTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void junit4AssertSameNotSameWithMessage() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.Assert.assertNotSame;
+              import static org.junit.Assert.assertSame;
+
+              class MyTest {
+                  static final Object EXPECTED = new Object();
+                  void someMethod() {
+                      assertSame("is " + "expected", getValue(), EXPECTED);
+                      assertSame("is " + "expected", EXPECTED, getValue());
+                      assertNotSame("is " + "expected", getValue(), EXPECTED);
+                  }
+                  Object getValue() {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import static org.junit.Assert.assertNotSame;
+              import static org.junit.Assert.assertSame;
+
+              class MyTest {
+                  static final Object EXPECTED = new Object();
+                  void someMethod() {
+                      assertSame("is " + "expected", EXPECTED, getValue());
+                      assertSame("is " + "expected", EXPECTED, getValue());
+                      assertNotSame("is " + "expected", EXPECTED, getValue());
+                  }
+                  Object getValue() {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doNotSwapNonLiteralValueOfNullAssertions() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.Assert.assertNotNull;
+              import static org.junit.Assert.assertNull;
+
+              class MyTest {
+                  static final String NAME = "name";
+                  static final Integer LIMIT = 0;
+                  void someMethod(String message) {
+                      assertNotNull("value of " + message, NAME);
+                      assertNotNull("limit of " + message, LIMIT);
+                      assertNull(message, NAME);
+                      assertNull(message, null);
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertNotNull;
+              import static org.junit.jupiter.api.Assertions.assertNull;
+
+              class MyJupiterTest {
+                  static final String NAME = "name";
+                  static final Integer LIMIT = 0;
+                  void someMethod(String message) {
+                      assertNotNull(NAME, "value of " + message);
+                      assertNotNull(LIMIT, "limit of " + message);
+                      assertNull(NAME, message);
+                      assertNull(null, message);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doNotSwapConstantMessageOfNullAssertions() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.Assert.assertNotNull;
+              import static org.junit.Assert.assertNull;
+
+              class MyTest {
+                  static final String MESSAGE = "message";
+                  void someMethod() {
+                      assertNull(MESSAGE, "value");
+                      assertNotNull(null, "value");
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertNull;
+
+              class MyJupiterTest {
+                  static final String MESSAGE = "message";
+                  void someMethod() {
+                      assertNull("value", MESSAGE);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void swapBoxedAndPrimitiveArguments() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class MyTest {
+                  void someMethod() {
+                      assertEquals(getCount(), 5);
+                      assertEquals(getId(), 1);
+                  }
+                  Integer getCount() {
+                      return 5;
+                  }
+                  Long getId() {
+                      return 1L;
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class MyTest {
+                  void someMethod() {
+                      assertEquals(5, getCount());
+                      assertEquals(1, getId());
+                  }
+                  Integer getCount() {
+                      return 5;
+                  }
+                  Long getId() {
+                      return 1L;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void junit4MessageWithDelta() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.Assert.assertArrayEquals;
+              import static org.junit.Assert.assertEquals;
+
+              class MyTest {
+                  void someMethod(String message) {
+                      assertEquals(message, getDouble(), 1.0, 0.1);
+                      assertArrayEquals(message, getDoubles(), new double[]{1.0}, 0.1);
+                  }
+                  double getDouble() {
+                      return 1.0;
+                  }
+                  double[] getDoubles() {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import static org.junit.Assert.assertArrayEquals;
+              import static org.junit.Assert.assertEquals;
+
+              class MyTest {
+                  void someMethod(String message) {
+                      assertEquals(message, 1.0, getDouble(), 0.1);
+                      assertArrayEquals(message, new double[]{1.0}, getDoubles(), 0.1);
+                  }
+                  double getDouble() {
+                      return 1.0;
+                  }
+                  double[] getDoubles() {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void jupiterMessageSupplier() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertSame;
+
+              class MyTest {
+                  static final Object EXPECTED = new Object();
+                  void someMethod() {
+                      assertSame(getValue(), EXPECTED, () -> "message");
+                  }
+                  Object getValue() {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertSame;
+
+              class MyTest {
+                  static final Object EXPECTED = new Object();
+                  void someMethod() {
+                      assertSame(EXPECTED, getValue(), () -> "message");
+                  }
+                  Object getValue() {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void doNotSwapWithoutMirroredOverload() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()),
+          //language=java
+          java(
+            """
+              package org.testng;
+
+              public class Assert {
+                  public static void assertEquals(Long actual, long expected, String message) {}
+                  public static void assertEquals(double actual, double expected, String message) {}
+                  public static void assertEquals(Object actual, Object expected, String message) {}
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  static final Long EXPECTED = 1L;
+                  void someMethod() {
+                      assertEquals(EXPECTED, getId(), "message");
+                  }
+                  long getId() {
+                      return 1L;
+                  }
+              }
+              """
+          )
+        );
+    }
 }
