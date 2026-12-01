@@ -34,6 +34,23 @@ recipeList:
   - org.openrewrite.java.testing.mockito.MockConstructionToTryWithResources
 ---
 type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.mockito.StaticImports
+displayName: Statically import Mockito methods
+description: Always use a static import for `Mockito`, `ArgumentMatchers`, and `BDDMockito` methods.
+preconditions:
+  - org.openrewrite.Singleton
+tags:
+  - testing
+  - mockito
+recipeList:
+  - org.openrewrite.java.UseStaticImport:
+      methodPattern: "org.mockito.Mockito *(..)"
+  - org.openrewrite.java.UseStaticImport:
+      methodPattern: "org.mockito.ArgumentMatchers *(..)"
+  - org.openrewrite.java.UseStaticImport:
+      methodPattern: "org.mockito.BDDMockito *(..)"
+---
+type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.mockito.Mockito1to5Migration
 displayName: Upgrade to Mockito 5.x
 description: Upgrade Mockito from 1.x to 5.x.
