@@ -50,7 +50,7 @@ public class AwaitilityUseUntilThrown extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new UsesMethod<>(UNTIL_ASSERTED), new JavaVisitor<ExecutionContext>() {
+        return Preconditions.check(Preconditions.and(new UsesMethod<>(UNTIL_ASSERTED), new UsesMethod<>(THROWN_BY)), new JavaVisitor<ExecutionContext>() {
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
@@ -59,7 +59,7 @@ public class AwaitilityUseUntilThrown extends Recipe {
                     return m;
                 }
                 Expression body = unwrapLambdaBody((J.Lambda) m.getArguments().get(0));
-                if (body == null || !(body instanceof J.MethodInvocation)) {
+                if (!(body instanceof J.MethodInvocation)) {
                     return m;
                 }
                 J.MethodInvocation check = (J.MethodInvocation) body;
