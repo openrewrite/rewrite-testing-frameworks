@@ -201,7 +201,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
               """
                 import org.junit.jupiter.api.BeforeEach;
 
-                class /*~~>*/CalculatorTest {
+                class /*~~(Test class contains no tests)~~>*/CalculatorTest {
                     @BeforeEach
                     void setUp() {
                     }
@@ -223,9 +223,9 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
             rewriteRun(
               srcTestJava(
                 //language=java
-                java("class CalculatorTests {}", "class /*~~>*/CalculatorTests {}"),
+                java("class CalculatorTests {}", "class /*~~(Test class contains no tests)~~>*/CalculatorTests {}"),
                 //language=java
-                java("class CalculatorTestCase {}", "class /*~~>*/CalculatorTestCase {}"),
+                java("class CalculatorTestCase {}", "class /*~~(Test class contains no tests)~~>*/CalculatorTestCase {}"),
                 //language=java
                 java(
                   """
@@ -256,7 +256,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import junit.framework.TestCase;
 
-                    public class /*~~>*/CalculatorChecks extends TestCase {
+                    public class /*~~(Test class contains no tests)~~>*/CalculatorChecks extends TestCase {
                         public void checkAdd() {
                         }
 
@@ -275,6 +275,60 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
 
                         public static Object suite() {
                             return null;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void emptySubclassOfBaseClass() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    import org.junit.jupiter.api.BeforeEach;
+
+                    class BaseClientTest {
+                        @BeforeEach
+                        void setUp() {
+                        }
+                    }
+                    """
+                ),
+                //language=java
+                java(
+                  "class ChargeTest extends BaseClientTest {}",
+                  "class /*~~(Test class contains no tests)~~>*/ChargeTest extends BaseClientTest {}"
+                )
+              )
+            );
+        }
+
+        @Test
+        void ignoredMethodWithoutTestAnnotation() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    import org.junit.Ignore;
+
+                    class AssignmentsModuleTest {
+                        @Ignore
+                        public void testConfigure() {
+                        }
+                    }
+                    """,
+                  """
+                    import org.junit.Ignore;
+
+                    class /*~~(Test class contains no tests)~~>*/AssignmentsModuleTest {
+                        @Ignore
+                        public void testConfigure() {
                         }
                     }
                     """
@@ -303,7 +357,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import org.junit.jupiter.api.Test;
 
-                    class /*~~>*/CalculatorTest {
+                    class /*~~(Test class contains no tests)~~>*/CalculatorTest {
                         class Inner {
                             @Test
                             void add() {
@@ -326,7 +380,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import org.junit.jupiter.api.Nested;
 
-                    class /*~~>*/AddTest {
+                    class /*~~(Test class contains no tests)~~>*/AddTest {
                         @Nested
                         class Positive extends AddTest {
                         }
@@ -356,7 +410,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import org.testng.annotations.Test;
 
                     @Test
-                    class /*~~>*/PackagePrivateTest {
+                    class /*~~(Test class contains no tests)~~>*/PackagePrivateTest {
                         void add() {
                         }
                     }
@@ -396,7 +450,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import org.testng.annotations.Test;
 
                     @Test
-                    public class /*~~>*/ConfigurationTest {
+                    public class /*~~(Test class contains no tests)~~>*/ConfigurationTest {
                         @BeforeMethod
                         public void setUp() {
                         }
@@ -429,7 +483,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import org.testng.annotations.Factory;
 
-                    public class /*~~>*/FactoryConstructorTest {
+                    public class /*~~(Test class contains no tests)~~>*/FactoryConstructorTest {
                         @Factory
                         public FactoryConstructorTest() {
                         }
@@ -459,7 +513,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import org.junit.runners.Parameterized;
 
                     @RunWith(Parameterized.class)
-                    public class /*~~>*/ParameterizedCalculatorTest {
+                    public class /*~~(Test class contains no tests)~~>*/ParameterizedCalculatorTest {
                     }
                     """
                 ),
@@ -478,7 +532,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import org.junit.runners.JUnit4;
 
                     @RunWith(JUnit4.class)
-                    public class /*~~>*/CalculatorTest {
+                    public class /*~~(Test class contains no tests)~~>*/CalculatorTest {
                     }
                     """
                 )
@@ -491,7 +545,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
             rewriteRun(
               srcTestJava(
                 //language=kotlin
-                kotlin("class KotlinCalculatorTest", "class /*~~>*/KotlinCalculatorTest"),
+                kotlin("class KotlinCalculatorTest", "class /*~~(Test class contains no tests)~~>*/KotlinCalculatorTest"),
                 //language=kotlin
                 kotlin(
                   """
@@ -506,7 +560,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import org.junit.jupiter.api.BeforeEach
 
-                    class /*~~>*/SetUpOnlyTest {
+                    class /*~~(Test class contains no tests)~~>*/SetUpOnlyTest {
                         @BeforeEach
                         fun setUp() {
                         }
@@ -516,10 +570,10 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                 //language=kotlin
                 kotlin(
                   "class SerializableTest : java.io.Serializable",
-                  "class /*~~>*/SerializableTest : java.io.Serializable"
+                  "class /*~~(Test class contains no tests)~~>*/SerializableTest : java.io.Serializable"
                 ),
                 //language=groovy
-                groovy("class GroovyCalculatorTests {}", "class /*~~>*/GroovyCalculatorTests {}")
+                groovy("class GroovyCalculatorTests {}", "class /*~~(Test class contains no tests)~~>*/GroovyCalculatorTests {}")
               )
             );
         }
@@ -555,7 +609,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import com.example.Inject;
                     import com.example.Mock;
 
-                    class /*~~>*/MockedTest {
+                    class /*~~(Test class contains no tests)~~>*/MockedTest {
                         @Mock
                         Object service;
 
@@ -588,7 +642,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import com.example.Tag;
                     import org.junit.jupiter.api.Test;
 
-                    class /*~~>*/TaggedTest {
+                    class /*~~(Test class contains no tests)~~>*/TaggedTest {
                         @Tag
                         class Add {
                             @Test
@@ -611,7 +665,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                     import com.example.CustomSuite;
 
                     @CustomSuite
-                    class /*~~>*/ClassAnnotationTests {
+                    class /*~~(Test class contains no tests)~~>*/ClassAnnotationTests {
                     }
                     """
                 )
@@ -656,7 +710,7 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
                   """
                     import com.example.Fixture;
 
-                    class /*~~>*/CalculatorTest {
+                    class /*~~(Test class contains no tests)~~>*/CalculatorTest {
                         void helper() {
                             @Fixture int x = 1;
                         }
@@ -1267,6 +1321,91 @@ class FindTestClassesWithoutTestsTest implements RewriteTest {
 
     @Nested
     class NotFlagged {
+
+        @Test
+        void baseClassesThatOtherClassesExtend() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class GenericTest {
+                        void checkGetterSetter(Object o) {
+                        }
+                    }
+                    """
+                ),
+                //language=java
+                java(
+                  """
+                    import org.junit.jupiter.api.Test;
+
+                    class GenericPojoTest extends GenericTest {
+                        @Test
+                        void pojo() {
+                        }
+                    }
+                    """
+                ),
+                //language=java
+                java(
+                  """
+                    class BaseResourceTest<T> {
+                        T resource;
+                    }
+                    """
+                ),
+                //language=java
+                java(
+                  """
+                    import org.junit.jupiter.api.Test;
+
+                    class RefundTest extends BaseResourceTest<String> {
+                        @Test
+                        void create() {
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void kotlinAndGroovyBaseClasses() {
+            rewriteRun(
+              srcTestJava(
+                //language=kotlin
+                kotlin("open class BaseKotlinTest"),
+                //language=kotlin
+                kotlin(
+                  """
+                    import org.junit.jupiter.api.Test
+
+                    class ChargeKotlinTest : BaseKotlinTest() {
+                        @Test
+                        fun create() {
+                        }
+                    }
+                    """
+                ),
+                //language=groovy
+                groovy("class BaseGroovyTests {}"),
+                //language=groovy
+                groovy(
+                  """
+                    import org.junit.jupiter.api.Test
+
+                    class ChargeGroovyTests extends BaseGroovyTests {
+                        @Test
+                        void create() {
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
 
         @Test
         void notTestClasses() {
