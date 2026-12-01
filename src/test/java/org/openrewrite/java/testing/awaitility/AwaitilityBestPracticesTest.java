@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.awaitility;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
@@ -33,10 +34,13 @@ class AwaitilityBestPracticesTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "awaitility-4", "hamcrest-3", "assertj-core-3"))
+            "awaitility-4",
+            "hamcrest-3",
+            "assertj-core-3"))
           .recipeFromResources("org.openrewrite.java.testing.awaitility.AwaitilityBestPractices");
     }
 
+    @DocumentExample
     @Test
     void appliesDurationAndUntilThrownRecipes() {
         rewriteRun(
