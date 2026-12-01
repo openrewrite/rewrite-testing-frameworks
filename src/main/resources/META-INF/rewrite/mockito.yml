@@ -32,6 +32,7 @@ recipeList:
   - org.openrewrite.java.testing.mockito.RemoveDoNothingForDefaultMocks
   - org.openrewrite.java.testing.mockito.SimplifyMockitoVerifyWhenGiven
   - org.openrewrite.java.testing.mockito.MockConstructionToTryWithResources
+  - org.openrewrite.java.testing.mockito.StaticImports
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.mockito.StaticImports
