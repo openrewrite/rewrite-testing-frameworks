@@ -28,7 +28,6 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
-import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Statement;
 
 import java.util.List;
@@ -46,7 +45,8 @@ public class AwaitilityUseUntilThrown extends Recipe {
     @Getter
     final String description = "Replace Awaitility `untilAsserted(() -> assertThatThrownBy(...).isInstanceOf(X.class))` with `untilThrown(..., X.class)`, and `isExactlyInstanceOf` with `untilThrownExactly`. " +
             "Both wait until the code throws the expected exception, but the replacement is more direct and returns the exception. " +
-            "Requires Awaitility 4.4.0 or later and only applies when that version is on the classpath.";
+            "Unlike `untilAsserted`, the replacement fails right away on any other exception unless it is ignored, instead of polling on. " +
+            "`untilThrown` was added in Awaitility 4.4.0.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -54,8 +54,7 @@ public class AwaitilityUseUntilThrown extends Recipe {
             @Override
             public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
-                if (m.getSelect() == null || !UNTIL_ASSERTED.matches(m) || !supportsUntilThrown(m) ||
-                        !(m.getArguments().get(0) instanceof J.Lambda)) {
+                if (m.getSelect() == null || !UNTIL_ASSERTED.matches(m) || !(m.getArguments().get(0) instanceof J.Lambda)) {
                     return m;
                 }
                 Expression body = unwrapLambdaBody((J.Lambda) m.getArguments().get(0));
@@ -85,12 +84,6 @@ public class AwaitilityUseUntilThrown extends Recipe {
                         .build()
                         .apply(updateCursor(m), m.getCoordinates().replace(),
                                 m.getSelect(), thrownBy.getArguments().get(0), check.getArguments().get(0));
-            }
-
-            private boolean supportsUntilThrown(J.MethodInvocation m) {
-                JavaType.Method type = m.getMethodType();
-                return type != null && type.getDeclaringType().getMethods().stream()
-                        .anyMatch(each -> "untilThrown".equals(each.getName()));
             }
 
             private @Nullable Expression unwrapLambdaBody(J.Lambda lambda) {
