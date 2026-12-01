@@ -149,6 +149,144 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
+    void addTestTaskWhenBuildUsesTestNG() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.withType(Test).configureEach {
+                  maxParallelForks = 2
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.withType(Test).configureEach {
+                  maxParallelForks = 2
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              test {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void onlyTestTaskWhenBuildConfiguresJUnit4Options() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+              }
+              tasks.register('slowTest', Test) {
+                  useJUnit {
+                      includeCategories 'org.example.Slow'
+                  }
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+                  useJUnitPlatform()
+              }
+              tasks.register('slowTest', Test) {
+                  useJUnit {
+                      includeCategories 'org.example.Slow'
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void onlyTestTaskWhenTestSuiteUsesTestNG() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              testing {
+                  suites {
+                      integrationTest(JvmTestSuite) {
+                          useTestNG()
+                      }
+                  }
+              }
+              test {
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              testing {
+                  suites {
+                      integrationTest(JvmTestSuite) {
+                          useTestNG()
+                      }
+                  }
+              }
+              test {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void allTestTasksWhenUseTestNGIsNotGradle() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              def useTestNG() {
+              }
+              useTestNG()
+              test {
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              def useTestNG() {
+              }
+              useTestNG()
+              test {
+              }
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void dslAlreadyExists() {
         rewriteRun(
           //language=groovy

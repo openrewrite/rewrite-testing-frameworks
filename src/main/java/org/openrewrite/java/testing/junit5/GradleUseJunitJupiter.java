@@ -33,6 +33,7 @@ import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.groovy.tree.G;
 import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
+import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaSourceFile;
@@ -59,7 +60,7 @@ public class GradleUseJunitJupiter extends Recipe {
     String description = "By default Gradle's `Test` tasks use JUnit 4. " +
                 "Gradle `Test` tasks must be configured with `useJUnitPlatform()` to run JUnit Jupiter tests. " +
                 "This recipe adds the `useJUnitPlatform()` method call to the configuration of all `Test` tasks in `build.gradle` and `build.gradle.kts` files, " +
-                "or to the `test` task alone when the build also uses TestNG.";
+                "or to the `test` task alone when the build also uses TestNG or configures JUnit 4 options.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -80,13 +81,14 @@ public class GradleUseJunitJupiter extends Recipe {
                     return cu;
                 }
                 // No useJUnit(), but there might already be configuration of a Test task, add useJUnitPlatform() to it
-                cu = (JavaSourceFile) new AddJUnitPlatformToExistingTestDsl(usesTestNG(cu)).visitNonNull(cu, ctx, getCursor());
+                boolean onlyTestTask = usesOtherTestFramework(cu);
+                cu = (JavaSourceFile) new AddJUnitPlatformToExistingTestDsl(onlyTestTask).visitNonNull(cu, ctx, getCursor());
                 if (cu != compilationUnit) {
                     return cu;
                 }
 
                 // No existing test task configuration seems to exist, add a whole new one
-                return addUseJUnitPlatform(cu, new Cursor(getCursor(), cu), ctx);
+                return addUseJUnitPlatform(cu, new Cursor(getCursor(), cu), onlyTestTask, ctx);
             }
         });
     }
@@ -144,8 +146,8 @@ public class GradleUseJunitJupiter extends Recipe {
         }
     }
 
-    private static JavaSourceFile addUseJUnitPlatform(JavaSourceFile cu, Cursor cursor, ExecutionContext ctx) {
-        J.MethodInvocation task = createTaskUseJUnitPlatform(cursor, ctx, true).orElse(null);
+    private static JavaSourceFile addUseJUnitPlatform(JavaSourceFile cu, Cursor cursor, boolean onlyTestTask, ExecutionContext ctx) {
+        J.MethodInvocation task = createTaskUseJUnitPlatform(cursor, ctx, onlyTestTask ? TestTasks.TEST : TestTasks.ALL_CONFIGURE_EACH).orElse(null);
         if (cu instanceof K.CompilationUnit) {
             K.CompilationUnit kcu = (K.CompilationUnit) cu;
             return kcu.withStatements(ListUtils.mapFirst(kcu.getStatements(), script -> ((J.Block) script).withStatements(concat(((J.Block) script).getStatements(), task))));
@@ -154,12 +156,26 @@ public class GradleUseJunitJupiter extends Recipe {
         return gcu.withStatements(concat(gcu.getStatements(), task));
     }
 
-    // A `Test` task switched to TestNG would silently run no tests once `useJUnitPlatform()` applies to every `Test` task
-    private static boolean usesTestNG(JavaSourceFile cu) {
+    private static final MethodMatcher USE_TESTNG = new MethodMatcher("org.gradle..* useTestNG(..)");
+    private static final MethodMatcher USE_JUNIT = new MethodMatcher("org.gradle..* useJUnit(..)");
+
+    // A `Test` task switched to TestNG, or to JUnit 4 with options or a version that `UpdateExistingUseJunit4` leaves alone,
+    // would silently run no tests once `useJUnitPlatform()` applies to every `Test` task
+    private static boolean usesOtherTestFramework(JavaSourceFile cu) {
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
+            public @Nullable J preVisit(J tree, AtomicBoolean found) {
+                if (found.get()) {
+                    stopAfterPreVisit();
+                    return tree;
+                }
+                return super.preVisit(tree, found);
+            }
+
+            @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
-                if ("useTestNG".equals(m.getSimpleName())) {
+                if (matchesGradleMethod(USE_TESTNG, m) ||
+                    matchesGradleMethod(USE_JUNIT, m) && !m.getArguments().isEmpty() && !(m.getArguments().get(0) instanceof J.Empty)) {
                     found.set(true);
                     return m;
                 }
@@ -168,10 +184,15 @@ public class GradleUseJunitJupiter extends Recipe {
         }.reduce(cu, new AtomicBoolean(false)).get();
     }
 
+    // Groovy leaves calls inside `testing { suites { } }` without a type, so match those by name alone
+    private static boolean matchesGradleMethod(MethodMatcher matcher, J.MethodInvocation m) {
+        return m.getMethodType() == null ? matcher.matches(m, true) : matcher.matches(m);
+    }
+
     @RequiredArgsConstructor
     private static class AddJUnitPlatformToExistingTestDsl extends JavaIsoVisitor<ExecutionContext> {
         // Configuring only the `test` task would leave other `Test` tasks, e.g. from plugins or `tasks.register(.., Test)`,
-        // on JUnit 4, so configure only `test` when the build uses TestNG somewhere
+        // on JUnit 4, so configure only `test` when the build uses another test framework somewhere
         private final boolean onlyTestTask;
 
         @Override
@@ -218,12 +239,12 @@ public class GradleUseJunitJupiter extends Recipe {
                     }
                     break;
                 case "withType":
-                    if (m.getSelect() == null || !isTasks(m.getSelect()) || !isWithTypeTest(m)) {
+                    if (onlyTestTask || m.getSelect() == null || !isTasks(m.getSelect()) || !isWithTypeTest(m)) {
                         return m;
                     }
                     break;
                 case "configureEach":
-                    if (m.getArguments().size() != 1 || !(m.getArguments().get(0) instanceof J.Lambda)) {
+                    if (onlyTestTask || m.getArguments().size() != 1 || !(m.getArguments().get(0) instanceof J.Lambda)) {
                         return m;
                     }
                     if (!(m.getSelect() instanceof J.MethodInvocation) || !isWithTypeTest((J.MethodInvocation) m.getSelect())) {
@@ -273,7 +294,7 @@ public class GradleUseJunitJupiter extends Recipe {
             if (!(l.getBody() instanceof J.Block)) {
                 return l;
             }
-            return createTaskUseJUnitPlatform(getCursor(), ctx, false)
+            return createTaskUseJUnitPlatform(getCursor(), ctx, TestTasks.ALL)
                     .map(it -> (J.Lambda) it.getArguments().get(it.getArguments().size() - 1))
                     .map(it -> ((J.Block) it.getBody()).getStatements().get(0))
                     // Groovy closures wrap their last statement in an implicit return
@@ -289,20 +310,33 @@ public class GradleUseJunitJupiter extends Recipe {
 
     private static final String TEMPLATE_KEY = GradleUseJunitJupiter.class.getName() + ".template.";
 
-    private static Optional<J.MethodInvocation> createTaskUseJUnitPlatform(Cursor cursor, ExecutionContext ctx, boolean forEachInvocation) {
+    private enum TestTasks {
+        TEST("test", "tasks.test"),
+        ALL("tasks.withType(Test)", "tasks.withType<Test>()"),
+        ALL_CONFIGURE_EACH("tasks.withType(Test).configureEach", "tasks.withType<Test>().configureEach");
+
+        private final String groovy;
+        private final String kotlin;
+
+        TestTasks(String groovy, String kotlin) {
+            this.groovy = groovy;
+            this.kotlin = kotlin;
+        }
+    }
+
+    private static Optional<J.MethodInvocation> createTaskUseJUnitPlatform(Cursor cursor, ExecutionContext ctx, TestTasks testTasks) {
         boolean kotlinDsl = cursor.firstEnclosing(K.CompilationUnit.class) != null;
         // Parsing is expensive, so cache once per cycle on the root cursor; not statically, to avoid retaining the LST.
-        J.MethodInvocation template = cursor.getRoot().computeMessageIfAbsent(TEMPLATE_KEY + forEachInvocation + kotlinDsl,
-                k -> parseTemplate(ctx, forEachInvocation, kotlinDsl));
+        J.MethodInvocation template = cursor.getRoot().computeMessageIfAbsent(TEMPLATE_KEY + testTasks + kotlinDsl,
+                k -> parseTemplate(ctx, testTasks, kotlinDsl));
         // Hand back a copy with fresh ids so reusing the cached template (across files, or across multiple matching
         // test blocks within one script) never produces colliding ids in the resulting tree.
         return template == null ? Optional.empty() : Optional.of(withNewIds(template));
     }
 
-    private static J.@Nullable MethodInvocation parseTemplate(ExecutionContext ctx, boolean forEachInvocation, boolean kotlinDsl) {
+    private static J.@Nullable MethodInvocation parseTemplate(ExecutionContext ctx, TestTasks testTasks, boolean kotlinDsl) {
         String plugins = kotlinDsl ? "plugins {\n    java\n}\n" : "plugins {\n    id 'java'\n}\n";
-        String testTasks = kotlinDsl ? "tasks.withType<Test>()" : "tasks.withType(Test)";
-        String snippet = plugins + testTasks + (forEachInvocation ? ".configureEach" : "") + " {\n    useJUnitPlatform()\n}";
+        String snippet = plugins + (kotlinDsl ? testTasks.kotlin : testTasks.groovy) + " {\n    useJUnitPlatform()\n}";
         SourceFile sourceFile = GradleParser.builder()
                 .build()
                 .parseInputs(singletonList(Parser.Input.fromString(Paths.get(kotlinDsl ? "build.gradle.kts" : "build.gradle"), snippet)), null, ctx)
