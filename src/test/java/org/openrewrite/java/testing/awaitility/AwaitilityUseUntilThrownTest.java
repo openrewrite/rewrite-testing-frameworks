@@ -15,14 +15,17 @@
  */
 package org.openrewrite.java.testing.awaitility;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class AwaitilityUseUntilThrownTest implements RewriteTest {
 
@@ -30,6 +33,8 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+            "awaitility-4", "hamcrest-3", "assertj-core-3"))
+          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
             "awaitility-4", "hamcrest-3", "assertj-core-3"))
           .recipe(new AwaitilityUseUntilThrown());
     }
@@ -171,23 +176,79 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
     }
 
     @Test
-    void leavesFurtherChainedAssertions() {
+    void kotlinSource() {
         rewriteRun(
-          //language=java
-          java(
+          //language=kotlin
+          kotlin(
             """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
-              import static org.awaitility.Awaitility.await;
+              import org.assertj.core.api.Assertions.assertThatThrownBy
+              import org.awaitility.Awaitility.await
 
               class A {
-                  void test() {
-                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom"));
+                  fun test() {
+                      await().untilAsserted { assertThatThrownBy { run() }.isInstanceOf(IllegalStateException::class.java) }
                   }
-                  void run() {
+                  fun run() {
+                  }
+              }
+              """,
+            """
+              import org.awaitility.Awaitility.await
+
+              class A {
+                  fun test() {
+                      await().untilThrown({ run() }, IllegalStateException::class.java)
+                  }
+                  fun run() {
                   }
               }
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+        @Test
+        void leavesFurtherChainedAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                  import static org.awaitility.Awaitility.await;
+
+                  class A {
+                      void test() {
+                          await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom"));
+                      }
+                      void run() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsAssertionDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                  import static org.awaitility.Awaitility.await;
+
+                  class A {
+                      void test() {
+                          await().untilAsserted(() -> assertThatThrownBy(() -> run(), "while %s", "running").isInstanceOf(IllegalStateException.class));
+                      }
+                      void run() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
