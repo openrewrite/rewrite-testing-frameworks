@@ -100,6 +100,77 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
     }
 
     @Test
+    void assertionsForClassTypes() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                  }
+                  void run() {
+                  }
+              }
+              """,
+            """
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await().untilThrown(() -> run(), IllegalStateException.class);
+                  }
+                  void run() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void qualifiedCallInBlockLambdas() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.assertj.core.api.Assertions;
+
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await().untilAsserted(() -> {
+                          Assertions.assertThatThrownBy(() -> {
+                              run();
+                          }).isInstanceOf(IllegalStateException.class);
+                      });
+                  }
+                  void run() {
+                  }
+              }
+              """,
+            """
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await().untilThrown(() -> {
+                          run();
+                      }, IllegalStateException.class);
+                  }
+                  void run() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void leavesFurtherChainedAssertions() {
         rewriteRun(
           //language=java

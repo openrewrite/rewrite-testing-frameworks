@@ -39,7 +39,6 @@ public class AwaitilityUseUntilThrown extends Recipe {
     private static final MethodMatcher THROWN_BY = new MethodMatcher("org.assertj.core.api.* assertThatThrownBy(..)");
     private static final MethodMatcher IS_INSTANCE_OF = new MethodMatcher("org.assertj.core.api.AbstractAssert isInstanceOf(java.lang.Class)");
     private static final MethodMatcher IS_EXACTLY_INSTANCE_OF = new MethodMatcher("org.assertj.core.api.AbstractAssert isExactlyInstanceOf(java.lang.Class)");
-    private static final String THROWN_BY_IMPORT = "org.assertj.core.api.Assertions.assertThatThrownBy";
 
     @Getter
     final String displayName = "Use `untilThrown` instead of `untilAsserted` with `assertThatThrownBy`";
@@ -76,7 +75,9 @@ public class AwaitilityUseUntilThrown extends Recipe {
                         !(thrownBy.getArguments().get(0) instanceof J.Lambda)) {
                     return m;
                 }
-                maybeRemoveImport(THROWN_BY_IMPORT);
+                String assertions = thrownBy.getMethodType().getDeclaringType().getFullyQualifiedName();
+                maybeRemoveImport(assertions + ".assertThatThrownBy");
+                maybeRemoveImport(assertions);
                 return JavaTemplate.builder("#{any(org.awaitility.core.ConditionFactory)}." +
                                 (exact ? "untilThrownExactly" : "untilThrown") +
                                 "(#{any(org.awaitility.core.ThrowingRunnable)}, #{any(java.lang.Class)})")
