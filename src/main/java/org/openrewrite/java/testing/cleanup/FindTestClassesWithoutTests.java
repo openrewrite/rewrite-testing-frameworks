@@ -89,7 +89,8 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
 
     @Getter
     final String description = "Finds classes in test sources that are named `*Test`, `*Tests` or `*TestCase`, or extend " +
-            "JUnit 3 `TestCase`, but contain no tests. Such classes suggest that code is tested when it is not.";
+            "JUnit 3 `TestCase`, but contain no tests. Such classes suggest that code is tested when it is not. " +
+            "Abstract classes and classes that another class in the sources extends are base classes, and are not reported.";
 
     @Getter
     final Set<String> tags = singleton("RSPEC-S2187");
@@ -101,6 +102,8 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
         final Map<String, List<JavaType.FullyQualified>> nestedClasses = new HashMap<>();
         // A missing supertype on these means it was not resolved; Kotlin omits it when a class only implements interfaces
         final Set<String> declaredInSources = new HashSet<>();
+        // Base classes, whose tests are expected in their subclasses
+        final Set<String> extendedInSources = new HashSet<>();
     }
 
     @Override
@@ -118,6 +121,11 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
                     acc.declaredInSources.add(type.getFullyQualifiedName());
                     if (hasUnresolvedTestTypes(classDecl)) {
                         acc.mayHideTests.add(type.getFullyQualifiedName());
+                    }
+                    JavaType.FullyQualified supertype = type.getSupertype();
+                    // A nested class extending its enclosing class does not make that a base class
+                    if (supertype != null && !isEnclosedBy(type, supertype)) {
+                        acc.extendedInSources.add(supertype.getFullyQualifiedName());
                     }
                     J.ClassDeclaration enclosing = getCursor().getParentTreeCursor().firstEnclosing(J.ClassDeclaration.class);
                     if (enclosing != null && enclosing.getType() != null &&
@@ -139,8 +147,9 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 // Only top-level classes; `@Nested` classes count towards their enclosing class
-                if (isTestClass(classDecl) && !containsTests(classDecl.getType(), acc, new HashSet<>())) {
-                    return classDecl.withName(SearchResult.found(classDecl.getName()));
+                if (isTestClass(classDecl) && !acc.extendedInSources.contains(classDecl.getType().getFullyQualifiedName()) &&
+                        !containsTests(classDecl.getType(), acc, new HashSet<>())) {
+                    return classDecl.withName(SearchResult.found(classDecl.getName(), "Test class contains no tests"));
                 }
                 return classDecl;
             }
@@ -149,6 +158,15 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
 
     private static TreeVisitor<?, ExecutionContext> jvmSourceFiles() {
         return or(new JavaFileChecker<>(), new KotlinFileChecker<>(), new GroovyFileChecker<>());
+    }
+
+    private static boolean isEnclosedBy(JavaType.FullyQualified type, JavaType.FullyQualified enclosing) {
+        for (JavaType.FullyQualified owner = type.getOwningClass(); owner != null; owner = owner.getOwningClass()) {
+            if (TypeUtils.fullyQualifiedNamesAreEqual(owner.getFullyQualifiedName(), enclosing.getFullyQualifiedName())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isTestClass(J.ClassDeclaration cd) {
