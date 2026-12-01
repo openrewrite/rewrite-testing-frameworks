@@ -24,5 +24,10 @@ tags:
 preconditions:
   - org.openrewrite.Singleton
 recipeList:
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.awaitility
+      artifactId: awaitility*
+      newVersion: 4.x
   - org.openrewrite.java.testing.awaitility.AwaitilityUseDuration
   - org.openrewrite.java.testing.awaitility.AwaitilityUntilAsserted
+  - org.openrewrite.java.testing.awaitility.AwaitilityUseUntilThrown
