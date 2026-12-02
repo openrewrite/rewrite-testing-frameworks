@@ -1,0 +1,62 @@
+/*
+ * Copyright 2026 the original author or authors.
+ * <p>
+ * Licensed under the Moderne Source Available License (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ * <p>
+ * https://docs.moderne.io/licensing/moderne-source-available-license
+ * <p>
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.openrewrite.java.testing.mockito;
+
+import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.*;
+import org.openrewrite.text.PlainText;
+import org.openrewrite.text.PlainTextVisitor;
+
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
+
+public class DeleteInlineMockMakerFile extends Recipe {
+
+    private static final Set<String> INLINE_MOCK_MAKERS = new HashSet<>(Arrays.asList(
+            "mock-maker-inline",
+            "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker"
+    ));
+
+    @Getter
+    final String displayName = "Delete the `MockMaker` file that selects the inline mock maker";
+
+    @Getter
+    final String description = "Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when it selects the inline mock maker " +
+            "through `mock-maker-inline` or `InlineByteBuddyMockMaker`. Like Mockito, only the first entry counts, " +
+            "skipping blank lines and `#` comments. The inline mock maker is the default as of Mockito 5, so the file is redundant. " +
+            "Files that select any other mock maker, or none, are left alone. " +
+            "This recipe does not check the Mockito version; use `RemoveRedundantInlineMockMaker` for that.";
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor() {
+        return Preconditions.check(new FindSourceFiles("**/mockito-extensions/org.mockito.plugins.MockMaker"), new PlainTextVisitor<ExecutionContext>() {
+            @Override
+            public @Nullable PlainText visitText(PlainText text, ExecutionContext ctx) {
+                for (String line : text.getText().split("\\R")) {
+                    // Like Mockito's PluginFileReader, take the first entry, ignoring blank lines and anything after `#`
+                    int hash = line.indexOf('#');
+                    String entry = (hash >= 0 ? line.substring(0, hash) : line).trim();
+                    if (!entry.isEmpty()) {
+                        return INLINE_MOCK_MAKERS.contains(entry) ? null : text;
+                    }
+                }
+                return text;
+            }
+        });
+    }
+}
