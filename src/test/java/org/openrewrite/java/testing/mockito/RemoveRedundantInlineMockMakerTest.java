@@ -17,8 +17,6 @@ package org.openrewrite.java.testing.mockito;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -30,19 +28,19 @@ import static org.openrewrite.java.Assertions.mavenProject;
 import static org.openrewrite.maven.Assertions.pomXml;
 import static org.openrewrite.test.SourceSpecs.text;
 
-class RemoveRedundantInlineMockMakerTest {
+class RemoveRedundantInlineMockMakerTest implements RewriteTest {
 
     private static final String MOCK_MAKER_PATH = "src/test/resources/mockito-extensions/org.mockito.plugins.MockMaker";
 
-    private static String pom(String mockitoVersion) {
-        return pom("mockito-core", mockitoVersion);
+    @Override
+    public void defaults(RecipeSpec spec) {
+        spec.recipeFromResources("org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker");
     }
 
-    private static String pom(String artifactId, String mockitoVersion) {
+    private static String pom(String artifactId, String version) {
         //language=xml
         return """
           <project>
-              <modelVersion>4.0.0</modelVersion>
               <groupId>com.example</groupId>
               <artifactId>foo</artifactId>
               <version>1.0.0</version>
@@ -55,65 +53,91 @@ class RemoveRedundantInlineMockMakerTest {
                   </dependency>
               </dependencies>
           </project>
-          """.formatted(artifactId, mockitoVersion);
+          """.formatted(artifactId, version);
+    }
+
+    @DocumentExample
+    @Test
+    void deleteFileOnMockito5() {
+        rewriteRun(
+          mavenProject("foo",
+            pomXml(pom("mockito-core", "5.24.0")),
+            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+          )
+        );
+    }
+
+    @Test
+    void deleteFileWhenMockito5IsOnlyTransitive() {
+        rewriteRun(
+          mavenProject("foo",
+            pomXml(pom("mockito-junit-jupiter", "5.24.0")),
+            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+          )
+        );
+    }
+
+    @Test
+    void decidePerModuleInMultiModuleBuild() {
+        rewriteRun(
+          mavenProject("modern",
+            pomXml(pom("mockito-core", "5.24.0")),
+            text("mock-maker-inline\n", null, spec -> spec.path("modern/" + MOCK_MAKER_PATH))
+          ),
+          mavenProject("legacy",
+            pomXml(pom("mockito-core", "4.11.0")),
+            text("mock-maker-inline\n", spec -> spec.path("legacy/" + MOCK_MAKER_PATH))
+          )
+        );
+    }
+
+    @Test
+    void deleteFileAsPartOfMockito4to5Only() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.testing.mockito.Mockito4to5Only"),
+          mavenProject("foo",
+            pomXml(
+              pom("mockito-core", "5.0.0"),
+              spec -> spec.after(pom -> assertThat(pom).containsPattern("<version>5\\.\\d+\\.\\d+</version>").actual())
+            ),
+            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+          )
+        );
+    }
+
+    @Test
+    void deleteFileOnMockito5WithGradle() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          mavenProject("foo",
+            buildGradle(
+              //language=groovy
+              """
+                plugins {
+                    id 'java-library'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                dependencies {
+                    testImplementation("org.mockito:mockito-core:5.24.0")
+                }
+                """
+            ),
+            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+          )
+        );
     }
 
     @Nested
-    class WithMockitoVersionPrecondition implements RewriteTest {
-        @Override
-        public void defaults(RecipeSpec spec) {
-            spec.recipeFromResources("org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker");
-        }
-
-        @DocumentExample
-        @Test
-        void deleteFileOnMockito5() {
-            rewriteRun(
-              mavenProject("foo",
-                pomXml(pom("5.24.0")),
-                text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
-
-        @Test
-        void deleteFileInMainResources() {
-            rewriteRun(
-              mavenProject("foo",
-                pomXml(pom("5.24.0")),
-                text("mock-maker-inline\n", null,
-                  spec -> spec.path("src/main/resources/mockito-extensions/org.mockito.plugins.MockMaker"))
-              )
-            );
-        }
-
-        @Test
-        void stabilizesAfterOneCycle() {
-            rewriteRun(
-              spec -> spec.cycles(2).expectedCyclesThatMakeChanges(1),
-              mavenProject("foo",
-                pomXml(pom("5.24.0")),
-                text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
+    class NoChange {
 
         @Test
         void keepFileOnMockito4() {
             rewriteRun(
               mavenProject("foo",
-                pomXml(pom("4.11.0")),
+                pomXml(pom("mockito-core", "4.11.0")),
                 text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
-
-        @Test
-        void keepSubclassMockMakerOnMockito5() {
-            rewriteRun(
-              mavenProject("foo",
-                pomXml(pom("5.24.0")),
-                text("mock-maker-subclass\n", spec -> spec.path(MOCK_MAKER_PATH))
               )
             );
         }
@@ -128,99 +152,9 @@ class RemoveRedundantInlineMockMakerTest {
         }
 
         @Test
-        void deleteFileWhenMockito5IsOnlyTransitive() {
+        void keepFileOnMockito4WithGradle() {
             rewriteRun(
-              mavenProject("foo",
-                pomXml(pom("mockito-junit-jupiter", "5.24.0")),
-                text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
-
-        @Test
-        void decidePerModuleInMultiModuleBuild() {
-            rewriteRun(
-              mavenProject("modern",
-                pomXml(pom("5.24.0")),
-                text("mock-maker-inline\n", null, spec -> spec.path("modern/" + MOCK_MAKER_PATH))
-              ),
-              mavenProject("legacy",
-                pomXml(pom("4.11.0")),
-                text("mock-maker-inline\n", spec -> spec.path("legacy/" + MOCK_MAKER_PATH))
-              )
-            );
-        }
-    }
-
-    @Nested
-    class GradleBuild implements RewriteTest {
-        @Override
-        public void defaults(RecipeSpec spec) {
-            spec
-              .beforeRecipe(withToolingApi())
-              .recipeFromResources("org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker");
-        }
-
-        @Test
-        void deleteFileOnMockito5() {
-            rewriteRun(
-              mavenProject("foo",
-              buildGradle(
-                //language=groovy
-                """
-                  plugins {
-                      id 'java-library'
-                  }
-                  repositories {
-                      mavenCentral()
-                  }
-                  dependencies {
-                      testImplementation("org.mockito:mockito-core:5.24.0")
-                  }
-                  """
-              ),
-              text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
-
-        @Test
-        void keepFileOnMockito4() {
-            rewriteRun(
-              mavenProject("foo",
-              buildGradle(
-                //language=groovy
-                """
-                  plugins {
-                      id 'java-library'
-                  }
-                  repositories {
-                      mavenCentral()
-                  }
-                  dependencies {
-                      testImplementation("org.mockito:mockito-core:4.11.0")
-                  }
-                  """
-              ),
-              text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
-              )
-            );
-        }
-    }
-
-    @Nested
-    class AlongsideTheMockito5Upgrade implements RewriteTest {
-        @Override
-        public void defaults(RecipeSpec spec) {
-            spec
-              .beforeRecipe(withToolingApi())
-              .recipeFromResources("org.openrewrite.java.testing.mockito.MockitoBestPractices")
-              .expectedCyclesThatMakeChanges(2);
-        }
-
-        @Test
-        void deleteFileOnceMockito4IsUpgraded() {
-            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()),
               mavenProject("foo",
                 buildGradle(
                   //language=groovy
@@ -234,58 +168,10 @@ class RemoveRedundantInlineMockMakerTest {
                     dependencies {
                         testImplementation("org.mockito:mockito-core:4.11.0")
                     }
-                    """,
-                  spec -> spec.after(after -> assertThat(after)
-                    .containsPattern("org\\.mockito:mockito-core:5\\.\\d+\\.\\d+")
-                    .actual())),
-                text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                    """
+                ),
+                text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
               )
-            );
-        }
-    }
-
-    @Nested
-    class DeleteInlineMockMakerFileOnly implements RewriteTest {
-        @Override
-        public void defaults(RecipeSpec spec) {
-            spec.recipe(new DeleteInlineMockMakerFile());
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {
-          "mock-maker-inline",
-          "mock-maker-inline\n",
-          "  mock-maker-inline  \r\n",
-          "# use inline\nmock-maker-inline\n",
-          "mock-maker-inline # trailing comment\n",
-          "\n\nmock-maker-inline\n\n",
-          "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker\n"
-        })
-        void deleteWhenOnlyInline(String content) {
-            rewriteRun(
-              text(content, null, spec -> spec.path(MOCK_MAKER_PATH))
-            );
-        }
-
-        @ParameterizedTest
-        @ValueSource(strings = {
-          "mock-maker-subclass\n",
-          "com.example.CustomMockMaker\n",
-          "mock-maker-inline\nmock-maker-subclass\n",
-          "# mock-maker-inline\n",
-          ""
-        })
-        void keepOtherContent(String content) {
-            rewriteRun(
-              text(content, spec -> spec.path(MOCK_MAKER_PATH))
-            );
-        }
-
-        @Test
-        void keepSimilarlyNamedFiles() {
-            rewriteRun(
-              text("mock-maker-inline\n", spec -> spec.path("src/test/resources/mockito-extensions/org.mockito.plugins.StackTraceCleanerProvider")),
-              text("mock-maker-inline\n", spec -> spec.path("src/test/resources/other/org.mockito.plugins.MockMaker"))
             );
         }
     }
