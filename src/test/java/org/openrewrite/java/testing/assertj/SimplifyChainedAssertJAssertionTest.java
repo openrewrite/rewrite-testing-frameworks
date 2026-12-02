@@ -23,6 +23,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class SimplifyChainedAssertJAssertionTest implements RewriteTest {
@@ -907,5 +908,19 @@ class SimplifyChainedAssertJAssertionTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void instanceNameNamesTypeAndAssertions() {
+        assertThat(new SimplifyChainedAssertJAssertion("equals", "isTrue", "isEqualTo", "java.lang.String").getInstanceName())
+          .isEqualTo("Simplify AssertJ chained assertions `isTrue` on `String#equals` to `isEqualTo`");
+        assertThat(new SimplifyChainedAssertJAssertion("isEmpty", "isTrue", "isEmpty", "java.util.Map").getInstanceName())
+          .isEqualTo("Simplify AssertJ chained assertions `isTrue` on `Map#isEmpty` to `isEmpty`");
+    }
+
+    @Test
+    void instanceNameWithoutOptions() {
+        assertThat(new SimplifyChainedAssertJAssertion().getInstanceName())
+          .isEqualTo("Simplify AssertJ chained assertions");
     }
 }

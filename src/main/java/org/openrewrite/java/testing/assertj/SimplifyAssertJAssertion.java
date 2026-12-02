@@ -64,6 +64,15 @@ public class SimplifyAssertJAssertion extends Recipe {
     final String description = "Simplify AssertJ assertions by replacing them with more expressive dedicated assertions.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (assertToReplace == null || literalArgument == null || dedicatedAssertion == null || requiredType == null) {
+            return "";
+        }
+        String type = requiredType.substring(requiredType.lastIndexOf('.') + 1);
+        return String.format("`%s(%s)` on `%s` to `%s()`", assertToReplace, literalArgument, type, dedicatedAssertion);
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         final MethodMatcher assertToReplace = new MethodMatcher("org.assertj.core.api.* " + this.assertToReplace + "(..)");
         return Preconditions.check(new UsesMethod<>(assertToReplace), new JavaIsoVisitor<ExecutionContext>() {

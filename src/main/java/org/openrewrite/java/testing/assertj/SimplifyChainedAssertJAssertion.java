@@ -76,6 +76,15 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
             "It is best to use the dedicated assertions.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (chainedAssertion == null || assertToReplace == null || dedicatedAssertion == null || requiredType == null) {
+            return "";
+        }
+        String type = requiredType.substring(requiredType.lastIndexOf('.') + 1);
+        return String.format("`%s` on `%s#%s` to `%s`", assertToReplace, type, chainedAssertion, dedicatedAssertion);
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         MethodMatcher assertThatMatcher = new MethodMatcher("org.assertj.core.api.Assertions assertThat(..)");
         MethodMatcher chainedAssertMatcher = new MethodMatcher("java..* " + chainedAssertion + "(..)");

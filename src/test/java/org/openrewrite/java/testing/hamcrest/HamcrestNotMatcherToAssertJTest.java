@@ -22,6 +22,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class HamcrestNotMatcherToAssertJTest implements RewriteTest {
@@ -212,5 +213,11 @@ class HamcrestNotMatcherToAssertJTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void instanceNameNamesMatcherAndAssertion() {
+        assertThat(new HamcrestNotMatcherToAssertJ("equalTo", "isNotEqualTo").getInstanceName())
+          .isEqualTo("Migrate Hamcrest `not(Matcher)` to AssertJ `not(equalTo)` to `isNotEqualTo`");
     }
 }

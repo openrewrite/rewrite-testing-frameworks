@@ -67,6 +67,21 @@ public class HamcrestMatcherToAssertJ extends Recipe {
     final String description = "Migrate from Hamcrest `Matcher` to AssertJ assertions.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (matcher == null) {
+            return "";
+        }
+        String suffix = "`" + matcher + "`";
+        if (assertion != null) {
+            suffix += " to `" + assertion + "`";
+        }
+        if (argumentType != null) {
+            suffix += " for `" + argumentType.substring(argumentType.lastIndexOf('.') + 1) + "`";
+        }
+        return suffix;
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesMethod<>("org.hamcrest.*Matchers " + matcher + "(..)"), new MigrateToAssertJVisitor());
     }

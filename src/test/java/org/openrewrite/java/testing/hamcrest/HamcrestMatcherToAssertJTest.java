@@ -24,6 +24,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class HamcrestMatcherToAssertJTest implements RewriteTest {
@@ -765,5 +766,23 @@ class HamcrestMatcherToAssertJTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void instanceNameNamesMatcherAndAssertion() {
+        assertThat(new HamcrestMatcherToAssertJ("equalTo", "isEqualTo", null).getInstanceName())
+          .isEqualTo("Migrate from Hamcrest `Matcher` to AssertJ `equalTo` to `isEqualTo`");
+    }
+
+    @Test
+    void instanceNameNamesArgumentType() {
+        assertThat(new HamcrestMatcherToAssertJ("lessThan", "isBefore", "java.time.Instant").getInstanceName())
+          .isEqualTo("Migrate from Hamcrest `Matcher` to AssertJ `lessThan` to `isBefore` for `Instant`");
+    }
+
+    @Test
+    void instanceNameWithoutOptions() {
+        assertThat(new HamcrestMatcherToAssertJ().getInstanceName())
+          .isEqualTo("Migrate from Hamcrest `Matcher` to AssertJ");
     }
 }

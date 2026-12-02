@@ -22,6 +22,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class SimplifyAssertJAssertionTest implements RewriteTest {
@@ -163,4 +164,11 @@ class SimplifyAssertJAssertionTest implements RewriteTest {
         );
     }
 
+    @Test
+    void instanceNameNamesLiteralAndType() {
+        assertThat(new SimplifyAssertJAssertion("hasSize", "0", "isEmpty", "java.io.File").getInstanceName())
+          .isEqualTo("Simplify AssertJ assertions with literal arguments `hasSize(0)` on `File` to `isEmpty()`");
+        assertThat(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object").getInstanceName())
+          .isEqualTo("Simplify AssertJ assertions with literal arguments `isEqualTo(null)` on `Object` to `isNull()`");
+    }
 }
