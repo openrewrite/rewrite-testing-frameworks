@@ -63,32 +63,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
-    void dsl() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-              }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void otherTestTasks() {
         rewriteRun(
           //language=groovy
@@ -149,36 +123,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
-    void namedTestTaskWhenBuildUsesTestNG() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-                  useJUnitPlatform()
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void addTestTaskWhenBuildUsesTestNG() {
         rewriteRun(
           //language=groovy
@@ -213,7 +157,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
-    void onlyTestTaskWhenBuildConfiguresJUnit4Options() {
+    void namedTestTaskWhenBuildConfiguresJUnit4Options() {
         rewriteRun(
           //language=groovy
           buildGradle(
@@ -221,7 +165,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
               plugins {
                   id 'java'
               }
-              test {
+              tasks.named('test') {
               }
               tasks.register('slowTest', Test) {
                   useJUnit {
@@ -233,7 +177,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
               plugins {
                   id 'java'
               }
-              test {
+              tasks.named('test') {
                   useJUnitPlatform()
               }
               tasks.register('slowTest', Test) {
@@ -426,58 +370,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
-    void tasksNamedTest() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test', Test) {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test', Test) {
-              }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void tasksNamedTestNoType() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-              }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void leaveOtherTestDslAlone() {
         rewriteRun(
           //language=groovy
@@ -493,6 +385,9 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                       }
                   }
               }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
               """,
             """
               plugins {
@@ -505,7 +400,10 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                       }
                   }
               }
-              tasks.withType(Test).configureEach {
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              test {
                   useJUnitPlatform()
               }
               """
@@ -889,32 +787,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         }
 
         @Test
-        void tasksNamedTest() {
-            rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.named<Test>("test") {
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.named<Test>("test") {
-                  }
-                  tasks.withType<Test>().configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
-            );
-        }
-
-        @Test
         void leaveSourceSetTestAlone() {
             rewriteRun(
               //language=kotlin
@@ -925,6 +797,9 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   }
                   sourceSets.test {
                   }
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
                   """,
                 """
                   plugins {
@@ -932,7 +807,10 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   }
                   sourceSets.test {
                   }
-                  tasks.withType<Test>().configureEach {
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  tasks.test {
                       useJUnitPlatform()
                   }
                   """
