@@ -36,9 +36,10 @@ public class DeleteInlineMockMakerFile extends Recipe {
     final String displayName = "Delete the `MockMaker` file that selects the inline mock maker";
 
     @Getter
-    final String description = "Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when its only entry is " +
-            "`mock-maker-inline` or `InlineByteBuddyMockMaker`. The inline mock maker is the default as of Mockito 5, " +
-            "so the file is redundant. Files that select any other mock maker are left alone. " +
+    final String description = "Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when it selects the inline mock maker " +
+            "through `mock-maker-inline` or `InlineByteBuddyMockMaker`. Like Mockito, only the first entry counts, " +
+            "skipping blank lines and `#` comments. The inline mock maker is the default as of Mockito 5, so the file is redundant. " +
+            "Files that select any other mock maker, or none, are left alone. " +
             "This recipe does not check the Mockito version; use `RemoveRedundantInlineMockMaker` for that.";
 
     @Override
@@ -46,20 +47,15 @@ public class DeleteInlineMockMakerFile extends Recipe {
         return Preconditions.check(new FindSourceFiles("**/mockito-extensions/org.mockito.plugins.MockMaker"), new PlainTextVisitor<ExecutionContext>() {
             @Override
             public @Nullable PlainText visitText(PlainText text, ExecutionContext ctx) {
-                boolean selectsInline = false;
                 for (String line : text.getText().split("\\R")) {
-                    // Mockito's PluginFileReader ignores everything after `#`
+                    // Like Mockito's PluginFileReader, take the first entry, ignoring blank lines and anything after `#`
                     int hash = line.indexOf('#');
                     String entry = (hash >= 0 ? line.substring(0, hash) : line).trim();
-                    if (entry.isEmpty()) {
-                        continue;
+                    if (!entry.isEmpty()) {
+                        return INLINE_MOCK_MAKERS.contains(entry) ? null : text;
                     }
-                    if (!INLINE_MOCK_MAKERS.contains(entry)) {
-                        return text;
-                    }
-                    selectsInline = true;
                 }
-                return selectsInline ? null : text;
+                return text;
             }
         });
     }

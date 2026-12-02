@@ -49,9 +49,10 @@ class DeleteInlineMockMakerFileTest implements RewriteTest {
       "# use inline\nmock-maker-inline\n",
       "mock-maker-inline # trailing comment\n",
       "\n\nmock-maker-inline\n\n",
-      "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker\n"
+      "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker\n",
+      "mock-maker-inline\nmock-maker-subclass\n"
     })
-    void deleteWhenOnlyInline(String content) {
+    void deleteWhenFirstEntryIsInline(String content) {
         rewriteRun(
           text(content, null, spec -> spec.path(MOCK_MAKER_PATH))
         );
@@ -71,7 +72,7 @@ class DeleteInlineMockMakerFileTest implements RewriteTest {
         @ValueSource(strings = {
           "mock-maker-subclass\n",
           "com.example.CustomMockMaker\n",
-          "mock-maker-inline\nmock-maker-subclass\n",
+          "mock-maker-subclass\nmock-maker-inline\n",
           "# mock-maker-inline\n",
           ""
         })
