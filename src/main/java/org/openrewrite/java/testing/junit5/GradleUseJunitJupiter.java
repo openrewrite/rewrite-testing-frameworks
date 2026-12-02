@@ -114,7 +114,7 @@ public class GradleUseJunitJupiter extends Recipe {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
-                if (matchesGradleMethod(USE_JUNIT_PLATFORM, m)) {
+                if (USE_JUNIT_PLATFORM.matches(m) || SUITE_USE_JUNIT_JUPITER.matches(m)) {
                     found.set(true);
                     return m;
                 }
@@ -127,16 +127,14 @@ public class GradleUseJunitJupiter extends Recipe {
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-            if (matchesGradleMethod(USE_JUNIT, m) && !hasArguments(m)) {
-                JavaType.Method useJUnitPlatformType = Optional.ofNullable(m.getMethodType())
+            if (USE_JUNIT.matches(m) && !hasArguments(m)) {
+                // A JVM test suite has no `useJUnitPlatform()`, but selects JUnit Jupiter instead
+                String replacement = SUITE_USE_JUNIT.matches(m) ? "useJUnitJupiter" : "useJUnitPlatform";
+                JavaType.Method replacementType = Optional.ofNullable(m.getMethodType())
                         .map(JavaType.Method::getDeclaringType)
-                        .flatMap(declaringType -> declaringType.getMethods()
-                                .stream()
-                                .filter(method1 -> "useJUnitPlatform".equals(method1.getName()))
-                                .findFirst())
+                        .flatMap(declaringType -> declaringType.getMethods().stream().filter(it -> replacement.equals(it.getName()) && it.getParameterTypes().isEmpty()).findFirst())
                         .orElse(null);
-                return m.withName(m.getName().withSimpleName("useJUnitPlatform"))
-                        .withMethodType(useJUnitPlatformType);
+                return m.withName(m.getName().withSimpleName(replacement)).withMethodType(replacementType);
             }
             return m;
         }
@@ -155,6 +153,8 @@ public class GradleUseJunitJupiter extends Recipe {
     private static final MethodMatcher USE_JUNIT_PLATFORM = new MethodMatcher("org.gradle..* useJUnitPlatform(..)");
     private static final MethodMatcher USE_TESTNG = new MethodMatcher("org.gradle..* useTestNG(..)");
     private static final MethodMatcher USE_JUNIT = new MethodMatcher("org.gradle..* useJUnit(..)");
+    private static final MethodMatcher SUITE_USE_JUNIT = new MethodMatcher("org.gradle.api.plugins.jvm.JvmTestSuite useJUnit(..)");
+    private static final MethodMatcher SUITE_USE_JUNIT_JUPITER = new MethodMatcher("org.gradle.api.plugins.jvm.JvmTestSuite useJUnitJupiter(..)");
 
     // A `Test` task switched to TestNG, or to JUnit 4 with options or a version that `UpdateExistingUseJunit4` leaves alone,
     // would silently run no tests once `useJUnitPlatform()` applies to it
@@ -182,18 +182,13 @@ public class GradleUseJunitJupiter extends Recipe {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
-                if ((matchesGradleMethod(USE_TESTNG, m) || matchesGradleMethod(USE_JUNIT, m) && hasArguments(m)) && where.test(getCursor())) {
+                if ((USE_TESTNG.matches(m) || USE_JUNIT.matches(m) && hasArguments(m)) && where.test(getCursor())) {
                     found.set(true);
                     return m;
                 }
                 return super.visitMethodInvocation(m, found);
             }
         }.reduce(cu, new AtomicBoolean(false)).get();
-    }
-
-    // Groovy leaves calls inside `testing { suites { } }` untyped, so match those by name
-    private static boolean matchesGradleMethod(MethodMatcher matcher, J.MethodInvocation m) {
-        return m.getMethodType() == null ? matcher.matches(m, true) : matcher.matches(m);
     }
 
     private static boolean hasArguments(J.MethodInvocation m) {
@@ -226,7 +221,7 @@ public class GradleUseJunitJupiter extends Recipe {
                     return false;
                 }
                 // Kotlin DSL `sourceSets.test { }` configures a source set rather than the task
-                if (m.getSelect() != null && !isTasks(m.getSelect())) {
+                if (m.getSelect() != null && !TypeUtils.isAssignableTo("org.gradle.api.tasks.TaskContainer", m.getSelect().getType())) {
                     return false;
                 }
                 // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
@@ -250,12 +245,8 @@ public class GradleUseJunitJupiter extends Recipe {
         }
     }
 
-    private static boolean isTasks(Expression select) {
-        return TypeUtils.isAssignableTo("org.gradle.api.tasks.TaskContainer", select.getType());
-    }
-
     private static boolean isWithTypeTest(J.MethodInvocation withType) {
-        if (!"withType".equals(withType.getSimpleName()) || withType.getSelect() == null || !isTasks(withType.getSelect())) {
+        if (!"withType".equals(withType.getSimpleName())) {
             return false;
         }
         List<Expression> typeParameters = withType.getTypeParameters();

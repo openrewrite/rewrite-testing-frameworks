@@ -255,6 +255,39 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
+    void testSuiteUseJUnit() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              testing {
+                  suites {
+                      test {
+                          useJUnit()
+                      }
+                  }
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              testing {
+                  suites {
+                      test {
+                          useJUnitJupiter()
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void allTestTasksWhenUseTestNGIsNotGradle() {
         rewriteRun(
           //language=groovy
@@ -453,6 +486,27 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     @Nested
     class NoChange {
         @Test
+        void testSuiteAlreadyUsesJUnitJupiter() {
+            rewriteRun(
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+                  testing {
+                      suites {
+                          test {
+                              useJUnitJupiter()
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void dslAlreadyExistsClosure() {
             rewriteRun(
               //language=groovy
@@ -642,6 +696,39 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         }
 
         @Test
+        void testSuiteUseJUnit() {
+            rewriteRun(
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+                  testing {
+                      suites {
+                          val test by getting(JvmTestSuite::class) {
+                              useJUnit()
+                          }
+                      }
+                  }
+                  """,
+                """
+                  plugins {
+                      java
+                  }
+                  testing {
+                      suites {
+                          val test by getting(JvmTestSuite::class) {
+                              useJUnitJupiter()
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void tasksWithTypeTest() {
             rewriteRun(
               //language=kotlin
@@ -659,6 +746,34 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                   }
                   tasks.withType<Test> {
                       useJUnitPlatform()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void withTypeTestInTasksBlock() {
+            rewriteRun(
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+                  tasks {
+                      withType<Test> {
+                      }
+                  }
+                  """,
+                """
+                  plugins {
+                      java
+                  }
+                  tasks {
+                      withType<Test> {
+                          useJUnitPlatform()
+                      }
                   }
                   """
               )
