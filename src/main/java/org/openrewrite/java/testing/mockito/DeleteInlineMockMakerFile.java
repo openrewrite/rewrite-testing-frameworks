@@ -19,6 +19,7 @@ import lombok.Getter;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.text.PlainText;
+import org.openrewrite.text.PlainTextVisitor;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -42,13 +43,10 @@ public class DeleteInlineMockMakerFile extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(new FindSourceFiles("**/mockito-extensions/org.mockito.plugins.MockMaker"), new TreeVisitor<Tree, ExecutionContext>() {
+        return Preconditions.check(new FindSourceFiles("**/mockito-extensions/org.mockito.plugins.MockMaker"), new PlainTextVisitor<ExecutionContext>() {
             @Override
-            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                if (tree instanceof PlainText && selectsOnlyInlineMockMaker(((PlainText) tree).getText())) {
-                    return null;
-                }
-                return tree;
+            public @Nullable PlainText visitText(PlainText text, ExecutionContext ctx) {
+                return selectsOnlyInlineMockMaker(text.getText()) ? null : text;
             }
         });
     }
