@@ -286,41 +286,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         );
     }
 
-    @Test
-    void leaveTestTaskOnTestNGAlone() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  useTestNG()
-              }
-              """
-          )
-        );
-    }
 
-    @Test
-    void leaveTestTaskOnJUnit4OptionsAlone() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-                  useJUnit {
-                      includeCategories 'org.example.Slow'
-                  }
-              }
-              """
-          )
-        );
-    }
 
     @Test
     void dslAlreadyExists() {
@@ -347,22 +313,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         );
     }
 
-    @Test
-    void dslAlreadyExistsClosure() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  useJUnitPlatform { }
-              }
-              """
-          )
-        );
-    }
 
     @Test
     void tasksWithTypeTest() {
@@ -500,22 +450,78 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         );
     }
 
-    @Test
-    void dontAddWhenMissingWhenNoBuildGradle() {
-        rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
-              tasks.named('classes') { }
-              tasks.withType(JavaCompile) { }
-              tasks.withType(JavaCompile).configureEach { }
-              """,
-            sourceSpecs -> sourceSpecs.path("something.gradle")
-          )
-        );
+    @Nested
+    class NoChange {
+        @Test
+        void dslAlreadyExistsClosure() {
+            rewriteRun(
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+                  test {
+                      useJUnitPlatform { }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveTestTaskOnTestNGAlone() {
+            rewriteRun(
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+                  test {
+                      useTestNG()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveTestTaskOnJUnit4OptionsAlone() {
+            rewriteRun(
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java'
+                  }
+                  tasks.named('test') {
+                      useJUnit {
+                          includeCategories 'org.example.Slow'
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void dontAddWhenMissingWhenNoBuildGradle() {
+            rewriteRun(
+              //language=groovy
+              buildGradle(
+                """
+                  plugins {
+                      id 'java-library'
+                  }
+                  tasks.named('classes') { }
+                  tasks.withType(JavaCompile) { }
+                  tasks.withType(JavaCompile).configureEach { }
+                  """,
+                sourceSpecs -> sourceSpecs.path("something.gradle")
+              )
+            );
+        }
     }
 
     @Nested
@@ -609,22 +615,6 @@ class GradleUseJunitJupiterTest implements RewriteTest {
             );
         }
 
-        @Test
-        void leaveTestTaskOnTestNGAlone() {
-            rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      useTestNG()
-                  }
-                  """
-              )
-            );
-        }
 
         @Test
         void tasksTestUseJUnit() {
@@ -775,38 +765,58 @@ class GradleUseJunitJupiterTest implements RewriteTest {
             );
         }
 
-        @Test
-        void alreadyUsesJUnitPlatform() {
-            rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.named<Test>("test") {
-                      useJUnitPlatform {
-                          includeTags("fast")
+        @Nested
+        class NoChange {
+            @Test
+            void leaveTestTaskOnTestNGAlone() {
+                rewriteRun(
+                  //language=kotlin
+                  buildGradleKts(
+                    """
+                      plugins {
+                          java
                       }
-                  }
-                  """
-              )
-            );
-        }
+                      tasks.test {
+                          useTestNG()
+                      }
+                      """
+                  )
+                );
+            }
 
-        @Test
-        void dontAddToScriptPlugin() {
-            rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  """,
-                sourceSpecs -> sourceSpecs.path("something.gradle.kts")
-              )
-            );
+            @Test
+            void alreadyUsesJUnitPlatform() {
+                rewriteRun(
+                  //language=kotlin
+                  buildGradleKts(
+                    """
+                      plugins {
+                          java
+                      }
+                      tasks.named<Test>("test") {
+                          useJUnitPlatform {
+                              includeTags("fast")
+                          }
+                      }
+                      """
+                  )
+                );
+            }
+
+            @Test
+            void dontAddToScriptPlugin() {
+                rewriteRun(
+                  //language=kotlin
+                  buildGradleKts(
+                    """
+                      plugins {
+                          java
+                      }
+                      """,
+                    sourceSpecs -> sourceSpecs.path("something.gradle.kts")
+                  )
+                );
+            }
         }
     }
 }

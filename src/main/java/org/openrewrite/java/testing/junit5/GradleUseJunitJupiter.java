@@ -191,7 +191,7 @@ public class GradleUseJunitJupiter extends Recipe {
         }.reduce(cu, new AtomicBoolean(false)).get();
     }
 
-    // Groovy leaves calls inside `tasks.test { }`, `tasks.named('test') { }` and `testing { suites { } }` untyped, so match those by name
+    // Groovy leaves calls inside `testing { suites { } }` untyped, so match those by name
     private static boolean matchesGradleMethod(MethodMatcher matcher, J.MethodInvocation m) {
         return m.getMethodType() == null ? matcher.matches(m, true) : matcher.matches(m);
     }
@@ -242,7 +242,7 @@ public class GradleUseJunitJupiter extends Recipe {
     private static boolean isAllTestTasksConfiguration(J.MethodInvocation m) {
         switch (m.getSimpleName()) {
             case "withType":
-                return m.getSelect() != null && isTasks(m.getSelect()) && isWithTypeTest(m);
+                return isWithTypeTest(m);
             case "configureEach":
                 return m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Lambda && m.getSelect() instanceof J.MethodInvocation && isWithTypeTest((J.MethodInvocation) m.getSelect());
             default:
@@ -251,18 +251,16 @@ public class GradleUseJunitJupiter extends Recipe {
     }
 
     private static boolean isTasks(Expression select) {
-        return TypeUtils.isOfClassType(select.getType(), "org.gradle.api.tasks.TaskContainer") ||
-                // With Gradle 9 we saw the type change to Object, so fall back to checking simple name
-                select instanceof J.Identifier && "tasks".equals(((J.Identifier) select).getSimpleName());
+        return TypeUtils.isAssignableTo("org.gradle.api.tasks.TaskContainer", select.getType());
     }
 
     private static boolean isWithTypeTest(J.MethodInvocation withType) {
-        if (!"withType".equals(withType.getSimpleName())) {
+        if (!"withType".equals(withType.getSimpleName()) || withType.getSelect() == null || !isTasks(withType.getSelect())) {
             return false;
         }
         List<Expression> typeParameters = withType.getTypeParameters();
         if (typeParameters != null) {
-            return typeParameters.size() == 1 && isTestIdentifier(typeParameters.get(0));
+            return typeParameters.size() == 1 && TypeUtils.isOfClassType(typeParameters.get(0).getType(), "org.gradle.api.tasks.testing.Test");
         }
         Expression type = withType.getArguments().get(0);
         if (type instanceof J.FieldAccess && "java".equals(((J.FieldAccess) type).getSimpleName())) {
@@ -271,11 +269,7 @@ public class GradleUseJunitJupiter extends Recipe {
         if (type instanceof J.MemberReference && "class".equals(((J.MemberReference) type).getReference().getSimpleName())) {
             type = ((J.MemberReference) type).getContaining();
         }
-        return isTestIdentifier(type);
-    }
-
-    private static boolean isTestIdentifier(Expression expression) {
-        return expression instanceof J.Identifier && "Test".equals(((J.Identifier) expression).getSimpleName());
+        return TypeUtils.isOfClassType(type.getType(), "org.gradle.api.tasks.testing.Test");
     }
 
     private static class AddJUnitPlatformAsLastStatementInClosure extends JavaIsoVisitor<ExecutionContext> {
