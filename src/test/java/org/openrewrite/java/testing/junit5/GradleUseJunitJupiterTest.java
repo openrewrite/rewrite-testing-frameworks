@@ -287,6 +287,42 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
+    void leaveTestTaskOnTestNGAlone() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              test {
+                  useTestNG()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void leaveTestTaskOnJUnit4OptionsAlone() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.named('test') {
+                  useJUnit {
+                      includeCategories 'org.example.Slow'
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void dslAlreadyExists() {
         rewriteRun(
           //language=groovy
@@ -566,6 +602,23 @@ class GradleUseJunitJupiterTest implements RewriteTest {
                       useJUnitPlatform()
                   }
                   tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveTestTaskOnTestNGAlone() {
+            rewriteRun(
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+                  tasks.test {
                       useTestNG()
                   }
                   """

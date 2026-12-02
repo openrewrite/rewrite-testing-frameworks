@@ -47,6 +47,7 @@ import java.nio.file.Paths;
 import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
@@ -72,7 +73,7 @@ public class GradleUseJunitJupiter extends Recipe {
                     return tree;
                 }
                 JavaSourceFile compilationUnit = (JavaSourceFile) tree;
-                if (!hasJavaBasePlugin(compilationUnit) || containsJUnitPlatformInvocation(compilationUnit)) {
+                if (!hasJavaBasePlugin(compilationUnit) || containsJUnitPlatformInvocation(compilationUnit) || testTaskUsesOtherTestFramework(compilationUnit)) {
                     return compilationUnit;
                 }
                 // If anywhere in the tree there is a useJunit() we can swap it out for useJUnitPlatform() and be done in one step
@@ -113,11 +114,7 @@ public class GradleUseJunitJupiter extends Recipe {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
-                // Groovy gradle scripts being weakly type-attributed means we will miss likely-correct changes if we are too strict
-                if ("useJUnitPlatform".equals(m.getSimpleName()) &&
-                    (m.getArguments().isEmpty() ||
-                     m.getArguments().size() == 1 &&
-                     (m.getArguments().get(0) instanceof J.Empty || m.getArguments().get(0) instanceof J.Lambda))) {
+                if (matchesGradleMethod(USE_JUNIT_PLATFORM, m)) {
                     found.set(true);
                     return m;
                 }
@@ -130,8 +127,7 @@ public class GradleUseJunitJupiter extends Recipe {
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-            // Groovy gradle scripts being weakly type-attributed means we will miss changes if we are too strict
-            if ("useJUnit".equals(m.getSimpleName()) && (m.getArguments().isEmpty() || m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Empty)) {
+            if (matchesGradleMethod(USE_JUNIT, m) && !hasArguments(m)) {
                 JavaType.Method useJUnitPlatformType = Optional.ofNullable(m.getMethodType())
                         .map(JavaType.Method::getDeclaringType)
                         .flatMap(declaringType -> declaringType.getMethods()
@@ -156,12 +152,24 @@ public class GradleUseJunitJupiter extends Recipe {
         return gcu.withStatements(concat(gcu.getStatements(), task));
     }
 
+    private static final MethodMatcher USE_JUNIT_PLATFORM = new MethodMatcher("org.gradle..* useJUnitPlatform(..)");
     private static final MethodMatcher USE_TESTNG = new MethodMatcher("org.gradle..* useTestNG(..)");
     private static final MethodMatcher USE_JUNIT = new MethodMatcher("org.gradle..* useJUnit(..)");
 
     // A `Test` task switched to TestNG, or to JUnit 4 with options or a version that `UpdateExistingUseJunit4` leaves alone,
-    // would silently run no tests once `useJUnitPlatform()` applies to every `Test` task
+    // would silently run no tests once `useJUnitPlatform()` applies to it
     private static boolean usesOtherTestFramework(JavaSourceFile cu) {
+        return findsOtherTestFramework(cu, cursor -> true);
+    }
+
+    private static boolean testTaskUsesOtherTestFramework(JavaSourceFile cu) {
+        return findsOtherTestFramework(cu, cursor -> {
+            Cursor enclosing = cursor.getParentTreeCursor().dropParentUntil(it -> it instanceof J.MethodInvocation || Cursor.ROOT_VALUE.equals(it));
+            return enclosing.getValue() instanceof J.MethodInvocation && isTestTaskConfiguration(enclosing.getValue(), enclosing);
+        });
+    }
+
+    private static boolean findsOtherTestFramework(JavaSourceFile cu, Predicate<Cursor> where) {
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
             public @Nullable J preVisit(J tree, AtomicBoolean found) {
@@ -174,8 +182,7 @@ public class GradleUseJunitJupiter extends Recipe {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, AtomicBoolean found) {
-                if (matchesGradleMethod(USE_TESTNG, m) ||
-                    matchesGradleMethod(USE_JUNIT, m) && !m.getArguments().isEmpty() && !(m.getArguments().get(0) instanceof J.Empty)) {
+                if ((matchesGradleMethod(USE_TESTNG, m) || matchesGradleMethod(USE_JUNIT, m) && hasArguments(m)) && where.test(getCursor())) {
                     found.set(true);
                     return m;
                 }
@@ -184,9 +191,13 @@ public class GradleUseJunitJupiter extends Recipe {
         }.reduce(cu, new AtomicBoolean(false)).get();
     }
 
-    // Groovy leaves calls inside `testing { suites { } }` without a type, so match those by name alone
+    // Groovy leaves calls inside `tasks.test { }`, `tasks.named('test') { }` and `testing { suites { } }` untyped, so match those by name
     private static boolean matchesGradleMethod(MethodMatcher matcher, J.MethodInvocation m) {
         return m.getMethodType() == null ? matcher.matches(m, true) : matcher.matches(m);
+    }
+
+    private static boolean hasArguments(J.MethodInvocation m) {
+        return !m.getArguments().isEmpty() && !(m.getArguments().get(0) instanceof J.Empty);
     }
 
     @RequiredArgsConstructor
@@ -198,65 +209,44 @@ public class GradleUseJunitJupiter extends Recipe {
         @Override
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
-            String mName = m.getSimpleName();
-            // A non-exhaustive list of common ways by which the task may already be configured
-            // test { }
-            // tasks.test { }
-            // tasks.withType(Test) { }
-            // tasks.withType<Test> { }
-            // tasks.withType(Test).configureEach { }
-            // tasks.withType<Test>().configureEach { }
-            // tasks.named("test") { }
-            // tasks.named("test", Test) { }
-            // tasks.named<Test>("test") { }
-            switch (mName) {
-                case "test":
-                    if (!onlyTestTask) {
-                        return m;
-                    }
-                    if (!(m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Lambda)) {
-                        return m;
-                    }
-                    // Kotlin DSL `sourceSets.test { }` configures a source set rather than the task
-                    if (m.getSelect() != null && !isTasks(m.getSelect())) {
-                        return m;
-                    }
-                    // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
-                    if (getCursor().getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) != null) {
-                        return m;
-                    }
-                    break;
-                case "named":
-                    if (!onlyTestTask || m.getArguments().isEmpty()) {
-                        return m;
-                    }
-                    if (!(m.getArguments().get(0) instanceof J.Literal && "test".equals(((J.Literal) m.getArguments().get(0)).getValue()))) {
-                        return m;
-                    }
-                    // The final argument must be a J.Lambda
-                    if (!(m.getArguments().get(m.getArguments().size() - 1) instanceof J.Lambda)) {
-                        return m;
-                    }
-                    break;
-                case "withType":
-                    if (onlyTestTask || m.getSelect() == null || !isTasks(m.getSelect()) || !isWithTypeTest(m)) {
-                        return m;
-                    }
-                    break;
-                case "configureEach":
-                    if (onlyTestTask || m.getArguments().size() != 1 || !(m.getArguments().get(0) instanceof J.Lambda)) {
-                        return m;
-                    }
-                    if (!(m.getSelect() instanceof J.MethodInvocation) || !isWithTypeTest((J.MethodInvocation) m.getSelect())) {
-                        return m;
-                    }
-                    break;
-                default:
-                    return m;
+            if (onlyTestTask ? !isTestTaskConfiguration(m, getCursor()) : !isAllTestTasksConfiguration(m)) {
+                return m;
             }
-
             return (J.MethodInvocation) new AddJUnitPlatformAsLastStatementInClosure()
                     .visitNonNull(m, ctx, requireNonNull(getCursor().getParent()));
+        }
+    }
+
+    // test { }, tasks.test { }, tasks.named("test") { }, tasks.named("test", Test) { }, tasks.named<Test>("test") { }
+    private static boolean isTestTaskConfiguration(J.MethodInvocation m, Cursor cursor) {
+        List<Expression> args = m.getArguments();
+        switch (m.getSimpleName()) {
+            case "test":
+                if (args.size() != 1 || !(args.get(0) instanceof J.Lambda)) {
+                    return false;
+                }
+                // Kotlin DSL `sourceSets.test { }` configures a source set rather than the task
+                if (m.getSelect() != null && !isTasks(m.getSelect())) {
+                    return false;
+                }
+                // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
+                return cursor.getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) == null;
+            case "named":
+                return !args.isEmpty() && J.Literal.isLiteralValue(args.get(0), "test") && args.get(args.size() - 1) instanceof J.Lambda;
+            default:
+                return false;
+        }
+    }
+
+    // tasks.withType(Test) { }, tasks.withType<Test> { }, tasks.withType(Test).configureEach { }, tasks.withType<Test>().configureEach { }
+    private static boolean isAllTestTasksConfiguration(J.MethodInvocation m) {
+        switch (m.getSimpleName()) {
+            case "withType":
+                return m.getSelect() != null && isTasks(m.getSelect()) && isWithTypeTest(m);
+            case "configureEach":
+                return m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Lambda && m.getSelect() instanceof J.MethodInvocation && isWithTypeTest((J.MethodInvocation) m.getSelect());
+            default:
+                return false;
         }
     }
 
