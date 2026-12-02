@@ -149,6 +149,36 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
+    void namedTestTaskWhenBuildUsesTestNG() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.named('test') {
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.named('test') {
+                  useJUnitPlatform()
+              }
+              tasks.register('testNG', Test) {
+                  useTestNG()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void addTestTaskWhenBuildUsesTestNG() {
         rewriteRun(
           //language=groovy
@@ -669,6 +699,36 @@ class GradleUseJunitJupiterTest implements RewriteTest {
             );
         }
 
+
+        @Test
+        void namedTestTaskWhenBuildUsesTestNG() {
+            rewriteRun(
+              //language=kotlin
+              buildGradleKts(
+                """
+                  plugins {
+                      java
+                  }
+                  tasks.named<Test>("test") {
+                  }
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  """,
+                """
+                  plugins {
+                      java
+                  }
+                  tasks.named<Test>("test") {
+                      useJUnitPlatform()
+                  }
+                  tasks.register<Test>("testNG") {
+                      useTestNG()
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void tasksTestUseJUnit() {

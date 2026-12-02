@@ -154,6 +154,9 @@ public class GradleUseJunitJupiter extends Recipe {
     private static final MethodMatcher USE_TESTNG = new MethodMatcher("org.gradle..* useTestNG(..)");
     private static final MethodMatcher USE_JUNIT = new MethodMatcher("org.gradle..* useJUnit(..)");
     private static final MethodMatcher SUITE_USE_JUNIT = new MethodMatcher("org.gradle.api.plugins.jvm.JvmTestSuite useJUnit(..)");
+    private static final MethodMatcher NAMED = new MethodMatcher("org.gradle..* named(..)");
+    private static final MethodMatcher WITH_TYPE = new MethodMatcher("org.gradle..* withType(..)");
+    private static final MethodMatcher CONFIGURE_EACH = new MethodMatcher("org.gradle..* configureEach(..)");
     private static final MethodMatcher SUITE_USE_JUNIT_JUPITER = new MethodMatcher("org.gradle.api.plugins.jvm.JvmTestSuite useJUnitJupiter(..)");
 
     // A `Test` task switched to TestNG, or to JUnit 4 with options or a version that `UpdateExistingUseJunit4` leaves alone,
@@ -215,38 +218,31 @@ public class GradleUseJunitJupiter extends Recipe {
     // test { }, tasks.test { }, tasks.named("test") { }, tasks.named("test", Test) { }, tasks.named<Test>("test") { }
     private static boolean isTestTaskConfiguration(J.MethodInvocation m, Cursor cursor) {
         List<Expression> args = m.getArguments();
-        switch (m.getSimpleName()) {
-            case "test":
-                if (args.size() != 1 || !(args.get(0) instanceof J.Lambda)) {
-                    return false;
-                }
-                // Kotlin DSL `sourceSets.test { }` configures a source set rather than the task
-                if (m.getSelect() != null && !TypeUtils.isAssignableTo("org.gradle.api.tasks.TaskContainer", m.getSelect().getType())) {
-                    return false;
-                }
-                // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
-                return cursor.getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) == null;
-            case "named":
-                return !args.isEmpty() && J.Literal.isLiteralValue(args.get(0), "test") && args.get(args.size() - 1) instanceof J.Lambda;
-            default:
-                return false;
+        if (NAMED.matches(m)) {
+            return J.Literal.isLiteralValue(args.get(0), "test") && args.get(args.size() - 1) instanceof J.Lambda;
         }
+        // No Gradle method declares `test { }`: Groovy types it on the script and leaves `tasks.test { }` untyped
+        if (!"test".equals(m.getSimpleName()) || args.size() != 1 || !(args.get(0) instanceof J.Lambda)) {
+            return false;
+        }
+        // Kotlin DSL `sourceSets.test { }` configures a source set rather than the task
+        if (m.getSelect() != null && !TypeUtils.isAssignableTo("org.gradle.api.tasks.TaskContainer", m.getSelect().getType())) {
+            return false;
+        }
+        // Other DSLs may be named "test" so only assume it is `test {}` if it isn't enclosed in anything else
+        return cursor.getParentTreeCursor().firstEnclosing(J.MethodInvocation.class) == null;
     }
 
     // tasks.withType(Test) { }, tasks.withType<Test> { }, tasks.withType(Test).configureEach { }, tasks.withType<Test>().configureEach { }
     private static boolean isAllTestTasksConfiguration(J.MethodInvocation m) {
-        switch (m.getSimpleName()) {
-            case "withType":
-                return isWithTypeTest(m);
-            case "configureEach":
-                return m.getArguments().size() == 1 && m.getArguments().get(0) instanceof J.Lambda && m.getSelect() instanceof J.MethodInvocation && isWithTypeTest((J.MethodInvocation) m.getSelect());
-            default:
-                return false;
+        if (CONFIGURE_EACH.matches(m)) {
+            return m.getSelect() instanceof J.MethodInvocation && isWithTypeTest((J.MethodInvocation) m.getSelect());
         }
+        return isWithTypeTest(m);
     }
 
     private static boolean isWithTypeTest(J.MethodInvocation withType) {
-        if (!"withType".equals(withType.getSimpleName())) {
+        if (!WITH_TYPE.matches(withType)) {
             return false;
         }
         List<Expression> typeParameters = withType.getTypeParameters();
