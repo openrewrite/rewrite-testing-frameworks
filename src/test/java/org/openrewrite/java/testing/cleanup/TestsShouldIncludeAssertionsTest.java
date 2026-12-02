@@ -619,15 +619,16 @@ class TestsShouldIncludeAssertionsTest implements RewriteTest {
         );
     }
 
-    /**
-     * With the real Spring, ArchUnit and Mockito types on the classpath.
-     */
+    /// With the real Spring, ArchUnit and Mockito types on the classpath.
     @Nested
     class WithLibraries implements RewriteTest {
         @Override
         public void defaults(RecipeSpec spec) {
             spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-                "junit-jupiter-api-5", "spring-test-6", "mockito-core-5", "archunit-0"))
+                "junit-jupiter-api-5",
+                "spring-test-6",
+                "mockito-core-5",
+                "archunit-0"))
               .typeValidationOptions(TypeValidation.none())
               .recipe(new TestsShouldIncludeAssertions(null));
         }
@@ -892,8 +893,7 @@ class TestsShouldIncludeAssertionsTest implements RewriteTest {
         void archRuleOverridingCheck() {
             rewriteRun(
               spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-                  "junit-jupiter-api-5", "archunit-0"))
-                .recipe(new TestsShouldIncludeAssertions(null)),
+                  "junit-jupiter-api-5", "archunit-0")),
               java(
                 """
                   import com.tngtech.archunit.core.domain.JavaClasses;
@@ -950,7 +950,9 @@ class TestsShouldIncludeAssertionsTest implements RewriteTest {
               .replace("import java.util.function.Function;\n", "import java.util.function.Function;\n\nimport static org.junit.jupiter.api.Assertions.assertDoesNotThrow;\n");
             rewriteRun(
               spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-                  "junit-jupiter-api-5", "spring-test-6", "hamcrest-3"))
+                  "junit-jupiter-api-5",
+                  "spring-test-6",
+                  "hamcrest-3"))
                 .typeValidationOptions(TypeValidation.none())
                 .recipe(new TestsShouldIncludeAssertions(additional)),
               wrapped ? java(before, after) : java(before)

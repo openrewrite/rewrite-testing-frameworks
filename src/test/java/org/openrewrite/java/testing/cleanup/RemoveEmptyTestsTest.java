@@ -33,7 +33,12 @@ class RemoveEmptyTestsTest implements RewriteTest {
     public void defaults(RecipeSpec spec) {
         spec
           .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-4", "junit-jupiter-api-5", "spring-test-6", "spring-boot-test-3", "testng-7", "mockito-junit-jupiter-5"))
+            "junit-4",
+            "junit-jupiter-api-5",
+            "spring-test-6",
+            "spring-boot-test-3",
+            "testng-7",
+            "mockito-junit-jupiter-5"))
           .recipe(new RemoveEmptyTests());
     }
 
@@ -368,7 +373,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
                   void contextLoads() {
                   }
               }
-              """));
+              """
+          ));
     }
 
     @Test
@@ -376,7 +382,9 @@ class RemoveEmptyTestsTest implements RewriteTest {
         //language=java
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5", "mockito-junit-jupiter-5", "mockito-core-5")),
+            "junit-jupiter-api-5",
+            "mockito-junit-jupiter-5",
+            "mockito-core-5")),
           java(
           """
             import org.junit.jupiter.api.Test;
@@ -403,7 +411,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
             @MockitoSettings(strictness = Strictness.LENIENT)
             class ServiceTests {
             }
-            """));
+            """
+          ));
     }
 
     @Test
@@ -447,7 +456,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
               @ExtendWith(MockitoExtension.class)
               abstract class AbstractMockTest {
               }
-              """),
+              """
+          ),
           java(
             """
               import org.junit.jupiter.api.Test;
@@ -461,7 +471,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
             """
               class ServiceTests extends AbstractMockTest {
               }
-              """));
+              """
+          ));
     }
 
     @Test
@@ -559,7 +570,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
               @ExtendWith(SpringExtension.class)
               interface SpringTest {
               }
-              """),
+              """
+          ),
           java(
             """
               import org.junit.jupiter.api.Test;
@@ -569,7 +581,8 @@ class RemoveEmptyTestsTest implements RewriteTest {
                   void contextLoads() {
                   }
               }
-              """));
+              """
+          ));
     }
 
     @Test
