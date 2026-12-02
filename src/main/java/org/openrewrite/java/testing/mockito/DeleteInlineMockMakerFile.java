@@ -46,25 +46,21 @@ public class DeleteInlineMockMakerFile extends Recipe {
         return Preconditions.check(new FindSourceFiles("**/mockito-extensions/org.mockito.plugins.MockMaker"), new PlainTextVisitor<ExecutionContext>() {
             @Override
             public @Nullable PlainText visitText(PlainText text, ExecutionContext ctx) {
-                return selectsOnlyInlineMockMaker(text.getText()) ? null : text;
+                boolean selectsInline = false;
+                for (String line : text.getText().split("\\R")) {
+                    // Mockito's PluginFileReader ignores everything after `#`
+                    int hash = line.indexOf('#');
+                    String entry = (hash >= 0 ? line.substring(0, hash) : line).trim();
+                    if (entry.isEmpty()) {
+                        continue;
+                    }
+                    if (!INLINE_MOCK_MAKERS.contains(entry)) {
+                        return text;
+                    }
+                    selectsInline = true;
+                }
+                return selectsInline ? null : text;
             }
         });
-    }
-
-    private static boolean selectsOnlyInlineMockMaker(String text) {
-        boolean found = false;
-        for (String line : text.split("\\R")) {
-            // Mockito's PluginFileReader ignores everything after `#`
-            int hash = line.indexOf('#');
-            String entry = (hash >= 0 ? line.substring(0, hash) : line).trim();
-            if (entry.isEmpty()) {
-                continue;
-            }
-            if (!INLINE_MOCK_MAKERS.contains(entry)) {
-                return false;
-            }
-            found = true;
-        }
-        return found;
     }
 }
