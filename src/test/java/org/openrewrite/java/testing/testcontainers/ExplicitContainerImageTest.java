@@ -22,6 +22,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class ExplicitContainerImageTest implements RewriteTest {
@@ -103,5 +104,17 @@ class ExplicitContainerImageTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void instanceNameNamesImageAndContainer() {
+        assertThat(new ExplicitContainerImage("org.testcontainers.containers.PostgreSQLContainer", "postgres:9.6.12", null).getInstanceName())
+          .isEqualTo("Add image argument to container constructor `postgres:9.6.12` for `PostgreSQLContainer`");
+    }
+
+    @Test
+    void instanceNameWithoutOptions() {
+        assertThat(new ExplicitContainerImage(null, null, null).getInstanceName())
+          .isEqualTo("Add image argument to container constructor");
     }
 }

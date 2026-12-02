@@ -62,6 +62,16 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
     final String description = "Migrate from Hamcrest `not(Matcher)` to AssertJ assertions.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (notMatcher == null) {
+            return "";
+        }
+        return assertion == null ?
+                String.format("`not(%s)`", notMatcher) :
+                String.format("`not(%s)` to `%s`", notMatcher, assertion);
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(new UsesMethod<>("org.hamcrest.*Matchers " + notMatcher + "(..)"), new MigrateToAssertJVisitor());
     }
