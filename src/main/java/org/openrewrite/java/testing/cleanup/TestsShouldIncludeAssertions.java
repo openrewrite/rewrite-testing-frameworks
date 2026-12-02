@@ -33,9 +33,7 @@ import org.openrewrite.staticanalysis.kotlin.KotlinFileChecker;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static java.util.Collections.emptyList;
-import static java.util.Collections.singleton;
-import static java.util.Collections.singletonList;
+import static java.util.Collections.*;
 
 @SuppressWarnings("SimplifyStreamApiCallChains")
 @Value

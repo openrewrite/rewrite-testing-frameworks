@@ -36,15 +36,6 @@ class SonarRulesTest implements RewriteTest {
             .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"));
     }
 
-    @Test
-    void compositesResolve() {
-        assertThat(Environment.builder().scanRuntimeClasspath().build()
-          .activateRecipes("org.openrewrite.java.testing.sonar.SonarRules")
-          .validateAll())
-          .filteredOn(Validated::isInvalid)
-          .isEmpty();
-    }
-
     @DocumentExample
     @Test
     void runsSonarRules() {
@@ -79,5 +70,14 @@ class SonarRulesTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void compositesResolve() {
+        assertThat(Environment.builder().scanRuntimeClasspath().build()
+          .activateRecipes("org.openrewrite.java.testing.sonar.SonarRules")
+          .validateAll())
+          .filteredOn(Validated::isInvalid)
+          .isEmpty();
     }
 }
