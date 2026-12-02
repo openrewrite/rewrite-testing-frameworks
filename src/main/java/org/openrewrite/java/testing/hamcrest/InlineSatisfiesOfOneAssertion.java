@@ -86,7 +86,7 @@ public class InlineSatisfiesOfOneAssertion extends Recipe {
                         }
                         return super.visitMethodInvocation(m, p);
                     }
-                }.visitMethodInvocation(body, 0).withPrefix(mi.getPrefix());
+                }.visit(body, 0, getCursor().getParentTreeCursor()).withPrefix(mi.getPrefix());
             }
 
             private boolean isAssertionRoot(@Nullable Expression select) {

@@ -30,13 +30,10 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static java.util.Collections.singleton;
+import static java.util.Collections.swap;
 
 public class AssertionsArgumentOrder extends Recipe {
 
@@ -166,7 +163,7 @@ public class AssertionsArgumentOrder extends Recipe {
             }
             // e.g. `assertEquals(Long, long)` needs a mirrored `assertEquals(long, Long)`
             List<JavaType> swappedParameterTypes = new ArrayList<>(parameterTypes);
-            Collections.swap(swappedParameterTypes, expectedIndex, actualIndex);
+            swap(swappedParameterTypes, expectedIndex, actualIndex);
             if (TypeUtils.findDeclaredMethod(methodType.getDeclaringType(), methodType.getName(), swappedParameterTypes).isPresent()) {
                 return true;
             }

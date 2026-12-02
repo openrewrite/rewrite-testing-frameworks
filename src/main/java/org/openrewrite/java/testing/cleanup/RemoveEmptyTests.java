@@ -31,17 +31,10 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import static java.util.Collections.emptyList;
-import static java.util.Collections.singleton;
-import static java.util.Collections.singletonList;
+import static java.util.Collections.*;
 
 public class RemoveEmptyTests extends Recipe {
 
@@ -195,7 +188,7 @@ public class RemoveEmptyTests extends Recipe {
             }
 
             private boolean isSpringTestContext(String packageName) {
-                return packageName.equals(SPRING_TEST_CONTEXT) || packageName.startsWith(SPRING_TEST_CONTEXT + ".");
+                return SPRING_TEST_CONTEXT.equals(packageName) || packageName.startsWith(SPRING_TEST_CONTEXT + ".");
             }
 
             /**
@@ -204,8 +197,7 @@ public class RemoveEmptyTests extends Recipe {
              * Java, {@code X} or {@code Outer.X} in Groovy.
              */
             private boolean classLiteralsMayStartSomething(J.Annotation annotation) {
-                AtomicBoolean startsSomething = new AtomicBoolean();
-                new JavaIsoVisitor<AtomicBoolean>() {
+                return new JavaIsoVisitor<AtomicBoolean>() {
                     @Override
                     public J.Annotation visitAnnotation(J.Annotation a, AtomicBoolean found) {
                         // Not the name of the annotation, which is a type too
@@ -252,8 +244,7 @@ public class RemoveEmptyTests extends Recipe {
                         }
                         return true;
                     }
-                }.visit(annotation, startsSomething);
-                return startsSomething.get();
+                }.reduce(annotation, new AtomicBoolean()).get();
             }
 
             /**

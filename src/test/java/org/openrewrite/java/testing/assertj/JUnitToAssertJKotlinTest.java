@@ -45,8 +45,8 @@ class JUnitToAssertJKotlinTest implements RewriteTest {
         );
     }
 
-    @ParameterizedTest
     @MethodSource("recipes")
+    @ParameterizedTest
     void kotlinUnchanged(Recipe recipe) {
         rewriteRun(
           spec -> spec.recipe(recipe)
