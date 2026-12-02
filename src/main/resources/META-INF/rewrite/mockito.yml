@@ -32,7 +32,25 @@ recipeList:
   - org.openrewrite.java.testing.mockito.RemoveDoNothingForDefaultMocks
   - org.openrewrite.java.testing.mockito.SimplifyMockitoVerifyWhenGiven
   - org.openrewrite.java.testing.mockito.MockConstructionToTryWithResources
+  - org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker
   - org.openrewrite.java.testing.mockito.StaticImports
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker
+displayName: Remove redundant `mock-maker-inline` file
+description: >-
+  Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when it only contains `mock-maker-inline` and the module
+  uses Mockito 5 or later, where the inline mock maker is the default.
+preconditions:
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.mockito
+      artifactIdPattern: mockito-core
+      version: "[5.0,)"
+tags:
+  - testing
+  - mockito
+recipeList:
+  - org.openrewrite.java.testing.mockito.DeleteInlineMockMakerFile
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.mockito.StaticImports
