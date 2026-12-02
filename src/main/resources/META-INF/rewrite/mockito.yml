@@ -32,14 +32,13 @@ recipeList:
   - org.openrewrite.java.testing.mockito.RemoveDoNothingForDefaultMocks
   - org.openrewrite.java.testing.mockito.SimplifyMockitoVerifyWhenGiven
   - org.openrewrite.java.testing.mockito.MockConstructionToTryWithResources
-  - org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker
   - org.openrewrite.java.testing.mockito.StaticImports
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker
 displayName: Remove redundant `mock-maker-inline` file
 description: >-
-  Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when it only contains `mock-maker-inline` and the module
+  Deletes `mockito-extensions/org.mockito.plugins.MockMaker` when it only selects the inline mock maker and the module
   uses Mockito 5 or later, where the inline mock maker is the default.
 preconditions:
   - org.openrewrite.java.dependencies.search.ModuleHasDependency:
@@ -111,6 +110,7 @@ recipeList:
       artifactId: byte-buddy*
       newVersion: 1.17.x
   - org.openrewrite.java.testing.mockito.UpgradeByteBuddyForMockito5
+  - org.openrewrite.java.testing.mockito.RemoveRedundantInlineMockMaker
   - org.openrewrite.maven.RemoveDuplicateDependencies
 ---
 type: specs.openrewrite.org/v1beta/recipe
