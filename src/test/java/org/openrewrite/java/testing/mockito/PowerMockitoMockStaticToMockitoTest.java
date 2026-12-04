@@ -49,8 +49,7 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
               "junit-jupiter-api-5",
               "mockito-core-5"
             ))
-          .recipe(new PowerMockitoMockStaticToMockito())
-          .typeValidationOptions(TypeValidation.builder().cursorAcyclic(false).build());
+          .recipe(new PowerMockitoMockStaticToMockito());
     }
 
     @DocumentExample
