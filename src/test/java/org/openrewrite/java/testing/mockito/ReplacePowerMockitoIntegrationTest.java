@@ -67,7 +67,6 @@ class ReplacePowerMockitoIntegrationTest implements RewriteTest {
               "powermock-reflect-1",
               "testng-7"))
           .typeValidationOptions(TypeValidation.builder()
-            .cursorAcyclic(false)
             // TODO Resolve the missing types in the replacement templates rather than ignore the errors here
             .identifiers(false)
             .methodInvocations(false)
