@@ -101,7 +101,7 @@ public class MigrateGatlingChoice extends Recipe {
                     private boolean importsCoreDslMember(String member) {
                         JavaSourceFile sourceFile = getCursor().firstEnclosing(JavaSourceFile.class);
                         return sourceFile != null && sourceFile.getImports().stream()
-                                .map(anImport -> anImport.getQualid().printTrimmed())
+                                .map(anImport -> anImport.getQualid().printTrimmed(getCursor()))
                                 .anyMatch(name -> name.equals(CORE_DSL + ".*") || name.equals(CORE_DSL + "." + member));
                     }
                 });

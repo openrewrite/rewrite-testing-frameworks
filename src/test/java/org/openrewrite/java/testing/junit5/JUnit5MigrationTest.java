@@ -30,8 +30,6 @@ import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
 import org.openrewrite.xml.tree.Xml;
 
-import java.util.regex.Pattern;
-
 import static java.util.Comparator.comparing;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
@@ -162,10 +160,11 @@ class JUnit5MigrationTest implements RewriteTest {
                 </build>
               </project>
               """,
-            spec -> spec.after(actual -> {
-                assertThat(Pattern.compile("<version>3\\.(.*)</version>").matcher(actual).results().toList()).hasSize(2);
-                return actual;
-            })
+            spec -> spec.after(actual -> assertThat(actual)
+              // exactly two updated plugin versions
+              .containsPattern("<version>3\\.(.*)</version>(?s:.*)<version>3\\.(.*)</version>")
+              .doesNotContainPattern("<version>3\\.(.*)</version>(?s:.*)<version>3\\.(.*)</version>(?s:.*)<version>3\\.(.*)</version>")
+              .actual())
           )
         );
     }

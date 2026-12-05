@@ -190,7 +190,8 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
                 boolean hasTestMethods = c.getBody().getStatements().stream()
                         .filter(J.MethodDeclaration.class::isInstance)
                         .map(J.MethodDeclaration.class::cast)
-                        .anyMatch(this::hasJUnit5MethodAnnotation);
+                        .anyMatch(this::hasJUnit5MethodAnnotation) ||
+                        declaresOrInheritsJUnit5Methods(c.getType(), new HashSet<>());
 
                 boolean hasPublicNonTestMethods = c.getBody().getStatements().stream()
                         .filter(J.MethodDeclaration.class::isInstance)
@@ -265,6 +266,30 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
                 "org.junit.jupiter.api.BeforeAll").stream()
                 .map(fqn -> new AnnotationMatcher("@" + fqn, true))
                 .collect(toList());
+
+        private boolean declaresOrInheritsJUnit5Methods(JavaType.@Nullable FullyQualified type, Set<String> seen) {
+            if (type == null || !seen.add(type.getFullyQualifiedName())) {
+                return false;
+            }
+            for (JavaType.Method method : type.getMethods()) {
+                for (JavaType.FullyQualified annotation : method.getAnnotations()) {
+                    for (AnnotationMatcher matcher : JUNIT5_METHOD_ANNOTATIONS) {
+                        if (matcher.matchesAnnotationOrMetaAnnotation(annotation)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            if (declaresOrInheritsJUnit5Methods(type.getSupertype(), seen)) {
+                return true;
+            }
+            for (JavaType.FullyQualified anInterface : type.getInterfaces()) {
+                if (declaresOrInheritsJUnit5Methods(anInterface, seen)) {
+                    return true;
+                }
+            }
+            return false;
+        }
 
         private boolean hasJUnit5MethodAnnotation(J.MethodDeclaration method) {
             for (J.Annotation a : method.getLeadingAnnotations()) {

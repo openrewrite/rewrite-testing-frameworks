@@ -56,6 +56,14 @@ public class ReplaceContainerImageName extends Recipe {
             "`new DockerImageName(image)` constructor arguments for a specific container class.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (imagePrefix == null || newImage == null) {
+            return "";
+        }
+        return String.format("`%s` to `%s`", imagePrefix, newImage);
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         MethodMatcher containerConstructor = new MethodMatcher(containerClass + " <constructor>(..)");
         return Preconditions.check(new UsesMethod<>(containerConstructor), new JavaIsoVisitor<ExecutionContext>() {

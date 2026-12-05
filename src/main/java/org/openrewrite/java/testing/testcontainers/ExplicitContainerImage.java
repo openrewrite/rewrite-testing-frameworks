@@ -57,6 +57,14 @@ public class ExplicitContainerImage extends Recipe {
     final String description = "Set the image to use for a container explicitly if unset, rather than relying on the default image for the container class.";
 
     @Override
+    public String getInstanceNameSuffix() {
+        if (containerClass == null || image == null) {
+            return "";
+        }
+        return String.format("`%s` for `%s`", image, containerClass.substring(containerClass.lastIndexOf('.') + 1));
+    }
+
+    @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         final MethodMatcher methodMatcher = new MethodMatcher(containerClass + " <constructor>()");
         return Preconditions.check(new UsesMethod<>(methodMatcher), new JavaIsoVisitor<ExecutionContext>() {

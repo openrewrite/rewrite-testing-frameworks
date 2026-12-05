@@ -20,6 +20,7 @@ import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.SourceFile;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
@@ -130,6 +131,11 @@ public class JUnitTryFailToAssertThatThrownBy extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(Preconditions.or(new UsesMethod<>(ASSERTJ_FAIL_MATCHER), new UsesMethod<>(JUPITER_FAIL_MATCHER), new UsesMethod<>(JUNIT4_FAIL_MATCHER), new UsesMethod<>(JUNIT_FAIL_MATCHER)), new JavaVisitor<ExecutionContext>() {
+            @Override
+            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
+                return sourceFile instanceof J.CompilationUnit;
+            }
+
             @Override
             public J visitTry(J.Try tryBlock, ExecutionContext ctx) {
                 J.Try try_ = (J.Try) super.visitTry(tryBlock, ctx);

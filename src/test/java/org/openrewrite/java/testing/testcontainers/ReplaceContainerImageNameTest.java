@@ -21,6 +21,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 
 class ReplaceContainerImageNameTest implements RewriteTest {
@@ -179,5 +180,11 @@ class ReplaceContainerImageNameTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void instanceNameNamesOldAndNewImage() {
+        assertThat(new ReplaceContainerImageName("org.testcontainers.containers.ClickHouseContainer", "yandex/clickhouse-server", "clickhouse/clickhouse-server").getInstanceName())
+          .isEqualTo("Replace container image name `yandex/clickhouse-server` to `clickhouse/clickhouse-server`");
     }
 }

@@ -54,17 +54,17 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              import org.mockito.Mockito;
               
               import static org.junit.jupiter.api.Assertions.assertNotNull;
+              import static org.mockito.Mockito.mock;
               
               class A {
                   @Mock
                   Object mockedObject;
               
                   void test() {
-                      Object o = Mockito.mock(Object.class);
-                      Object o2 = Mockito.mock(Object.class);
+                      Object o = mock(Object.class);
+                      Object o2 = mock(Object.class);
                       assertNotNull(o);
                       assertNotNull(o2);
                   }
@@ -133,17 +133,17 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              import org.mockito.Mockito;
               
               import static org.junit.jupiter.api.Assertions.assertNotNull;
+              import static org.mockito.Mockito.mock;
               
               class A {
                   @Mock
                   Object mockedObject;
               
                   void test() {
-                      Object o = Mockito.mock(Object.class);
-                      Object o2 = Mockito.mock(Object.class);
+                      Object o = mock(Object.class);
+                      Object o2 = mock(Object.class);
                       assertNotNull(o);
                       assertNotNull(o2);
                   }
@@ -210,15 +210,14 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               }
               """,
             """
-              import org.mockito.Mockito;
-
               import java.util.List;
 
               import static org.junit.jupiter.api.Assertions.assertNotNull;
+              import static org.mockito.Mockito.mock;
 
               class A {
                   void test() {
-                      List<String> list = Mockito.mock(List.class);
+                      List<String> list = mock(List.class);
                       assertNotNull(list);
                   }
               }

@@ -86,7 +86,7 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                     J.MethodInvocation innermost = innermost(body);
                     Expression receiver = chain;
                     //noinspection DataFlowIssue
-                    chain = new JavaIsoVisitor<Integer>() {
+                    chain = (Expression) new JavaIsoVisitor<Integer>() {
                         @Override
                         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, Integer p) {
                             if (m == innermost) {
@@ -94,7 +94,7 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                             }
                             return super.visitMethodInvocation(m, p);
                         }
-                    }.visitMethodInvocation(body, 0);
+                    }.visit(body, 0, getCursor().getParentTreeCursor());
                 }
                 return (J.MethodInvocation) chain.withPrefix(mi.getPrefix());
             }
