@@ -1024,14 +1024,15 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
          */
         final @Nullable String adapter;
 
-        private MockMvcExpectation(Kind kind, Form form, List<Expression> arguments, J.MethodInvocation matcher) {
+        private MockMvcExpectation(Kind kind, Form form, List<Expression> arguments, J.MethodInvocation matcher,
+                                   J.MethodInvocation expectation) {
             this.kind = kind;
             this.form = form;
             this.arguments = arguments;
             this.matcher = matcher;
             if (kind == Kind.JSON_PATH && isValueMatcher(matcher)) {
                 adapter = null;
-            } else if (kind == Kind.HEADER && isNotNull(matcher)) {
+            } else if (kind == Kind.HEADER && isNotNull(matcher) && declaresExists(expectation)) {
                 adapter = null;
             } else {
                 adapter = kind.method;
@@ -1042,7 +1043,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             List<Expression> args = method.getArguments();
             MockMvcExpectation expectation;
             if (MOCK_MVC_JSON_PATH_MATCHER.matches(method)) {
-                expectation = of(Kind.JSON_PATH, Form.JSON_PATH_MATCHER, singletonList(args.get(0)), args.get(1));
+                expectation = of(method, Kind.JSON_PATH, Form.JSON_PATH_MATCHER, singletonList(args.get(0)), args.get(1));
             } else if (JSON_PATH_VALUE_MATCHER.matches(method) && method.getSelect() instanceof J.MethodInvocation &&
                        MOCK_MVC_JSON_PATH.matches(method.getSelect())) {
                 List<Expression> pathArgs = new ArrayList<>();
@@ -1051,21 +1052,38 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         pathArgs.add(arg);
                     }
                 }
-                expectation = of(Kind.JSON_PATH, Form.JSON_PATH_VALUE, pathArgs, args.get(0));
+                expectation = of(method, Kind.JSON_PATH, Form.JSON_PATH_VALUE, pathArgs, args.get(0));
             } else if (HEADER_STRING_MATCHER.matches(method)) {
-                expectation = of(Kind.HEADER, Form.HEADER_STRING, singletonList(args.get(0)), args.get(1));
+                expectation = of(method, Kind.HEADER, Form.HEADER_STRING, singletonList(args.get(0)), args.get(1));
             } else if (CONTENT_STRING_MATCHER.matches(method)) {
-                expectation = of(Kind.CONTENT, Form.CONTENT_STRING, emptyList(), args.get(0));
+                expectation = of(method, Kind.CONTENT, Form.CONTENT_STRING, emptyList(), args.get(0));
             } else {
                 return null;
             }
             return expectation;
         }
 
-        private static @Nullable MockMvcExpectation of(Kind kind, Form form, List<Expression> arguments, Expression matcher) {
+        private static @Nullable MockMvcExpectation of(J.MethodInvocation expectation, Kind kind, Form form,
+                                                       List<Expression> arguments, Expression matcher) {
             // not a matcher of the project's own, which a later migration of custom matchers takes on
             return isHamcrestMatcher(matcher) && (kind == Kind.CONTENT || !arguments.isEmpty()) ?
-                    new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher) : null;
+                    new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher, expectation) : null;
+        }
+
+        /**
+         * Whether the project's MockMvc has {@code header().exists(name)}, which Spring added in 5.0.
+         */
+        private static boolean declaresExists(J.MethodInvocation expectation) {
+            JavaType.Method type = expectation.getMethodType();
+            if (type == null) {
+                return false;
+            }
+            for (JavaType.Method method : type.getDeclaringType().getMethods()) {
+                if ("exists".equals(method.getName()) && method.getParameterTypes().size() == 1) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /**

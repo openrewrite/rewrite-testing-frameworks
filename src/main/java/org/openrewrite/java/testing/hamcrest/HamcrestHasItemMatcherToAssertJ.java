@@ -98,15 +98,20 @@ public class HamcrestHasItemMatcherToAssertJ extends Recipe {
                                                             Expression innerMatcher, ExecutionContext ctx) {
                 String arg = Scope.at(getCursor()).freeName("arg");
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
-                JavaTemplate template = JavaTemplate.builder(
-                                "assertThat(#{any()})" + reasonTemplate + ".anySatisfy(" + arg + " -> assertThat(" + arg + ", #{any()}))")
+                String hamcrestAssertThat = HamcrestMatcherUtils.hamcrestAssertThat(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class));
+                JavaTemplate.Builder builder = JavaTemplate.builder(
+                                "assertThat(#{any()})" + reasonTemplate + ".anySatisfy(" + arg + " -> " + hamcrestAssertThat + arg + ", #{any()}))")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx,
                                 "assertj-core-3",
                                 "hamcrest-3",
                                 "junit-jupiter-api-5"))
-                        .staticImports("org.assertj.core.api.Assertions.assertThat")
-                        .build();
+                        .staticImports("org.assertj.core.api.Assertions.assertThat");
+                if (hamcrestAssertThat.startsWith("MatcherAssert")) {
+                    builder = builder.imports("org.hamcrest.MatcherAssert");
+                    maybeAddImport("org.hamcrest.MatcherAssert");
+                }
+                JavaTemplate template = builder.build();
 
                 removeImports();
 

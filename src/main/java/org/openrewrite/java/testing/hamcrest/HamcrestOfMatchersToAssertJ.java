@@ -154,10 +154,11 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             }
 
             String arg = Scope.at(getCursor()).freeName("arg");
+            String hamcrestAssertThat = HamcrestMatcherUtils.hamcrestAssertThat(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class));
             // .satisfiesAnyOf(...) or .satisfies(...)
             template.append(allOfMatcherMatches ? ".satisfies(\n" : ".satisfiesAnyOf(\n");
             template.append(anyOfArguments.stream()
-                    .map(m -> arg + " -> assertThat(" + arg + ", #{any()})")
+                    .map(m -> arg + " -> " + hamcrestAssertThat + arg + ", #{any()})")
                     .collect(joining(",\n")));
             parameters.addAll(anyOfArguments);
             template.append("\n);");
@@ -170,9 +171,12 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             if (witness != null) {
                 maybeAddImport("org.assertj.core.api.Assertions");
             }
+            if (hamcrestAssertThat.startsWith("MatcherAssert")) {
+                maybeAddImport("org.hamcrest.MatcherAssert");
+            }
             J.MethodInvocation migrated = JavaTemplate.builder(template.toString())
                     .contextSensitive()
-                    .imports("org.assertj.core.api.Assertions")
+                    .imports("org.assertj.core.api.Assertions", "org.hamcrest.MatcherAssert")
                     .staticImports("org.assertj.core.api.Assertions.assertThat")
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx,
                             "assertj-core-3",

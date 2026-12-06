@@ -91,4 +91,24 @@ final class HamcrestMatcherUtils {
         }.visit(args.get(args.size() - 1), typed);
         return typed.get();
     }
+
+    /**
+     * How a template calls Hamcrest's {@code assertThat(..)} on a matcher that it keeps for the next pass: unqualified
+     * where the compilation unit imports it, as it does where the assertion was written as a Hamcrest assertion, and
+     * through {@code MatcherAssert} where another migration wrote it, such as the one of MockMvc's matchers, as there
+     * {@code assertThat(..)} is AssertJ's.
+     */
+    static String hamcrestAssertThat(J.CompilationUnit cu) {
+        return importsHamcrestAssertThat(cu) ? "assertThat(" : "MatcherAssert.assertThat(";
+    }
+
+    static boolean importsHamcrestAssertThat(J.CompilationUnit cu) {
+        for (J.Import anImport : cu.getImports()) {
+            if (anImport.isStatic() && "org.hamcrest.MatcherAssert".equals(anImport.getTypeName()) &&
+                ("assertThat".equals(anImport.getQualid().getSimpleName()) || "*".equals(anImport.getQualid().getSimpleName()))) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
