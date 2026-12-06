@@ -66,6 +66,16 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     private static final MethodMatcher HAMCREST_JUNIT_ASSERT_THAT = new MethodMatcher("org.hamcrest.junit.MatcherAssert assertThat(..)");
 
     /**
+     * The expectations of Spring's MockMvc that take a Hamcrest matcher.
+     */
+    private static final String RESULT_MATCHERS = "org.springframework.test.web.servlet.result.";
+    private static final MethodMatcher MOCK_MVC_JSON_PATH_MATCHER = new MethodMatcher(RESULT_MATCHERS + "MockMvcResultMatchers jsonPath(String, org.hamcrest.Matcher)");
+    private static final MethodMatcher MOCK_MVC_JSON_PATH = new MethodMatcher(RESULT_MATCHERS + "MockMvcResultMatchers jsonPath(String, ..)");
+    private static final MethodMatcher JSON_PATH_VALUE_MATCHER = new MethodMatcher(RESULT_MATCHERS + "JsonPathResultMatchers value(org.hamcrest.Matcher)");
+    private static final MethodMatcher HEADER_STRING_MATCHER = new MethodMatcher(RESULT_MATCHERS + "HeaderResultMatchers string(String, org.hamcrest.Matcher)");
+    private static final MethodMatcher CONTENT_STRING_MATCHER = new MethodMatcher(RESULT_MATCHERS + "ContentResultMatchers string(org.hamcrest.Matcher)");
+
+    /**
      * The matchers inside {@code not(..)} that {@code HamcrestNotMatcherToAssertJ} turns into a negated assertion,
      * provided they take no matcher of their own.
      */
@@ -190,7 +200,14 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         if (HamcrestFloatingPointEqualityToAssertJ.migrates(method)) {
                             return method;
                         }
-                        if (isAssertion(method) && method.getArguments().size() >= 2) {
+                        MockMvcExpectation expectation = MockMvcExpectation.of(method);
+                        if (expectation != null) {
+                            if (expectation.adapter != null) {
+                                found.add(expectation.adapter);
+                                // the matcher becomes an assertion inside the adapter's lambda
+                                collectAdapters(expectation.matcher, found);
+                            }
+                        } else if (isAssertion(method) && method.getArguments().size() >= 2) {
                             // only the matchers of the assertions that this recipe rewrites call an adapter, not
                             // a matcher passed to anything else, such as MockMvc's `andExpect(..)`
                             collectAdapters(method.getArguments().get(method.getArguments().size() - 1), found);
@@ -252,6 +269,20 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         }.reduce(matcher, found);
     }
 
+    /**
+     * A parser of the {@code HamcrestAdapters} class, with the libraries its adapters are written against.
+     */
+    private static JavaParser adapterParser(Collection<String> adapters, ExecutionContext ctx) {
+        boolean mockMvc = false;
+        for (String adapter : adapters) {
+            mockMvc |= MOCK_MVC.contains(adapter);
+        }
+        return JavaParser.fromJavaVersion()
+                .classpathFromResources(ctx, mockMvc ?
+                        new String[]{"assertj-core-3", "spring-test-6", "jakarta.servlet-api-6", "json-path-2"} : new String[]{"assertj-core-3"})
+                .build();
+    }
+
     @Override
     public Collection<? extends SourceFile> generate(Accumulator acc, ExecutionContext ctx) {
         List<SourceFile> generated = new ArrayList<>();
@@ -266,9 +297,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 path = path.resolve(packageName.replace('.', '/'));
             }
             Path sourcePath = path.resolve(CLASS_NAME + ".java");
-            JavaParser.fromJavaVersion()
-                    .classpathFromResources(ctx, "assertj-core-3")
-                    .build()
+            adapterParser(sourceSet.adapters, ctx)
                     .parse(ctx, HamcrestAdapterSource.source(packageName, sourceSet.adapters))
                     .findFirst()
                     .ifPresent(source -> {
@@ -334,9 +363,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 adapters.addAll(sourceSet.adapters);
                 String packageName = cu.getPackageDeclaration() == null ? "" :
                         cu.getPackageDeclaration().getExpression().printTrimmed(getCursor());
-                return JavaParser.fromJavaVersion()
-                        .classpathFromResources(ctx, "assertj-core-3")
-                        .build()
+                return adapterParser(adapters, ctx)
                         .parse(ctx, HamcrestAdapterSource.source(packageName, adapters))
                         .findFirst()
                         .map(source -> ((J.CompilationUnit) source).withId(cu.getId())
@@ -349,6 +376,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             @Override
             public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                MockMvcExpectation expectation = MockMvcExpectation.of(mi);
+                if (expectation != null) {
+                    return mockMvc(mi, expectation, ctx);
+                }
                 if (MATCHER_ASSUME_THAT.matches(mi) || JUNIT_ASSUME_THAT.matches(mi)) {
                     return assumption(mi, ctx);
                 }
@@ -375,6 +406,101 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     return null;
                 }
                 return applyWithAdapters(mi, "assertThat", "org.assertj.core.api.Assertions", actual, reason, rewrite, matcher, ctx);
+            }
+
+            /**
+             * Replaces a MockMvc expectation that takes a Hamcrest matcher with MockMvc's own expectation where one
+             * means the same, and otherwise with an adapter whose lambda asserts the matcher, which the next pass of the
+             * migration rewrites as it does every other assertion.
+             */
+            private J.MethodInvocation mockMvc(J.MethodInvocation mi, MockMvcExpectation expectation, ExecutionContext ctx) {
+                J.MethodInvocation matcher = expectation.matcher;
+                JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion()
+                        .classpathFromResources(ctx, "assertj-core-3", "hamcrest-3", "spring-test-6");
+                List<Object> args = new ArrayList<>();
+                String code;
+                String adapters = null;
+                if (expectation.adapter == null) {
+                    if (expectation.kind == MockMvcExpectation.Kind.HEADER) {
+                        // `getHeader(name)` is null exactly when the response has no such header
+                        code = "#{any(org.springframework.test.web.servlet.result.HeaderResultMatchers)}.exists(#{any(java.lang.String)})";
+                        args.add(mi.getSelect());
+                        args.add(expectation.arguments.get(0));
+                    } else {
+                        // MockMvc's `value(Object)` compares as `equalTo(..)` does, converting a number to the type
+                        // expected as well
+                        if (expectation.form == MockMvcExpectation.Form.JSON_PATH_VALUE) {
+                            code = "#{any(org.springframework.test.web.servlet.result.JsonPathResultMatchers)}.value(#{any()})";
+                            args.add(mi.getSelect());
+                        } else {
+                            // `jsonPath(expression, matcher)` becomes `jsonPath(expression).value(..)`, written as the
+                            // call was, with a static import or qualified
+                            code = (mi.getSelect() == null ? "" : RESULT_MATCHERS + "MockMvcResultMatchers.") +
+                                   "jsonPath(#{any(java.lang.String)}).value(#{any()})";
+                            args.add(expectation.arguments.get(0));
+                        }
+                        args.add(matcher.getArguments().get(0));
+                    }
+                } else {
+                    SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class)));
+                    if (sourceSet == null || !sourceSet.adapters.contains(expectation.adapter)) {
+                        return mi;
+                    }
+                    adapters = sourceSet.fullyQualifiedName();
+                    int dot = adapters.lastIndexOf('.');
+                    parser = parser.dependsOn(HamcrestAdapterSource.source(dot < 0 ? "" : adapters.substring(0, dot), MOCK_MVC));
+                    String value = Scope.at(getCursor()).freeName("value");
+                    String lambda = "(" + expectation.valueType() + " " + value + ") -> " + HAMCREST_ASSERT_THAT + value + ", #{any()})";
+                    StringJoiner adapterArgs = new StringJoiner(", ", CLASS_NAME + "." + expectation.adapter + "(", ")");
+                    if (expectation.kind == MockMvcExpectation.Kind.JSON_PATH) {
+                        List<Expression> pathArgs = expectation.arguments;
+                        // MockMvc formats the expression with the arguments that follow it, as `String.format(..)` does
+                        adapterArgs.add(pathArgs.size() == 1 ? "#{any(java.lang.String)}" :
+                                "String.format(#{any(java.lang.String)}" + repeat(", #{any()}", pathArgs.size() - 1) + ")");
+                        args.addAll(pathArgs);
+                    } else if (expectation.kind == MockMvcExpectation.Kind.HEADER) {
+                        adapterArgs.add("#{any(java.lang.String)}");
+                        args.add(expectation.arguments.get(0));
+                    }
+                    code = adapterArgs.add(lambda).toString();
+                    args.add(matcher);
+                    // the call of MockMvc that the adapter replaces, `jsonPath(..)`, `header()` or `content()`
+                    maybeRemoveImport(RESULT_MATCHERS + "MockMvcResultMatchers." + expectation.kind.method);
+                    maybeRemoveImport(RESULT_MATCHERS + "MockMvcResultMatchers");
+                }
+                Set<String> shortened = new TreeSet<>();
+                code = shortenImportedTypeNames(code, getCursor().firstEnclosingOrThrow(J.CompilationUnit.class), shortened);
+                JavaTemplate.Builder template = JavaTemplate.builder(code)
+                        .contextSensitive()
+                        .javaParser(parser);
+                if (!shortened.isEmpty()) {
+                    template = template.imports(shortened.toArray(new String[0]));
+                }
+                if (code.startsWith("jsonPath(")) {
+                    template = template.staticImports(RESULT_MATCHERS + "MockMvcResultMatchers.jsonPath");
+                }
+                if (adapters != null && adapters.contains(".")) {
+                    template = template.imports(adapters);
+                    maybeAddImport(adapters);
+                }
+                if (code.contains(HAMCREST_ASSERT_THAT)) {
+                    template = template.imports("org.hamcrest.MatcherAssert");
+                    maybeAddImport("org.hamcrest.MatcherAssert");
+                }
+                if (adapters == null && matcher.getMethodType() != null) {
+                    String owner = matcher.getMethodType().getDeclaringType().getFullyQualifiedName();
+                    maybeRemoveImport(owner + "." + matcher.getSimpleName());
+                    maybeRemoveImport("org.hamcrest.Matchers." + matcher.getSimpleName());
+                    maybeRemoveImport("org.hamcrest.CoreMatchers." + matcher.getSimpleName());
+                    if (expectation.kind == MockMvcExpectation.Kind.HEADER) {
+                        maybeRemoveImport("org.hamcrest.Matchers.nullValue");
+                        maybeRemoveImport("org.hamcrest.CoreMatchers.nullValue");
+                    }
+                    maybeRemoveImport(owner);
+                }
+                J.MethodInvocation replaced = template.build().apply(getCursor(), mi.getCoordinates().replace(), args.toArray());
+                doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
+                return replaced;
             }
 
             private J.MethodInvocation applyWithAdapters(J.MethodInvocation mi, String root, String rootType, Expression actual,
@@ -859,6 +985,148 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         }
         String name = ((J.MethodInvocation) matcher).getSimpleName();
         return ("equalTo".equals(name) || "is".equals(name)) && !HamcrestMatcherToAssertJ.takesMatcher((J.MethodInvocation) matcher);
+    }
+
+    /**
+     * A MockMvc expectation that takes a Hamcrest matcher of the library.
+     */
+    static final class MockMvcExpectation {
+        enum Kind {
+            JSON_PATH(HamcrestAdapterSource.JSON_PATH),
+            HEADER(HamcrestAdapterSource.HEADER),
+            CONTENT(HamcrestAdapterSource.CONTENT);
+
+            /**
+             * The method of {@code MockMvcResultMatchers} that starts the expectation, which the adapter is named for.
+             */
+            final String method;
+
+            Kind(String method) {
+                this.method = method;
+            }
+        }
+
+        enum Form { JSON_PATH_MATCHER, JSON_PATH_VALUE, HEADER_STRING, CONTENT_STRING }
+
+        final Kind kind;
+        final Form form;
+
+        /**
+         * For a JSON path its expression and the arguments formatted into it, for a header its name.
+         */
+        final List<Expression> arguments;
+
+        final J.MethodInvocation matcher;
+
+        /**
+         * The adapter that replaces the expectation, or {@code null} when MockMvc has an expectation that means the
+         * same without a matcher.
+         */
+        final @Nullable String adapter;
+
+        private MockMvcExpectation(Kind kind, Form form, List<Expression> arguments, J.MethodInvocation matcher) {
+            this.kind = kind;
+            this.form = form;
+            this.arguments = arguments;
+            this.matcher = matcher;
+            if (kind == Kind.JSON_PATH && isValueMatcher(matcher)) {
+                adapter = null;
+            } else if (kind == Kind.HEADER && isNotNull(matcher)) {
+                adapter = null;
+            } else {
+                adapter = kind.method;
+            }
+        }
+
+        static @Nullable MockMvcExpectation of(J.MethodInvocation method) {
+            List<Expression> args = method.getArguments();
+            MockMvcExpectation expectation;
+            if (MOCK_MVC_JSON_PATH_MATCHER.matches(method)) {
+                expectation = of(Kind.JSON_PATH, Form.JSON_PATH_MATCHER, singletonList(args.get(0)), args.get(1));
+            } else if (JSON_PATH_VALUE_MATCHER.matches(method) && method.getSelect() instanceof J.MethodInvocation &&
+                       MOCK_MVC_JSON_PATH.matches(method.getSelect())) {
+                List<Expression> pathArgs = new ArrayList<>();
+                for (Expression arg : ((J.MethodInvocation) method.getSelect()).getArguments()) {
+                    if (!(arg instanceof J.Empty)) {
+                        pathArgs.add(arg);
+                    }
+                }
+                expectation = of(Kind.JSON_PATH, Form.JSON_PATH_VALUE, pathArgs, args.get(0));
+            } else if (HEADER_STRING_MATCHER.matches(method)) {
+                expectation = of(Kind.HEADER, Form.HEADER_STRING, singletonList(args.get(0)), args.get(1));
+            } else if (CONTENT_STRING_MATCHER.matches(method)) {
+                expectation = of(Kind.CONTENT, Form.CONTENT_STRING, emptyList(), args.get(0));
+            } else {
+                return null;
+            }
+            return expectation;
+        }
+
+        private static @Nullable MockMvcExpectation of(Kind kind, Form form, List<Expression> arguments, Expression matcher) {
+            // not a matcher of the project's own, which a later migration of custom matchers takes on
+            return isHamcrestMatcher(matcher) && (kind == Kind.CONTENT || !arguments.isEmpty()) ?
+                    new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher) : null;
+        }
+
+        /**
+         * Whether the matcher is {@code notNullValue()} or {@code not(nullValue())}.
+         */
+        private static boolean isNotNull(J.MethodInvocation matcher) {
+            if ("notNullValue".equals(matcher.getSimpleName()) && matcher.getArguments().stream().allMatch(J.Empty.class::isInstance)) {
+                return true;
+            }
+            if ("not".equals(matcher.getSimpleName()) && matcher.getArguments().size() == 1 &&
+                matcher.getArguments().get(0) instanceof J.MethodInvocation && isHamcrestMatcher(matcher.getArguments().get(0))) {
+                J.MethodInvocation negated = (J.MethodInvocation) matcher.getArguments().get(0);
+                return "nullValue".equals(negated.getSimpleName()) && negated.getArguments().stream().allMatch(J.Empty.class::isInstance);
+            }
+            return false;
+        }
+
+        /**
+         * The type the adapter's lambda declares the value as: what the matcher matches, with a list for the
+         * iterables and collections that a JSON array is read as.
+         */
+        String valueType() {
+            if (kind != Kind.JSON_PATH) {
+                return "String";
+            }
+            JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+            if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
+                return "Object";
+            }
+            JavaType matched = bound(matcherType.getTypeParameters().get(0));
+            JavaType.Parameterized parameterized = TypeUtils.asParameterized(matched);
+            if (parameterized != null && parameterized.getTypeParameters().size() == 1 &&
+                (TypeUtils.isOfClassType(parameterized, "java.lang.Iterable") ||
+                 TypeUtils.isOfClassType(parameterized, "java.util.Collection") ||
+                 TypeUtils.isOfClassType(parameterized, "java.util.List"))) {
+                return "java.util.List<" + nameOrObject(bound(parameterized.getTypeParameters().get(0))) + ">";
+            }
+            if (parameterized != null && parameterized.getTypeParameters().size() == 2 &&
+                TypeUtils.isOfClassType(parameterized, "java.util.Map")) {
+                return "java.util.Map<" + nameOrObject(bound(parameterized.getTypeParameters().get(0))) + ", " +
+                       nameOrObject(bound(parameterized.getTypeParameters().get(1))) + ">";
+            }
+            return nameOrObject(matched);
+        }
+
+        private static String nameOrObject(@Nullable JavaType type) {
+            String name = type == null ? null : typeName(type);
+            return name == null || name.contains("?") ? "Object" : name;
+        }
+
+        /**
+         * The bound of a wildcard, as a lambda parameter can't be declared with a wildcard; nothing for a type
+         * variable, which the value can be of any type for.
+         */
+        private static @Nullable JavaType bound(JavaType type) {
+            if (type instanceof JavaType.GenericTypeVariable) {
+                JavaType.GenericTypeVariable variable = (JavaType.GenericTypeVariable) type;
+                return "?".equals(variable.getName()) && variable.getBounds().size() == 1 ? bound(variable.getBounds().get(0)) : null;
+            }
+            return type;
+        }
     }
 
     static boolean isHamcrestMatcher(Expression expression) {
