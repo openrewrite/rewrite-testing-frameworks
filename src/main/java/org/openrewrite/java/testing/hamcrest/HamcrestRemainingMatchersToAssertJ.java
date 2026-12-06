@@ -39,6 +39,7 @@ import org.openrewrite.marker.Markers;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Pattern;
 
 import static java.util.Collections.*;
@@ -416,7 +417,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             private J.MethodInvocation mockMvc(J.MethodInvocation mi, MockMvcExpectation expectation, ExecutionContext ctx) {
                 J.MethodInvocation matcher = expectation.matcher;
                 JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion()
-                        .classpathFromResources(ctx, "assertj-core-3", "hamcrest-3", "spring-test-6");
+                        .classpathFromResources(ctx, "assertj-core-3", "hamcrest-3", "spring-test-6", "jakarta.servlet-api-6", "json-path-2");
                 List<Object> args = new ArrayList<>();
                 String code;
                 String adapters = null;
@@ -1066,8 +1067,40 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         private static @Nullable MockMvcExpectation of(J.MethodInvocation expectation, Kind kind, Form form,
                                                        List<Expression> arguments, Expression matcher) {
             // not a matcher of the project's own, which a later migration of custom matchers takes on
-            return isHamcrestMatcher(matcher) && (kind == Kind.CONTENT || !arguments.isEmpty()) ?
-                    new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher, expectation) : null;
+            if (!isHamcrestMatcher(matcher) || (kind != Kind.CONTENT && arguments.isEmpty())) {
+                return null;
+            }
+            MockMvcExpectation mockMvc = new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher, expectation);
+            // the adapter of a JSON path takes a `Consumer`, in which the expected value can't be computed where
+            // that throws a checked exception
+            return HamcrestAdapterSource.JSON_PATH.equals(mockMvc.adapter) && throwsCheckedException(matcher) ? null : mockMvc;
+        }
+
+        private static boolean throwsCheckedException(Expression expression) {
+            return new JavaIsoVisitor<AtomicBoolean>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                    check(method.getMethodType(), found);
+                    return super.visitMethodInvocation(method, found);
+                }
+
+                @Override
+                public J.NewClass visitNewClass(J.NewClass newClass, AtomicBoolean found) {
+                    check(newClass.getMethodType(), found);
+                    return super.visitNewClass(newClass, found);
+                }
+
+                private void check(JavaType.@Nullable Method method, AtomicBoolean found) {
+                    if (method != null) {
+                        for (JavaType thrown : method.getThrownExceptions()) {
+                            if (!TypeUtils.isAssignableTo("java.lang.RuntimeException", thrown) &&
+                                !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
+                                found.set(true);
+                            }
+                        }
+                    }
+                }
+            }.reduce(expression, new AtomicBoolean()).get();
         }
 
         /**

@@ -227,23 +227,38 @@ final class HamcrestAdapterSource {
                 "    public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements) {\n" +
                 "        return result -> requirements.accept(JsonPath.<T>read(result.getResponse().getContentAsString(), expression));\n" +
                 "    }\n");
-        add(HEADER, setOf("java.util.function.Consumer", "org.springframework.test.web.servlet.ResultMatcher"),
+        add(HEADER, setOf("org.springframework.test.web.servlet.ResultMatcher"),
                 "    /**\n" +
                 "     * Expects the first value of the response header, {@code null} when there is none, to meet the requirements,\n" +
                 "     * as MockMvc's {@code header().string(name, matcher)} did.\n" +
                 "     */\n" +
-                "    public static ResultMatcher header(String name, Consumer<String> requirements) {\n" +
+                "    public static ResultMatcher header(String name, Requirements requirements) {\n" +
                 "        return result -> requirements.accept(result.getResponse().getHeader(name));\n" +
                 "    }\n");
-        add(CONTENT, setOf("java.util.function.Consumer", "org.springframework.test.web.servlet.ResultMatcher"),
+        add(CONTENT, setOf("org.springframework.test.web.servlet.ResultMatcher"),
                 "    /**\n" +
                 "     * Expects the content of the response to meet the requirements, as MockMvc's\n" +
                 "     * {@code content().string(matcher)} did.\n" +
                 "     */\n" +
-                "    public static ResultMatcher content(Consumer<String> requirements) {\n" +
+                "    public static ResultMatcher content(Requirements requirements) {\n" +
                 "        return result -> requirements.accept(result.getResponse().getContentAsString());\n" +
                 "    }\n");
     }
+
+    /**
+     * What the adapters of a header and of the content take, which unlike a {@code Consumer} may throw, as MockMvc's
+     * own expectations compute the expected value where the test may throw, such as with Jackson's
+     * {@code writeValueAsString(..)}. It isn't generic, as a template doesn't type the call of a method that takes a
+     * parameterized type of a source it depends on, so {@code jsonPath(..)} takes a {@code Consumer}.
+     */
+    private static final String REQUIREMENTS = "\n" +
+            "    /**\n" +
+            "     * Requirements on a text of the response, which may throw as the test that states them may.\n" +
+            "     */\n" +
+            "    @FunctionalInterface\n" +
+            "    public interface Requirements {\n" +
+            "        void accept(String value) throws Exception;\n" +
+            "    }\n";
 
     private HamcrestAdapterSource() {
     }
@@ -288,6 +303,9 @@ final class HamcrestAdapterSource {
                 .append(" */\n")
                 .append("public final class ").append(CLASS_NAME).append(" {\n\n")
                 .append("    private ").append(CLASS_NAME).append("() {\n    }\n");
+        if (included.contains(HEADER) || included.contains(CONTENT)) {
+            source.append(REQUIREMENTS);
+        }
         for (Map.Entry<String, String> method : METHODS.entrySet()) {
             if (included.contains(method.getKey())) {
                 source.append('\n').append(method.getValue());

@@ -182,8 +182,9 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
           java(
             null,
             spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
-              .contains("public static ResultMatcher header(String name, Consumer<String> requirements)",
-                "public static ResultMatcher content(Consumer<String> requirements)")
+              .contains("public static ResultMatcher header(String name, Requirements requirements)",
+                "public static ResultMatcher content(Requirements requirements)",
+                "void accept(String value) throws Exception;")
               .doesNotContain("jsonPath(")
               .actual())
           )
@@ -357,6 +358,72 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
               """
           ),
           java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+        );
+    }
+
+    @Test
+    void expectedValueThatMayThrow() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.test.web.servlet.ResultActions;
+
+              import static org.hamcrest.Matchers.equalToIgnoringCase;
+              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+
+              class A {
+                  String json(Object o) throws java.io.IOException {
+                      return o.toString();
+                  }
+
+                  void test(ResultActions result, Object user) throws Exception {
+                      result.andExpect(content().string(equalToIgnoringCase(json(user))));
+                  }
+              }
+              """,
+            """
+              import org.springframework.test.web.servlet.ResultActions;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  String json(Object o) throws java.io.IOException {
+                      return o.toString();
+                  }
+
+                  void test(ResultActions result, Object user) throws Exception {
+                      result.andExpect(HamcrestAdapters.content((String value) -> assertThat(value).isEqualToIgnoringCase(json(user))));
+                  }
+              }
+              """
+          ),
+          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+        );
+    }
+
+    @Test
+    void jsonPathWhoseExpectedValueMayThrowStays() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.springframework.test.web.servlet.ResultActions;
+
+              import static org.hamcrest.Matchers.hasItem;
+              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+
+              class A {
+                  String json(Object o) throws java.io.IOException {
+                      return o.toString();
+                  }
+
+                  void test(ResultActions result, Object user) throws Exception {
+                      result.andExpect(jsonPath("$.[*].user").value(hasItem(json(user))));
+                  }
+              }
+              """
+          )
         );
     }
 
