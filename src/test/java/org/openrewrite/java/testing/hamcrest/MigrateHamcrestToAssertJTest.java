@@ -747,6 +747,80 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
             return version;
         }
 
+        private static String pomWithAssertJ(String assertjVersion, boolean hamcrest) {
+            //language=xml
+            return """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>demo</artifactId>
+                  <version>0.0.1-SNAPSHOT</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>org.assertj</groupId>
+                          <artifactId>assertj-core</artifactId>
+                          <version>%s</version>
+                          <scope>test</scope>
+                      </dependency>%s
+                  </dependencies>
+              </project>
+              """.formatted(assertjVersion, hamcrest ? """
+
+                      <dependency>
+                          <groupId>org.hamcrest</groupId>
+                          <artifactId>hamcrest</artifactId>
+                          <version>2.2</version>
+                          <scope>test</scope>
+                      </dependency>""" : "");
+        }
+
+        @Language("java")
+        private static final String ASSERTJ_ONLY = """
+          import org.junit.jupiter.api.Test;
+
+          import static org.assertj.core.api.Assertions.assertThat;
+
+          class ATest {
+              @Test
+              void test() {
+                  assertThat("Hello world!").isEqualTo("Hello world!");
+              }
+          }
+          """;
+
+        @Test
+        void assertjIsLeftAloneWhereNoHamcrestIsUsed() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(java(ASSERTJ_ONLY)),
+                pomXml(pomWithAssertJ("3.12.0", false))
+              )
+            );
+        }
+
+        @Test
+        void assertj312OrNewerIsLeftAloneWhereHamcrestIsMigrated() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                pomXml(pomWithAssertJ("3.12.0", true), pomWithAssertJ("3.12.0", false))
+              )
+            );
+        }
+
+        @Test
+        void assertjOlderThan312IsUpgradedWhereHamcrestIsMigrated() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                pomXml(pomWithAssertJ("3.6.2", true),
+                  sourceSpecs -> sourceSpecs.after(after -> pomWithAssertJ(newestAssertJ3(after), false)))
+              )
+            );
+        }
+
         @Test
         void assertjVersionPropertyOlderThan312IsUpgradedWhereHamcrestIsMigrated() {
             rewriteRun(
@@ -761,24 +835,10 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
         }
 
         @Test
-        void assertjOlderThan312IsLeftAloneWhereNoHamcrestIsUsed() {
+        void assertjVersionPropertyOlderThan312IsLeftAloneWhereNoHamcrestIsUsed() {
             rewriteRun(
               mavenProject("project",
-                //language=java
-                srcTestJava(java(
-                  """
-                    import org.junit.jupiter.api.Test;
-
-                    import static org.assertj.core.api.Assertions.assertThat;
-
-                    class ATest {
-                        @Test
-                        void test() {
-                            assertThat("Hello world!").isEqualTo("Hello world!");
-                        }
-                    }
-                    """
-                )),
+                srcTestJava(java(ASSERTJ_ONLY)),
                 pomXml(springBootPom("1.5.4.RELEASE", "3.6.2", false))
               )
             );
@@ -791,6 +851,23 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
               mavenProject("project",
                 srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
                 pomXml(springBootPom("1.5.4.RELEASE", "3.12.0", true), springBootPom("1.5.4.RELEASE", "3.12.0", false))
+              )
+            );
+        }
+
+        @Test
+        void assertj2ManagedBySpringBoot1IsUpgradedWhereHamcrestIsMigrated() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                // Spring Boot 1.5 manages AssertJ 2.6.0
+                pomXml(springBootPom("1.5.4.RELEASE", null, true),
+                  sourceSpecs -> sourceSpecs.after(after -> {
+                      assertThat(after).doesNotContain("hamcrest");
+                      newestAssertJ3(after);
+                      return after;
+                  }))
               )
             );
         }
