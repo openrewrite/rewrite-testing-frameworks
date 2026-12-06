@@ -863,6 +863,80 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void noAdaptersForMatchersOutsideAssertions() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.hamcrest.Matcher;
+
+              import static org.hamcrest.Matchers.anything;
+              import static org.hamcrest.Matchers.not;
+
+              public class CustomSetterMustExistRule {
+                  private Matcher[] excludeMatchers = new Matcher[]{not(anything())};
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void adaptersOnlyForTheMatchersOfAssertions() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+
+              import org.hamcrest.Matcher;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasSize;
+              import static org.hamcrest.Matchers.not;
+              import static org.hamcrest.Matchers.samePropertyValuesAs;
+
+              class A {
+                  void andExpect(Matcher<?> matcher) {
+                  }
+
+                  void test(List<String> list, Object bean, Object other) {
+                      andExpect(samePropertyValuesAs(other));
+                      assertThat(list, not(hasSize(2)));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              import org.hamcrest.Matcher;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.hamcrest.Matchers.samePropertyValuesAs;
+
+              class A {
+                  void andExpect(Matcher<?> matcher) {
+                  }
+
+                  void test(List<String> list, Object bean, Object other) {
+                      andExpect(samePropertyValuesAs(other));
+                      assertThat(list).isNot(HamcrestAdapters.<List<String>>satisfying(arg -> assertThat(arg).hasSize(2)));
+                  }
+              }
+              """
+          ),
+          java(
+            null,
+            "",
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+              .contains("satisfying(")
+              .doesNotContain("samePropertyValuesAs(")
+              .actual())
+          )
+        );
+    }
+
+    @Test
     void notOfAMatcherNextToAVariableNamedOrg() {
         //language=java
         rewriteRun(

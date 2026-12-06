@@ -59,6 +59,11 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     private static final MethodMatcher ASSERT_THAT = new MethodMatcher("org.hamcrest.MatcherAssert assertThat(..)");
     private static final MethodMatcher MATCHER_ASSUME_THAT = new MethodMatcher("org.hamcrest.junit.MatcherAssume assumeThat(..)");
     private static final MethodMatcher JUNIT_ASSUME_THAT = new MethodMatcher("org.junit.Assume assumeThat(..)");
+    /**
+     * The assertions that recipes ahead of this one in the migration move to {@code MatcherAssert.assertThat(..)}.
+     */
+    private static final MethodMatcher JUNIT_ASSERT_THAT = new MethodMatcher("org.junit.Assert assertThat(..)");
+    private static final MethodMatcher HAMCREST_JUNIT_ASSERT_THAT = new MethodMatcher("org.hamcrest.junit.MatcherAssert assertThat(..)");
 
     /**
      * The matchers inside {@code not(..)} that {@code HamcrestNotMatcherToAssertJ} turns into a negated assertion,
@@ -185,9 +190,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         if (HamcrestFloatingPointEqualityToAssertJ.migrates(method)) {
                             return method;
                         }
-                        String adapter = adapterFor(method);
-                        if (adapter != null) {
-                            found.add(adapter);
+                        if (isAssertion(method) && method.getArguments().size() >= 2) {
+                            // only the matchers of the assertions that this recipe rewrites call an adapter, not
+                            // a matcher passed to anything else, such as MockMvc's `andExpect(..)`
+                            collectAdapters(method.getArguments().get(method.getArguments().size() - 1), found);
                         }
                         return super.visitMethodInvocation(method, found);
                     }
@@ -219,6 +225,31 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 return cu;
             }
         };
+    }
+
+    private static boolean isAssertion(J.MethodInvocation method) {
+        return ASSERT_THAT.matches(method) || JUNIT_ASSERT_THAT.matches(method) ||
+               HAMCREST_JUNIT_ASSERT_THAT.matches(method) ||
+               MATCHER_ASSUME_THAT.matches(method) || JUNIT_ASSUME_THAT.matches(method);
+    }
+
+    /**
+     * Collects the adapters that a matcher and the matchers nested in it will need.
+     */
+    private static void collectAdapters(Expression matcher, Set<String> found) {
+        new JavaIsoVisitor<Set<String>>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Set<String> f) {
+                if (HamcrestFloatingPointEqualityToAssertJ.migrates(method)) {
+                    return method;
+                }
+                String adapter = adapterFor(method);
+                if (adapter != null) {
+                    f.add(adapter);
+                }
+                return super.visitMethodInvocation(method, f);
+            }
+        }.reduce(matcher, found);
     }
 
     @Override
@@ -352,7 +383,9 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 String adapters = null;
                 if (!rewrite.adapters.isEmpty()) {
                     SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class)));
-                    if (sourceSet == null) {
+                    // an assertion that a recipe ahead of this one wrote in this cycle, such as from an
+                    // `ExpectedException`, is migrated in the next, once the scanner has collected its adapters
+                    if (sourceSet == null || !sourceSet.adapters.containsAll(rewrite.adapters)) {
                         return mi;
                     }
                     adapters = sourceSet.fullyQualifiedName();
