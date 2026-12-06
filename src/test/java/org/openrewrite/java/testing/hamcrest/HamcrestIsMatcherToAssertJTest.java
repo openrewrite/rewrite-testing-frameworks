@@ -176,6 +176,38 @@ class HamcrestIsMatcherToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void isArrayOfOtherElements() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.stream.Stream;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.is;
+
+              class A {
+                  void test(String[] actual) {
+                      assertThat(actual, is(Stream.of("a").toArray()));
+                  }
+              }
+              """,
+            """
+              import java.util.stream.Stream;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  void test(String[] actual) {
+                      assertThat(actual).isEqualTo(Stream.of("a").toArray());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void isPrimitiveArray() {
         rewriteRun(
           //language=java

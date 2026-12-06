@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.hamcrest;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -72,6 +73,11 @@ public class HamcrestIsMatcherToAssertJ extends Recipe {
 
                 J.MethodInvocation isInvocation = (J.MethodInvocation) matcherArgument;
                 Expression expectedArgument = isInvocation.getArguments().get(0);
+                // `containsExactly(..)` takes the elements of the actual array, not those of an `Object[]` that
+                // `Stream.toArray()` returns, so that compares the arrays element by element as Hamcrest does
+                if (isArray && !isArrayOfArrays && !elementsFit(arrayType, expectedArgument.getType())) {
+                    isArray = false;
+                }
 
                 maybeRemoveImport("org.hamcrest.Matchers.is");
                 maybeRemoveImport("org.hamcrest.CoreMatchers.is");
@@ -96,6 +102,14 @@ public class HamcrestIsMatcherToAssertJ extends Recipe {
                         .staticImports("org.assertj.core.api.Assertions.assertThat")
                         .build()
                         .apply(getCursor(), mi.getCoordinates().replace(), templateArgs);
+            }
+
+            private boolean elementsFit(JavaType.Array actual, @Nullable JavaType expected) {
+                JavaType.Array expectedArray = TypeUtils.asArray(expected);
+                return expectedArray != null &&
+                       (TypeUtils.isAssignableTo(actual.getElemType(), expectedArray.getElemType()) ||
+                        // a type of the source path that the parser could not resolve
+                        actual.getElemType() instanceof JavaType.Unknown || expectedArray.getElemType() instanceof JavaType.Unknown);
             }
         });
     }
