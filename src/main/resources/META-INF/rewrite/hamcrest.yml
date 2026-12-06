@@ -79,10 +79,36 @@ recipeList:
       version: 3.x
       onlyIfUsing: org.assertj..*
       acceptTransitive: true
+  - org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
 
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJInJava8Sources
   # once nothing in the repository uses Hamcrest, which is in the cycle after the last Hamcrest is migrated
   - org.openrewrite.java.testing.hamcrest.RemoveUnusedHamcrestDependencies
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
+displayName: Upgrade an AssertJ older than 3.12 in modules that use Hamcrest
+description: >-
+  The migration of Hamcrest writes AssertJ's `anySatisfy` (from AssertJ 3.7), `noneSatisfy` (from 3.10) and
+  `satisfiesAnyOf` (from 3.12). A module that uses Hamcrest and depends on an AssertJ 3.x older than 3.12 gets the
+  newest AssertJ 3.x, which still runs on Java 8, so that the migrated assertions compile.
+preconditions:
+  - org.openrewrite.java.search.ModuleUsesType:
+      fullyQualifiedTypeName: org.hamcrest..*
+  - org.openrewrite.java.dependencies.search.ModuleHasDependency:
+      groupIdPattern: org.assertj
+      artifactIdPattern: assertj-core
+      version: "[3.0,3.12)"
+tags:
+  - testing
+  - hamcrest
+  - assertj
+recipeList:
+  - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
+      groupId: org.assertj
+      artifactId: assertj-core
+      newVersion: 3.x
+      overrideManagedVersion: true
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJInJava8Sources
