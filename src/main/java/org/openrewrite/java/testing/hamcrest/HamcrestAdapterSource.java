@@ -44,6 +44,7 @@ final class HamcrestAdapterSource {
     static final String HEADER = "header";
     static final String CONTENT = "content";
     static final String MATCHING = "matching";
+    static final String PREDICATE = "predicate";
 
     /**
      * The adapters written against Spring's MockMvc, which only the modules that use MockMvc have.
@@ -232,6 +233,22 @@ final class HamcrestAdapterSource {
                 "     */\n" +
                 "    public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements) {\n" +
                 "        return result -> requirements.accept(JsonPath.<T>read(result.getResponse().getContentAsString(), expression));\n" +
+                "    }\n");
+        add(PREDICATE, setOf("java.util.function.Consumer", "java.util.function.Predicate"),
+                "    /**\n" +
+                "     * A predicate that holds when the requirements pass, for Awaitility's {@code until(supplier, predicate)}\n" +
+                "     * to wait for the value to match as {@code until(supplier, matcher)} did with a Hamcrest matcher, and to\n" +
+                "     * return it.\n" +
+                "     */\n" +
+                "    public static <T> Predicate<T> predicate(Consumer<? super T> requirements) {\n" +
+                "        return value -> {\n" +
+                "            try {\n" +
+                "                requirements.accept(value);\n" +
+                "                return true;\n" +
+                "            } catch (AssertionError e) {\n" +
+                "                return false;\n" +
+                "            }\n" +
+                "        };\n" +
                 "    }\n");
         add(MATCHING, setOf("java.util.function.Consumer", "org.mockito.ArgumentMatcher"),
                 "    /**\n" +

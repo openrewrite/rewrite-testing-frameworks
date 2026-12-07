@@ -220,4 +220,30 @@ class HamcrestNotMatcherToAssertJTest implements RewriteTest {
         assertThat(new HamcrestNotMatcherToAssertJ("equalTo", "isNotEqualTo").getInstanceName())
           .isEqualTo("Migrate Hamcrest `not(Matcher)` to AssertJ `not(equalTo)` to `isNotEqualTo`");
     }
+
+    @Test
+    void entryOfAKeyOfAnotherTypeThanTheMapsIsLeftAlone() {
+        rewriteRun(
+          spec -> spec.recipe(new HamcrestNotMatcherToAssertJ("hasEntry", "doesNotContainEntry")),
+          //language=java
+          java(
+            """
+              import java.util.Map;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasEntry;
+              import static org.hamcrest.Matchers.not;
+
+              class ATest {
+                  static class Context {
+                  }
+
+                  void test(Map<String, Integer> updates) {
+                      assertThat(updates, not(hasEntry(new Context(), 1337)));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -208,6 +208,19 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         if (HamcrestFloatingPointEqualityToAssertJ.migrates(method)) {
                             return method;
                         }
+                        AwaitilityCondition condition = AwaitilityCondition.of(method);
+                        if (condition != null) {
+                            if (condition.needsPredicate(getCursor())) {
+                                if (!condition.untilAsserted) {
+                                    // Awaitility 2 has no until(supplier, predicate), so the wait keeps its matcher
+                                    return method;
+                                }
+                                found.add(PREDICATE);
+                            }
+                            // the matcher becomes an assertion inside a lambda
+                            collectAdapters(condition.matcher, found);
+                            return method;
+                        }
                         MockitoArgument argument = MockitoArgument.of(method);
                         if (argument != null) {
                             if (argument.direct == null) {
@@ -395,6 +408,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             @Override
             public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                AwaitilityCondition condition = AwaitilityCondition.of(mi);
+                if (condition != null) {
+                    return awaitility(mi, condition, ctx);
+                }
                 MockitoArgument argument = MockitoArgument.of(mi);
                 if (argument != null) {
                     return mockito(mi, argument, ctx);
@@ -527,6 +544,93 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
 
             /**
+             * The {@code ConditionFactory} of Awaitility 2, whose {@code until(Runnable)} waits for the assertions of
+             * the runnable to pass, as {@code untilAsserted(..)} does from Awaitility 3.
+             */
+            private static final String AWAITILITY_2_CONDITION_FACTORY = "package org.awaitility.core;\n" +
+                    "public class ConditionFactory {\n" +
+                    "    public void until(Runnable assertion) {}\n" +
+                    "}\n";
+
+            /**
+             * Replaces Awaitility's wait for a value that a Hamcrest matcher matches with {@code untilAsserted(..)} of
+             * an assertion of the matcher, which the next pass of the migration rewrites as it does every other
+             * assertion. Where the wait's value is used, or the supplier can't be read again on each poll as it was,
+             * the wait passes Awaitility's {@code until(supplier, predicate)} an adapter that asserts the matcher.
+             */
+            private J.MethodInvocation awaitility(J.MethodInvocation mi, AwaitilityCondition condition, ExecutionContext ctx) {
+                J.CompilationUnit cu = getCursor().firstEnclosingOrThrow(J.CompilationUnit.class);
+                JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion()
+                        .classpathFromResources(ctx, "awaitility-4", "hamcrest-3", "assertj-core-3");
+                List<Object> args = new ArrayList<>();
+                args.add(mi.getSelect());
+                String code;
+                String adapters = null;
+                String value = Scope.at(getCursor()).freeName("value");
+                if (!condition.needsPredicate(getCursor())) {
+                    AwaitilityCondition.Read read = condition.read(getCursor());
+                    // the supplier is written as source, which the template's parser types with its project's types
+                    String[] stubs = stubsOf(condition.supplier.getType(), cu);
+                    if (stubs.length > 0) {
+                        parser = parser.dependsOn(stubs);
+                    }
+                    if (!condition.untilAsserted) {
+                        // Awaitility 2, whose until(Runnable) the template types against a stub of it
+                        parser = JavaParser.fromJavaVersion()
+                                .classpathFromResources(ctx, "hamcrest-3", "assertj-core-3")
+                                .dependsOn(withStubs(AWAITILITY_2_CONDITION_FACTORY, stubs));
+                    }
+                    //noinspection DataFlowIssue
+                    code = "#{any(org.awaitility.core.ConditionFactory)}." +
+                           (condition.untilAsserted ? "untilAsserted" : "until") + "(() -> " + HAMCREST_ASSERT_THAT +
+                           read.code + ", #{any()}))";
+                    args.addAll(read.arguments);
+                } else {
+                    if (!condition.untilAsserted) {
+                        // Awaitility 2 has no until(supplier, predicate)
+                        return mi;
+                    }
+                    SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(cu));
+                    String supplier = condition.supplierOfPredicate(getCursor());
+                    if (supplier == null || sourceSet == null || !sourceSet.adapters.contains(PREDICATE)) {
+                        return mi;
+                    }
+                    adapters = sourceSet.fullyQualifiedName();
+                    int dot = adapters.lastIndexOf('.');
+                    String adapterSource = HamcrestAdapterSource.source(dot < 0 ? "" : adapters.substring(0, dot), singleton(PREDICATE));
+                    // the type the wait returns, which the predicate takes
+                    String type = typeName(mi.getType());
+                    // each call replaces the sources of the one before
+                    parser = parser.dependsOn(withStubs(adapterSource, stubsOf(mi.getType(), cu)));
+                    code = "#{any(org.awaitility.core.ConditionFactory)}.until(" + supplier + ", " + CLASS_NAME + "." +
+                           PREDICATE + "(" + (type == null || type.contains("?") ? value : "(" + type + " " + value + ")") +
+                           " -> " + HAMCREST_ASSERT_THAT + value + ", #{any()})))";
+                    if (supplier.startsWith("#{")) {
+                        args.add(condition.supplier);
+                    }
+                }
+                args.add(condition.matcher);
+                Set<String> shortened = new TreeSet<>();
+                code = shortenImportedTypeNames(code, cu, shortened);
+                JavaTemplate.Builder template = JavaTemplate.builder(code)
+                        .contextSensitive()
+                        .javaParser(parser)
+                        .imports("org.hamcrest.MatcherAssert");
+                maybeAddImport("org.hamcrest.MatcherAssert");
+                if (!shortened.isEmpty()) {
+                    template = template.imports(shortened.toArray(new String[0]));
+                }
+                if (adapters != null && adapters.contains(".")) {
+                    template = template.imports(adapters);
+                    maybeAddImport(adapters);
+                }
+                J.MethodInvocation replaced = withSelectLayoutOf(
+                        template.build().apply(getCursor(), mi.getCoordinates().replace(), args.toArray()), mi);
+                doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
+                return replaced;
+            }
+
+            /**
              * Replaces Mockito's {@code argThat(..)} of a Hamcrest matcher with Mockito's own matcher where one means
              * the same, and otherwise with Mockito's {@code argThat(..)} of an adapter whose lambda asserts the matcher,
              * which the next pass of the migration rewrites as it does every other assertion.
@@ -549,9 +653,9 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     int dot = adapters.lastIndexOf('.');
                     String adapterSource = HamcrestAdapterSource.source(dot < 0 ? "" : adapters.substring(0, dot), MOCKITO);
                     String type = argument.expectedType(getCursor());
-                    String stub = stubOf(argument.lambdaType(getCursor()), getCursor().firstEnclosingOrThrow(J.CompilationUnit.class));
                     // each call replaces the sources of the one before
-                    parser = stub == null ? parser.dependsOn(adapterSource) : parser.dependsOn(adapterSource, stub);
+                    parser = parser.dependsOn(withStubs(adapterSource, stubsOf(argument.lambdaType(getCursor()),
+                            getCursor().firstEnclosingOrThrow(J.CompilationUnit.class))));
                     String form = mi.getSimpleName();
                     if ("argThat".equals(form) && type != null && argument.primitive(getCursor()) != null) {
                         // Mockito's `argThat(..)` would answer null, which can't be unboxed to the primitive parameter
@@ -1071,6 +1175,137 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     }
 
     /**
+     * Awaitility's wait for a value that a Hamcrest matcher of the library matches, {@code until(supplier, matcher)} or
+     * {@code untilAtomic(atomic, matcher)}. A matcher of the project's own is left to a later migration of custom
+     * matchers, as it is in an assertion.
+     */
+    static final class AwaitilityCondition {
+        private static final MethodMatcher UNTIL = new MethodMatcher(
+                "org.awaitility.core.ConditionFactory until(java.util.concurrent.Callable, org.hamcrest.Matcher)");
+        private static final MethodMatcher UNTIL_ATOMIC = new MethodMatcher(
+                "org.awaitility.core.ConditionFactory untilAtomic(*, org.hamcrest.Matcher)");
+
+        final Expression supplier;
+        final J.MethodInvocation matcher;
+
+        /**
+         * Whether the supplier is an {@code AtomicInteger}, {@code AtomicLong}, {@code AtomicBoolean} or
+         * {@code AtomicReference} of {@code untilAtomic(..)}.
+         */
+        final boolean atomic;
+
+        /**
+         * Whether the Awaitility the code compiles with has {@code untilAsserted(..)}, from Awaitility 3. Awaitility 2
+         * has its {@code until(Runnable)} instead, and no {@code until(supplier, predicate)}.
+         */
+        final boolean untilAsserted;
+
+        private AwaitilityCondition(Expression supplier, J.MethodInvocation matcher, boolean atomic, boolean untilAsserted) {
+            this.supplier = supplier;
+            this.matcher = matcher;
+            this.atomic = atomic;
+            this.untilAsserted = untilAsserted;
+        }
+
+        static @Nullable AwaitilityCondition of(J.MethodInvocation method) {
+            boolean atomic = UNTIL_ATOMIC.matches(method);
+            if (!(atomic || UNTIL.matches(method)) || method.getSelect() == null || method.getArguments().size() != 2) {
+                return null;
+            }
+            Expression matcher = method.getArguments().get(1);
+            if (!isHamcrestMatcher(matcher) || MockitoArgument.wrapsOwnMatcher(matcher)) {
+                return null;
+            }
+            return new AwaitilityCondition(method.getArguments().get(0), (J.MethodInvocation) matcher, atomic,
+                    hasUntilAsserted(method));
+        }
+
+        private static boolean hasUntilAsserted(J.MethodInvocation method) {
+            JavaType.Method type = method.getMethodType();
+            if (type == null) {
+                return true;
+            }
+            for (JavaType.Method m : type.getDeclaringType().getMethods()) {
+                if ("untilAsserted".equals(m.getName())) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /**
+         * Whether the wait needs the predicate adapter, rather than {@code untilAsserted(..)}, which returns nothing:
+         * where the value the wait returns is used, as anything but a statement of its own, or where the supplier can't
+         * be read again on each poll as it was.
+         */
+        boolean needsPredicate(Cursor cursor) {
+            return !(cursor.getParentTreeCursor().getValue() instanceof J.Block) || read(cursor) == null;
+        }
+
+        /**
+         * The code of a template that reads the value as the supplier did, which {@code untilAsserted(..)} asserts on
+         * each poll: the body of a lambda, the method a reference refers to called on its receiver, or a callable or
+         * atomic called. {@code null} for a lambda with a block, and for a reference whose receiver is computed, which
+         * a reference computes once and the call would on each poll.
+         */
+        @Nullable
+        Read read(Cursor cursor) {
+            if (atomic) {
+                return isStable(supplier) ? new Read(supplier.printTrimmed(cursor) + ".get()", emptyList()) : null;
+            }
+            if (supplier instanceof J.Lambda) {
+                J.Lambda lambda = (J.Lambda) supplier;
+                boolean noParameters = lambda.getParameters().getParameters().stream().allMatch(J.Empty.class::isInstance);
+                return noParameters && lambda.getBody() instanceof Expression ?
+                        new Read("#{any()}", singletonList((Expression) lambda.getBody())) : null;
+            }
+            if (supplier instanceof J.MemberReference) {
+                J.MemberReference reference = (J.MemberReference) supplier;
+                Expression receiver = reference.getContaining();
+                return isStable(receiver) && reference.getTypeParameters() == null &&
+                       !"new".equals(reference.getReference().getSimpleName()) ?
+                        new Read(receiver.printTrimmed(cursor) + "." + reference.getReference().getSimpleName() + "()", emptyList()) : null;
+            }
+            return isStable(supplier) ? new Read(supplier.printTrimmed(cursor) + ".call()", emptyList()) : null;
+        }
+
+        /**
+         * The code of a template for the supplier that {@code until(supplier, predicate)} takes: the supplier as it was,
+         * or a reference to the atomic's {@code get()}. {@code null} for an atomic that is computed.
+         */
+        @Nullable
+        String supplierOfPredicate(Cursor cursor) {
+            if (!atomic) {
+                return "#{any()}";
+            }
+            return isStable(supplier) ? supplier.printTrimmed(cursor) + "::get" : null;
+        }
+
+        /**
+         * Whether the expression is the same each time it is read: a variable, a field of one, {@code this} or a type.
+         */
+        private static boolean isStable(Expression expression) {
+            if (expression instanceof J.Identifier) {
+                return true;
+            }
+            if (expression instanceof J.FieldAccess) {
+                return isStable(((J.FieldAccess) expression).getTarget());
+            }
+            return false;
+        }
+
+        static final class Read {
+            final String code;
+            final List<? extends Expression> arguments;
+
+            Read(String code, List<? extends Expression> arguments) {
+                this.code = code;
+                this.arguments = arguments;
+            }
+        }
+    }
+
+    /**
      * A Hamcrest matcher of the library that a test passes to Mockito's {@code MockitoHamcrest.argThat(..)}, or to its
      * form for a primitive, such as {@code intThat(..)}. A matcher of the project's own is left to a later migration of
      * custom matchers, as it is in an assertion.
@@ -1097,14 +1332,14 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
             J.MethodInvocation matcher = (J.MethodInvocation) method.getArguments().get(0);
             MockitoArgument argument = new MockitoArgument(method, matcher, Direct.of(matcher));
-            return argument.direct == null && argument.matchesAnyTypeArgument() ? null : argument;
+            return argument.direct == null && matchesAnyTypeArgument(matcher) ? null : argument;
         }
 
         /**
          * Whether the matcher is {@code is(..)} or {@code not(..)} of a matcher of the project's own, which would only
          * move into the adapter's lambda unchanged.
          */
-        private static boolean wrapsOwnMatcher(Expression matcher) {
+        static boolean wrapsOwnMatcher(Expression matcher) {
             Expression current = matcher;
             while (current instanceof J.MethodInvocation && isHamcrestMatcher(current)) {
                 J.MethodInvocation call = (J.MethodInvocation) current;
@@ -1121,32 +1356,12 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         /**
          * The type the adapter's lambda declares the argument as, as source can name it. That is the type the matcher
          * matches, which {@code argThat(..)} returned, so that the call the argument is passed to resolves to the same
-         * method. The wildcards of its type arguments become their bounds, as AssertJ's assertions of a collection
-         * can't take an element of a {@code ? super} type. Where the matched type can't be named, it is the type the
-         * argument is passed, assigned or cast as, and otherwise {@code null}, which leaves the type to inference.
+         * method. Where the matched type can't be named, it is the type the argument is passed, assigned or cast as,
+         * and otherwise {@code null}, which leaves the type to inference.
          */
         @Nullable
         String expectedType(Cursor cursor) {
-            JavaType type = lambdaType(cursor);
-            String name = typeName(type);
-            if (name == null) {
-                return null;
-            }
-            return name.replace("? super ", "").replace("? extends ", "");
-        }
-
-        /**
-         * Whether the matcher matches a type with a type argument of any type, such as {@code contains(array)} does
-         * {@code Iterable<?>}, which no AssertJ assertion can take the elements of, and which can't be declared
-         * {@code Iterable<Object>} where the argument is cast to a collection of a type of its own.
-         */
-        boolean matchesAnyTypeArgument() {
-            JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
-            if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
-                return false;
-            }
-            String name = typeName(MockMvcExpectation.bound(matcherType.getTypeParameters().get(0)));
-            return name != null && name.replace("? super ", "").replace("? extends ", "").contains("?");
+            return declarableName(lambdaType(cursor));
         }
 
         /**
@@ -1154,13 +1369,9 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
          */
         @Nullable
         JavaType lambdaType(Cursor cursor) {
-            JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
-            if (matcherType != null && matcherType.getTypeParameters().size() == 1) {
-                JavaType matched = MockMvcExpectation.bound(matcherType.getTypeParameters().get(0));
-                String name = typeName(matched);
-                if (name != null && !"Object".equals(name)) {
-                    return matched;
-                }
+            JavaType matched = namedMatchedType(matcher);
+            if (matched != null) {
+                return matched;
             }
             JavaType expected = expected(cursor);
             return typeName(expected) == null ? null : expected;
@@ -1580,39 +1791,133 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     }
 
     /**
-     * The source of an empty class of the type's name, for a type of the project's own that the adapter's lambda
-     * declares its parameter as, so that the template's parser types the parameter and its uses. {@code null} for a
-     * type of the JDK, a type the compilation unit declares, which the template knows of, a parameterized type, and a
-     * type of the unnamed package.
+     * The type a matcher matches, when source can name it and it says more than {@code Object}.
      */
-    static @Nullable String stubOf(@Nullable JavaType type, J.CompilationUnit cu) {
-        if (!(type instanceof JavaType.Class) || type instanceof JavaType.Parameterized) {
+    static @Nullable JavaType namedMatchedType(J.MethodInvocation matcher) {
+        JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+        if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
             return null;
+        }
+        JavaType matched = MockMvcExpectation.bound(matcherType.getTypeParameters().get(0));
+        String name = typeName(matched);
+        return name == null || "Object".equals(name) ? null : matched;
+    }
+
+    /**
+     * The name a lambda declares its parameter with for a type, whose type arguments' wildcards become their bounds,
+     * as AssertJ's assertions of a collection can't take an element of a {@code ? super} type.
+     */
+    static @Nullable String declarableName(@Nullable JavaType type) {
+        String name = typeName(type);
+        return name == null ? null : name.replace("? super ", "").replace("? extends ", "");
+    }
+
+    /**
+     * Whether the matcher matches a type with a type argument of any type, such as {@code contains(array)} does
+     * {@code Iterable<?>}, which no AssertJ assertion can take the elements of, and which can't be declared
+     * {@code Iterable<Object>} where the value is cast to a collection of a type of its own.
+     */
+    static boolean matchesAnyTypeArgument(J.MethodInvocation matcher) {
+        JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+        if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
+            return false;
+        }
+        String name = declarableName(MockMvcExpectation.bound(matcherType.getTypeParameters().get(0)));
+        return name != null && name.contains("?");
+    }
+
+    private static String[] withStubs(String adapterSource, String[] stubs) {
+        String[] sources = new String[stubs.length + 1];
+        sources[0] = adapterSource;
+        System.arraycopy(stubs, 0, sources, 1, stubs.length);
+        return sources;
+    }
+
+    /**
+     * The replacement of a call with the receiver of the original, as it was written, which a template that writes
+     * the receiver anew formats again, such as a chain of calls written one per line.
+     */
+    static J.MethodInvocation withSelectLayoutOf(J.MethodInvocation replaced, J.MethodInvocation original) {
+        return original.getPadding().getSelect() == null || replaced.getPadding().getSelect() == null ? replaced :
+                replaced.getPadding().withSelect(original.getPadding().getSelect());
+    }
+
+    /**
+     * The sources of empty classes of the project's own types that a type names, itself or as a type argument, which
+     * the adapter's lambda declares its parameter as, so that the template's parser types the parameter and its uses.
+     * A nested type is declared in each of the types it is nested in. Types of the JDK, and types the compilation unit
+     * declares, which the template knows of, have none. So do types of the unnamed package, which no stub can declare
+     * apart from the compilation unit.
+     */
+    static String[] stubsOf(@Nullable JavaType type, J.CompilationUnit cu) {
+        Set<String> declared = new HashSet<>();
+        for (JavaType.FullyQualified t : declaredTypes(cu)) {
+            declared.add(t.getFullyQualifiedName());
+        }
+        // each top level type, with the types nested in it that the stubs need
+        Map<String, Map<String, Object>> topLevel = new TreeMap<>();
+        Map<String, String> packages = new HashMap<>();
+        collectStubbed(type, declared, topLevel, packages, new HashSet<>());
+        List<String> sources = new ArrayList<>();
+        for (Map.Entry<String, Map<String, Object>> top : topLevel.entrySet()) {
+            StringBuilder source = new StringBuilder("package ").append(packages.get(top.getKey())).append(";\n");
+            appendStub(source, top.getKey().substring(top.getKey().lastIndexOf('.') + 1), top.getValue(), true);
+            sources.add(source.toString());
+        }
+        return sources.toArray(new String[0]);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void collectStubbed(@Nullable JavaType type, Set<String> declared, Map<String, Map<String, Object>> topLevel,
+                                       Map<String, String> packages, Set<JavaType> seen) {
+        if (type == null || !seen.add(type)) {
+            return;
+        }
+        if (type instanceof JavaType.Parameterized) {
+            for (JavaType parameter : ((JavaType.Parameterized) type).getTypeParameters()) {
+                collectStubbed(parameter, declared, topLevel, packages, seen);
+            }
+            collectStubbed(((JavaType.Parameterized) type).getType(), declared, topLevel, packages, seen);
+            return;
+        }
+        if (type instanceof JavaType.GenericTypeVariable) {
+            for (JavaType bound : ((JavaType.GenericTypeVariable) type).getBounds()) {
+                collectStubbed(bound, declared, topLevel, packages, seen);
+            }
+            return;
+        }
+        if (type instanceof JavaType.Array) {
+            collectStubbed(((JavaType.Array) type).getElemType(), declared, topLevel, packages, seen);
+            return;
+        }
+        if (!(type instanceof JavaType.Class)) {
+            return;
         }
         JavaType.FullyQualified fq = (JavaType.FullyQualified) type;
-        if (fq.getFullyQualifiedName().startsWith("java.") || fq.getPackageName().isEmpty()) {
-            return null;
+        if (fq.getFullyQualifiedName().startsWith("java.") || fq.getPackageName().isEmpty() ||
+            declared.contains(fq.getFullyQualifiedName())) {
+            return;
         }
-        for (JavaType.FullyQualified declared : declaredTypes(cu)) {
-            if (TypeUtils.isOfClassType(declared, fq.getFullyQualifiedName())) {
-                return null;
-            }
-        }
-        // a nested type is declared in each of the types it is nested in
         Deque<JavaType.FullyQualified> enclosing = new ArrayDeque<>();
         for (JavaType.FullyQualified t = fq; t != null; t = t.getOwningClass()) {
             enclosing.push(t);
         }
-        StringBuilder source = new StringBuilder("package ").append(fq.getPackageName()).append(";\n");
-        int depth = 0;
+        JavaType.FullyQualified top = enclosing.pop();
+        packages.put(top.getFullyQualifiedName(), top.getPackageName());
+        Map<String, Object> nested = topLevel.computeIfAbsent(top.getFullyQualifiedName(), k -> new TreeMap<>());
         for (JavaType.FullyQualified t : enclosing) {
-            source.append(depth == 0 ? "public class " : "public static class ").append(t.getClassName().substring(t.getClassName().lastIndexOf('.') + 1)).append(" {\n");
-            depth++;
+            String name = t.getClassName().substring(t.getClassName().lastIndexOf('.') + 1);
+            nested = (Map<String, Object>) nested.computeIfAbsent(name, k -> new TreeMap<String, Object>());
         }
-        for (int i = 0; i < depth; i++) {
-            source.append("}\n");
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void appendStub(StringBuilder source, String name, Map<String, Object> nested, boolean top) {
+        source.append(top ? "public class " : "public static class ").append(name).append(" {\n");
+        for (Map.Entry<String, Object> type : nested.entrySet()) {
+            appendStub(source, type.getKey(), (Map<String, Object>) type.getValue(), false);
         }
-        return source.toString();
+        source.append("}\n");
     }
 
     private static List<JavaType.FullyQualified> declaredTypes(J.CompilationUnit cu) {
