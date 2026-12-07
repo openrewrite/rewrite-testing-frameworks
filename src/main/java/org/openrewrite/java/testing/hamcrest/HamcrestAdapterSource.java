@@ -20,7 +20,8 @@ import java.util.*;
 /**
  * The source of the {@code HamcrestAdapters} class that the migration generates once per module, holding only the
  * adapters that module's tests need. Each adapter keeps the behavior of a Hamcrest matcher that AssertJ has no
- * counterpart for, written against AssertJ and the JDK alone.
+ * counterpart for, written against AssertJ and the JDK alone, or of an API of another library that takes a Hamcrest
+ * matcher, written against that library.
  */
 final class HamcrestAdapterSource {
     static final String CLASS_NAME = "HamcrestAdapters";
@@ -39,6 +40,14 @@ final class HamcrestAdapterSource {
     static final String EVENT_FROM = "eventFrom";
     static final String DESCRIPTION = "description";
     static final String IN_RELATIVE_ORDER = "inRelativeOrder";
+    static final String JSON_PATH = "jsonPath";
+    static final String HEADER = "header";
+    static final String CONTENT = "content";
+
+    /**
+     * The adapters written against Spring's MockMvc, which only the modules that use MockMvc have.
+     */
+    static final Set<String> MOCK_MVC = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(JSON_PATH, HEADER, CONTENT)));
 
     private static final Map<String, String> METHODS = new LinkedHashMap<>();
     private static final Map<String, Set<String>> IMPORTS = new HashMap<>();
@@ -208,7 +217,48 @@ final class HamcrestAdapterSource {
                 "            return true;\n" +
                 "        }, \"elements meeting the requirements in relative order\");\n" +
                 "    }\n");
+        add(JSON_PATH, setOf("com.jayway.jsonpath.JsonPath", "java.util.function.Consumer",
+                        "org.springframework.test.web.servlet.ResultMatcher"),
+                "    /**\n" +
+                "     * Expects the value at the JSON path of the response to meet the requirements, as MockMvc's\n" +
+                "     * {@code jsonPath(expression, matcher)} and {@code jsonPath(expression).value(matcher)} did. The value is\n" +
+                "     * read as MockMvc reads it, with JsonPath's default configuration.\n" +
+                "     */\n" +
+                "    public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements) {\n" +
+                "        return result -> requirements.accept(JsonPath.<T>read(result.getResponse().getContentAsString(), expression));\n" +
+                "    }\n");
+        add(HEADER, setOf("org.springframework.test.web.servlet.ResultMatcher"),
+                "    /**\n" +
+                "     * Expects the first value of the response header, {@code null} when there is none, to meet the requirements,\n" +
+                "     * as MockMvc's {@code header().string(name, matcher)} did.\n" +
+                "     */\n" +
+                "    public static ResultMatcher header(String name, Requirements requirements) {\n" +
+                "        return result -> requirements.accept(result.getResponse().getHeader(name));\n" +
+                "    }\n");
+        add(CONTENT, setOf("org.springframework.test.web.servlet.ResultMatcher"),
+                "    /**\n" +
+                "     * Expects the content of the response to meet the requirements, as MockMvc's\n" +
+                "     * {@code content().string(matcher)} did.\n" +
+                "     */\n" +
+                "    public static ResultMatcher content(Requirements requirements) {\n" +
+                "        return result -> requirements.accept(result.getResponse().getContentAsString());\n" +
+                "    }\n");
     }
+
+    /**
+     * What the adapters of a header and of the content take, which unlike a {@code Consumer} may throw, as MockMvc's
+     * own expectations compute the expected value where the test may throw, such as with Jackson's
+     * {@code writeValueAsString(..)}. It isn't generic, as a template doesn't type the call of a method that takes a
+     * parameterized type of a source it depends on, so {@code jsonPath(..)} takes a {@code Consumer}.
+     */
+    private static final String REQUIREMENTS = "\n" +
+            "    /**\n" +
+            "     * Requirements on a text of the response, which may throw as the test that states them may.\n" +
+            "     */\n" +
+            "    @FunctionalInterface\n" +
+            "    public interface Requirements {\n" +
+            "        void accept(String value) throws Exception;\n" +
+            "    }\n";
 
     private HamcrestAdapterSource() {
     }
@@ -228,10 +278,15 @@ final class HamcrestAdapterSource {
 
     /**
      * @param packageName the package to declare the class in, empty for none
-     * @param adapters    the adapters to include; all of them when empty, so that a template can type its calls
+     * @param adapters    the adapters to include; when empty, all of them but those written against MockMvc, so that a
+     *                    template can type its calls without MockMvc on its classpath
      */
     static String source(String packageName, Collection<String> adapters) {
-        Collection<String> included = adapters.isEmpty() ? METHODS.keySet() : adapters;
+        Collection<String> included = adapters;
+        if (adapters.isEmpty()) {
+            included = new LinkedHashSet<>(METHODS.keySet());
+            included.removeAll(MOCK_MVC);
+        }
         Set<String> imports = new TreeSet<>();
         for (String name : included) {
             imports.addAll(IMPORTS.get(name));
@@ -248,6 +303,9 @@ final class HamcrestAdapterSource {
                 .append(" */\n")
                 .append("public final class ").append(CLASS_NAME).append(" {\n\n")
                 .append("    private ").append(CLASS_NAME).append("() {\n    }\n");
+        if (included.contains(HEADER) || included.contains(CONTENT)) {
+            source.append(REQUIREMENTS);
+        }
         for (Map.Entry<String, String> method : METHODS.entrySet()) {
             if (included.contains(method.getKey())) {
                 source.append('\n').append(method.getValue());
