@@ -17,6 +17,7 @@ package org.openrewrite.java.testing.hamcrest;
 
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.ScanningRecipe;
 import org.openrewrite.SourceFile;
@@ -75,6 +76,12 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     private static final MethodMatcher JSON_PATH_VALUE_MATCHER = new MethodMatcher(RESULT_MATCHERS + "JsonPathResultMatchers value(org.hamcrest.Matcher)");
     private static final MethodMatcher HEADER_STRING_MATCHER = new MethodMatcher(RESULT_MATCHERS + "HeaderResultMatchers string(String, org.hamcrest.Matcher)");
     private static final MethodMatcher CONTENT_STRING_MATCHER = new MethodMatcher(RESULT_MATCHERS + "ContentResultMatchers string(org.hamcrest.Matcher)");
+
+    /**
+     * Mockito's {@code argThat(..)} that takes a Hamcrest matcher, and its forms for primitives such as {@code intThat(..)}.
+     */
+    private static final MethodMatcher MOCKITO_HAMCREST = new MethodMatcher("org.mockito.hamcrest.MockitoHamcrest *That(org.hamcrest.Matcher)");
+    private static final String ARGUMENT_MATCHERS = "org.mockito.ArgumentMatchers";
 
     /**
      * The matchers inside {@code not(..)} that {@code HamcrestNotMatcherToAssertJ} turns into a negated assertion,
@@ -201,6 +208,15 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         if (HamcrestFloatingPointEqualityToAssertJ.migrates(method)) {
                             return method;
                         }
+                        MockitoArgument argument = MockitoArgument.of(method);
+                        if (argument != null) {
+                            if (argument.direct == null) {
+                                found.add(MATCHING);
+                                // the matcher becomes an assertion inside the adapter's lambda
+                                collectAdapters(argument.matcher, found);
+                            }
+                            return method;
+                        }
                         MockMvcExpectation expectation = MockMvcExpectation.of(method);
                         if (expectation != null) {
                             if (expectation.adapter != null) {
@@ -274,13 +290,15 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
      * A parser of the {@code HamcrestAdapters} class, with the libraries its adapters are written against.
      */
     private static JavaParser adapterParser(Collection<String> adapters, ExecutionContext ctx) {
-        boolean mockMvc = false;
-        for (String adapter : adapters) {
-            mockMvc |= MOCK_MVC.contains(adapter);
+        List<String> classpath = new ArrayList<>(singletonList("assertj-core-3"));
+        if (!Collections.disjoint(adapters, MOCK_MVC)) {
+            classpath.addAll(Arrays.asList("spring-test-6", "jakarta.servlet-api-6", "json-path-2"));
+        }
+        if (!Collections.disjoint(adapters, MOCKITO)) {
+            classpath.add("mockito-core-3.12");
         }
         return JavaParser.fromJavaVersion()
-                .classpathFromResources(ctx, mockMvc ?
-                        new String[]{"assertj-core-3", "spring-test-6", "jakarta.servlet-api-6", "json-path-2"} : new String[]{"assertj-core-3"})
+                .classpathFromResources(ctx, classpath.toArray(new String[0]))
                 .build();
     }
 
@@ -377,6 +395,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             @Override
             public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                MockitoArgument argument = MockitoArgument.of(mi);
+                if (argument != null) {
+                    return mockito(mi, argument, ctx);
+                }
                 MockMvcExpectation expectation = MockMvcExpectation.of(mi);
                 if (expectation != null) {
                     return mockMvc(mi, expectation, ctx);
@@ -498,6 +520,66 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         maybeRemoveImport("org.hamcrest.CoreMatchers.nullValue");
                     }
                     maybeRemoveImport(owner);
+                }
+                J.MethodInvocation replaced = template.build().apply(getCursor(), mi.getCoordinates().replace(), args.toArray());
+                doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
+                return replaced;
+            }
+
+            /**
+             * Replaces Mockito's {@code argThat(..)} of a Hamcrest matcher with Mockito's own matcher where one means
+             * the same, and otherwise with Mockito's {@code argThat(..)} of an adapter whose lambda asserts the matcher,
+             * which the next pass of the migration rewrites as it does every other assertion.
+             */
+            private J.MethodInvocation mockito(J.MethodInvocation mi, MockitoArgument argument, ExecutionContext ctx) {
+                JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion()
+                        .classpathFromResources(ctx, "assertj-core-3", "hamcrest-3", "mockito-core-3.12");
+                List<Object> args = new ArrayList<>();
+                String code;
+                String adapters = null;
+                if (argument.direct != null) {
+                    code = ARGUMENT_MATCHERS + "." + argument.direct.code;
+                    args.addAll(argument.direct.arguments);
+                } else {
+                    SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class)));
+                    if (sourceSet == null || !sourceSet.adapters.contains(MATCHING)) {
+                        return mi;
+                    }
+                    adapters = sourceSet.fullyQualifiedName();
+                    int dot = adapters.lastIndexOf('.');
+                    String adapterSource = HamcrestAdapterSource.source(dot < 0 ? "" : adapters.substring(0, dot), MOCKITO);
+                    String type = argument.expectedType(getCursor());
+                    String stub = stubOf(argument.lambdaType(getCursor()), getCursor().firstEnclosingOrThrow(J.CompilationUnit.class));
+                    // each call replaces the sources of the one before
+                    parser = stub == null ? parser.dependsOn(adapterSource) : parser.dependsOn(adapterSource, stub);
+                    String form = mi.getSimpleName();
+                    if ("argThat".equals(form) && type != null && argument.primitive(getCursor()) != null) {
+                        // Mockito's `argThat(..)` would answer null, which can't be unboxed to the primitive parameter
+                        form = argument.primitive(getCursor()) + "That";
+                    }
+                    String value = Scope.at(getCursor()).freeName("value");
+                    code = ARGUMENT_MATCHERS + "." + form + "(" + CLASS_NAME + "." + MATCHING + "(" +
+                           (type == null ? value : "(" + type + " " + value + ")") + " -> " +
+                           HAMCREST_ASSERT_THAT + value + ", #{any()})))";
+                    args.add(argument.matcher);
+                }
+                maybeRemoveImport("org.mockito.hamcrest.MockitoHamcrest." + mi.getSimpleName());
+                maybeRemoveImport("org.mockito.hamcrest.MockitoHamcrest");
+                Set<String> shortened = new TreeSet<>();
+                code = shortenImportedTypeNames(code, getCursor().firstEnclosingOrThrow(J.CompilationUnit.class), shortened);
+                JavaTemplate.Builder template = JavaTemplate.builder(code)
+                        .contextSensitive()
+                        .javaParser(parser);
+                if (!shortened.isEmpty()) {
+                    template = template.imports(shortened.toArray(new String[0]));
+                }
+                if (adapters != null && adapters.contains(".")) {
+                    template = template.imports(adapters);
+                    maybeAddImport(adapters);
+                }
+                if (code.contains(HAMCREST_ASSERT_THAT)) {
+                    template = template.imports("org.hamcrest.MatcherAssert");
+                    maybeAddImport("org.hamcrest.MatcherAssert");
                 }
                 J.MethodInvocation replaced = template.build().apply(getCursor(), mi.getCoordinates().replace(), args.toArray());
                 doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
@@ -989,6 +1071,219 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     }
 
     /**
+     * A Hamcrest matcher of the library that a test passes to Mockito's {@code MockitoHamcrest.argThat(..)}, or to its
+     * form for a primitive, such as {@code intThat(..)}. A matcher of the project's own is left to a later migration of
+     * custom matchers, as it is in an assertion.
+     */
+    static final class MockitoArgument {
+        final J.MethodInvocation call;
+        final J.MethodInvocation matcher;
+
+        /**
+         * Mockito's own matcher that means the same, or {@code null} when the argument needs the adapter.
+         */
+        final @Nullable Direct direct;
+
+        private MockitoArgument(J.MethodInvocation call, J.MethodInvocation matcher, @Nullable Direct direct) {
+            this.call = call;
+            this.matcher = matcher;
+            this.direct = direct;
+        }
+
+        static @Nullable MockitoArgument of(J.MethodInvocation method) {
+            if (!MOCKITO_HAMCREST.matches(method) || method.getArguments().size() != 1 ||
+                !isHamcrestMatcher(method.getArguments().get(0)) || wrapsOwnMatcher(method.getArguments().get(0))) {
+                return null;
+            }
+            J.MethodInvocation matcher = (J.MethodInvocation) method.getArguments().get(0);
+            MockitoArgument argument = new MockitoArgument(method, matcher, Direct.of(matcher));
+            return argument.direct == null && argument.matchesAnyTypeArgument() ? null : argument;
+        }
+
+        /**
+         * Whether the matcher is {@code is(..)} or {@code not(..)} of a matcher of the project's own, which would only
+         * move into the adapter's lambda unchanged.
+         */
+        private static boolean wrapsOwnMatcher(Expression matcher) {
+            Expression current = matcher;
+            while (current instanceof J.MethodInvocation && isHamcrestMatcher(current)) {
+                J.MethodInvocation call = (J.MethodInvocation) current;
+                List<Expression> args = arguments(call);
+                if (!("is".equals(call.getSimpleName()) || "not".equals(call.getSimpleName())) ||
+                    args.size() != 1 || !isMatcher(args.get(0))) {
+                    return false;
+                }
+                current = args.get(0);
+            }
+            return current != matcher;
+        }
+
+        /**
+         * The type the adapter's lambda declares the argument as, as source can name it. That is the type the matcher
+         * matches, which {@code argThat(..)} returned, so that the call the argument is passed to resolves to the same
+         * method. The wildcards of its type arguments become their bounds, as AssertJ's assertions of a collection
+         * can't take an element of a {@code ? super} type. Where the matched type can't be named, it is the type the
+         * argument is passed, assigned or cast as, and otherwise {@code null}, which leaves the type to inference.
+         */
+        @Nullable
+        String expectedType(Cursor cursor) {
+            JavaType type = lambdaType(cursor);
+            String name = typeName(type);
+            if (name == null) {
+                return null;
+            }
+            return name.replace("? super ", "").replace("? extends ", "");
+        }
+
+        /**
+         * Whether the matcher matches a type with a type argument of any type, such as {@code contains(array)} does
+         * {@code Iterable<?>}, which no AssertJ assertion can take the elements of, and which can't be declared
+         * {@code Iterable<Object>} where the argument is cast to a collection of a type of its own.
+         */
+        boolean matchesAnyTypeArgument() {
+            JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+            if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
+                return false;
+            }
+            String name = typeName(MockMvcExpectation.bound(matcherType.getTypeParameters().get(0)));
+            return name != null && name.replace("? super ", "").replace("? extends ", "").contains("?");
+        }
+
+        /**
+         * The type of {@link #expectedType(Cursor)}, before its wildcards become their bounds.
+         */
+        @Nullable
+        JavaType lambdaType(Cursor cursor) {
+            JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+            if (matcherType != null && matcherType.getTypeParameters().size() == 1) {
+                JavaType matched = MockMvcExpectation.bound(matcherType.getTypeParameters().get(0));
+                String name = typeName(matched);
+                if (name != null && !"Object".equals(name)) {
+                    return matched;
+                }
+            }
+            JavaType expected = expected(cursor);
+            return typeName(expected) == null ? null : expected;
+        }
+
+        /**
+         * The primitive that the argument is passed as, such as {@code int}, or {@code null} when it is passed as an
+         * object.
+         */
+        @Nullable
+        String primitive(Cursor cursor) {
+            JavaType expected = expected(cursor);
+            if (!(expected instanceof JavaType.Primitive)) {
+                return null;
+            }
+            JavaType.Primitive primitive = (JavaType.Primitive) expected;
+            return primitive.isNumeric() || primitive == JavaType.Primitive.Boolean || primitive == JavaType.Primitive.Char ?
+                    primitive.getKeyword() : null;
+        }
+
+        private @Nullable JavaType expected(Cursor cursor) {
+            Cursor parent = cursor.getParentTreeCursor();
+            Object tree = parent.getValue();
+            if (tree instanceof J.Parentheses) {
+                return null;
+            }
+            if (tree instanceof J.TypeCast) {
+                return ((J.TypeCast) tree).getType();
+            }
+            if (tree instanceof J.VariableDeclarations.NamedVariable) {
+                return ((J.VariableDeclarations.NamedVariable) tree).getType();
+            }
+            List<Expression> arguments;
+            JavaType.Method method;
+            if (tree instanceof J.MethodInvocation) {
+                arguments = ((J.MethodInvocation) tree).getArguments();
+                method = ((J.MethodInvocation) tree).getMethodType();
+            } else if (tree instanceof J.NewClass) {
+                arguments = ((J.NewClass) tree).getArguments();
+                method = ((J.NewClass) tree).getMethodType();
+            } else {
+                return null;
+            }
+            int index = -1;
+            for (int i = 0; i < arguments.size(); i++) {
+                if (arguments.get(i) == call || arguments.get(i).getId().equals(call.getId())) {
+                    index = i;
+                }
+            }
+            if (method == null || index < 0) {
+                return null;
+            }
+            List<JavaType> parameters = method.getParameterTypes();
+            if (method.hasFlags(Flag.Varargs) && index >= parameters.size() - 1) {
+                // the argument may be an element of the varargs, or the array of them
+                return null;
+            }
+            return index < parameters.size() ? parameters.get(index) : null;
+        }
+
+        /**
+         * Mockito's own matcher that means what a Hamcrest matcher does, as the code of a template after
+         * {@code ArgumentMatchers.} and the arguments it takes.
+         */
+        static final class Direct {
+            final String code;
+            final List<Expression> arguments;
+
+            private Direct(String code, List<Expression> arguments) {
+                this.code = code;
+                this.arguments = arguments;
+            }
+
+            static @Nullable Direct of(J.MethodInvocation matcher) {
+                if (!isHamcrestMatcher(matcher)) {
+                    return null;
+                }
+                List<Expression> args = arguments(matcher);
+                Expression arg = args.size() == 1 ? args.get(0) : null;
+                switch (matcher.getSimpleName()) {
+                    case "is":
+                        if (arg instanceof J.MethodInvocation && isMatcher(arg)) {
+                            return of((J.MethodInvocation) arg);
+                        }
+                        // `is(value)` is `equalTo(value)`
+                        return equalTo(arg);
+                    case "equalTo":
+                        return equalTo(arg);
+                    case "instanceOf":
+                    case "isA":
+                    case "any":
+                        return arg != null && TypeUtils.isOfClassType(arg.getType(), "java.lang.Class") ?
+                                new Direct("isA(#{any(java.lang.Class)})", singletonList(arg)) : null;
+                    case "nullValue":
+                        return args.isEmpty() ? new Direct("isNull()", emptyList()) : null;
+                    case "notNullValue":
+                        return args.isEmpty() ? new Direct("notNull()", emptyList()) : null;
+                    case "anything":
+                        return args.isEmpty() ? new Direct("any()", emptyList()) : null;
+                    case "sameInstance":
+                    case "theInstance":
+                        return arg != null ? new Direct("same(#{any()})", singletonList(arg)) : null;
+                    case "containsString":
+                        return arg != null && TypeUtils.isString(arg.getType()) ?
+                                new Direct("contains(#{any(java.lang.String)})", singletonList(arg)) : null;
+                    case "startsWith":
+                    case "endsWith":
+                        return arg != null && TypeUtils.isString(arg.getType()) ?
+                                new Direct(matcher.getSimpleName() + "(#{any(java.lang.String)})", singletonList(arg)) : null;
+                    default:
+                        return null;
+                }
+            }
+
+            private static @Nullable Direct equalTo(@Nullable Expression arg) {
+                // `is(Type.class)` of Hamcrest 1 matched an instance of the type, and of Hamcrest 2 the class
+                return arg == null || isMatcher(arg) || TypeUtils.isOfClassType(arg.getType(), "java.lang.Class") ?
+                        null : new Direct("eq(#{any()})", singletonList(arg));
+            }
+        }
+    }
+
+    /**
      * A MockMvc expectation that takes a Hamcrest matcher of the library.
      */
     static final class MockMvcExpectation {
@@ -1176,7 +1471,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
          * The bound of a wildcard, as a lambda parameter can't be declared with a wildcard; nothing for a type
          * variable, which the value can be of any type for.
          */
-        private static @Nullable JavaType bound(JavaType type) {
+        static @Nullable JavaType bound(JavaType type) {
             if (type instanceof JavaType.GenericTypeVariable) {
                 JavaType.GenericTypeVariable variable = (JavaType.GenericTypeVariable) type;
                 return "?".equals(variable.getName()) && variable.getBounds().size() == 1 ? bound(variable.getBounds().get(0)) : null;
@@ -1282,6 +1577,56 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         J.FieldAccess qualid = anImport.getQualid();
         JavaType type = anImport.isStatic() ? qualid.getTarget().getType() : qualid.getType();
         return type != null && !(type instanceof JavaType.Unknown);
+    }
+
+    /**
+     * The source of an empty class of the type's name, for a type of the project's own that the adapter's lambda
+     * declares its parameter as, so that the template's parser types the parameter and its uses. {@code null} for a
+     * type of the JDK, a type the compilation unit declares, which the template knows of, a parameterized type, and a
+     * type of the unnamed package.
+     */
+    static @Nullable String stubOf(@Nullable JavaType type, J.CompilationUnit cu) {
+        if (!(type instanceof JavaType.Class) || type instanceof JavaType.Parameterized) {
+            return null;
+        }
+        JavaType.FullyQualified fq = (JavaType.FullyQualified) type;
+        if (fq.getFullyQualifiedName().startsWith("java.") || fq.getPackageName().isEmpty()) {
+            return null;
+        }
+        for (JavaType.FullyQualified declared : declaredTypes(cu)) {
+            if (TypeUtils.isOfClassType(declared, fq.getFullyQualifiedName())) {
+                return null;
+            }
+        }
+        // a nested type is declared in each of the types it is nested in
+        Deque<JavaType.FullyQualified> enclosing = new ArrayDeque<>();
+        for (JavaType.FullyQualified t = fq; t != null; t = t.getOwningClass()) {
+            enclosing.push(t);
+        }
+        StringBuilder source = new StringBuilder("package ").append(fq.getPackageName()).append(";\n");
+        int depth = 0;
+        for (JavaType.FullyQualified t : enclosing) {
+            source.append(depth == 0 ? "public class " : "public static class ").append(t.getClassName().substring(t.getClassName().lastIndexOf('.') + 1)).append(" {\n");
+            depth++;
+        }
+        for (int i = 0; i < depth; i++) {
+            source.append("}\n");
+        }
+        return source.toString();
+    }
+
+    private static List<JavaType.FullyQualified> declaredTypes(J.CompilationUnit cu) {
+        List<JavaType.FullyQualified> declared = new ArrayList<>();
+        new JavaIsoVisitor<List<JavaType.FullyQualified>>() {
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, List<JavaType.FullyQualified> found) {
+                if (classDecl.getType() != null) {
+                    found.add(classDecl.getType());
+                }
+                return super.visitClassDeclaration(classDecl, found);
+            }
+        }.visit(cu, declared);
+        return declared;
     }
 
     /**
