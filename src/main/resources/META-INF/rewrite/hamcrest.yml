@@ -184,6 +184,7 @@ recipeList:
 
   # RestAssured's checks of matchers become Hamcrest assertions of what the response extracts, which the passes below
   # migrate
+  - org.openrewrite.java.testing.hamcrest.HamcrestRestAssuredExpectToThen
   - org.openrewrite.java.testing.hamcrest.HamcrestRestAssuredToAssertJ
 
   # Each pass migrates the matchers that the pass before it unwrapped from matchers nesting them, so that one
