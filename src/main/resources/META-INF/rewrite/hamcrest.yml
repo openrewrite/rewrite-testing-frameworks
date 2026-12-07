@@ -182,6 +182,10 @@ recipeList:
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestJUnitExpectedExceptionToAssertJ
   - org.openrewrite.java.testing.hamcrest.MigrateExpectedExceptionMatchersToAssertJ
 
+  # RestAssured's checks of matchers become Hamcrest assertions of what the response extracts, which the passes below
+  # migrate
+  - org.openrewrite.java.testing.hamcrest.HamcrestRestAssuredToAssertJ
+
   # Each pass migrates the matchers that the pass before it unwrapped from matchers nesting them, so that one
   # cycle migrates matchers nested several levels deep
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
