@@ -136,6 +136,8 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
                             .imports(VALIDATABLE_RESPONSE)
                             .build()
                             .apply(updateCursor(b), statement.getCoordinates().replace(), chain.withoutChecks(Space.EMPTY));
+                    // the comments before the statement stay before the declaration that takes its place
+                    b = b.withStatements(ListUtils.map(b.getStatements(), (i, s) -> i == index ? s.withPrefix(statement.getPrefix()) : s));
                 }
                 J.Identifier response = new J.Identifier(Tree.randomId(), Space.EMPTY, Markers.EMPTY, emptyList(), name,
                         responseType, null);

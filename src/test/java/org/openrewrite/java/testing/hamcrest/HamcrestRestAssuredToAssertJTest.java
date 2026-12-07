@@ -343,4 +343,38 @@ class HamcrestRestAssuredToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void commentOfTheStatementIsKept() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static io.restassured.RestAssured.get;
+              import static org.hamcrest.Matchers.containsString;
+
+              class UserTest {
+                  void test() {
+                      // the user's name
+                      get("/users/1").then().body(containsString("john"));
+                  }
+              }
+              """,
+            """
+              import io.restassured.response.ValidatableResponse;
+
+              import static io.restassured.RestAssured.get;
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class UserTest {
+                  void test() {
+                      // the user's name
+                      ValidatableResponse response = get("/users/1").then();
+                      assertThat(response.extract().asString()).contains("john");
+                  }
+              }
+              """
+          )
+        );
+    }
 }
