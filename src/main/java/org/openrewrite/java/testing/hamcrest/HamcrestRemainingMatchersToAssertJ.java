@@ -1066,8 +1066,9 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
         private static @Nullable MockMvcExpectation of(J.MethodInvocation expectation, Kind kind, Form form,
                                                        List<Expression> arguments, Expression matcher) {
-            // not a matcher of the project's own, which a later migration of custom matchers takes on
-            if (!isHamcrestMatcher(matcher) || (kind != Kind.CONTENT && arguments.isEmpty())) {
+            // not a matcher of the project's own, but for JHipster's, which become requirements the adapters take
+            if (!(isHamcrestMatcher(matcher) || JHipsterMatchersToAssertJ.JHipsterMatcher.of(matcher) != null) ||
+                (kind != Kind.CONTENT && arguments.isEmpty())) {
                 return null;
             }
             MockMvcExpectation mockMvc = new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher, expectation);
@@ -1141,6 +1142,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         String valueType() {
             if (kind != Kind.JSON_PATH) {
                 return "String";
+            }
+            JHipsterMatchersToAssertJ.JHipsterMatcher jHipster = JHipsterMatchersToAssertJ.JHipsterMatcher.of(matcher);
+            if (jHipster != null) {
+                return jHipster.valueType;
             }
             JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
             if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
