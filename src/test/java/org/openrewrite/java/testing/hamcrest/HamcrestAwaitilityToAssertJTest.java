@@ -361,4 +361,73 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    /**
+     * Awaitility 2 has {@code until(Runnable)} where Awaitility 3 has {@code untilAsserted(..)}, and no
+     * {@code until(supplier, predicate)}.
+     */
+    @Test
+    void awaitility2WaitsWithUntilOfARunnable() {
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "hamcrest-3", "assertj-core-3")
+            //language=java
+            .dependsOn(
+              """
+                package org.awaitility.core;
+
+                import java.util.concurrent.Callable;
+                import org.hamcrest.Matcher;
+
+                public class ConditionFactory {
+                    public <T> T until(Callable<T> supplier, Matcher<? super T> matcher) { return null; }
+                    public void until(Runnable assertion) {}
+                    public void until(Callable<Boolean> condition) {}
+                }
+                """,
+              """
+                package org.awaitility;
+
+                import org.awaitility.core.ConditionFactory;
+
+                public class Awaitility {
+                    public static ConditionFactory await() { return new ConditionFactory(); }
+                }
+                """
+            )),
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import java.util.concurrent.atomic.AtomicBoolean;
+
+              import static org.awaitility.Awaitility.await;
+              import static org.hamcrest.Matchers.hasSize;
+              import static org.hamcrest.Matchers.is;
+
+              class A {
+                  void test(AtomicBoolean done, List<String> events) {
+                      await().until(done::get, is(true));
+                      List<String> received = await().until(() -> events, hasSize(1));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+              import java.util.concurrent.atomic.AtomicBoolean;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.awaitility.Awaitility.await;
+              import static org.hamcrest.Matchers.hasSize;
+
+              class A {
+                  void test(AtomicBoolean done, List<String> events) {
+                      await().until(() -> assertThat(done.get()).isEqualTo(true));
+                      List<String> received = await().until(() -> events, hasSize(1));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -211,6 +211,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         AwaitilityCondition condition = AwaitilityCondition.of(method);
                         if (condition != null) {
                             if (condition.needsPredicate(getCursor())) {
+                                if (!condition.untilAsserted) {
+                                    // Awaitility 2 has no until(supplier, predicate), so the wait keeps its matcher
+                                    return method;
+                                }
                                 found.add(PREDICATE);
                             }
                             // the matcher becomes an assertion inside a lambda
@@ -540,6 +544,15 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
 
             /**
+             * The {@code ConditionFactory} of Awaitility 2, whose {@code until(Runnable)} waits for the assertions of
+             * the runnable to pass, as {@code untilAsserted(..)} does from Awaitility 3.
+             */
+            private static final String AWAITILITY_2_CONDITION_FACTORY = "package org.awaitility.core;\n" +
+                    "public class ConditionFactory {\n" +
+                    "    public void until(Runnable assertion) {}\n" +
+                    "}\n";
+
+            /**
              * Replaces Awaitility's wait for a value that a Hamcrest matcher matches with {@code untilAsserted(..)} of
              * an assertion of the matcher, which the next pass of the migration rewrites as it does every other
              * assertion. Where the wait's value is used, or the supplier can't be read again on each poll as it was,
@@ -561,11 +574,22 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     if (stubs.length > 0) {
                         parser = parser.dependsOn(stubs);
                     }
+                    if (!condition.untilAsserted) {
+                        // Awaitility 2, whose until(Runnable) the template types against a stub of it
+                        parser = JavaParser.fromJavaVersion()
+                                .classpathFromResources(ctx, "hamcrest-3", "assertj-core-3")
+                                .dependsOn(withStubs(AWAITILITY_2_CONDITION_FACTORY, stubs));
+                    }
                     //noinspection DataFlowIssue
-                    code = "#{any(org.awaitility.core.ConditionFactory)}.untilAsserted(() -> " + HAMCREST_ASSERT_THAT +
+                    code = "#{any(org.awaitility.core.ConditionFactory)}." +
+                           (condition.untilAsserted ? "untilAsserted" : "until") + "(() -> " + HAMCREST_ASSERT_THAT +
                            read.code + ", #{any()}))";
                     args.addAll(read.arguments);
                 } else {
+                    if (!condition.untilAsserted) {
+                        // Awaitility 2 has no until(supplier, predicate)
+                        return mi;
+                    }
                     SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(cu));
                     String supplier = condition.supplierOfPredicate(getCursor());
                     if (supplier == null || sourceSet == null || !sourceSet.adapters.contains(PREDICATE)) {
@@ -1170,10 +1194,17 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
          */
         final boolean atomic;
 
-        private AwaitilityCondition(Expression supplier, J.MethodInvocation matcher, boolean atomic) {
+        /**
+         * Whether the Awaitility the code compiles with has {@code untilAsserted(..)}, from Awaitility 3. Awaitility 2
+         * has its {@code until(Runnable)} instead, and no {@code until(supplier, predicate)}.
+         */
+        final boolean untilAsserted;
+
+        private AwaitilityCondition(Expression supplier, J.MethodInvocation matcher, boolean atomic, boolean untilAsserted) {
             this.supplier = supplier;
             this.matcher = matcher;
             this.atomic = atomic;
+            this.untilAsserted = untilAsserted;
         }
 
         static @Nullable AwaitilityCondition of(J.MethodInvocation method) {
@@ -1185,7 +1216,21 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             if (!isHamcrestMatcher(matcher) || MockitoArgument.wrapsOwnMatcher(matcher)) {
                 return null;
             }
-            return new AwaitilityCondition(method.getArguments().get(0), (J.MethodInvocation) matcher, atomic);
+            return new AwaitilityCondition(method.getArguments().get(0), (J.MethodInvocation) matcher, atomic,
+                    hasUntilAsserted(method));
+        }
+
+        private static boolean hasUntilAsserted(J.MethodInvocation method) {
+            JavaType.Method type = method.getMethodType();
+            if (type == null) {
+                return true;
+            }
+            for (JavaType.Method m : type.getDeclaringType().getMethods()) {
+                if ("untilAsserted".equals(m.getName())) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /**

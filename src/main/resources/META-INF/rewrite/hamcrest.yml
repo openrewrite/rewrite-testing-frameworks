@@ -74,6 +74,8 @@ recipeList:
   # AssertJ, once the migration has written it, which is in the cycle after the migration of the first Hamcrest, so
   # that a project in which nothing can be migrated, such as one compiled for Java 7, doesn't get AssertJ
   - org.openrewrite.java.testing.hamcrest.AddAssertJForHamcrestMigration
+  - org.openrewrite.java.testing.hamcrest.MoveAssertJToMainScopeForHamcrestMigration
+  - org.openrewrite.java.testing.hamcrest.RequireAssertJModule
   - org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
 
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJInJava8Sources
@@ -103,6 +105,29 @@ recipeList:
       version: 3.x
       onlyIfUsing: org.assertj..*
       acceptTransitive: true
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.MoveAssertJToMainScopeForHamcrestMigration
+displayName: Move AssertJ to the main scope of modules whose main sources use it
+description: >-
+  The migration of Hamcrest writes AssertJ in the main sources of a module that used Hamcrest there, such as one that
+  provides test utilities. Where that module has AssertJ only for its tests, its AssertJ moves from the test scope to
+  the main one, at the same version, which its tests still see.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.MainSourcesUseAssertJWithoutIt
+tags:
+  - testing
+  - hamcrest
+  - assertj
+recipeList:
+  - org.openrewrite.maven.ChangeDependencyScope:
+      groupId: org.assertj
+      artifactId: assertj-core
+  - org.openrewrite.gradle.ChangeDependencyConfiguration:
+      groupId: org.assertj
+      artifactId: assertj-core
+      newConfiguration: implementation
+      configuration: testImplementation
 ---
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
