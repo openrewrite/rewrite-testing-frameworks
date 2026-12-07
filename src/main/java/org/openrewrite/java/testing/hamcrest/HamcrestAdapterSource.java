@@ -43,11 +43,18 @@ final class HamcrestAdapterSource {
     static final String JSON_PATH = "jsonPath";
     static final String HEADER = "header";
     static final String CONTENT = "content";
+    static final String MATCHING = "matching";
+    static final String PREDICATE = "predicate";
 
     /**
      * The adapters written against Spring's MockMvc, which only the modules that use MockMvc have.
      */
     static final Set<String> MOCK_MVC = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(JSON_PATH, HEADER, CONTENT)));
+
+    /**
+     * The adapters written against Mockito, which only the modules that use Mockito have.
+     */
+    static final Set<String> MOCKITO = Collections.singleton(MATCHING);
 
     private static final Map<String, String> METHODS = new LinkedHashMap<>();
     private static final Map<String, Set<String>> IMPORTS = new HashMap<>();
@@ -227,6 +234,46 @@ final class HamcrestAdapterSource {
                 "    public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements) {\n" +
                 "        return result -> requirements.accept(JsonPath.<T>read(result.getResponse().getContentAsString(), expression));\n" +
                 "    }\n");
+        add(PREDICATE, setOf("java.util.function.Consumer", "java.util.function.Predicate"),
+                "    /**\n" +
+                "     * A predicate that holds when the requirements pass, for Awaitility's {@code until(supplier, predicate)}\n" +
+                "     * to wait for the value to match as {@code until(supplier, matcher)} did with a Hamcrest matcher, and to\n" +
+                "     * return it.\n" +
+                "     */\n" +
+                "    public static <T> Predicate<T> predicate(Consumer<? super T> requirements) {\n" +
+                "        return value -> {\n" +
+                "            try {\n" +
+                "                requirements.accept(value);\n" +
+                "                return true;\n" +
+                "            } catch (AssertionError e) {\n" +
+                "                return false;\n" +
+                "            }\n" +
+                "        };\n" +
+                "    }\n");
+        add(MATCHING, setOf("java.util.function.Consumer", "org.mockito.ArgumentMatcher"),
+                "    /**\n" +
+                "     * An argument matcher that holds when the requirements pass, as a Hamcrest matcher passed to Mockito's\n" +
+                "     * {@code MockitoHamcrest.argThat(..)} did. An argument the requirements throw on doesn't match either, as\n" +
+                "     * Mockito tries every stubbing's matchers on each call, where a Hamcrest matcher answered no.\n" +
+                "     */\n" +
+                "    public static <T> ArgumentMatcher<T> matching(Consumer<? super T> requirements) {\n" +
+                "        return new ArgumentMatcher<T>() {\n" +
+                "            @Override\n" +
+                "            public boolean matches(T argument) {\n" +
+                "                try {\n" +
+                "                    requirements.accept(argument);\n" +
+                "                    return true;\n" +
+                "                } catch (AssertionError | RuntimeException e) {\n" +
+                "                    return false;\n" +
+                "                }\n" +
+                "            }\n" +
+                "\n" +
+                "            @Override\n" +
+                "            public String toString() {\n" +
+                "                return \"<argument meeting the requirements>\";\n" +
+                "            }\n" +
+                "        };\n" +
+                "    }\n");
         add(HEADER, setOf("org.springframework.test.web.servlet.ResultMatcher"),
                 "    /**\n" +
                 "     * Expects the first value of the response header, {@code null} when there is none, to meet the requirements,\n" +
@@ -278,14 +325,15 @@ final class HamcrestAdapterSource {
 
     /**
      * @param packageName the package to declare the class in, empty for none
-     * @param adapters    the adapters to include; when empty, all of them but those written against MockMvc, so that a
-     *                    template can type its calls without MockMvc on its classpath
+     * @param adapters    the adapters to include; when empty, all of them but those written against MockMvc and
+     *                    Mockito, so that a template can type its calls without either on its classpath
      */
     static String source(String packageName, Collection<String> adapters) {
         Collection<String> included = adapters;
         if (adapters.isEmpty()) {
             included = new LinkedHashSet<>(METHODS.keySet());
             included.removeAll(MOCK_MVC);
+            included.removeAll(MOCKITO);
         }
         Set<String> imports = new TreeSet<>();
         for (String name : included) {

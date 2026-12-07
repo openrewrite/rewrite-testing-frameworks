@@ -112,6 +112,9 @@ public class HamcrestMatcherToAssertJ extends Recipe {
             if (argumentType != null && !TypeUtils.isAssignableTo(argumentType, actualArgument.getType())) {
                 return mi;
             }
+            if (!HamcrestMatcherUtils.fitsMapTypes(matcherArgument, actualArgument)) {
+                return mi;
+            }
             if (passesIncompatibleVarargsArray((J.MethodInvocation) matcherArgument, actualArgument.getType())) {
                 return mi;
             }

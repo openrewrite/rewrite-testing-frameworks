@@ -96,6 +96,9 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
             }
             Expression reasonArgument = mia.size() == 3 ? mia.get(0) : null;
             Expression actualArgument = mia.get(mia.size() - 2);
+            if (!HamcrestMatcherUtils.fitsMapTypes(matcherArgument, actualArgument)) {
+                return mi;
+            }
             List<Expression> originalArguments = ListUtils.filter(((J.MethodInvocation) matcherArgument).getArguments(), a -> !(a instanceof J.Empty));
             String argumentsTemplate = originalArguments.stream()
                     .map(a -> typeToIndicator(a.getType()))

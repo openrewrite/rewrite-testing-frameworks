@@ -665,6 +665,202 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
               )
             );
         }
+        @Language("java")
+        private static final String MAIN_BEFORE = """
+          import static org.hamcrest.MatcherAssert.assertThat;
+          import static org.hamcrest.Matchers.equalTo;
+
+          class Recording {
+              void assertValue(String value) {
+                  assertThat(value, equalTo("Hello world!"));
+              }
+          }
+          """;
+
+        @Language("java")
+        private static final String MAIN_AFTER = """
+          import static org.assertj.core.api.Assertions.assertThat;
+
+          class Recording {
+              void assertValue(String value) {
+                  assertThat(value).isEqualTo("Hello world!");
+              }
+          }
+          """;
+
+        @Test
+        void assertjMavenDependencyMovedToCompileScopeWhereMainSourcesUseIt() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcMainJava(java(MAIN_BEFORE, MAIN_AFTER)),
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest</artifactId>
+                                <version>2.2</version>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.assertj</groupId>
+                                <artifactId>assertj-core</artifactId>
+                                <version>3.15.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.assertj</groupId>
+                                <artifactId>assertj-core</artifactId>
+                                <version>3.15.0</version>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void assertjGradleDependencyMovedToImplementationWhereMainSourcesUseIt() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()).expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcMainJava(java(MAIN_BEFORE, MAIN_AFTER)),
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        implementation "org.hamcrest:hamcrest:2.2"
+                        testImplementation "org.assertj:assertj-core:3.15.0"
+                    }
+                    """,
+                  """
+                    plugins {
+                        id "java-library"
+                    }
+
+                    repositories {
+                        mavenCentral()
+                    }
+
+                    dependencies {
+                        implementation "org.assertj:assertj-core:3.15.0"
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void hamcrestThatPinsTheVersionJUnit4BringsIsKept() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest-core</artifactId>
+                                <version>3.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>junit</groupId>
+                                <artifactId>junit</artifactId>
+                                <version>4.13.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  sourceSpecs -> sourceSpecs.after(after -> {
+                      assertThat(after)
+                        .contains("<artifactId>assertj-core</artifactId>")
+                        .contains("<artifactId>hamcrest-core</artifactId>");
+                      return after;
+                  })
+                )
+              )
+            );
+        }
+
+        @Test
+        void hamcrestCoreOfTheVersionJUnit4BringsIsRemoved() {
+            rewriteRun(
+              spec -> spec.expectedCyclesThatMakeChanges(2),
+              mavenProject("project",
+                srcTestJava(java(JAVA_BEFORE, JAVA_AFTER)),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest-core</artifactId>
+                                <version>1.3</version>
+                                <scope>test</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>junit</groupId>
+                                <artifactId>junit</artifactId>
+                                <version>4.13.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """,
+                  sourceSpecs -> sourceSpecs.after(after -> {
+                      assertThat(after)
+                        .contains("<artifactId>assertj-core</artifactId>")
+                        .doesNotContain("hamcrest");
+                      return after;
+                  })
+                )
+              )
+            );
+        }
+
         @Test
         void junit4GetsBackTheHamcrestItsGroupWasExcludedFrom() {
             rewriteRun(

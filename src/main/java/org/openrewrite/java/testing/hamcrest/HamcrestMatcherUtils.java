@@ -64,6 +64,44 @@ final class HamcrestMatcherUtils {
     }
 
     /**
+     * Whether the keys and values that a map matcher, {@code hasEntry(..)}, {@code hasKey(..)} or {@code hasValue(..)},
+     * takes are of the key and value types of the map asserted on. Hamcrest's map matchers take a key or value of any
+     * type, such as a key of another type than the map's, which AssertJ's assertions of a map don't.
+     */
+    static boolean fitsMapTypes(Expression matcher, Expression actual) {
+        if (!(matcher instanceof J.MethodInvocation) ||
+            !(actual.getType() instanceof JavaType.Parameterized) ||
+            !TypeUtils.isAssignableTo("java.util.Map", actual.getType())) {
+            return true;
+        }
+        J.MethodInvocation m = (J.MethodInvocation) matcher;
+        List<JavaType> mapTypes = ((JavaType.Parameterized) actual.getType()).getTypeParameters();
+        if (mapTypes.size() != 2) {
+            return true;
+        }
+        List<Expression> args = m.getArguments();
+        switch (m.getSimpleName()) {
+            case "hasEntry":
+                return args.size() != 2 || fits(args.get(0), mapTypes.get(0)) && fits(args.get(1), mapTypes.get(1));
+            case "hasKey":
+                return args.size() != 1 || fits(args.get(0), mapTypes.get(0));
+            case "hasValue":
+                return args.size() != 1 || fits(args.get(0), mapTypes.get(1));
+            default:
+                return true;
+        }
+    }
+
+    private static boolean fits(Expression argument, JavaType type) {
+        JavaType argumentType = argument.getType();
+        if (argumentType == null || argumentType instanceof JavaType.Unknown || argumentType instanceof JavaType.Primitive ||
+            !(type instanceof JavaType.FullyQualified) || TypeUtils.isAssignableTo("org.hamcrest.Matcher", argumentType)) {
+            return true;
+        }
+        return TypeUtils.isAssignableTo(type, argumentType);
+    }
+
+    /**
      * Whether every call in the matcher of a Hamcrest assertion has a type, and every argument it passes on. javac
      * picks some overload for an argument whose type it couldn't resolve, so a value would be taken for a matcher, or
      * the other way around. The value asserted on needs no type, as the matcher's overloads don't depend on it.
