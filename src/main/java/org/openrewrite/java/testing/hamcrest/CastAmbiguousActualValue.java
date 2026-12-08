@@ -78,19 +78,12 @@ public class CastAmbiguousActualValue extends Recipe {
                 if (!HamcrestRemainingMatchersToAssertJ.isHamcrestMatcher(matcher) ||
                     HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher)) {
                     // a matcher the project declares itself stays with Hamcrest's assertThat, whose actual value the
-                    // cast would take the type the matcher needs from, unless it becomes a requirement, which
-                    // HamcrestOwnMatchersToAssertJ leaves alone where the actual value is one of these
+                    // cast would take the type the matcher needs from, unless it becomes a requirement, whose
+                    // assertion HamcrestOwnMatchersToAssertJ casts the actual value of itself
                     return mi;
                 }
-                String type;
-                if (actual instanceof J.Literal && ((J.Literal) actual).getType() == JavaType.Primitive.Null) {
-                    type = "Object";
-                } else if (actual instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) actual)) {
-                    String name = typeName(actual.getType());
-                    // a wildcard type such as `Comparable<?>` would choose an overload of its own, where a collection
-                    // with wildcards, such as `List<? extends Event>`, still has the assertions of a collection
-                    type = name == null || name.contains("?") && !isCollection(actual.getType()) ? "Object" : name;
-                } else {
+                String type = castType(actual);
+                if (type == null) {
                     type = collectionTypeOfComparable(actual.getType());
                     if (type == null) {
                         return mi;
@@ -103,11 +96,6 @@ public class CastAmbiguousActualValue extends Recipe {
                         .apply(new Cursor(getCursor(), actual), actual.getCoordinates().replace(), actual);
                 doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(cast));
                 return mi.withArguments(ListUtils.map(args, (i, arg) -> i == index ? cast : arg));
-            }
-
-            private boolean isCollection(@Nullable JavaType type) {
-                return !TypeUtils.isAssignableTo("java.lang.Comparable", type) &&
-                       (TypeUtils.isAssignableTo("java.lang.Iterable", type) || TypeUtils.isAssignableTo("java.util.Map", type));
             }
 
             /**
@@ -162,6 +150,29 @@ public class CastAmbiguousActualValue extends Recipe {
     }
 
     /**
+     * The type to cast an actual value to that takes its type from the overload it is passed to: {@code Object} of
+     * {@code null}, and the type that the result of a generic method called without a type argument has where it is
+     * written, or {@code Object} where that has wildcards, or else {@code null} where the actual value is neither.
+     */
+    static @Nullable String castType(Expression actual) {
+        if (actual instanceof J.Literal && ((J.Literal) actual).getType() == JavaType.Primitive.Null) {
+            return "Object";
+        }
+        if (actual instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) actual)) {
+            String name = typeName(actual.getType());
+            // a wildcard type such as `Comparable<?>` would choose an overload of its own, where a collection
+            // with wildcards, such as `List<? extends Event>`, still has the assertions of a collection
+            return name == null || name.contains("?") && !isCollection(actual.getType()) ? "Object" : name;
+        }
+        return null;
+    }
+
+    private static boolean isCollection(@Nullable JavaType type) {
+        return !TypeUtils.isAssignableTo("java.lang.Comparable", type) &&
+               (TypeUtils.isAssignableTo("java.lang.Iterable", type) || TypeUtils.isAssignableTo("java.util.Map", type));
+    }
+
+    /**
      * Whether the method returns a type variable it declares itself, and is called without a type argument, so
      * that the overload it is passed to determines its type.
      */
@@ -192,6 +203,72 @@ public class CastAmbiguousActualValue extends Recipe {
                                      !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
                                        argument instanceof J.Empty ||
                                        argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null);
+                }
+                if (!fromArguments) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Whether the method returns a type variable it declares itself without a bound, whose result a cast can convert to
+     * any type, unlike one bounded by another generic type, as {@code <A, FA extends Functor<A, ?>> FA apply(A)} is.
+     */
+    static boolean returnsAnUnboundedTypeVariable(J.MethodInvocation invocation) {
+        JavaType.Method type = invocation.getMethodType();
+        if (type == null || !returnsItsOwnTypeVariable(invocation)) {
+            return false;
+        }
+        for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
+            if (declared.getName().equals(type.getName()) &&
+                declared.getParameterTypes().size() == type.getParameterTypes().size() &&
+                declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
+                for (JavaType bound : ((JavaType.GenericTypeVariable) declared.getReturnType()).getBounds()) {
+                    if (!TypeUtils.isObject(bound)) {
+                        return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    /**
+     * Whether the type of the result of the generic method, called without a type argument, has a type variable of the
+     * method that its arguments don't determine, so that the overload it is passed to does, as {@code State.get()} of
+     * {@code <A> State<A, A> get()} and {@code State.modify(x -> x + 1)} do. Unlike {@link #returnsItsOwnTypeVariable},
+     * this counts a type variable anywhere in the type of the result, which an assertion that takes the type of a
+     * requirement needs to be told.
+     */
+    static boolean typeComesFromTarget(J.MethodInvocation invocation) {
+        JavaType.Method type = invocation.getMethodType();
+        if (invocation.getTypeParameters() != null || type == null) {
+            return false;
+        }
+        for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
+            if (!declared.getName().equals(type.getName()) ||
+                declared.getParameterTypes().size() != type.getParameterTypes().size()) {
+                continue;
+            }
+            for (String name : declared.getDeclaredFormalTypeNames()) {
+                if (!mentions(declared.getReturnType(), name, new HashSet<>())) {
+                    continue;
+                }
+                boolean fromArguments = false;
+                List<JavaType> parameters = declared.getParameterTypes();
+                List<Expression> arguments = invocation.getArguments();
+                for (int i = 0; i < parameters.size() && i < arguments.size(); i++) {
+                    Expression argument = arguments.get(i);
+                    while (argument instanceof J.Parentheses) {
+                        argument = (Expression) ((J.Parentheses<?>) argument).getTree();
+                    }
+                    fromArguments |= mentions(parameters.get(i), name, new HashSet<>()) &&
+                                     !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
+                                       argument instanceof J.Empty ||
+                                       argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null ||
+                                       argument instanceof J.MethodInvocation && typeComesFromTarget((J.MethodInvocation) argument));
                 }
                 if (!fromArguments) {
                     return true;

@@ -576,10 +576,9 @@ class HamcrestOwnMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void matcherOfAValueWhoseTypeTheAssertionInfersIsLeftAlone() {
+    void valueWhoseTypeTheAssertionInfersIsCastToIt() {
         //language=java
         rewriteRun(
-          spec -> spec.expectedCyclesThatMakeChanges(0),
           srcTestJava(
             java(
               """
@@ -613,6 +612,27 @@ class HamcrestOwnMatchersToAssertJTest implements RewriteTest {
                                 description.appendText("positive");
                             }
                         };
+                    }
+                }
+                """,
+              """
+                import java.util.Map;
+                import java.util.function.Consumer;
+
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class LookupTest {
+                    @SuppressWarnings("unchecked")
+                    static <T> T lookup(Map<String, Object> values, String key) {
+                        return (T) values.get(key);
+                    }
+
+                    void test(Map<String, Object> values) {
+                        assertThat((Integer) lookup(values, "count")).satisfies(positive());
+                    }
+
+                    private static Consumer<Integer> positive() {
+                        return (Integer item) -> assertThat(item > 0).as("positive").isTrue();
                     }
                 }
                 """
