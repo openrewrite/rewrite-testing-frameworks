@@ -487,31 +487,46 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
      * none.
      */
     static @Nullable JavaType consumerOf(@Nullable JavaType type) {
-        if (type instanceof JavaType.Parameterized) {
-            JavaType.Parameterized p = (JavaType.Parameterized) type;
-            if (MATCHER.equals(p.getFullyQualifiedName())) {
-                List<JavaType> parameters = new ArrayList<>();
-                for (JavaType t : p.getTypeParameters()) {
-                    parameters.add(consumerOf(t));
+        return consumerOf(type, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    /**
+     * @param inProgress the types being mapped further up, since a type can refer to itself through its type
+     *                   parameters or bounds, as {@code T extends Comparable<? super T>} does
+     */
+    private static @Nullable JavaType consumerOf(@Nullable JavaType type, Set<JavaType> inProgress) {
+        if (type == null || !inProgress.add(type)) {
+            return type;
+        }
+        try {
+            if (type instanceof JavaType.Parameterized) {
+                JavaType.Parameterized p = (JavaType.Parameterized) type;
+                if (MATCHER.equals(p.getFullyQualifiedName())) {
+                    List<JavaType> parameters = new ArrayList<>();
+                    for (JavaType t : p.getTypeParameters()) {
+                        parameters.add(consumerOf(t, inProgress));
+                    }
+                    return new JavaType.Parameterized(null, JavaType.ShallowClass.build(CONSUMER), parameters);
                 }
-                return new JavaType.Parameterized(null, JavaType.ShallowClass.build(CONSUMER), parameters);
+                List<JavaType> mapped = ListUtils.map(p.getTypeParameters(), t -> consumerOf(t, inProgress));
+                return mapped == p.getTypeParameters() ? p : p.withTypeParameters(mapped);
             }
-            List<JavaType> mapped = ListUtils.map(p.getTypeParameters(), MatchersOfMatchers::consumerOf);
-            return mapped == p.getTypeParameters() ? p : p.withTypeParameters(mapped);
+            if (type instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) type).getName())) {
+                JavaType.GenericTypeVariable g = (JavaType.GenericTypeVariable) type;
+                List<JavaType> bounds = ListUtils.map(g.getBounds(), t -> consumerOf(t, inProgress));
+                return bounds == g.getBounds() ? g : g.withBounds(bounds);
+            }
+            if (type instanceof JavaType.Array) {
+                JavaType element = consumerOf(((JavaType.Array) type).getElemType(), inProgress);
+                return element == ((JavaType.Array) type).getElemType() ? type : ((JavaType.Array) type).withElemType(element);
+            }
+            if (type instanceof JavaType.FullyQualified && MATCHER.equals(((JavaType.FullyQualified) type).getFullyQualifiedName())) {
+                return JavaType.ShallowClass.build(CONSUMER);
+            }
+            return type;
+        } finally {
+            inProgress.remove(type);
         }
-        if (type instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) type).getName())) {
-            JavaType.GenericTypeVariable g = (JavaType.GenericTypeVariable) type;
-            List<JavaType> bounds = ListUtils.map(g.getBounds(), MatchersOfMatchers::consumerOf);
-            return bounds == g.getBounds() ? g : g.withBounds(bounds);
-        }
-        if (type instanceof JavaType.Array) {
-            JavaType element = consumerOf(((JavaType.Array) type).getElemType());
-            return element == ((JavaType.Array) type).getElemType() ? type : ((JavaType.Array) type).withElemType(element);
-        }
-        if (type instanceof JavaType.FullyQualified && MATCHER.equals(((JavaType.FullyQualified) type).getFullyQualifiedName())) {
-            return JavaType.ShallowClass.build(CONSUMER);
-        }
-        return type;
     }
 
     /**
