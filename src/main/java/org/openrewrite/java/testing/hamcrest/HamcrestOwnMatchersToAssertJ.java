@@ -220,6 +220,12 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         return new JavaIsoVisitor<ExecutionContext>() {
             boolean test;
 
+            // Scala, Kotlin, Groovy and Ruby trees reach the visitor too, without what it relies on
+            @Override
+            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
+                return sourceFile instanceof J.CompilationUnit;
+            }
+
             @Override
             public @Nullable J visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (tree instanceof JavaSourceFile) {
@@ -412,6 +418,12 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
     public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
         return new JavaVisitor<ExecutionContext>() {
             boolean test;
+
+            // Scala, Kotlin, Groovy and Ruby trees reach the visitor too, without what it relies on
+            @Override
+            public boolean isAcceptable(SourceFile sourceFile, ExecutionContext ctx) {
+                return sourceFile instanceof J.CompilationUnit;
+            }
 
             @Override
             public @Nullable J visit(@Nullable Tree tree, ExecutionContext ctx) {
