@@ -149,6 +149,35 @@ tags:
   - hamcrest
   - assertj
 recipeList:
+  - org.openrewrite.java.testing.hamcrest.ManageAssertJOverAnImportedBom
+  - org.openrewrite.java.testing.hamcrest.UpgradeAssertJNotOfAnImportedBom
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.ManageAssertJOverAnImportedBom
+displayName: Manage AssertJ 3.x over the version an imported BOM manages
+description: >-
+  Where a BOM that a pom imports, such as `spring-boot-dependencies`, manages AssertJ, manage the newest AssertJ 3.x in
+  the pom itself, which takes precedence over the BOM, rather than upgrade the BOM to a version that manages it.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.FindAssertJOfAnImportedBom:
+      imported: true
+recipeList:
+  - org.openrewrite.maven.AddManagedDependency:
+      groupId: org.assertj
+      artifactId: assertj-core
+      version: 3.x
+      onlyIfUsing: org.assertj:assertj-core
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.UpgradeAssertJNotOfAnImportedBom
+displayName: Upgrade AssertJ to 3.x where no imported BOM manages it
+description: >-
+  Upgrade AssertJ to the newest 3.x where its version is declared, managed in the build or in a parent pom, which a
+  property such as Spring Boot's `assertj.version` overrides.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.FindAssertJOfAnImportedBom:
+      imported: false
+recipeList:
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: org.assertj
       artifactId: assertj-core
