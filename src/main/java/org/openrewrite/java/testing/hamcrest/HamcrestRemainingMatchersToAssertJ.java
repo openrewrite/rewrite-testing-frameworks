@@ -1928,17 +1928,45 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         JavaType.FullyQualified top = enclosing.pop();
         packages.put(top.getFullyQualifiedName(), top.getPackageName());
         Map<String, Object> nested = topLevel.computeIfAbsent(top.getFullyQualifiedName(), k -> new TreeMap<>());
+        arityOf(nested, top);
         for (JavaType.FullyQualified t : enclosing) {
             String name = t.getClassName().substring(t.getClassName().lastIndexOf('.') + 1);
             nested = (Map<String, Object>) nested.computeIfAbsent(name, k -> new TreeMap<String, Object>());
+            arityOf(nested, t);
         }
     }
 
     @SuppressWarnings("unchecked")
+    /**
+     * The key under which a stub's map holds the number of type parameters of its type, which no name of a type has.
+     */
+    private static final String ARITY = "<>";
+
+    /**
+     * Records how many type parameters the type has, so that its stub declares as many, and a type argument of it
+     * in the template names a type that takes them.
+     */
+    private static void arityOf(Map<String, Object> stub, JavaType.FullyQualified type) {
+        if (!type.getTypeParameters().isEmpty()) {
+            stub.put(ARITY, type.getTypeParameters().size());
+        }
+    }
+
     private static void appendStub(StringBuilder source, String name, Map<String, Object> nested, boolean top) {
-        source.append(top ? "public class " : "public static class ").append(name).append(" {\n");
+        source.append(top ? "public class " : "public static class ").append(name);
+        Object arity = nested.get(ARITY);
+        if (arity != null) {
+            StringJoiner parameters = new StringJoiner(", ", "<", ">");
+            for (int i = 0; i < (Integer) arity; i++) {
+                parameters.add("T" + i);
+            }
+            source.append(parameters);
+        }
+        source.append(" {\n");
         for (Map.Entry<String, Object> type : nested.entrySet()) {
-            appendStub(source, type.getKey(), (Map<String, Object>) type.getValue(), false);
+            if (!ARITY.equals(type.getKey())) {
+                appendStub(source, type.getKey(), (Map<String, Object>) type.getValue(), false);
+            }
         }
         source.append("}\n");
     }
