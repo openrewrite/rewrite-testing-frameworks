@@ -410,7 +410,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                   @Test
                   public void test() {
                       assertThat("abc").startsWith("a");
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException("boom");
                       }).actual();
                       assertThat(exception.getMessage()).contains("boom");
@@ -455,7 +455,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException("boom");
                       }).actual();
                       assertThat(exception.getMessage()).contains("boom");
@@ -504,7 +504,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException(new FileNotFoundException());
                       }).actual();
                       assertThat(exception.getCause()).isInstanceOf(FileNotFoundException.class);

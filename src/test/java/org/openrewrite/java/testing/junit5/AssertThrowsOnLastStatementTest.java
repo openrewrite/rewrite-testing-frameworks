@@ -57,7 +57,7 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () -> {
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
                           foo();
                           System.out.println("foo");
                           foo();
@@ -80,7 +80,7 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
                   public void test() {
                       foo();
                       System.out.println("foo");
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () ->
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                           foo());
                       assertEquals("Error message", exception.getMessage());
                   }
@@ -490,7 +490,7 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
                   @Test
                   public void test() {
                       System.out.println("bla");
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () -> {
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
                           foo();
                           System.out.println("foo");
                           foo();
@@ -514,7 +514,7 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
                       System.out.println("bla");
                       foo();
                       System.out.println("foo");
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () ->
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                           foo());
                       assertEquals("Error message", exception.getMessage());
                   }
@@ -629,7 +629,7 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () -> foo());
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> foo());
                       assertEquals("Error message", exception.getMessage());
                   }
                   void foo() {
