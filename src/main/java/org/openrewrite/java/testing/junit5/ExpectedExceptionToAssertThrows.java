@@ -225,6 +225,22 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
             return null;
         }
 
+        /**
+         * The class of a class literal such as {@code IOException.class}, where it is a class of its own rather than a
+         * type variable, and isn't nested, whose name as written imports don't cover.
+         */
+        private static JavaType.@Nullable FullyQualified expectedClass(J.FieldAccess classLiteral) {
+            if (!"class".equals(classLiteral.getSimpleName())) {
+                return null;
+            }
+            JavaType.FullyQualified type = TypeUtils.asFullyQualified(classLiteral.getTarget().getType());
+            if (type == null || type instanceof JavaType.Unknown || type.getOwningClass() != null ||
+                !TypeUtils.isAssignableTo("java.lang.Throwable", type)) {
+                return null;
+            }
+            return type;
+        }
+
         private static boolean isCheckedException(JavaType exceptionType) {
             return !TypeUtils.isAssignableTo("java.lang.RuntimeException", exceptionType) &&
                    !TypeUtils.isAssignableTo("java.lang.Error", exceptionType);
@@ -248,11 +264,18 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
                     Markers.EMPTY, new JRightPadded<>(false, Space.EMPTY, Markers.EMPTY),
                     emptyList(), Space.format(" ")).withStatements(statementsAfterExpectException);
             String exceptionName = generateVariableName("exception", getCursor(), INCREMENT_NUMBER);
-            String exceptionDeclParam = getCursor().pollMessage(HAS_MATCHER) != null ? "Throwable " + exceptionName + " = " : "";
+            boolean hasMatcher = getCursor().pollMessage(HAS_MATCHER) != null;
             Object exceptionClass = getCursor().pollMessage(EXCEPTION_CLASS);
             if (exceptionClass == null) {
                 exceptionClass = "Exception.class";
             }
+            // assertThrows returns the exception as the class it expects, whose matchers may not match a Throwable
+            JavaType.FullyQualified expectedType = exceptionClass instanceof J.FieldAccess ?
+                    expectedClass((J.FieldAccess) exceptionClass) :
+                    "Exception.class".equals(exceptionClass) ? JavaType.ShallowClass.build("java.lang.Exception") : null;
+            String expectedName = expectedType == null ? "Throwable" : exceptionClass instanceof J.FieldAccess ?
+                    ((J.FieldAccess) exceptionClass).getTarget().printTrimmed(getCursor()) : "Exception";
+            String exceptionDeclParam = hasMatcher ? expectedName + " " + exceptionName + " = " : "";
 
             maybeAddImport("org.junit.jupiter.api.Assertions", "assertThrows");
             Statement firstExpectedExceptionMethodInvocation = getCursor().getMessage(FIRST_EXPECTED_EXCEPTION_METHOD_INVOCATION);
@@ -261,6 +284,7 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
             b = JavaTemplate.builder(templateString)
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5", "hamcrest-3"))
                     .staticImports("org.junit.jupiter.api.Assertions.assertThrows")
+                    .imports(expectedType == null ? new String[0] : new String[]{expectedType.getFullyQualifiedName()})
                     .build()
                     .apply(
                             updateCursor(b),
@@ -276,7 +300,7 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
                     Markers.EMPTY,
                     emptyList(),
                     exceptionName,
-                    JavaType.ShallowClass.build("java.lang.Throwable"),
+                    expectedType == null ? JavaType.ShallowClass.build("java.lang.Throwable") : expectedType,
                     null);
             b = b.withStatements(ListUtils.map(b.getStatements(), statement -> {
                 if (statement instanceof J.MethodInvocation) {

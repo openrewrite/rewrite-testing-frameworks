@@ -74,6 +74,14 @@ public class CastAmbiguousActualValue extends Recipe {
                 }
                 int index = args.size() - 2;
                 Expression actual = args.get(index);
+                Expression matcher = args.get(args.size() - 1);
+                if (!HamcrestRemainingMatchersToAssertJ.isHamcrestMatcher(matcher) ||
+                    HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher)) {
+                    // a matcher the project declares itself stays with Hamcrest's assertThat, whose actual value the
+                    // cast would take the type the matcher needs from, unless it becomes a requirement, which
+                    // HamcrestOwnMatchersToAssertJ leaves alone where the actual value is one of these
+                    return mi;
+                }
                 String type;
                 if (actual instanceof J.Literal && ((J.Literal) actual).getType() == JavaType.Primitive.Null) {
                     type = "Object";
@@ -150,29 +158,72 @@ public class CastAmbiguousActualValue extends Recipe {
                 }
                 return null;
             }
-
-            /**
-             * Whether the method returns a type variable it declares itself, and is called without a type argument, so
-             * that the overload it is passed to determines its type.
-             */
-            private boolean returnsItsOwnTypeVariable(J.MethodInvocation invocation) {
-                JavaType.Method type = invocation.getMethodType();
-                if (invocation.getTypeParameters() != null || type == null) {
-                    return false;
-                }
-                // the type of the invocation is resolved, so it is the method as its type declares it that has the
-                // type variables
-                for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
-                    if (declared.getName().equals(type.getName()) &&
-                        declared.getParameterTypes().size() == type.getParameterTypes().size() &&
-                        declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
-                        declared.getDeclaredFormalTypeNames().contains(
-                                ((JavaType.GenericTypeVariable) declared.getReturnType()).getName())) {
-                        return true;
-                    }
-                }
-                return false;
-            }
         });
+    }
+
+    /**
+     * Whether the method returns a type variable it declares itself, and is called without a type argument, so
+     * that the overload it is passed to determines its type.
+     */
+    static boolean returnsItsOwnTypeVariable(J.MethodInvocation invocation) {
+        JavaType.Method type = invocation.getMethodType();
+        if (invocation.getTypeParameters() != null || type == null) {
+            return false;
+        }
+        // the type of the invocation is resolved, so it is the method as its type declares it that has the
+        // type variables
+        for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
+            if (declared.getName().equals(type.getName()) &&
+                declared.getParameterTypes().size() == type.getParameterTypes().size() &&
+                declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
+                declared.getDeclaredFormalTypeNames().contains(
+                        ((JavaType.GenericTypeVariable) declared.getReturnType()).getName())) {
+                // a type variable that a parameter has too, such as R of Stream's
+                // `<R, A> R collect(Collector<? super T, A, R>)`, takes its type from the argument, unless that is a
+                // lambda or a method reference, whose type comes from the overload too, as of Either's
+                // `<V> V match(Fn1<? super L, ? extends V>, Fn1<? super R, ? extends V>)`
+                String name = ((JavaType.GenericTypeVariable) declared.getReturnType()).getName();
+                boolean fromArguments = false;
+                List<JavaType> parameters = declared.getParameterTypes();
+                List<Expression> arguments = invocation.getArguments();
+                for (int i = 0; i < parameters.size() && i < arguments.size(); i++) {
+                    Expression argument = arguments.get(i);
+                    fromArguments |= mentions(parameters.get(i), name, new HashSet<>()) &&
+                                     !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
+                                       argument instanceof J.Empty ||
+                                       argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null);
+                }
+                if (!fromArguments) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean mentions(@Nullable JavaType type, String variable, Set<JavaType> visited) {
+        if (type == null || !visited.add(type)) {
+            return false;
+        }
+        if (type instanceof JavaType.GenericTypeVariable) {
+            JavaType.GenericTypeVariable generic = (JavaType.GenericTypeVariable) type;
+            if (variable.equals(generic.getName())) {
+                return true;
+            }
+            for (JavaType bound : generic.getBounds()) {
+                if (mentions(bound, variable, visited)) {
+                    return true;
+                }
+            }
+        } else if (type instanceof JavaType.Parameterized) {
+            for (JavaType argument : ((JavaType.Parameterized) type).getTypeParameters()) {
+                if (mentions(argument, variable, visited)) {
+                    return true;
+                }
+            }
+        } else if (type instanceof JavaType.Array) {
+            return mentions(((JavaType.Array) type).getElemType(), variable, visited);
+        }
+        return false;
     }
 }

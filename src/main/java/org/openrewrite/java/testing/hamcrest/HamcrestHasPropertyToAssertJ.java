@@ -77,13 +77,6 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
             private J.MethodInvocation handleSingleArg(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
                                                        Expression propertyName, ExecutionContext ctx) {
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
-                JavaTemplate template = JavaTemplate.builder(
-                                "assertThat(#{any()})" + reasonTemplate + ".hasFieldOrProperty(#{any(String)})")
-                        .contextSensitive()
-                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
-                        .staticImports("org.assertj.core.api.Assertions.assertThat")
-                        .build();
-
                 removeImports();
                 List<Object> templateArgs = new ArrayList<>();
                 templateArgs.add(actual);
@@ -91,7 +84,7 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
                     templateArgs.add(reason);
                 }
                 templateArgs.add(propertyName);
-                return template.apply(getCursor(), mi.getCoordinates().replace(), templateArgs.toArray());
+                return apply(mi, reasonTemplate + ".hasFieldOrProperty(#{any(String)})", templateArgs, ctx);
             }
 
             private J.MethodInvocation handleTwoArgs(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
@@ -109,13 +102,6 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
                 }
 
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
-                JavaTemplate template = JavaTemplate.builder(
-                                "assertThat(#{any()})" + reasonTemplate + ".hasFieldOrPropertyWithValue(#{any(String)}, #{any()})")
-                        .contextSensitive()
-                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
-                        .staticImports("org.assertj.core.api.Assertions.assertThat")
-                        .build();
-
                 removeImports();
                 maybeRemoveImport("org.hamcrest.Matchers.equalTo");
                 maybeRemoveImport("org.hamcrest.CoreMatchers.equalTo");
@@ -129,7 +115,29 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
                 }
                 templateArgs.add(propertyName);
                 templateArgs.add(value);
-                return template.apply(getCursor(), mi.getCoordinates().replace(), templateArgs.toArray());
+                return apply(mi, reasonTemplate + ".hasFieldOrPropertyWithValue(#{any(String)}, #{any()})", templateArgs, ctx);
+            }
+
+            /**
+             * The assertion of the actual value's properties, which the assertions of an object have, where those of a
+             * {@code File}, an {@code Iterable} and other kinds don't, so assert such a value as an object.
+             */
+            private J.MethodInvocation apply(J.MethodInvocation mi, String assertions, List<Object> templateArgs, ExecutionContext ctx) {
+                J.MethodInvocation assertion = null;
+                for (String entry : new String[]{"assertThat", "assertThatObject"}) {
+                    assertion = JavaTemplate.builder(entry + "(#{any()})" + assertions)
+                            .contextSensitive()
+                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
+                            .staticImports("org.assertj.core.api.Assertions." + entry)
+                            .build()
+                            .apply(getCursor(), mi.getCoordinates().replace(), templateArgs.toArray());
+                    if (assertion.getMethodType() != null) {
+                        maybeAddImport("org.assertj.core.api.Assertions", entry);
+                        return assertion;
+                    }
+                }
+                maybeAddImport("org.assertj.core.api.Assertions", "assertThatObject");
+                return assertion;
             }
 
             private void removeImports() {
