@@ -1444,4 +1444,137 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void propertyMatchedByACollectionMatcherHasTheCollectionsType() {
+        //language=java
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(2),
+          java(
+            """
+              import java.util.List;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.allOf;
+              import static org.hamcrest.Matchers.containsString;
+              import static org.hamcrest.Matchers.equalTo;
+              import static org.hamcrest.Matchers.hasItem;
+              import static org.hamcrest.Matchers.hasProperty;
+
+              class A {
+                  public static class Field {
+                      public String getId() {
+                          return "";
+                      }
+
+                      public int getOption() {
+                          return 0;
+                      }
+                  }
+
+                  public static class Event {
+                      public List<Field> getCaseFields() {
+                          return null;
+                      }
+                  }
+
+                  void test(Event event) {
+                      assertThat(event, hasProperty("caseFields", hasItem(allOf(
+                          hasProperty("option", equalTo(2)),
+                          hasProperty("id", containsString("First"))))));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  public static class Field {
+                      public String getId() {
+                          return "";
+                      }
+
+                      public int getOption() {
+                          return 0;
+                      }
+                  }
+
+                  public static class Event {
+                      public List<Field> getCaseFields() {
+                          return null;
+                      }
+                  }
+
+                  void test(Event event) {
+                      assertThat(event).satisfies(arg -> assertThat(HamcrestAdapters.<Iterable<Object>>property(arg, "caseFields")).anySatisfy(arg1 -> assertThat(arg1).hasFieldOrPropertyWithValue("option", 2).satisfies(arg3 -> assertThat(HamcrestAdapters.<String>property(arg3, "id")).contains("First"))));
+                  }
+              }
+              """
+          ),
+          java(
+            null,
+            "",
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+              .contains("property(")
+              .actual())
+          )
+        );
+    }
+
+    @Test
+    void collectionOfAWildcardTypeIsCastToIt() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+              import java.util.stream.Collectors;
+
+              import org.hamcrest.core.Every;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.equalTo;
+
+              class B {
+                  static class Payload {
+                  }
+
+                  static class Event<T extends Payload> {
+                      T getPayload() {
+                          return null;
+                      }
+                  }
+
+                  void test(List<Event<? extends Payload>> events, Payload expected) {
+                      assertThat(events.stream().map(Event::getPayload).collect(Collectors.toList()),
+                          Every.everyItem(equalTo(expected)));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+              import java.util.stream.Collectors;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class B {
+                  static class Payload {
+                  }
+
+                  static class Event<T extends Payload> {
+                      T getPayload() {
+                          return null;
+                      }
+                  }
+
+                  void test(List<Event<? extends Payload>> events, Payload expected) {
+                      assertThat((List<? extends B.Payload>) events.stream().map(Event::getPayload).collect(Collectors.toList())).allSatisfy(arg -> assertThat(arg).isEqualTo(expected));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

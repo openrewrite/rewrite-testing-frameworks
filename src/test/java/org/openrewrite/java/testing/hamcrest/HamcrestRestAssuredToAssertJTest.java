@@ -276,9 +276,7 @@ class HamcrestRestAssuredToAssertJTest implements RewriteTest {
               import org.hamcrest.Description;
               import org.hamcrest.Matcher;
 
-              import static io.restassured.RestAssured.expect;
               import static io.restassured.RestAssured.get;
-              import static org.hamcrest.Matchers.containsString;
               import static org.hamcrest.Matchers.equalTo;
 
               class UserTest {
@@ -298,8 +296,6 @@ class HamcrestRestAssuredToAssertJTest implements RewriteTest {
                   void test() {
                       // a matcher of the project's own
                       get("/users/1").then().body("name", anything());
-                      // the checks are made when the request is sent
-                      expect().body(containsString("john")).when().get("/users/1");
                       // a check before `log().all()` would stay in the chain
                       get("/users/1").then().body("name", equalTo("john")).log().all().statusCode(200);
                   }
@@ -337,6 +333,47 @@ class HamcrestRestAssuredToAssertJTest implements RewriteTest {
                   void test() {
                       ValidatableResponse response = get("/modules/1").then();
                       assertThat(response.extract().<Map<String, Object>>path("consumesEvents[1]")).doesNotContainKey("optional");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void commentOfTheStatementIsKept() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static io.restassured.RestAssured.expect;
+              import static io.restassured.RestAssured.get;
+              import static org.hamcrest.Matchers.containsString;
+
+              class UserTest {
+                  void test() {
+                      // checked after the request
+                      get("/users/1").then().body(containsString("john"));
+                      // checked when the request is sent
+                      expect().body(containsString("john")).when().get("/users/1");
+                  }
+              }
+              """,
+            """
+              import io.restassured.RestAssured;
+              import io.restassured.response.ValidatableResponse;
+
+              import static io.restassured.RestAssured.get;
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class UserTest {
+                  void test() {
+                      // checked after the request
+                      ValidatableResponse response = get("/users/1").then();
+                      assertThat(response.extract().asString()).contains("john");
+                      // checked when the request is sent
+                      ValidatableResponse response1 = RestAssured.given().when().get("/users/1").then();
+                      assertThat(response1.extract().asString()).contains("john");
                   }
               }
               """

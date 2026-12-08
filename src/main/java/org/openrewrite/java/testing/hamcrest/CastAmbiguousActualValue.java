@@ -79,18 +79,27 @@ public class CastAmbiguousActualValue extends Recipe {
                     type = "Object";
                 } else if (actual instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) actual)) {
                     String name = typeName(actual.getType());
-                    // a wildcard type such as `Comparable<?>` would choose an overload of its own
-                    type = name == null || name.contains("?") ? "Object" : name;
+                    // a wildcard type such as `Comparable<?>` would choose an overload of its own, where a collection
+                    // with wildcards, such as `List<? extends Event>`, still has the assertions of a collection
+                    type = name == null || name.contains("?") && !isCollection(actual.getType()) ? "Object" : name;
                 } else {
                     type = collectionTypeOfComparable(actual.getType());
                     if (type == null) {
                         return mi;
                     }
                 }
-                Expression cast = JavaTemplate.apply("(" + type + ") #{any()}", new Cursor(getCursor(), actual),
-                        actual.getCoordinates().replace(), actual);
+                // a type of the project, such as the element type of a collection, is known only in context
+                Expression cast = JavaTemplate.builder("(" + type + ") #{any()}")
+                        .contextSensitive()
+                        .build()
+                        .apply(new Cursor(getCursor(), actual), actual.getCoordinates().replace(), actual);
                 doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(cast));
                 return mi.withArguments(ListUtils.map(args, (i, arg) -> i == index ? cast : arg));
+            }
+
+            private boolean isCollection(@Nullable JavaType type) {
+                return !TypeUtils.isAssignableTo("java.lang.Comparable", type) &&
+                       (TypeUtils.isAssignableTo("java.lang.Iterable", type) || TypeUtils.isAssignableTo("java.util.Map", type));
             }
 
             /**

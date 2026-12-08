@@ -961,7 +961,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         if (args.size() != 2 || isValueMatcher(args.get(1))) {
                             return null;
                         }
-                        String valueType = matchedType(args.get(1));
+                        String valueType = propertyType(args.get(1));
                         return new Rewrite(".satisfies(" + arg + " -> " + HAMCREST_ASSERT_THAT + "HamcrestAdapters." +
                                            (valueType == null ? "" : "<" + valueType + ">") + PROPERTY + "(" + arg +
                                            ", #{any(java.lang.String)}), #{any()}))", args, singleton(PROPERTY));
@@ -1726,6 +1726,29 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             return null;
         }
         return nameable(matcherType.getTypeParameters().get(0));
+    }
+
+    /**
+     * The type of the property that {@code hasProperty(name, matcher)} reads, which its matcher matches. Without it,
+     * the generic {@code property(..)} would match several of AssertJ's overloads of {@code assertThat}. A wildcard,
+     * such as that of {@code hasItem(..)}'s {@code Iterable<? super T>}, gives way to its bound, and a matcher of any
+     * value, such as {@code allOf(..)} of {@code hasProperty(..)}, matches an {@code Object}.
+     */
+    private static @Nullable String propertyType(Expression matcher) {
+        String name = matchedType(matcher);
+        if (name != null) {
+            return name;
+        }
+        JavaType.Parameterized matcherType = TypeUtils.asParameterized(matcher.getType());
+        if (matcherType == null || matcherType.getTypeParameters().size() != 1) {
+            return null;
+        }
+        JavaType matched = matcherType.getTypeParameters().get(0);
+        if (matched instanceof JavaType.GenericTypeVariable) {
+            return "Object";
+        }
+        String full = typeName(matched);
+        return full == null ? null : full.replaceAll("\\? (extends|super) ", "").replaceAll("\\?(?=[,>])", "Object");
     }
 
     private static @Nullable String elementType(@Nullable JavaType type) {
