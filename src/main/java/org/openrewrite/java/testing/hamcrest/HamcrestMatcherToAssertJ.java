@@ -24,6 +24,7 @@ import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.ShortenFullyQualifiedTypeReferences;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
@@ -112,14 +113,12 @@ public class HamcrestMatcherToAssertJ extends Recipe {
             if (argumentType != null && !TypeUtils.isAssignableTo(argumentType, actualArgument.getType())) {
                 return mi;
             }
-            if (!HamcrestMatcherUtils.fitsMapTypes(matcherArgument, actualArgument)) {
-                return mi;
-            }
+            boolean mapOfObjects = !HamcrestMatcherUtils.fitsMapTypes(matcherArgument, actualArgument);
             if (passesIncompatibleVarargsArray((J.MethodInvocation) matcherArgument, actualArgument.getType())) {
                 return mi;
             }
 
-            String actual = typeToIndicator(actualArgument.getType());
+            String actual = mapOfObjects ? HamcrestMatcherUtils.MAP_OF_OBJECTS : typeToIndicator(actualArgument.getType());
             J.MethodInvocation matcherArgumentMethod = (J.MethodInvocation) matcherArgument;
             boolean isNoArgAssertion = noArgAssertions.contains(assertion);
             String argsTemplate = isNoArgAssertion ? "" : getArgumentsTemplate(matcherArgumentMethod);
@@ -161,7 +160,11 @@ public class HamcrestMatcherToAssertJ extends Recipe {
                     }
                 }
             }
-            return template.apply(getCursor(), mi.getCoordinates().replace(), templateArguments.toArray());
+            J.MethodInvocation replaced = template.apply(getCursor(), mi.getCoordinates().replace(), templateArguments.toArray());
+            if (mapOfObjects) {
+                doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
+            }
+            return replaced;
         }
 
         private Expression ensureMatchingNumericType(Expression toleranceExpr, @Nullable JavaType actualType) {
