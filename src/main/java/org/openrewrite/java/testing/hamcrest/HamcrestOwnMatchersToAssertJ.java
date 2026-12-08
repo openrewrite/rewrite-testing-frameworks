@@ -39,6 +39,7 @@ import java.util.*;
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
+import static java.util.Objects.requireNonNull;
 
 /**
  * Migrates the Hamcrest matchers that a project declares itself in its test sources, as subclasses of
@@ -57,6 +58,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
     private static final MethodMatcher ASSUME_THAT = new MethodMatcher("org.junit.Assume assumeThat(..)");
     private static final MethodMatcher IS = new MethodMatcher("org.hamcrest.*.Is* is(org.hamcrest.Matcher)");
     private static final MethodMatcher MATCHERS_IS = new MethodMatcher("org.hamcrest.*Matchers is(org.hamcrest.Matcher)");
+    private static final MethodMatcher NOT = new MethodMatcher("org.hamcrest.*.IsNot not(org.hamcrest.Matcher)");
+    private static final MethodMatcher MATCHERS_NOT = new MethodMatcher("org.hamcrest.*Matchers not(org.hamcrest.Matcher)");
 
     /**
      * The superclasses of a matcher, and the method that matches in each.
@@ -451,6 +454,49 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             }
 
             @Override
+            public J visitReturn(J.Return _return, ExecutionContext ctx) {
+                J.Return ret = (J.Return) super.visitReturn(_return, ctx);
+                if (!test || _return.getExpression() == null || negatedRequirement(_return.getExpression()) == null ||
+                    ret.getExpression() == null || negatedRequirement(ret.getExpression()) == null) {
+                    return ret;
+                }
+                J.MethodDeclaration method = getCursor().firstEnclosing(J.MethodDeclaration.class);
+                if (method == null || method.getMethodType() == null || !acc.migrates(key(method.getMethodType()))) {
+                    return ret;
+                }
+                // the requirement that the method returns is that the one it negated fails
+                Set<String> taken = namesInScope(getCursor());
+                String name = "value";
+                for (int i = 2; taken.contains(name); i++) {
+                    name = "value" + i;
+                }
+                maybeRemoveImport("org.hamcrest.Matchers.not");
+                maybeRemoveImport("org.hamcrest.CoreMatchers.not");
+                maybeRemoveImport("org.hamcrest.core.IsNot.not");
+                maybeAddImport("org.assertj.core.api.Assertions", "assertThatExceptionOfType", false);
+                maybeAddImport("org.assertj.core.api.Assertions", "assertThatObject", false);
+                // the parameter is declared with the type it matches, since the method still returns a matcher
+                // where the template is applied, which gives the lambda no type to infer it from
+                JavaType matched = matchedType(method.getMethodType().getReturnType());
+                Set<String> shortened = new TreeSet<>();
+                String typeName = HamcrestRemainingMatchersToAssertJ.typeName(matched);
+                if (typeName != null) {
+                    typeName = HamcrestRemainingMatchersToAssertJ.shortenImportedTypeNames(typeName,
+                            getCursor().firstEnclosingOrThrow(J.CompilationUnit.class), shortened);
+                }
+                String parameter = typeName == null || typeName.contains("?") ? name : "(" + typeName + " " + name + ")";
+                return JavaTemplate.builder("return " + parameter + " -> assertThatExceptionOfType(AssertionError.class)" +
+                                            ".isThrownBy(() -> assertThatObject(" + name + ").satisfies(#{any(java.util.function.Consumer)}));")
+                        .contextSensitive()
+                        .javaParser(parserKnowing(matched, getCursor(), ctx))
+                        .imports(shortened.toArray(new String[0]))
+                        .staticImports("org.assertj.core.api.Assertions.assertThatExceptionOfType",
+                                "org.assertj.core.api.Assertions.assertThatObject")
+                        .build()
+                        .apply(getCursor(), ret.getCoordinates().replace(), negatedRequirement(ret.getExpression()));
+            }
+
+            @Override
             public J visitNewClass(J.NewClass newClass, ExecutionContext ctx) {
                 J.NewClass nc = (J.NewClass) super.visitNewClass(newClass, ctx);
                 if (!test || newClass.getBody() == null || AnonymousMatcher.of(newClass) == null) {
@@ -475,9 +521,13 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 boolean assertion = ASSERT_THAT.matches(method);
                 boolean assumption = ASSUME_THAT.matches(method);
                 List<Expression> originalArgs = method.getArguments();
+                // an assertion that the matcher doesn't match asserts that the requirement fails
+                boolean negated = assertion && originalArgs.size() >= 2 &&
+                                  negated(originalArgs.get(originalArgs.size() - 1)) != null;
                 boolean migrates = (assertion || assumption) && originalArgs.size() >= 2 &&
                                    !hasUncastableActualValue(method) &&
-                                   migratesMatcher(unwrap(originalArgs.get(originalArgs.size() - 1)));
+                                   migratesMatcher(negated ? requireNonNull(negated(originalArgs.get(originalArgs.size() - 1))) :
+                                           unwrap(originalArgs.get(originalArgs.size() - 1)));
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (!migrates) {
                     return mi;
@@ -485,7 +535,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 // the type the actual value has where Hamcrest's assertThat takes it, which AssertJ's doesn't give it
                 String typed = castOfActualValue(method);
                 List<Expression> args = mi.getArguments();
-                Expression requirement = unwrap(args.get(args.size() - 1));
+                Expression requirement = negated ? requireNonNull(negated(args.get(args.size() - 1))) :
+                        unwrap(args.get(args.size() - 1));
                 Expression actual = args.get(args.size() - 2);
                 // a cast gives the result of a generic method no type to infer its type variables from, so only the
                 // result of one that is a type variable itself is cast, and any other is told its type by the
@@ -522,7 +573,15 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 }
                 String code = (iterable ? "" : assertions + ".") + (witness == null ? "" : "<" + witness + ">") + entry +
                               "(" + (cast == null ? "" : "(" + cast + ") ") + "#{any()})" +
-                              (reason == null ? "" : ".as(#{any(String)})") + ".satisfies(#{any(java.util.function.Consumer)})";
+                              (reason == null || negated ? "" : ".as(#{any(String)})") + ".satisfies(#{any(java.util.function.Consumer)})";
+                if (negated) {
+                    // no matcher of Hamcrest is named so, so it is imported statically, as AssertJ's assertThat may not be
+                    code = "assertThatExceptionOfType(AssertionError.class)" +
+                           (reason == null ? "" : ".as(#{any(String)})") + ".isThrownBy(() -> " + code + ")";
+                    maybeRemoveImport("org.hamcrest.Matchers.not");
+                    maybeRemoveImport("org.hamcrest.CoreMatchers.not");
+                    maybeRemoveImport("org.hamcrest.core.IsNot.not");
+                }
                 maybeRemoveImport("org.hamcrest.MatcherAssert");
                 maybeRemoveImport("org.hamcrest.MatcherAssert.assertThat");
                 maybeRemoveImport("org.junit.Assume");
@@ -531,15 +590,27 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 maybeRemoveImport("org.hamcrest.CoreMatchers.is");
                 if (iterable) {
                     maybeAddImport("org.assertj.core.api." + assertions, entry, false);
-                } else {
+                }
+                if (!iterable) {
                     maybeAddImport("org.assertj.core.api." + assertions);
                 }
-                Object[] parameters = reason == null ? new Object[]{actual, requirement} : new Object[]{actual, reason, requirement};
+                if (negated) {
+                    maybeAddImport("org.assertj.core.api.Assertions", "assertThatExceptionOfType", false);
+                }
+                Object[] parameters = reason == null ? new Object[]{actual, requirement} :
+                        negated ? new Object[]{reason, actual, requirement} : new Object[]{actual, reason, requirement};
                 JavaTemplate.Builder template = JavaTemplate.builder(code)
                         .contextSensitive()
                         .javaParser(parserKnowing(typed == null ? null : actual.getType(), getCursor(), ctx));
-                template = iterable ? template.staticImports("org.assertj.core.api." + assertions + "." + entry) :
-                        template.imports("org.assertj.core.api." + assertions);
+                if (iterable) {
+                    template = template.staticImports("org.assertj.core.api." + assertions + "." + entry);
+                }
+                if (!iterable) {
+                    template = template.imports("org.assertj.core.api." + assertions);
+                }
+                if (negated) {
+                    template = template.staticImports("org.assertj.core.api.Assertions.assertThatExceptionOfType");
+                }
                 if (!shortened.isEmpty()) {
                     template = template.imports(shortened.toArray(new String[0]));
                 }
@@ -624,9 +695,15 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
     }
 
     /**
-     * Whether the expression is the matcher of an assertion or assumption, possibly inside Hamcrest's {@code is(..)}.
+     * Whether the expression is the matcher of an assertion or assumption, possibly inside Hamcrest's {@code is(..)},
+     * or of an assertion inside Hamcrest's {@code not(..)}, which asserts that the requirement fails. AssertJ has no
+     * assumption that a requirement fails.
      */
     private static boolean isMatcherOfAnAssertion(Cursor cursor) {
+        return isMatcherOfAnAssertion(cursor, false);
+    }
+
+    private static boolean isMatcherOfAnAssertion(Cursor cursor, boolean negated) {
         Object child = cursor.getValue();
         Cursor parent = cursor.getParentTreeCursor();
         while (parent.getValue() instanceof J.Parentheses) {
@@ -638,13 +715,46 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         }
         J.MethodInvocation call = parent.getValue();
         List<Expression> args = call.getArguments();
-        if (ASSERT_THAT.matches(call) || ASSUME_THAT.matches(call)) {
+        if (ASSERT_THAT.matches(call) || !negated && ASSUME_THAT.matches(call)) {
             return args.size() >= 2 && args.get(args.size() - 1) == child;
         }
         if (IS.matches(call) || MATCHERS_IS.matches(call)) {
-            return isMatcherOfAnAssertion(parent);
+            return isMatcherOfAnAssertion(parent, negated);
+        }
+        if (!negated && (NOT.matches(call) || MATCHERS_NOT.matches(call))) {
+            return isMatcherOfAnAssertion(parent, true);
         }
         return false;
+    }
+
+    /**
+     * The matcher that a returned {@code not(..)} negates, where it is a call or a class of a matcher rather than an
+     * anonymous one, which becomes a lambda that can't be negated in place, or else {@code null}.
+     */
+    private static @Nullable Expression negatedRequirement(Expression returned) {
+        Expression e = returned;
+        while (e instanceof J.Parentheses) {
+            e = (Expression) ((J.Parentheses<?>) e).getTree();
+        }
+        if (!(e instanceof J.MethodInvocation && (NOT.matches(e) || MATCHERS_NOT.matches(e)))) {
+            return null;
+        }
+        Expression negated = ((J.MethodInvocation) e).getArguments().get(0);
+        while (negated instanceof J.Parentheses) {
+            negated = (Expression) ((J.Parentheses<?>) negated).getTree();
+        }
+        return negated instanceof J.MethodInvocation ||
+               negated instanceof J.NewClass && ((J.NewClass) negated).getBody() == null ? negated : null;
+    }
+
+    /**
+     * The matcher that Hamcrest's {@code not(..)} negates, without the parentheses and {@code is(..)} around it, or
+     * else {@code null}.
+     */
+    private static @Nullable Expression negated(Expression matcher) {
+        Expression e = unwrap(matcher);
+        return e instanceof J.MethodInvocation && (NOT.matches(e) || MATCHERS_NOT.matches(e)) ?
+                unwrap(((J.MethodInvocation) e).getArguments().get(0)) : null;
     }
 
     /**
@@ -715,6 +825,15 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         while (parent.getValue() instanceof J.Parentheses) {
             parent = parent.getParentTreeCursor();
         }
+        // a call or a class of the matcher that the returned `not(..)` negates
+        if (parent.getValue() instanceof J.MethodInvocation && (NOT.matches(parent.<J.MethodInvocation>getValue()) ||
+                                                              MATCHERS_NOT.matches(parent.<J.MethodInvocation>getValue())) &&
+            !(cursor.getValue() instanceof J.NewClass && cursor.<J.NewClass>getValue().getBody() != null)) {
+            parent = parent.getParentTreeCursor();
+            while (parent.getValue() instanceof J.Parentheses) {
+                parent = parent.getParentTreeCursor();
+            }
+        }
         if (!(parent.getValue() instanceof J.Return)) {
             return null;
         }
@@ -744,6 +863,14 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             @Override
             public J.Return visitReturn(J.Return ret, Integer p) {
                 Expression e = ret.getExpression() == null ? null : unwrap(ret.getExpression());
+                Expression negated = ret.getExpression() == null ? null : negatedRequirement(ret.getExpression());
+                if (negated != null) {
+                    // the method returns a requirement that the requirement fails
+                    e = negated;
+                } else if (e != null && negated(e) != null) {
+                    other[0] = true;
+                    return ret;
+                }
                 if (e instanceof J.NewClass && ((J.NewClass) e).getBody() != null) {
                     if (AnonymousMatcher.of((J.NewClass) e) == null) {
                         other[0] = true;

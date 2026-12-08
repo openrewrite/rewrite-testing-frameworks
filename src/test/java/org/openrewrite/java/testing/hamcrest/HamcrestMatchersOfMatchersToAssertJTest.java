@@ -909,4 +909,157 @@ class HamcrestMatchersOfMatchersToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void assertionThatAMatcherDoesNotMatchAssertsThatTheRequirementFails() {
+        //language=java
+        rewriteRun(
+          // the assertion of each item that the migration writes in the first cycle migrates in the second, and the
+          // Hamcrest assertThat it leaves no longer hides AssertJ's in the third
+          spec -> spec.expectedCyclesThatMakeChanges(3),
+          java(
+            """
+              import org.hamcrest.Description;
+              import org.hamcrest.TypeSafeMatcher;
+
+              import java.util.List;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.everyItem;
+              import static org.hamcrest.Matchers.is;
+              import static org.hamcrest.Matchers.not;
+
+              class GroupsTest {
+                  static final class Sized extends TypeSafeMatcher<List<Integer>> {
+                      private final int size;
+
+                      private Sized(int size) {
+                          this.size = size;
+                      }
+
+                      static Sized sized(int size) {
+                          return new Sized(size);
+                      }
+
+                      @Override
+                      protected boolean matchesSafely(List<Integer> list) {
+                          return list.size() == size;
+                      }
+
+                      @Override
+                      public void describeTo(Description description) {
+                          description.appendText("of size " + size);
+                      }
+                  }
+
+                  void test(List<Integer> group, List<List<Integer>> groups) {
+                      assertThat(group, Sized.sized(2));
+                      assertThat(group, not(Sized.sized(0)));
+                      assertThat("not empty", group, is(not(Sized.sized(0))));
+                      assertThat(groups, everyItem(not(Sized.sized(0))));
+                  }
+              }
+              """,
+            """
+
+              import java.util.List;
+              import java.util.function.Consumer;
+
+              import static org.assertj.core.api.Assertions.*;
+
+              class GroupsTest {
+                  static final class Sized implements Consumer<List<Integer>> {
+                      private final int size;
+
+                      private Sized(int size) {
+                          this.size = size;
+                      }
+
+                      static Sized sized(int size) {
+                          return new Sized(size);
+                      }
+
+                      protected boolean matchesSafely(List<Integer> list) {
+                          return list.size() == size;
+                      }
+
+                      @Override
+                      public void accept(List<Integer> actual) {
+                          assertThat(matchesSafely(actual)).as("of size " + size).isTrue();
+                      }
+                  }
+
+                  void test(List<Integer> group, List<List<Integer>> groups) {
+                      assertThatObject(group).satisfies(Sized.sized(2));
+                      assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertThatObject(group).satisfies(Sized.sized(0)));
+                      assertThatExceptionOfType(AssertionError.class).as("not empty").isThrownBy(() -> assertThatObject(group).satisfies(Sized.sized(0)));
+                      assertThat(groups).allSatisfy(arg -> assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertThatObject(arg).satisfies(Sized.sized(0))));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void methodThatReturnsAMatcherNegatedReturnsARequirementThatItFails() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.hamcrest.Description;
+              import org.hamcrest.Matcher;
+              import org.hamcrest.MatcherAssert;
+              import org.hamcrest.TypeSafeMatcher;
+
+              import static org.hamcrest.CoreMatchers.not;
+
+              class GlobTest {
+                  void test() {
+                      MatcherAssert.assertThat("*.txt", matches("a.txt"));
+                      MatcherAssert.assertThat("*.txt", doesNotMatch("a.md"));
+                  }
+
+                  private Matcher<String> matches(String path) {
+                      return new TypeSafeMatcher<String>() {
+                          @Override
+                          public void describeTo(Description description) {
+                              description.appendText("a glob matching ").appendValue(path);
+                          }
+
+                          @Override
+                          protected boolean matchesSafely(String glob) {
+                              return path.endsWith(glob.substring(1));
+                          }
+                      };
+                  }
+
+                  private Matcher<String> doesNotMatch(String path) {
+                      return not(matches(path));
+                  }
+              }
+              """,
+            """
+              import java.util.function.Consumer;
+
+              import static org.assertj.core.api.Assertions.*;
+
+              class GlobTest {
+                  void test() {
+                      assertThat("*.txt").satisfies(matches("a.txt"));
+                      assertThat("*.txt").satisfies(doesNotMatch("a.md"));
+                  }
+
+                  private Consumer<String> matches(String path) {
+                      return (String glob) -> assertThat(path.endsWith(glob.substring(1))).as("a glob matching " + path).isTrue();
+                  }
+
+                  private Consumer<String> doesNotMatch(String path) {
+                      return (String value) -> assertThatExceptionOfType(AssertionError.class).isThrownBy(() -> assertThatObject(value).satisfies(matches(path)));
+                  }
+              }
+              """
+          )
+        );
+    }
 }
