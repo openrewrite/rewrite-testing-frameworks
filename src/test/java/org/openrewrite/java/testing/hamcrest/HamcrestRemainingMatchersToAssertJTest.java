@@ -772,6 +772,109 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void resultOfGenericMethodWhoseArgumentsDetermineItsTypeIsNotCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.Optional;
+              import java.util.stream.Collectors;
+              import java.util.stream.Stream;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasItems;
+
+              class A {
+                  void test(Stream<Optional<String>> values) {
+                      assertThat(values.collect(Collectors.toList()), hasItems(Optional.empty(), Optional.of("a")));
+                  }
+              }
+              """,
+            """
+              import java.util.Optional;
+              import java.util.stream.Collectors;
+              import java.util.stream.Stream;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  void test(Stream<Optional<String>> values) {
+                      assertThat(values.collect(Collectors.toList())).contains(Optional.empty(), Optional.of("a"));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void resultOfGenericMethodWhoseLambdasTakeTheirTypeFromTheAssertionIsCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.function.Function;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.is;
+
+              class A {
+                  <V> V match(Function<String, ? extends V> left, Function<Integer, ? extends V> right) {
+                      return left.apply("a");
+                  }
+
+                  void test() {
+                      assertThat(match(l -> l + "bar", r -> r + 1), is("abar"));
+                  }
+              }
+              """,
+            """
+              import java.util.function.Function;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  <V> V match(Function<String, ? extends V> left, Function<Integer, ? extends V> right) {
+                      return left.apply("a");
+                  }
+
+                  void test() {
+                      assertThat((Object) match(l -> l + "bar", r -> r + 1)).isEqualTo("abar");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void resultOfGenericMethodMatchedByAMatcherThatStaysIsNotCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+
+              import org.hamcrest.Matcher;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+
+              class A {
+                  <T> T get(int index) {
+                      return null;
+                  }
+
+                  void test(Matcher<List<?>> matcher) {
+                      // a cast to Object would leave the matcher of a list nothing to match
+                      assertThat(get(3), matcher);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void importsOfSourcesWithoutTypesStay() {
         rewriteRun(
           // as in sources that the build doesn't compile, such as Maven Invoker's integration tests
@@ -1524,7 +1627,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void collectionOfAWildcardTypeIsCastToIt() {
+    void collectionOfAWildcardTypeThatArgumentsDetermineIsNotCast() {
         //language=java
         rewriteRun(
           java(
@@ -1570,7 +1673,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                   }
 
                   void test(List<Event<? extends Payload>> events, Payload expected) {
-                      assertThat((List<? extends B.Payload>) events.stream().map(Event::getPayload).collect(Collectors.toList())).allSatisfy(arg -> assertThat(arg).isEqualTo(expected));
+                      assertThat(events.stream().map(Event::getPayload).collect(Collectors.toList())).allSatisfy(arg -> assertThat(arg).isEqualTo(expected));
                   }
               }
               """
