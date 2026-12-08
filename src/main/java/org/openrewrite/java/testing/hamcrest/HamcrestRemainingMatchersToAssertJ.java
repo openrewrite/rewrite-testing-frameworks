@@ -41,6 +41,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import static java.util.Collections.*;
@@ -1782,6 +1783,20 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 simpleNames.put(anImport.getTypeName().replace('$', '.'), anImport.getQualid().getSimpleName());
             }
         }
+        // a template's parameters, #{any(..)}, name their types in full, which the template resolves without imports
+        StringBuilder result = new StringBuilder();
+        Matcher parameter = TEMPLATE_PARAMETER.matcher(code);
+        int from = 0;
+        while (parameter.find()) {
+            result.append(shorten(code.substring(from, parameter.start()), simpleNames, shortened)).append(parameter.group());
+            from = parameter.end();
+        }
+        return result.append(shorten(code.substring(from), simpleNames, shortened)).toString();
+    }
+
+    private static final Pattern TEMPLATE_PARAMETER = Pattern.compile("#\\{[^}]*}");
+
+    private static String shorten(String code, Map<String, String> simpleNames, Set<String> shortened) {
         String result = code;
         for (Map.Entry<String, String> name : simpleNames.entrySet()) {
             String replaced = result.replaceAll("(?<![\\w.])" + Pattern.quote(name.getKey()) + "(?![\\w])", name.getValue());
