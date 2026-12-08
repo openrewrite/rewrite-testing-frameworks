@@ -223,6 +223,8 @@ recipeList:
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
   # JHipster's own matchers, once each of their uses is the matcher of an assertion
   - org.openrewrite.java.testing.hamcrest.JHipsterMatchersToAssertJ
+  # the matchers the project declares itself, once the rest of the migration has made their uses assertions
+  - org.openrewrite.java.testing.hamcrest.HamcrestOwnMatchersToAssertJ
   - org.openrewrite.java.testing.hamcrest.InlineSatisfiesOfAssertions
   - org.openrewrite.java.testing.hamcrest.ShortenAssertJQualifiers
   - org.openrewrite.java.testing.hamcrest.QualifyUnmigratedHamcrestAssertions
