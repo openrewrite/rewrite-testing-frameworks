@@ -92,6 +92,13 @@ final class HamcrestMatcherUtils {
         }
     }
 
+    /**
+     * The template of a map asserted on as a map of objects, for the keys and values of a map matcher that
+     * {@link #fitsMapTypes(Expression, Expression)} finds aren't of the map's types. AssertJ's assertion of the map
+     * then takes them, and looks them up in the map as Hamcrest does.
+     */
+    static final String MAP_OF_OBJECTS = "(java.util.Map<Object, Object>) (java.util.Map<?, ?>) #{any(java.util.Map)}";
+
     private static boolean fits(Expression argument, JavaType type) {
         JavaType argumentType = argument.getType();
         if (argumentType == null || argumentType instanceof JavaType.Unknown || argumentType instanceof JavaType.Primitive ||

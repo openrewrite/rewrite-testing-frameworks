@@ -222,7 +222,7 @@ class HamcrestNotMatcherToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void entryOfAKeyOfAnotherTypeThanTheMapsIsLeftAlone() {
+    void entryOfAKeyOfAnotherTypeThanTheMapsIsAssertedOfTheMapAsAMapOfObjects() {
         rewriteRun(
           spec -> spec.recipe(new HamcrestNotMatcherToAssertJ("hasEntry", "doesNotContainEntry")),
           //language=java
@@ -240,6 +240,20 @@ class HamcrestNotMatcherToAssertJTest implements RewriteTest {
 
                   void test(Map<String, Integer> updates) {
                       assertThat(updates, not(hasEntry(new Context(), 1337)));
+                  }
+              }
+              """,
+            """
+              import java.util.Map;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class ATest {
+                  static class Context {
+                  }
+
+                  void test(Map<String, Integer> updates) {
+                      assertThat((Map<Object, Object>) (Map<?, ?>) updates).doesNotContainEntry(new Context(), 1337);
                   }
               }
               """
