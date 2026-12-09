@@ -84,7 +84,7 @@ class LifecycleMethodsVisitor extends JUnit3MigrationVisitor {
         if (isNoArgVoid(md) && md.hasModifier(J.Modifier.Type.Static) && md.hasModifier(J.Modifier.Type.Public) &&
             md.getSimpleName().startsWith("test") && !methodsCalledInFile.contains(md.getSimpleName())) {
             // JUnit 3 ran static test methods, whereas JUnit 4 rejects them
-            md = md.withModifiers(ListUtils.map(md.getModifiers(), m -> m.getType() == J.Modifier.Type.Static ? null : m));
+            md = md.withModifiers(ListUtils.filter(md.getModifiers(), m -> m.getType() != J.Modifier.Type.Static));
         }
         if (isNoArgVoid(md) && !md.hasModifier(J.Modifier.Type.Static) && !md.hasModifier(J.Modifier.Type.Abstract)) {
             if (md.getSimpleName().startsWith("test") && md.hasModifier(J.Modifier.Type.Public) &&

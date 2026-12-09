@@ -1230,8 +1230,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                         return null;
                     }
                     if (md.isConstructor() && md.getBody() != null) {
-                        return md.withBody(md.getBody().withStatements(ListUtils.map(md.getBody().getStatements(),
-                                st -> st instanceof J.MethodInvocation && "super".equals(((J.MethodInvocation) st).getSimpleName()) ? null : st)));
+                        return md.withBody(md.getBody().withStatements(ListUtils.filter(md.getBody().getStatements(),
+                                st -> !(st instanceof J.MethodInvocation && "super".equals(((J.MethodInvocation) st).getSimpleName())))));
                     }
                     if (matching.equals(md.getSimpleName())) {
                         J.MethodDeclaration m = withoutOverride(md);
@@ -1242,8 +1242,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                                 @Override
                                 public J.Block visitBlock(J.Block block, Integer p) {
                                     J.Block b = super.visitBlock(block, p);
-                                    return b.withStatements(ListUtils.map(b.getStatements(),
-                                            st -> describesMismatch(st, mismatch) ? null : st));
+                                    return b.withStatements(ListUtils.filter(b.getStatements(),
+                                            st -> !describesMismatch(st, mismatch)));
                                 }
                             }.visitNonNull(m, 0);
                         }
