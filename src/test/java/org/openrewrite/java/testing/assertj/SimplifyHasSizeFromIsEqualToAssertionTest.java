@@ -360,4 +360,27 @@ class SimplifyHasSizeFromIsEqualToAssertionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void doNotChangeSizeOfIterableThatIsNotCollection() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  interface Page extends Iterable<String> {
+                      // capacity, which need not equal the number of elements iterated
+                      int size();
+                  }
+
+                  void testMethod(Page page) {
+                      assertThat(2).isEqualTo(page.size());
+                  }
+              }
+              """
+          )
+        );
+    }
 }
