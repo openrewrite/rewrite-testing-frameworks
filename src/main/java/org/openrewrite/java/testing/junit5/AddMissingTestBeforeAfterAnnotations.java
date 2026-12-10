@@ -17,6 +17,7 @@ package org.openrewrite.java.testing.junit5;
 
 import lombok.EqualsAndHashCode;
 import lombok.Value;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -25,6 +26,7 @@ import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType.FullyQualified;
 import org.openrewrite.java.tree.JavaType.Method;
@@ -32,6 +34,7 @@ import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.marker.SearchResult;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
 
@@ -74,7 +77,7 @@ public class AddMissingTestBeforeAfterAnnotations extends Recipe {
         }
 
         private J.MethodDeclaration maybeAddMissingAnnotation(J.MethodDeclaration method, Method superMethod, LifecyleAnnotation la, ExecutionContext ctx) {
-            if (la.needsAnnotation(method, superMethod)) {
+            if (la.needsAnnotation(service(AnnotationService.class).getAllAnnotations(new Cursor(getCursor().getParentOrThrow(), method)), superMethod)) {
                 maybeAddImport(la.newAnnotation);
                 return JavaTemplate.builder(la.newAnnotationSimple)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
@@ -105,9 +108,9 @@ public class AddMissingTestBeforeAfterAnnotations extends Recipe {
             this.oldAnnotationPredicate = n -> TypeUtils.isOfClassType(n, oldAnnotation);
         }
 
-        boolean needsAnnotation(J.MethodDeclaration method, Method superMethod) {
+        boolean needsAnnotation(List<J.Annotation> methodAnnotations, Method superMethod) {
             boolean superMethodHasAnnotation = superMethod.getAnnotations().stream().anyMatch(oldAnnotationPredicate.or(newAnnotationPredicate));
-            return superMethodHasAnnotation && !method.getAllAnnotations().stream().anyMatch(newAnnotationMatcher::matches);
+            return superMethodHasAnnotation && !methodAnnotations.stream().anyMatch(newAnnotationMatcher::matches);
         }
     }
 }
