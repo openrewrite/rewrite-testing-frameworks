@@ -39,7 +39,7 @@ public class SimplifyHasSizeFromIsEqualToAssertion extends Recipe {
     private static final MethodMatcher IS_EQUAL_TO_MATCHER = new MethodMatcher("org.assertj.core.api.* isEqualTo(..)");
 
     private static final MethodMatcher CHAR_SEQUENCE_LENGTH_MATCHER = new MethodMatcher("java.lang.CharSequence length()", true);
-    private static final MethodMatcher ITERABLE_SIZE_MATCHER = new MethodMatcher("java.lang.Iterable size()", true);
+    private static final MethodMatcher COLLECTION_SIZE_MATCHER = new MethodMatcher("java.util.Collection size()", true);
     private static final MethodMatcher MAP_SIZE_MATCHER = new MethodMatcher("java.util.Map size()", true);
 
     @Getter
@@ -99,7 +99,7 @@ public class SimplifyHasSizeFromIsEqualToAssertion extends Recipe {
                     private @Nullable Expression extractSizedExpression(Expression sizeExpression) {
                         if (sizeExpression instanceof J.MethodInvocation) {
                             if (CHAR_SEQUENCE_LENGTH_MATCHER.matches(sizeExpression) ||
-                                    ITERABLE_SIZE_MATCHER.matches(sizeExpression) ||
+                                    COLLECTION_SIZE_MATCHER.matches(sizeExpression) ||
                                     MAP_SIZE_MATCHER.matches(sizeExpression)) {
                                 return ((J.MethodInvocation) sizeExpression).getSelect();
                             }
