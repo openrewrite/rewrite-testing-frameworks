@@ -24,7 +24,9 @@ import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Statement;
 import org.openrewrite.java.tree.TypeUtils;
@@ -55,7 +57,7 @@ public class MockitoUtils {
             String importToAdd,
             String methodAnnotationParameters
     ) {
-        if (hasMethodWithAnnotation(classDecl, new AnnotationMatcher(methodAnnotationSignature))) {
+        if (hasMethodWithAnnotation(new Cursor(visitor.getCursor().getParentOrThrow(), classDecl), new AnnotationMatcher(methodAnnotationSignature))) {
             return classDecl;
         }
 
@@ -111,11 +113,13 @@ public class MockitoUtils {
         return false;
     }
 
-    private static boolean hasMethodWithAnnotation(J.ClassDeclaration classDecl, AnnotationMatcher annotationMatcher) {
+    private static boolean hasMethodWithAnnotation(Cursor classCursor, AnnotationMatcher annotationMatcher) {
+        J.ClassDeclaration classDecl = classCursor.getValue();
+        AnnotationService annotationService = classCursor.firstEnclosingOrThrow(JavaSourceFile.class).service(AnnotationService.class);
+        Cursor bodyCursor = new Cursor(classCursor, classDecl.getBody());
         for (Statement statement : classDecl.getBody().getStatements()) {
             if (statement instanceof J.MethodDeclaration) {
-                J.MethodDeclaration methodDeclaration = (J.MethodDeclaration) statement;
-                List<J.Annotation> allAnnotations = methodDeclaration.getAllAnnotations();
+                List<J.Annotation> allAnnotations = annotationService.getAllAnnotations(new Cursor(bodyCursor, statement));
                 for (J.Annotation annotation : allAnnotations) {
                     if (annotationMatcher.matches(annotation)) {
                         return true;
