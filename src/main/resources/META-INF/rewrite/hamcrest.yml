@@ -432,7 +432,7 @@ recipeList:
       assertion: isEqualToIgnoringCase
   - org.openrewrite.java.testing.hamcrest.HamcrestMatcherToAssertJ:
       matcher: equalToIgnoringWhiteSpace
-      assertion: isEqualToIgnoringWhitespace
+      assertion: isEqualToNormalizingWhitespace
   - org.openrewrite.java.testing.hamcrest.HamcrestMatcherToAssertJ:
       matcher: hasLength
       assertion: hasSize
@@ -531,7 +531,7 @@ recipeList:
       assertion: isNotEqualToIgnoringCase
   - org.openrewrite.java.testing.hamcrest.HamcrestNotMatcherToAssertJ:
       notMatcher: equalToIgnoringWhiteSpace
-      assertion: isNotEqualToIgnoringWhitespace
+      assertion: isNotEqualToNormalizingWhitespace
   - org.openrewrite.java.testing.hamcrest.HamcrestNotMatcherToAssertJ:
       notMatcher: containsString
       assertion: doesNotContain
