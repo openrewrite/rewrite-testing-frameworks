@@ -262,4 +262,42 @@ class AssertTrueInstanceofToAssertInstanceOfTest implements RewriteTest {
               """
           ));
     }
+
+    @Test
+    void keepAssertionsQualifier() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class ATest {
+                  static void assertInstanceOf(Class<?> type, Object value) {
+                      throw new AssertionError("wrong owner");
+                  }
+
+                  void test(Object value) {
+                      Assertions.assertTrue(value instanceof String);
+                      Assertions.assertTrue(value instanceof String, "reason");
+                      org.junit.jupiter.api.Assertions.assertTrue(value instanceof String);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class ATest {
+                  static void assertInstanceOf(Class<?> type, Object value) {
+                      throw new AssertionError("wrong owner");
+                  }
+
+                  void test(Object value) {
+                      Assertions.assertInstanceOf(String.class, value);
+                      Assertions.assertInstanceOf(String.class, value, "reason");
+                      org.junit.jupiter.api.Assertions.assertInstanceOf(String.class, value);
+                  }
+              }
+              """
+          ));
+    }
 }
