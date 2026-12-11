@@ -104,6 +104,7 @@ class Mockito1to5MigrationTest implements RewriteTest {
                 <groupId>org.example</groupId>
                 <artifactId>parent</artifactId>
                 <version>1.0</version>
+                <packaging>pom</packaging>
                 <properties>
                   <version.mockito>1.9.5</version.mockito>
                 </properties>
@@ -114,6 +115,7 @@ class Mockito1to5MigrationTest implements RewriteTest {
                 <groupId>org.example</groupId>
                 <artifactId>parent</artifactId>
                 <version>1.0</version>
+                <packaging>pom</packaging>
                 <properties>
                   <version.mockito>%s</version.mockito>
                 </properties>
