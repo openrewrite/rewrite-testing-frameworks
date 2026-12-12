@@ -32,7 +32,24 @@ recipeList:
 type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.junit6.JUnit5to6Migration
 displayName: JUnit 6 migration from JUnit 5.x
-description: Migrates JUnit 5.x tests to JUnit 6.x.
+description: Migrates JUnit 5.x tests to JUnit 6.x on projects already on Java 17 or later.
+tags:
+  - testing
+  - junit
+  - jupiter
+preconditions:
+  - org.openrewrite.java.search.HasMinimumJavaVersion:
+      version: 17
+recipeList:
+  - org.openrewrite.java.testing.junit6.JUnit5to6MigrationSteps
+
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.junit6.JUnit5to6MigrationSteps
+displayName: JUnit 6 migration from JUnit 5.x without a Java version check
+description: >-
+  Migrates JUnit 5.x tests to JUnit 6.x. For composite recipes that upgrade to Java 17 earlier in the same run,
+  where `JUnit5to6Migration`'s Java version check would still see the version from before the upgrade.
 tags:
   - testing
   - junit
@@ -46,8 +63,6 @@ preconditions:
   - org.openrewrite.java.search.DoesNotUseType:
       fullyQualifiedTypeName: org.testng..*
       includeImplicit: true
-  - org.openrewrite.java.search.HasMinimumJavaVersion:
-      version: 17
 recipeList:
   - org.openrewrite.java.testing.junit5.UpgradeToJUnit514
   - org.openrewrite.java.dependencies.RemoveDependency:
