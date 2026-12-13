@@ -21,8 +21,8 @@ import lombok.Value;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.Dependency;
-import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedManagedDependency;
 import org.openrewrite.maven.tree.ResolvedPom;
 
@@ -61,7 +61,7 @@ public class FindAssertJOfAnImportedBom extends Recipe {
                     return tree;
                 }
                 SourceFile sourceFile = (SourceFile) tree;
-                boolean managedByImportedBom = sourceFile.getMarkers().findFirst(MavenResolutionResult.class)
+                boolean managedByImportedBom = MavenExecutionContextView.view(ctx).getResolutionResult(sourceFile)
                         .map(mrr -> managedByImportedBom(mrr.getPom()))
                         .orElse(false);
                 return managedByImportedBom == findImported ? SearchResult.found(sourceFile) : sourceFile;
