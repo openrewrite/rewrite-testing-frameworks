@@ -26,6 +26,7 @@ import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.JavaSourceFile;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 
@@ -97,7 +98,7 @@ public class RemoveUnusedHamcrestDependencies extends ScanningRecipe<AtomicBoole
                 if (!(tree instanceof SourceFile)) {
                     return tree;
                 }
-                Set<String> pinned = pinnedArtifacts((SourceFile) tree);
+                Set<String> pinned = pinnedArtifacts((SourceFile) tree, ctx);
                 List<TreeVisitor<?, ExecutionContext>> removals = new ArrayList<>();
                 for (String artifact : ARTIFACTS) {
                     if (!pinned.contains(artifact)) {
@@ -121,10 +122,10 @@ public class RemoveUnusedHamcrestDependencies extends ScanningRecipe<AtomicBoole
      * which a resolution leaves out of JUnit's dependencies where the build declares it, so JUnit is recognized by
      * name. JUnit brings {@code hamcrest-core} 1.x, so a declared 1.x changes nothing and is removed.
      */
-    private static Set<String> pinnedArtifacts(SourceFile sourceFile) {
+    private static Set<String> pinnedArtifacts(SourceFile sourceFile, ExecutionContext ctx) {
         Set<String> pinned = new HashSet<>();
         List<ResolvedDependency> declared = new ArrayList<>();
-        Optional<MavenResolutionResult> maven = sourceFile.getMarkers().findFirst(MavenResolutionResult.class);
+        Optional<MavenResolutionResult> maven = MavenExecutionContextView.view(ctx).getResolutionResult(sourceFile);
         if (maven.isPresent()) {
             for (List<ResolvedDependency> dependencies : maven.get().getDependencies().values()) {
                 for (ResolvedDependency dependency : dependencies) {

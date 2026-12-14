@@ -28,6 +28,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.maven.ExcludeDependency;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.RemoveManagedDependency;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.xml.tree.Xml;
@@ -123,7 +124,7 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
                         scanner.visit(tree, ctx);
                     }
                 }
-                if (tree instanceof Xml.Document && declaresJUnit((Xml.Document) tree)) {
+                if (tree instanceof Xml.Document && declaresJUnit((Xml.Document) tree, ctx)) {
                     acc.junitDeclarers.add(((Xml.Document) tree).getSourcePath());
                 } else if (tree instanceof J.CompilationUnit) {
                     javaScanner.visit(tree, ctx);
@@ -133,14 +134,14 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
         };
     }
 
-    private static boolean declaresJUnit(Xml.Document pom) {
-        MavenResolutionResult mrr = pom.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean declaresJUnit(Xml.Document pom, ExecutionContext ctx) {
+        MavenResolutionResult mrr = MavenExecutionContextView.view(ctx).getResolutionResult(pom).orElse(null);
         return mrr != null && mrr.getPom().getRequested().getDependencies().stream()
                 .anyMatch(d -> "junit".equals(d.getGroupId()) && "junit".equals(d.getArtifactId()));
     }
 
-    private static boolean managesJUnit(Tree tree) {
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean managesJUnit(Tree tree, ExecutionContext ctx) {
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         return mrr != null && mrr.getPom().getRequested().getDependencyManagement().stream()
                 .anyMatch(d -> "junit".equals(d.getGroupId()) && "junit".equals(d.getArtifactId()));
     }
@@ -150,8 +151,8 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
      * still declares the dependency without a version of its own needs. Such a build file waits for the next cycle,
      * when the declarations that were removed no longer count.
      */
-    private static boolean managedVersionStillNeeded(Tree tree, Accumulator acc) {
-        return managesJUnit(tree) && acc.junitDeclarers.stream()
+    private static boolean managedVersionStillNeeded(Tree tree, Accumulator acc, ExecutionContext ctx) {
+        return managesJUnit(tree, ctx) && acc.junitDeclarers.stream()
                 .anyMatch(path -> !(tree instanceof SourceFile) || !path.equals(((SourceFile) tree).getSourcePath()));
     }
 
@@ -159,7 +160,7 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
      * A parent, aggregator or root build has no sources of its own, but may declare or manage the dependency for
      * modules that still use JUnit 3.
      */
-    private static boolean keepsJUnit(Tree tree, Accumulator acc) {
+    private static boolean keepsJUnit(Tree tree, Accumulator acc, ExecutionContext ctx) {
         JavaProject project = tree.getMarkers().findFirst(JavaProject.class).orElse(null);
         if (acc.usingJUnit3.contains(project)) {
             return true;
@@ -167,7 +168,7 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
         if (acc.usingJUnit3.isEmpty()) {
             return false;
         }
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         return !acc.withJavaSources.contains(project) || mrr != null && !mrr.getModules().isEmpty();
     }
 
@@ -183,11 +184,11 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                if (tree != null && keepsJUnit(tree, acc)) {
+                if (tree != null && keepsJUnit(tree, acc, ctx)) {
                     return addVintage.visit(tree, ctx);
                 }
                 Tree t = tree;
-                if (tree == null || !managedVersionStillNeeded(tree, acc)) {
+                if (tree == null || !managedVersionStillNeeded(tree, acc, ctx)) {
                     t = removeJUnit.visit(t, ctx);
                     t = removeManagedJUnit.visit(t, ctx);
                 }

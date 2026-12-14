@@ -21,8 +21,10 @@ import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.kotlin.KotlinParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.kotlin.Assertions.kotlin;
@@ -357,6 +359,72 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/479")
+    @Test
+    void customClassFromAnotherFile() {
+        //language=java
+        rewriteRun(
+          // The template's parser sees neither this file's imports' classes nor other files, with or without
+          // .contextSensitive(), so the method type of isEqualTo(..) stays missing for a class declared elsewhere
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().methodInvocations(false))),
+          java(
+            """
+              package a;
+              public class Foo {}
+              """
+          ),
+          java(
+            """
+              import a.Foo;
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class T {
+                  void t(Foo foo) {
+                      assertEquals(new Foo(), foo);
+                  }
+              }
+              """,
+            """
+              import a.Foo;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class T {
+                  void t(Foo foo) {
+                      assertThat(foo).isEqualTo(new Foo());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void typeVariableArguments() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class T {
+                  <V> void check(V expected, V actual) {
+                      assertEquals(expected, actual);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class T {
+                  <V> void check(V expected, V actual) {
+                      assertThat(actual).isEqualTo(expected);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Test
     void shouldImportWhenCustomClassIsUsed() {
         //language=java

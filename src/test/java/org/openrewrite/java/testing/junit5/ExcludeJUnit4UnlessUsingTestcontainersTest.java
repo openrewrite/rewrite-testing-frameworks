@@ -53,6 +53,31 @@ class ExcludeJUnit4UnlessUsingTestcontainersTest implements RewriteTest {
     }
 
     @Test
+    void retainSystemRulesDependency() {
+        rewriteRun(
+          // System Rules' rules extend JUnit 4's ExternalResource; it reaches junit:junit through the junit-dep relocation.
+          pomXml(
+            """
+              <project>
+                  <modelVersion>4.0.0</modelVersion>
+                  <groupId>com.example</groupId>
+                  <artifactId>test</artifactId>
+                  <version>1.0</version>
+                  <dependencies>
+                      <dependency>
+                          <groupId>com.github.stefanbirkner</groupId>
+                          <artifactId>system-rules</artifactId>
+                          <version>1.19.0</version>
+                          <scope>test</scope>
+                      </dependency>
+                  </dependencies>
+              </project>
+              """
+          )
+        );
+    }
+
+    @Test
     void retainJupiterMigrationSupportDependency() {
         rewriteRun(
           //language=xml

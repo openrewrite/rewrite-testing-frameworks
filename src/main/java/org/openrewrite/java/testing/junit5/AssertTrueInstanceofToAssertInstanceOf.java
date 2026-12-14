@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.junit5;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -31,6 +32,7 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JLeftPadded;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.Space;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.java.tree.TypedTree;
 import org.openrewrite.marker.Markers;
 
@@ -108,12 +110,23 @@ public class AssertTrueInstanceofToAssertInstanceOf extends Recipe {
                     .staticImports("org.junit.jupiter.api.Assertions.assertInstanceOf")
                     .build();
 
-                maybeAddImport("org.junit.jupiter.api.Assertions", "assertInstanceOf");
                 TypedTree rawClazz = clazz instanceof J.ParameterizedType ? ((J.ParameterizedType) clazz).getClazz() : clazz;
                 Expression classLiteral = toClassLiteral(rawClazz);
-                return reason != null ?
+                J.MethodInvocation assertInstanceOf = reason != null ?
                     template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression, reason) :
                     template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression);
+                if (isJupiterAssertionsReference(mi.getSelect())) {
+                    return assertInstanceOf.getPadding().withSelect(mi.getPadding().getSelect());
+                }
+                maybeAddImport("org.junit.jupiter.api.Assertions", "assertInstanceOf");
+                return assertInstanceOf;
+            }
+
+            private boolean isJupiterAssertionsReference(@Nullable Expression select) {
+                J.Identifier name = select instanceof J.FieldAccess ? ((J.FieldAccess) select).getName() :
+                    select instanceof J.Identifier ? (J.Identifier) select : null;
+                return name != null && name.getFieldType() == null &&
+                    TypeUtils.isOfClassType(select.getType(), "org.junit.jupiter.api.Assertions");
             }
 
             private Expression toClassLiteral(TypedTree clazz) {

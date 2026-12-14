@@ -29,6 +29,7 @@ import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.marker.JavaSourceSet;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.Scope;
 
@@ -91,7 +92,7 @@ public class MainSourcesUseAssertJWithoutIt extends ScanningRecipe<Set<JavaProje
                 if (!project.isPresent() || !projects.contains(project.get())) {
                     return tree;
                 }
-                Optional<MavenResolutionResult> maven = sourceFile.getMarkers().findFirst(MavenResolutionResult.class);
+                Optional<MavenResolutionResult> maven = MavenExecutionContextView.view(ctx).getResolutionResult(sourceFile);
                 if (maven.isPresent()) {
                     return maven.get().findDependencies(GROUP_ID, ARTIFACT_ID, Scope.Compile).isEmpty() ?
                             SearchResult.found(sourceFile) : tree;
