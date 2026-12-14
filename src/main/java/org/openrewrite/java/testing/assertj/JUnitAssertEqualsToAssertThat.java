@@ -16,6 +16,8 @@
 package org.openrewrite.java.testing.assertj;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -30,7 +32,9 @@ import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import static org.openrewrite.java.testing.assertj.JUnitDelta.*;
 
@@ -73,11 +77,16 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                     actual = args.get(0);
                 }
                 if (args.size() == 2) {
-                    return JavaTemplate.builder("assertThat(#{any()}).isEqualTo(#{any()});")
+                    JavaTemplate.Builder template = JavaTemplate.builder("assertThat(#{any()}).isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
-                            .contextSensitive()
-                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
-                            .build()
+                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"));
+                    if (needsContext(actual.getType()) || needsContext(expected.getType())) {
+                        // Only the surrounding code can type a class declared in this file, such as a record nested
+                        // in the test. Compiling with that context is far more expensive and is not cached, so it is
+                        // kept for the arguments that need it.
+                        template.contextSensitive();
+                    }
+                    return template.build()
                             .apply(getCursor(), mi.getCoordinates().replace(), actual, expected);
                 }
                 JavaType.Primitive deltaType = floatingPointDeltaType(mi);
@@ -128,6 +137,51 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
 
             private boolean isNullLiteral(Expression expression) {
                 return J.Literal.isLiteralValue(expression.unwrap(), null);
+            }
+
+            /**
+             * Whether typing this argument in the template needs the surrounding code: the template's own parser has
+             * only the JDK and AssertJ on its classpath, and the surrounding code adds only what this file declares.
+             */
+            private boolean needsContext(@Nullable JavaType type) {
+                if (type instanceof JavaType.Array) {
+                    return needsContext(((JavaType.Array) type).getElemType());
+                }
+                if (type instanceof JavaType.Parameterized) {
+                    JavaType.Parameterized parameterized = (JavaType.Parameterized) type;
+                    if (needsContext(parameterized.getType())) {
+                        return true;
+                    }
+                    for (JavaType typeParameter : parameterized.getTypeParameters()) {
+                        if (needsContext(typeParameter)) {
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+                if (type instanceof JavaType.Class) {
+                    return declaredInThisFile().contains(((JavaType.Class) type).getFullyQualifiedName());
+                }
+                // A type variable is declared by the enclosing method or class
+                return type instanceof JavaType.GenericTypeVariable;
+            }
+
+            private Set<String> declaredInThisFile() {
+                Cursor cuCursor = getCursor().dropParentUntil(J.CompilationUnit.class::isInstance);
+                J.CompilationUnit cu = cuCursor.getValue();
+                return cuCursor.computeMessageIfAbsent("DECLARED_TYPES", k -> {
+                    Set<String> declared = new HashSet<>();
+                    new JavaIsoVisitor<Set<String>>() {
+                        @Override
+                        public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Set<String> fqns) {
+                            if (classDecl.getType() != null) {
+                                fqns.add(classDecl.getType().getFullyQualifiedName());
+                            }
+                            return super.visitClassDeclaration(classDecl, fqns);
+                        }
+                    }.visit(cu, declared);
+                    return declared;
+                });
             }
         });
     }
