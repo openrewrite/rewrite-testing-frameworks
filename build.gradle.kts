@@ -92,9 +92,11 @@ recipeDependencies {
 
     testParserClasspath("org.testcontainers:testcontainers:2.0.1")
     testParserClasspath("org.testcontainers:testcontainers-cassandra:2.0.1")
+    testParserClasspath("org.testcontainers:testcontainers-clickhouse:2.0.1")
     testParserClasspath("org.testcontainers:testcontainers-kafka:2.0.1")
     testParserClasspath("org.testcontainers:testcontainers-localstack:2.0.1")
     testParserClasspath("org.testcontainers:testcontainers-mysql:2.0.1")
+    testParserClasspath("org.testcontainers:testcontainers-trino:2.0.1")
 
     testParserClasspath("com.squareup.okhttp3:okhttp:4.10.0")
     testParserClasspath("com.squareup.okhttp3:okhttp-jvm:5.1.0")
