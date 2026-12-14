@@ -706,6 +706,30 @@ recipeList:
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: org.testcontainers.containers.ToxiproxyContainer
       newFullyQualifiedTypeName: org.testcontainers.toxiproxy.ToxiproxyContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.delegate.CassandraDatabaseDelegate
+      newFullyQualifiedTypeName: org.testcontainers.cassandra.CassandraDatabaseDelegate
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.wait.CassandraQueryWaitStrategy
+      newFullyQualifiedTypeName: org.testcontainers.cassandra.CassandraQueryWaitStrategy
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.ClickHouseContainer
+      newFullyQualifiedTypeName: org.testcontainers.clickhouse.ClickHouseContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.MariaDBR2DBCDatabaseContainer
+      newFullyQualifiedTypeName: org.testcontainers.mariadb.MariaDBR2DBCDatabaseContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.MSSQLR2DBCDatabaseContainer
+      newFullyQualifiedTypeName: org.testcontainers.mssqlserver.MSSQLR2DBCDatabaseContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.MySQLR2DBCDatabaseContainer
+      newFullyQualifiedTypeName: org.testcontainers.mysql.MySQLR2DBCDatabaseContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.PostgreSQLR2DBCDatabaseContainer
+      newFullyQualifiedTypeName: org.testcontainers.postgresql.PostgreSQLR2DBCDatabaseContainer
+  - org.openrewrite.java.ChangeType:
+      oldFullyQualifiedTypeName: org.testcontainers.containers.TrinoContainer
+      newFullyQualifiedTypeName: org.testcontainers.trino.TrinoContainer
 
   # Convert parameterized types to raw types (e.g., PostgreSQLContainer<?> -> PostgreSQLContainer)
   - org.openrewrite.java.testing.testcontainers.ConvertToRawType:
