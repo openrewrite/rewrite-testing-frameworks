@@ -24,6 +24,7 @@ import org.openrewrite.ExecutionContext;
 import org.openrewrite.Parser;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
+import org.openrewrite.ScanningRecipe;
 import org.openrewrite.SourceFile;
 import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
@@ -43,11 +44,21 @@ import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.tree.ParseError;
 
+import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayDeque;
+import java.util.Deque;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import static java.util.Collections.singletonList;
 import static java.util.Objects.requireNonNull;
@@ -55,16 +66,180 @@ import static org.openrewrite.internal.ListUtils.concat;
 
 @Value
 @EqualsAndHashCode(callSuper = false)
-public class GradleUseJunitJupiter extends Recipe {
+public class GradleUseJunitJupiter extends ScanningRecipe<GradleUseJunitJupiter.Accumulator> {
     String displayName = "Gradle `Test` use JUnit Jupiter";
 
     String description = "By default Gradle's `Test` tasks use JUnit 4. " +
                 "Gradle `Test` tasks must be configured with `useJUnitPlatform()` to run JUnit Jupiter tests. " +
                 "This recipe adds the `useJUnitPlatform()` method call to the configuration of all `Test` tasks in `build.gradle` and `build.gradle.kts` files, " +
-                "or to the `test` task alone when the build also uses TestNG or configures JUnit 4 options.";
+                "or to the `test` task alone when the build also uses TestNG or configures JUnit 4 options. " +
+                "Nothing is added when the Gradle build already runs every `Test` task on the JUnit Platform, " +
+                "whether that comes from this build script, a convention plugin, shared build logic, an applied script, " +
+                "or a plugin from another repository: the Gradle project marker records the test framework that Gradle resolved " +
+                "for each `Test` task. For LSTs built without that information, " +
+                "precompiled script plugins and applied scripts among the analyzed sources are inspected instead; " +
+                "a plugin that cannot be inspected that way, such as a published one, is not recognized and the call is still added.";
 
     @Override
-    public TreeVisitor<?, ExecutionContext> getVisitor() {
+    public Accumulator getInitialValue(ExecutionContext ctx) {
+        return new Accumulator();
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getScanner(Accumulator acc) {
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                if (!(tree instanceof JavaSourceFile)) {
+                    return tree;
+                }
+                JavaSourceFile cu = (JavaSourceFile) tree;
+                String path = cu.getSourcePath().toString().replace('\\', '/');
+                if (!path.endsWith(".gradle") && !path.endsWith(".gradle.kts")) {
+                    return tree;
+                }
+                ScriptInfo info = describe(cu);
+                acc.scriptsByPath.put(cu.getSourcePath().normalize(), info);
+                Matcher m = PRECOMPILED_SCRIPT_PLUGIN.matcher(path);
+                if (m.matches()) {
+                    String pluginId = m.group(1).replace('/', '.');
+                    acc.pluginsById.put(pluginId, info);
+                }
+                return tree;
+            }
+        };
+    }
+
+    // Precompiled script plugins, whose id is the file name
+    private static final Pattern PRECOMPILED_SCRIPT_PLUGIN = Pattern.compile("(?:.*/)?src/main/(?:groovy|kotlin)/(.+?)\\.gradle(?:\\.kts)?");
+
+    public static class Accumulator {
+        final Map<String, ScriptInfo> pluginsById = new HashMap<>();
+        final Map<Path, ScriptInfo> scriptsByPath = new HashMap<>();
+    }
+
+    static class ScriptInfo {
+        boolean junitPlatform;
+        final Set<String> appliedPlugins = new LinkedHashSet<>();
+        final Set<Path> appliedScripts = new LinkedHashSet<>();
+    }
+
+    private static ScriptInfo describe(JavaSourceFile cu) {
+        Path dir = cu.getSourcePath().getParent();
+        ScriptInfo info = new ScriptInfo();
+        new JavaIsoVisitor<ScriptInfo>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, ScriptInfo i) {
+                String name = m.getSimpleName();
+                if ("useJUnitPlatform".equals(name) || "useJUnitJupiter".equals(name)) {
+                    i.junitPlatform = true;
+                } else if ("id".equals(name) && m.getArguments().size() == 1) {
+                    String id = stringValue(m.getArguments().get(0), getCursor());
+                    if (id != null) {
+                        i.appliedPlugins.add(id);
+                    }
+                } else if ("apply".equals(name)) {
+                                        for (Expression arg : m.getArguments()) {
+                        collectApply(arg, i, dir, getCursor());
+                    }
+                }
+                return super.visitMethodInvocation(m, i);
+            }
+        }.visit(cu, info);
+        return info;
+    }
+
+    // apply plugin: 'x', apply from: 'x.gradle', apply(plugin = "x"), apply(from = "x.gradle")
+    private static void collectApply(Expression arg, ScriptInfo info, @Nullable Path dir, Cursor cursor) {
+        if (arg instanceof G.MapLiteral) {
+            for (G.MapEntry entry : ((G.MapLiteral) arg).getElements()) {
+                collectApply(entry, info, dir, cursor);
+            }
+            return;
+        }
+        String key;
+        Expression value;
+        if (arg instanceof G.MapEntry) {
+            key = stringValue(((G.MapEntry) arg).getKey(), cursor);
+            value = ((G.MapEntry) arg).getValue();
+        } else if (arg instanceof J.Assignment && ((J.Assignment) arg).getVariable() instanceof J.Identifier) {
+            key = ((J.Identifier) ((J.Assignment) arg).getVariable()).getSimpleName();
+            value = ((J.Assignment) arg).getAssignment();
+        } else {
+            return;
+        }
+        String text = stringValue(value, cursor);
+        if (key == null || text == null) {
+            return;
+        }
+        if ("plugin".equals(key)) {
+            info.appliedPlugins.add(text);
+        } else if ("from".equals(key)) {
+            Path script;
+            if (text.startsWith("$rootDir/") || text.startsWith("${rootDir}/")) {
+                script = Paths.get(text.substring(text.indexOf('/') + 1));
+            } else if (text.contains("$")) {
+                return; // not statically resolvable
+            } else {
+                script = dir == null ? Paths.get(text) : dir.resolve(text);
+            }
+            info.appliedScripts.add(script.normalize());
+        }
+    }
+
+    private static @Nullable String stringValue(Expression e, Cursor cursor) {
+        if (e instanceof J.Literal) {
+            Object v = ((J.Literal) e).getValue();
+            return v instanceof String ? (String) v : null;
+        }
+        // GString and Kotlin string templates
+        String printed = e.printTrimmed(cursor);
+        if (printed.length() >= 2 && (printed.charAt(0) == '"' || printed.charAt(0) == '\'') &&
+            printed.charAt(printed.length() - 1) == printed.charAt(0)) {
+            return printed.substring(1, printed.length() - 1);
+        }
+        return null;
+    }
+
+    // The marker covers plugins from other repositories; without it, look for `useJUnitPlatform()` in applied local plugins and scripts
+    private static boolean providedByBuildLogic(JavaSourceFile cu, Accumulator acc) {
+        GradleProject gradleProject = cu.getMarkers().findFirst(GradleProject.class).orElse(null);
+        if (gradleProject != null && gradleProject.getTestFrameworks() != null) {
+            return gradleProject.allTestTasksUseJUnitPlatform();
+        }
+        ScriptInfo start = describe(cu);
+        Deque<ScriptInfo> todo = new ArrayDeque<>();
+        Set<ScriptInfo> seen = new HashSet<>();
+        todo.push(start);
+        while (!todo.isEmpty()) {
+            ScriptInfo current = todo.pop();
+            if (!seen.add(current)) {
+                continue;
+            }
+            for (String id : current.appliedPlugins) {
+                ScriptInfo plugin = acc.pluginsById.get(id);
+                if (plugin != null) {
+                    if (plugin.junitPlatform) {
+                        return true;
+                    }
+                    todo.push(plugin);
+                }
+            }
+            for (Path script : current.appliedScripts) {
+                ScriptInfo applied = acc.scriptsByPath.get(script);
+                if (applied != null) {
+                    if (applied.junitPlatform) {
+                        return true;
+                    }
+                    todo.push(applied);
+                }
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public TreeVisitor<?, ExecutionContext> getVisitor(Accumulator acc) {
         // Avoid adding a new test configuration to script plugins as it may be added too broadly to all scripts
         return Preconditions.check(new IsBuildGradle<>(true), new TreeVisitor<Tree, ExecutionContext>() {
             @Override
@@ -73,7 +248,7 @@ public class GradleUseJunitJupiter extends Recipe {
                     return tree;
                 }
                 JavaSourceFile compilationUnit = (JavaSourceFile) tree;
-                if (!hasJavaBasePlugin(compilationUnit) || containsJUnitPlatformInvocation(compilationUnit) || testTaskUsesOtherTestFramework(compilationUnit)) {
+                if (!hasJavaBasePlugin(compilationUnit) || containsJUnitPlatformInvocation(compilationUnit) || providedByBuildLogic(compilationUnit, acc) || testTaskUsesOtherTestFramework(compilationUnit)) {
                     return compilationUnit;
                 }
                 // If anywhere in the tree there is a useJunit() we can swap it out for useJUnitPlatform() and be done in one step

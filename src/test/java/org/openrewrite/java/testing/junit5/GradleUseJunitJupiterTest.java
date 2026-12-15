@@ -17,9 +17,16 @@ package org.openrewrite.java.testing.junit5;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.SourceFile;
+import org.openrewrite.gradle.marker.GradleProject;
+import org.openrewrite.test.UncheckedConsumer;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+
+import java.util.List;
+import java.util.Map;
 
 import static org.openrewrite.gradle.Assertions.buildGradle;
 import static org.openrewrite.gradle.Assertions.buildGradleKts;
@@ -32,6 +39,17 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         spec.recipe(new GradleUseJunitJupiter())
           .beforeRecipe(withToolingApi());
     }
+
+
+    // Gradle only exposes the scripts under `buildSrc/src/main/groovy` as plugins when `buildSrc` applies this plugin
+    private static final String BUILD_SRC = """
+      plugins {
+          id 'groovy-gradle-plugin'
+      }
+      tasks.withType(Test).configureEach {
+          useJUnitPlatform()
+      }
+      """;
 
     @DocumentExample
     @Test
@@ -361,6 +379,255 @@ class GradleUseJunitJupiterTest implements RewriteTest {
               plugins {
                   id 'java'
               }
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void explicitUseJUnitPlatformIsNotDuplicated() {
+        rewriteRun(
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void localConventionPluginAlreadyUsesJUnitPlatform() {
+        rewriteRun(
+          buildGradle(BUILD_SRC, spec -> spec.path("buildSrc/build.gradle")),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """,
+            spec -> spec.path("buildSrc/src/main/groovy/my-conventions.gradle")
+          ),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+                  id 'my-conventions'
+              }
+              """,
+            spec -> spec.path("build.gradle")
+          )
+        );
+    }
+
+    @Test
+    void conventionPluginAppliedFromKotlinDsl() {
+        rewriteRun(
+          buildGradle(BUILD_SRC, spec -> spec.path("buildSrc/build.gradle")),
+          //language=groovy
+          buildGradle(
+            """
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """,
+            spec -> spec.path("buildSrc/src/main/groovy/my-conventions.gradle")
+          ),
+          //language=kotlin
+          buildGradleKts(
+            """
+              plugins {
+                  java
+                  id("my-conventions")
+              }
+              """,
+            spec -> spec.path("build.gradle.kts")
+          )
+        );
+    }
+
+    @Test
+    void conventionPluginAppliedThroughAnotherConventionPlugin() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(null)),
+          buildGradle(BUILD_SRC, spec -> spec.path("buildSrc/build.gradle")),
+          //language=groovy
+          buildGradle(
+            """
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """,
+            spec -> spec.path("buildSrc/src/main/groovy/testing-conventions.gradle")
+          ),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'testing-conventions'
+              }
+              """,
+            spec -> spec.path("buildSrc/src/main/groovy/java-conventions.gradle")
+          ),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+                  id 'java-conventions'
+              }
+              """,
+            spec -> spec.path("build.gradle")
+          )
+        );
+    }
+
+    @Test
+    void appliedScriptAlreadyUsesJUnitPlatform() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(null)),
+          //language=groovy
+          buildGradle(
+            """
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """,
+            spec -> spec.path("gradle/testing.gradle")
+          ),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              apply from: "$rootDir/gradle/testing.gradle"
+              """
+          )
+        );
+    }
+
+    @Test
+    void conventionPluginWithoutJUnitPlatformStillAdds() {
+        rewriteRun(
+          buildGradle(BUILD_SRC, spec -> spec.path("buildSrc/build.gradle")),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+              }
+              """,
+            spec -> spec.path("buildSrc/src/main/groovy/my-conventions.gradle")
+          ),
+          //language=groovy
+          buildGradle(
+            """
+              plugins {
+                  id 'java'
+                  id 'my-conventions'
+              }
+              """,
+            """
+              plugins {
+                  id 'java'
+                  id 'my-conventions'
+              }
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """,
+            spec -> spec.path("build.gradle")
+          )
+        );
+    }
+
+    // The test frameworks Gradle resolved, as the marker records them, or null for an LST built without them
+    private static UncheckedConsumer<List<SourceFile>> testFrameworks(@Nullable Map<String, String> testFrameworks) {
+        return sourceFiles -> {
+            for (int i = 0; i < sourceFiles.size(); i++) {
+                SourceFile sourceFile = sourceFiles.get(i);
+                GradleProject gradleProject = sourceFile.getMarkers().findFirst(GradleProject.class).orElse(null);
+                if (gradleProject != null) {
+                    sourceFiles.set(i, sourceFile.withMarkers(sourceFile.getMarkers().setByType(gradleProject.withTestFrameworks(testFrameworks))));
+                }
+            }
+        };
+    }
+
+    // A made-up plugin from another repository; the guard keeps Gradle from resolving it while parsing
+    private static final String EXTERNAL_PLUGIN = """
+      plugins {
+          id 'java'
+      }
+      if (false) {
+          apply plugin: 'com.example.conventions'
+      }
+      """;
+
+    @Test
+    void conventionPluginInAnotherRepositoryEnablesJUnitPlatform() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(Map.of("test", "junit-platform"))),
+          //language=groovy
+          buildGradle(EXTERNAL_PLUGIN)
+        );
+    }
+
+    @Test
+    void conventionPluginInAnotherRepositoryDoesNotEnableJUnitPlatform() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(Map.of("test", "junit"))),
+          //language=groovy
+          buildGradle(
+            EXTERNAL_PLUGIN,
+            EXTERNAL_PLUGIN + """
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void addWhenOnlySomeTestTasksUseJUnitPlatform() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(Map.of("test", "junit-platform", "integrationTest", "junit"))),
+          //language=groovy
+          buildGradle(
+            EXTERNAL_PLUGIN,
+            EXTERNAL_PLUGIN + """
+              tasks.withType(Test).configureEach {
+                  useJUnitPlatform()
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void lstWithoutTestFrameworksCannotInspectExternalPlugin() {
+        // An LST built before the test frameworks were recorded says nothing about a plugin from elsewhere
+        rewriteRun(
+          spec -> spec.beforeRecipe(testFrameworks(null)),
+          //language=groovy
+          buildGradle(
+            EXTERNAL_PLUGIN,
+            EXTERNAL_PLUGIN + """
               tasks.withType(Test).configureEach {
                   useJUnitPlatform()
               }
