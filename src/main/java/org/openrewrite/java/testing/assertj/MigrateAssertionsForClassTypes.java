@@ -114,8 +114,7 @@ public class MigrateAssertionsForClassTypes extends Recipe {
                 doAfterVisit(new ChangeMethodTargetToStatic(ASSERTIONS_FOR_CLASS_TYPES + " assertThatObject(..)",
                         "org.assertj.core.api.Assertions", null, null, false).getVisitor());
                 return mi
-                        .withName(mi.getName().withSimpleName("assertThatObject").withType(newType))
-                        .withMethodType(newType);
+                        .withName(mi.getName().withSimpleName("assertThatObject").withType(newType));
             }
 
             private boolean isCollisionType(@Nullable JavaType type) {

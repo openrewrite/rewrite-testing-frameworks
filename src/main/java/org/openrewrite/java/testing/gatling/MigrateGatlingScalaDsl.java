@@ -154,7 +154,7 @@ public class MigrateGatlingScalaDsl extends Recipe {
 
     private static J.MethodInvocation withName(J.MethodInvocation method, String name) {
         JavaType.Method type = method.getMethodType() == null ? null : method.getMethodType().withName(name);
-        return method.withName(method.getName().withSimpleName(name).withType(type)).withMethodType(type);
+        return method.withName(method.getName().withSimpleName(name).withType(type));
     }
 
     // Gatling's DSL may lack type attribution, while the source's own declarations and the Scala library have it
