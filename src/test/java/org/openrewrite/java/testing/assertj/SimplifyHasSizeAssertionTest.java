@@ -344,4 +344,29 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void doNotChangeSizeOfIterableThatIsNotCollection() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  interface Page extends Iterable<String> {
+                      // capacity, which need not equal the number of elements iterated
+                      int size();
+                  }
+
+                  void check(List<String> list, Page page) {
+                      assertThat(list).hasSize(page.size());
+                  }
+              }
+              """
+          )
+        );
+    }
 }

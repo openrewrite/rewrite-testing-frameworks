@@ -75,7 +75,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
 
                   @Test
                   public void testEmptyPath() {
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () ->
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                           foo());
                       assertThat(exception.getMessage(), containsString("Invalid location: gs://"));
                   }
@@ -121,7 +121,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
                   @Test
                   public void t() {
                       RuntimeException exception = new RuntimeException("boom");
-                      Throwable exception1 = assertThrows(Exception.class, () -> {
+                      Exception exception1 = assertThrows(Exception.class, () -> {
                           throw exception;
                       });
                       assertThat(exception1.getMessage(), containsString("boom"));
@@ -171,7 +171,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
 
                   @Test
                   public void t() {
-                      Throwable exception1 = assertThrows(Exception.class, () -> {
+                      Exception exception1 = assertThrows(Exception.class, () -> {
                           throw exception;
                       });
                       assertThat(exception1.getMessage(), containsString("boom"));
@@ -440,7 +440,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class SimpleExpectedExceptionTest {
 
                   public void throwsExceptionWithSpecificType() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new NullPointerException();
                       });
                       assertThat(exception, isA(NullPointerException.class));
@@ -487,7 +487,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
 
                   public void statementsBeforeExpected() {
                       int[] a = new int[] { 1 };
-                      Throwable exception = assertThrows(IndexOutOfBoundsException.class, () -> {
+                      IndexOutOfBoundsException exception = assertThrows(IndexOutOfBoundsException.class, () -> {
                           int b = a[1];
                       });
                       assertThat(exception.getMessage(), containsString("Index 1 out of bounds for length " + a.length));
@@ -532,7 +532,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectMessageWithMatcher() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new NullPointerException("rewrite expectMessage with hamcrest matcher.");
                       });
                       assertThat(exception.getMessage(), containsString("rewrite expectMessage"));
@@ -577,7 +577,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectCause() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new NullPointerException("rewrite expectMessage with hamcrest matcher.");
                       });
                       assertThat(exception.getCause(), nullValue());
@@ -620,7 +620,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectCause() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new RuntimeException(new IllegalStateException());
                       });
                       assertInstanceOf(IllegalStateException.class, exception.getCause());
@@ -663,7 +663,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectCause() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new RuntimeException(new IllegalStateException());
                       });
                       assertInstanceOf(IllegalStateException.class, exception.getCause());
@@ -706,7 +706,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectCause() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new RuntimeException(new IllegalStateException());
                       });
                       assertInstanceOf(IllegalStateException.class, exception.getCause());
@@ -752,7 +752,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectCause() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new RuntimeException();
                       });
                       assertThat(exception.getCause(), is(nullValue()));
@@ -799,7 +799,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
               public class ExampleTests {
 
                   public void expectExceptionUseCases() {
-                      Throwable exception = assertThrows(Exception.class, () -> {
+                      Exception exception = assertThrows(Exception.class, () -> {
                           throw new NullPointerException("rewrite expectMessage with hamcrest matcher.");
                       });
                       assertThat(exception, isA(NullPointerException.class));
@@ -965,7 +965,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
                   @Test
                   public void testWithBranch() {
                       boolean condition = true;
-                      Throwable exception = assertThrows(IllegalArgumentException.class, () -> {
+                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
 
                           if (condition) {
                               throw new IllegalArgumentException("Error message");
@@ -1036,7 +1036,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
                   public void testConditionalThrow() {
                       boolean shouldThrow = true;
                       if (shouldThrow) {
-                          Throwable exception = assertThrows(IllegalArgumentException.class, () ->
+                          IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () ->
                               foo(-1));
                           assertThat(exception.getMessage(), containsString("input must be greater than or equal to zero"));
                       } else {
@@ -1110,7 +1110,7 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
                   public void testConditionalThrow() {
                       int x = 2;
                       if (x < 0) {
-                          Throwable exception = assertThrows(IllegalArgumentException.class, () -> {
+                          IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> {
                               int y = foo(x);
                               assertThat(y, equalTo(4));
                           });

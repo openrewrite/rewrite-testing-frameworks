@@ -17,11 +17,7 @@ package org.openrewrite.java.testing.mockito;
 
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.ScanningRecipe;
-import org.openrewrite.SourceFile;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.gradle.marker.GradleDependencyConfiguration;
 import org.openrewrite.gradle.marker.GradleProject;
 import org.openrewrite.java.MethodMatcher;
@@ -29,12 +25,8 @@ import org.openrewrite.java.dependencies.ChangeDependency;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
-import org.openrewrite.maven.tree.Dependency;
-import org.openrewrite.maven.tree.ManagedDependency;
-import org.openrewrite.maven.tree.MavenResolutionResult;
-import org.openrewrite.maven.tree.ResolvedDependency;
-import org.openrewrite.maven.tree.ResolvedPom;
-import org.openrewrite.maven.tree.Scope;
+import org.openrewrite.maven.MavenExecutionContextView;
+import org.openrewrite.maven.tree.*;
 
 import java.util.*;
 
@@ -150,14 +142,14 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
                 JavaProject project = tree.getMarkers().findFirst(JavaProject.class).orElse(null);
-                String targetArtifact = needsInlineMocking(tree, project, acc) ? "mockito-inline" : "mockito-core";
+                String targetArtifact = needsInlineMocking(tree, project, acc, ctx) ? "mockito-inline" : "mockito-core";
                 // Renaming onto an artifact the pom already declares or manages would list it twice, which Maven
                 // rejects whatever the scopes, so the existing entry is kept and a later step of the migration
                 // removes the PowerMock one. Mockito 5 mocks inline by default, so nothing needs adding to it.
-                if (declaresDependency(tree, targetArtifact) || resolvesMockito5(tree)) {
+                if (declaresDependency(tree, targetArtifact, ctx) || resolvesMockito5(tree, ctx)) {
                     return tree;
                 }
-                boolean managesTarget = managesDependency(tree, targetArtifact);
+                boolean managesTarget = managesDependency(tree, targetArtifact, ctx);
                 for (Map.Entry<ChangeDependency, ChangeDependency.Accumulator> entry : acc.changeDependencies.entrySet()) {
                     ChangeDependency changeDependency = entry.getKey();
                     if (!targetArtifact.equals(changeDependency.getNewArtifactId())) {
@@ -181,9 +173,9 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
     /// Only what stays once PowerMock is removed counts, so the tree is walked from the other direct dependencies.
     /// PowerMock's own `mockito-core` can also win Maven's mediation over a newer one while it is still a dependency,
     /// so any `org.mockito` artifact at 5 or later is taken as the sign, as all are released in step with `mockito-core`.
-    private static boolean resolvesMockito5(Tree tree) {
+    private static boolean resolvesMockito5(Tree tree, ExecutionContext ctx) {
         List<ResolvedDependency> direct = null;
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         if (mrr != null) {
             direct = new ArrayList<>();
             for (ResolvedDependency dependency : mrr.getDependencies().getOrDefault(Scope.Test, emptyList())) {
@@ -232,8 +224,8 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
         return end == 0 ? 0 : Integer.parseInt(version.substring(0, end));
     }
 
-    private static boolean declaresDependency(Tree tree, String mockitoArtifact) {
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean declaresDependency(Tree tree, String mockitoArtifact, ExecutionContext ctx) {
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         if (mrr == null) {
             return false;
         }
@@ -247,8 +239,8 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
         return false;
     }
 
-    private static boolean managesDependency(Tree tree, String mockitoArtifact) {
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+    private static boolean managesDependency(Tree tree, String mockitoArtifact, ExecutionContext ctx) {
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         if (mrr == null) {
             return false;
         }
@@ -266,14 +258,14 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
     /// Parent and aggregator poms typically manage the version of PowerMock for their modules, so these have to
     /// agree with their modules on the Mockito artifact that replaces it; otherwise modules end up with a Mockito
     /// dependency that has no managed version.
-    private static boolean needsInlineMocking(Tree tree, @Nullable JavaProject project, Accumulator acc) {
+    private static boolean needsInlineMocking(Tree tree, @Nullable JavaProject project, Accumulator acc, ExecutionContext ctx) {
         if (Boolean.TRUE.equals(acc.needsInlineMocking.get(project))) {
             return true;
         }
         if (!acc.needsInlineMocking.containsValue(true)) {
             return false;
         }
-        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).orElse(null);
+        MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         return !acc.withJavaSources.contains(project) ||
                mrr != null && (mrr.getParent() != null || !mrr.getModules().isEmpty());
     }

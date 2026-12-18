@@ -19,6 +19,7 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
@@ -410,7 +411,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                   @Test
                   public void test() {
                       assertThat("abc").startsWith("a");
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException("boom");
                       }).actual();
                       assertThat(exception.getMessage()).contains("boom");
@@ -455,7 +456,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException("boom");
                       }).actual();
                       assertThat(exception.getMessage()).contains("boom");
@@ -504,7 +505,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
 
                   @Test
                   public void test() {
-                      Throwable exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
+                      IllegalStateException exception = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(() -> {
                           throw new IllegalStateException(new FileNotFoundException());
                       }).actual();
                       assertThat(exception.getCause()).isInstanceOf(FileNotFoundException.class);
@@ -764,6 +765,109 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                   void test() {
                       assertThat((Object) get(3)).isNull();
                       assertThat(this.<String>get(2)).isEqualTo("a");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void resultOfGenericMethodWhoseArgumentsDetermineItsTypeIsNotCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.Optional;
+              import java.util.stream.Collectors;
+              import java.util.stream.Stream;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasItems;
+
+              class A {
+                  void test(Stream<Optional<String>> values) {
+                      assertThat(values.collect(Collectors.toList()), hasItems(Optional.empty(), Optional.of("a")));
+                  }
+              }
+              """,
+            """
+              import java.util.Optional;
+              import java.util.stream.Collectors;
+              import java.util.stream.Stream;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  void test(Stream<Optional<String>> values) {
+                      assertThat(values.collect(Collectors.toList())).contains(Optional.empty(), Optional.of("a"));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void resultOfGenericMethodWhoseLambdasTakeTheirTypeFromTheAssertionIsCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.function.Function;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.is;
+
+              class A {
+                  <V> V match(Function<String, ? extends V> left, Function<Integer, ? extends V> right) {
+                      return left.apply("a");
+                  }
+
+                  void test() {
+                      assertThat(match(l -> l + "bar", r -> r + 1), is("abar"));
+                  }
+              }
+              """,
+            """
+              import java.util.function.Function;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  <V> V match(Function<String, ? extends V> left, Function<Integer, ? extends V> right) {
+                      return left.apply("a");
+                  }
+
+                  void test() {
+                      assertThat((Object) match(l -> l + "bar", r -> r + 1)).isEqualTo("abar");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void resultOfGenericMethodMatchedByAMatcherThatStaysIsNotCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+
+              import org.hamcrest.Matcher;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+
+              class A {
+                  <T> T get(int index) {
+                      return null;
+                  }
+
+                  void test(Matcher<List<?>> matcher) {
+                      // a cast to Object would leave the matcher of a list nothing to match
+                      assertThat(get(3), matcher);
                   }
               }
               """
@@ -1393,7 +1497,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
         //language=java
         rewriteRun(
           // the template parser doesn't know the project's types, so the lambda's parameter has none after the migration
-          spec -> spec.afterTypeValidationOptions(TypeValidation.none()),
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().types(TypeValidation.none()).build()),
           java(
             """
               package a;
@@ -1441,6 +1545,139 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                 assertThat(actual).contains("satisfying");
                 return actual;
             })
+          )
+        );
+    }
+
+    @Test
+    void propertyMatchedByACollectionMatcherHasTheCollectionsType() {
+        //language=java
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(2),
+          java(
+            """
+              import java.util.List;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.allOf;
+              import static org.hamcrest.Matchers.containsString;
+              import static org.hamcrest.Matchers.equalTo;
+              import static org.hamcrest.Matchers.hasItem;
+              import static org.hamcrest.Matchers.hasProperty;
+
+              class A {
+                  public static class Field {
+                      public String getId() {
+                          return "";
+                      }
+
+                      public int getOption() {
+                          return 0;
+                      }
+                  }
+
+                  public static class Event {
+                      public List<Field> getCaseFields() {
+                          return null;
+                      }
+                  }
+
+                  void test(Event event) {
+                      assertThat(event, hasProperty("caseFields", hasItem(allOf(
+                          hasProperty("option", equalTo(2)),
+                          hasProperty("id", containsString("First"))))));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class A {
+                  public static class Field {
+                      public String getId() {
+                          return "";
+                      }
+
+                      public int getOption() {
+                          return 0;
+                      }
+                  }
+
+                  public static class Event {
+                      public List<Field> getCaseFields() {
+                          return null;
+                      }
+                  }
+
+                  void test(Event event) {
+                      assertThat(event).satisfies(arg -> assertThat(HamcrestAdapters.<Iterable<Object>>property(arg, "caseFields")).anySatisfy(arg1 -> assertThat(arg1).hasFieldOrPropertyWithValue("option", 2).satisfies(arg3 -> assertThat(HamcrestAdapters.<String>property(arg3, "id")).contains("First"))));
+                  }
+              }
+              """
+          ),
+          java(
+            null,
+            "",
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+              .contains("property(")
+              .actual())
+          )
+        );
+    }
+
+    @Test
+    void collectionOfAWildcardTypeThatArgumentsDetermineIsNotCast() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.List;
+              import java.util.stream.Collectors;
+
+              import org.hamcrest.core.Every;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.equalTo;
+
+              class B {
+                  static class Payload {
+                  }
+
+                  static class Event<T extends Payload> {
+                      T getPayload() {
+                          return null;
+                      }
+                  }
+
+                  void test(List<Event<? extends Payload>> events, Payload expected) {
+                      assertThat(events.stream().map(Event::getPayload).collect(Collectors.toList()),
+                          Every.everyItem(equalTo(expected)));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+              import java.util.stream.Collectors;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class B {
+                  static class Payload {
+                  }
+
+                  static class Event<T extends Payload> {
+                      T getPayload() {
+                          return null;
+                      }
+                  }
+
+                  void test(List<Event<? extends Payload>> events, Payload expected) {
+                      assertThat(events.stream().map(Event::getPayload).collect(Collectors.toList())).allSatisfy(arg -> assertThat(arg).isEqualTo(expected));
+                  }
+              }
+              """
           )
         );
     }

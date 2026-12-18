@@ -216,6 +216,7 @@ class Mockito1to3MigrationTest implements RewriteTest {
                 <groupId>org.example</groupId>
                 <artifactId>some-project-parent</artifactId>
                 <version>1.0-SNAPSHOT</version>
+                <packaging>pom</packaging>
                 <properties>
                     <mockito.version>1.10.19</mockito.version>
                     <mockito-jupiter.version>2.28.2</mockito-jupiter.version>
@@ -299,6 +300,7 @@ class Mockito1to3MigrationTest implements RewriteTest {
                 <groupId>org.example</groupId>
                 <artifactId>parent</artifactId>
                 <version>1.0</version>
+                <packaging>pom</packaging>
                 <properties>
                   <version.mockito>1.9.5</version.mockito>
                 </properties>
@@ -309,6 +311,7 @@ class Mockito1to3MigrationTest implements RewriteTest {
                 <groupId>org.example</groupId>
                 <artifactId>parent</artifactId>
                 <version>1.0</version>
+                <packaging>pom</packaging>
                 <properties>
                   <version.mockito>3.12.4</version.mockito>
                 </properties>

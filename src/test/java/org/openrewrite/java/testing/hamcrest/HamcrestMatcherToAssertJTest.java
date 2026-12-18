@@ -785,4 +785,41 @@ class HamcrestMatcherToAssertJTest implements RewriteTest {
         assertThat(new HamcrestMatcherToAssertJ().getInstanceName())
           .isEqualTo("Migrate from Hamcrest `Matcher` to AssertJ");
     }
+
+    @Test
+    void entryOfTheEntriesOfARawMapIsAssertedOfTheMapAsAMapOfObjects() {
+        rewriteRun(
+          spec -> spec.recipe(new HamcrestMatcherToAssertJ("hasEntry", "containsEntry", null)),
+          //language=java
+          java(
+            """
+              import java.util.Map;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasEntry;
+
+              class ATest {
+                  void test(Map<String, Integer> expected, Map<String, Integer> actual) {
+                      for (Map.Entry entry : expected.entrySet()) {
+                          assertThat(actual, hasEntry(entry.getKey(), entry.getValue()));
+                      }
+                  }
+              }
+              """,
+            """
+              import java.util.Map;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class ATest {
+                  void test(Map<String, Integer> expected, Map<String, Integer> actual) {
+                      for (Map.Entry entry : expected.entrySet()) {
+                          assertThat((Map<Object, Object>) (Map<?, ?>) actual).containsEntry(entry.getKey(), entry.getValue());
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -74,6 +74,8 @@ recipeList:
   # AssertJ, once the migration has written it, which is in the cycle after the migration of the first Hamcrest, so
   # that a project in which nothing can be migrated, such as one compiled for Java 7, doesn't get AssertJ
   - org.openrewrite.java.testing.hamcrest.AddAssertJForHamcrestMigration
+  - org.openrewrite.java.testing.hamcrest.MoveAssertJToMainScopeForHamcrestMigration
+  - org.openrewrite.java.testing.hamcrest.RequireAssertJModule
   - org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
 
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJInJava8Sources
@@ -105,6 +107,29 @@ recipeList:
       acceptTransitive: true
 ---
 type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.MoveAssertJToMainScopeForHamcrestMigration
+displayName: Move AssertJ to the main scope of modules whose main sources use it
+description: >-
+  The migration of Hamcrest writes AssertJ in the main sources of a module that used Hamcrest there, such as one that
+  provides test utilities. Where that module has AssertJ only for its tests, its AssertJ moves from the test scope to
+  the main one, at the same version, which its tests still see.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.MainSourcesUseAssertJWithoutIt
+tags:
+  - testing
+  - hamcrest
+  - assertj
+recipeList:
+  - org.openrewrite.maven.ChangeDependencyScope:
+      groupId: org.assertj
+      artifactId: assertj-core
+  - org.openrewrite.gradle.ChangeDependencyConfiguration:
+      groupId: org.assertj
+      artifactId: assertj-core
+      newConfiguration: implementation
+      configuration: testImplementation
+---
+type: specs.openrewrite.org/v1beta/recipe
 name: org.openrewrite.java.testing.hamcrest.UpgradeAssertJForHamcrestMigration
 displayName: Upgrade an AssertJ older than 3.12 in modules that use Hamcrest
 description: >-
@@ -123,6 +148,35 @@ tags:
   - testing
   - hamcrest
   - assertj
+recipeList:
+  - org.openrewrite.java.testing.hamcrest.ManageAssertJOverAnImportedBom
+  - org.openrewrite.java.testing.hamcrest.UpgradeAssertJNotOfAnImportedBom
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.ManageAssertJOverAnImportedBom
+displayName: Manage AssertJ 3.x over the version an imported BOM manages
+description: >-
+  Where a BOM that a pom imports, such as `spring-boot-dependencies`, manages AssertJ, manage the newest AssertJ 3.x in
+  the pom itself, which takes precedence over the BOM, rather than upgrade the BOM to a version that manages it.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.FindAssertJOfAnImportedBom:
+      imported: true
+recipeList:
+  - org.openrewrite.maven.AddManagedDependency:
+      groupId: org.assertj
+      artifactId: assertj-core
+      version: 3.x
+      onlyIfUsing: org.assertj:assertj-core
+---
+type: specs.openrewrite.org/v1beta/recipe
+name: org.openrewrite.java.testing.hamcrest.UpgradeAssertJNotOfAnImportedBom
+displayName: Upgrade AssertJ to 3.x where no imported BOM manages it
+description: >-
+  Upgrade AssertJ to the newest 3.x where its version is declared, managed in the build or in a parent pom, which a
+  property such as Spring Boot's `assertj.version` overrides.
+preconditions:
+  - org.openrewrite.java.testing.hamcrest.FindAssertJOfAnImportedBom:
+      imported: false
 recipeList:
   - org.openrewrite.java.dependencies.UpgradeDependencyVersion:
       groupId: org.assertj
@@ -157,6 +211,11 @@ recipeList:
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestJUnitExpectedExceptionToAssertJ
   - org.openrewrite.java.testing.hamcrest.MigrateExpectedExceptionMatchersToAssertJ
 
+  # RestAssured's checks of matchers become Hamcrest assertions of what the response extracts, which the passes below
+  # migrate
+  - org.openrewrite.java.testing.hamcrest.HamcrestRestAssuredExpectToThen
+  - org.openrewrite.java.testing.hamcrest.HamcrestRestAssuredToAssertJ
+
   # Each pass migrates the matchers that the pass before it unwrapped from matchers nesting them, so that one
   # cycle migrates matchers nested several levels deep
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
@@ -164,6 +223,8 @@ recipeList:
   - org.openrewrite.java.testing.hamcrest.MigrateHamcrestMatchersToAssertJ
   # JHipster's own matchers, once each of their uses is the matcher of an assertion
   - org.openrewrite.java.testing.hamcrest.JHipsterMatchersToAssertJ
+  # the matchers the project declares itself, once the rest of the migration has made their uses assertions
+  - org.openrewrite.java.testing.hamcrest.HamcrestOwnMatchersToAssertJ
   - org.openrewrite.java.testing.hamcrest.InlineSatisfiesOfAssertions
   - org.openrewrite.java.testing.hamcrest.ShortenAssertJQualifiers
   - org.openrewrite.java.testing.hamcrest.QualifyUnmigratedHamcrestAssertions
@@ -371,7 +432,7 @@ recipeList:
       assertion: isEqualToIgnoringCase
   - org.openrewrite.java.testing.hamcrest.HamcrestMatcherToAssertJ:
       matcher: equalToIgnoringWhiteSpace
-      assertion: isEqualToIgnoringWhitespace
+      assertion: isEqualToNormalizingWhitespace
   - org.openrewrite.java.testing.hamcrest.HamcrestMatcherToAssertJ:
       matcher: hasLength
       assertion: hasSize
@@ -470,7 +531,7 @@ recipeList:
       assertion: isNotEqualToIgnoringCase
   - org.openrewrite.java.testing.hamcrest.HamcrestNotMatcherToAssertJ:
       notMatcher: equalToIgnoringWhiteSpace
-      assertion: isNotEqualToIgnoringWhitespace
+      assertion: isNotEqualToNormalizingWhitespace
   - org.openrewrite.java.testing.hamcrest.HamcrestNotMatcherToAssertJ:
       notMatcher: containsString
       assertion: doesNotContain

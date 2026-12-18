@@ -21,10 +21,7 @@ import lombok.NoArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.internal.ListUtils;
-import org.openrewrite.java.JavaIsoVisitor;
-import org.openrewrite.java.JavaParser;
-import org.openrewrite.java.JavaTemplate;
-import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
@@ -96,12 +93,13 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
             }
             Expression reasonArgument = mia.size() == 3 ? mia.get(0) : null;
             Expression actualArgument = mia.get(mia.size() - 2);
+            boolean mapOfObjects = !HamcrestMatcherUtils.fitsMapTypes(matcherArgument, actualArgument);
             List<Expression> originalArguments = ListUtils.filter(((J.MethodInvocation) matcherArgument).getArguments(), a -> !(a instanceof J.Empty));
             String argumentsTemplate = originalArguments.stream()
                     .map(a -> typeToIndicator(a.getType()))
                     .collect(joining(", "));
             JavaTemplate template = JavaTemplate.builder(String.format("assertThat(%s)%s.%s(%s)",
-                            typeToIndicator(actualArgument.getType()),
+                            mapOfObjects ? HamcrestMatcherUtils.MAP_OF_OBJECTS : typeToIndicator(actualArgument.getType()),
                             reasonArgument != null ? ".as(#{any(String)})" : "",
                             assertion,
                             argumentsTemplate))
@@ -122,7 +120,11 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
                 templateArguments.add(reasonArgument);
             }
             templateArguments.addAll(originalArguments);
-            return template.apply(getCursor(), mi.getCoordinates().replace(), templateArguments.toArray());
+            J.MethodInvocation replaced = template.apply(getCursor(), mi.getCoordinates().replace(), templateArguments.toArray());
+            if (mapOfObjects) {
+                doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(replaced));
+            }
+            return replaced;
         }
 
         private String typeToIndicator(@Nullable JavaType type) {

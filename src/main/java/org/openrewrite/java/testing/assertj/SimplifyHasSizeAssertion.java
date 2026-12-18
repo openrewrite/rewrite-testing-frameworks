@@ -35,7 +35,7 @@ public class SimplifyHasSizeAssertion extends Recipe {
     private static final MethodMatcher HAS_SIZE_MATCHER = new MethodMatcher("org.assertj.core.api.* hasSize(int)");
 
     private static final MethodMatcher CHAR_SEQUENCE_LENGTH_MATCHER = new MethodMatcher("java.lang.CharSequence length()", true);
-    private static final MethodMatcher ITERABLE_SIZE_MATCHER = new MethodMatcher("java.lang.Iterable size()", true);
+    private static final MethodMatcher COLLECTION_SIZE_MATCHER = new MethodMatcher("java.util.Collection size()", true);
     private static final MethodMatcher MAP_SIZE_MATCHER = new MethodMatcher("java.util.Map size()", true);
 
     private static final String HAS_SAME_SIZE_AS = "hasSameSizeAs";
@@ -64,7 +64,7 @@ public class SimplifyHasSizeAssertion extends Recipe {
                                 return mi;
                             }
                             JavaType.FullyQualified assertType = mi.getMethodType().getDeclaringType();
-                            if (ITERABLE_SIZE_MATCHER.matches(expression) ||
+                            if (COLLECTION_SIZE_MATCHER.matches(expression) ||
                                     CHAR_SEQUENCE_LENGTH_MATCHER.matches(expression) && TypeUtils.isAssignableTo("org.assertj.core.api.AbstractCharSequenceAssert", assertType) ||
                                     MAP_SIZE_MATCHER.matches(expression) && TypeUtils.isAssignableTo("org.assertj.core.api.AbstractMapAssert", assertType)) {
                                 return updateMethodInvocation(mi, ((J.MethodInvocation) expression).getSelect());

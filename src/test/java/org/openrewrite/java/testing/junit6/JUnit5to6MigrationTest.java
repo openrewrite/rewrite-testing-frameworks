@@ -521,6 +521,34 @@ class JUnit5to6MigrationTest implements RewriteTest {
         );
     }
 
+    @Test
+    void leavesProjectBelowJava17Alone() {
+        rewriteRun(
+          java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(11)))
+        );
+    }
+
+    @Test
+    void stepsMigrateWithoutJavaVersionCheck() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.testing.junit6.JUnit5to6MigrationSteps"),
+          //language=java
+          java(
+            JUNIT5_EXTENSION,
+            """
+              import org.junit.jupiter.api.extension.ExtensionContext;
+
+              class FooExtension {
+                  void store(ExtensionContext.Store store) {
+                      store.computeIfAbsent(StringBuilder.class);
+                  }
+              }
+              """,
+            spec -> spec.markers(javaVersion(11))
+          )
+        );
+    }
+
     //language=java
     private static final String JUNIT5_EXTENSION = """
       import org.junit.jupiter.api.extension.ExtensionContext;

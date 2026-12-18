@@ -22,6 +22,7 @@ import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.marker.SearchResult;
+import org.openrewrite.maven.MavenExecutionContextView;
 import org.openrewrite.maven.tree.MavenResolutionResult;
 import org.openrewrite.maven.tree.ResolvedDependency;
 
@@ -49,7 +50,7 @@ public class ModuleDoesNotDeclareJUnit4 extends ScanningRecipe<Set<JavaProject>>
             @Override
             public Tree preVisit(Tree tree, ExecutionContext ctx) {
                 stopAfterPreVisit();
-                tree.getMarkers().findFirst(MavenResolutionResult.class).ifPresent(mrr -> {
+                tree.getMarkers().findFirst(MavenResolutionResult.class).map(currentMrr -> MavenExecutionContextView.view(ctx).getResolutionResult(currentMrr)).ifPresent(mrr -> {
                     if (mrr.findDependencies("junit", "junit", null).stream().anyMatch(ResolvedDependency::isDirect)) {
                         tree.getMarkers().findFirst(JavaProject.class).ifPresent(declaringJUnit4::add);
                     }

@@ -239,4 +239,37 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void propertyOfAValueWhoseAssertionsHaveNoProperties() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.io.File;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasProperty;
+              import static org.hamcrest.Matchers.is;
+
+              class ATest {
+                  void test(File output) {
+                      assertThat("output created", output, hasProperty("directory", is(true)));
+                  }
+              }
+              """,
+            """
+              import java.io.File;
+
+              import static org.assertj.core.api.Assertions.assertThatObject;
+
+              class ATest {
+                  void test(File output) {
+                      assertThatObject(output).as("output created").hasFieldOrPropertyWithValue("directory", true);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
