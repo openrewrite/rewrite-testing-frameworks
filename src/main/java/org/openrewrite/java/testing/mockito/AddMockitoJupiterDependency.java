@@ -16,11 +16,7 @@
 package org.openrewrite.java.testing.mockito;
 
 import lombok.Getter;
-import org.openrewrite.ExecutionContext;
-import org.openrewrite.Preconditions;
-import org.openrewrite.ScanningRecipe;
-import org.openrewrite.Tree;
-import org.openrewrite.TreeVisitor;
+import org.openrewrite.*;
 import org.openrewrite.java.dependencies.AddDependency;
 import org.openrewrite.java.marker.JavaProject;
 import org.openrewrite.java.search.FindAnnotations;
