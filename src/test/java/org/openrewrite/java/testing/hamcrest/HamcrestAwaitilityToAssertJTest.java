@@ -430,4 +430,47 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void waitOfAConditionFactoryTheTestImports() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.time.Duration;
+              import java.util.List;
+
+              import org.awaitility.core.ConditionFactory;
+
+              import static org.awaitility.Awaitility.await;
+              import static org.hamcrest.Matchers.equalTo;
+
+              class A {
+                  private static final ConditionFactory wait = await().atMost(Duration.ofSeconds(10));
+
+                  void test(List<String> events) {
+                      wait.until(events::size, equalTo(4));
+                  }
+              }
+              """,
+            """
+              import java.time.Duration;
+              import java.util.List;
+
+              import org.awaitility.core.ConditionFactory;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  private static final ConditionFactory wait = await().atMost(Duration.ofSeconds(10));
+
+                  void test(List<String> events) {
+                      wait.untilAsserted(() -> assertThat(events.size()).isEqualTo(4));
+                  }
+              }
+              """
+          )
+        );
+    }
 }
