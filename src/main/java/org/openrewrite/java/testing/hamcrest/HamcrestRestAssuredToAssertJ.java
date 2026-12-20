@@ -29,6 +29,7 @@ import java.util.*;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
+import static java.util.Collections.newSetFromMap;
 
 /**
  * RestAssured's checks of a response, such as {@code body(path, matcher)}, take Hamcrest matchers only. A chain of
@@ -70,14 +71,13 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
                 J.Block b = (J.Block) super.visitBlock(block, ctx);
                 // a name the block declares anywhere, also after the chain or in a nested block, or that a split of
                 // the block declared before
-                Set<String> taken = new HashSet<>();
-                new JavaIsoVisitor<Set<String>>() {
+                Set<String> taken = new JavaIsoVisitor<Set<String>>() {
                     @Override
                     public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, Set<String> names) {
                         names.add(variable.getSimpleName());
                         return super.visitVariable(variable, names);
                     }
-                }.visit(b, taken, getCursor().getParentOrThrow());
+                }.reduce(b, new HashSet<>(), getCursor().getParentOrThrow());
                 for (int i = 0; i < b.getStatements().size(); i++) {
                     Chain chain = Chain.of(b.getStatements().get(i));
                     if (chain != null) {
@@ -173,7 +173,7 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
          * The outermost check of the chain. Calls on it, such as {@code extract()}, stay on the variable.
          */
         final J.MethodInvocation top;
-        final Set<J.MethodInvocation> removed = Collections.newSetFromMap(new IdentityHashMap<>());
+        final Set<J.MethodInvocation> removed = newSetFromMap(new IdentityHashMap<>());
         final List<Check> checks = new ArrayList<>();
 
         private Chain(Expression expression, J.MethodInvocation top) {
@@ -370,7 +370,7 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
             // `and()`, `assertThat()` and `using()` only connect checks, so none ends the chain
             while (e instanceof J.MethodInvocation && ((J.MethodInvocation) e).getSelect() != null &&
                    CONNECTORS.contains(((J.MethodInvocation) e).getSimpleName()) &&
-                   ((J.MethodInvocation) e).getArguments().stream().allMatch(a -> a instanceof J.Empty)) {
+                   ((J.MethodInvocation) e).getArguments().stream().allMatch(J.Empty.class::isInstance)) {
                 e = ((J.MethodInvocation) e).getSelect();
             }
             return e.withPrefix(prefix);
