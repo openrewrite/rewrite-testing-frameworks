@@ -74,7 +74,9 @@ public class ReplaceContainerImageName extends Recipe {
                     return l;
                 }
                 String value = (String) l.getValue();
-                if (!value.startsWith(imagePrefix)) {
+                if (!value.equals(imagePrefix) &&
+                        !value.startsWith(imagePrefix + ":") &&
+                        !value.startsWith(imagePrefix + "@")) {
                     return l;
                 }
                 // Verify this literal is inside DockerImageName.parse(...) or new DockerImageName(...)
@@ -90,6 +92,10 @@ public class ReplaceContainerImageName extends Recipe {
                         return l;
                     }
                 } else {
+                    return l;
+                }
+                Object container = parent.getParentTreeCursor().getValue();
+                if (!(container instanceof J.NewClass) || !containerConstructor.matches((J.NewClass) container)) {
                     return l;
                 }
                 // When newImage has no tag, preserve the original tag
