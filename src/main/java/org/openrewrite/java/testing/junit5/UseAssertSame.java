@@ -99,8 +99,9 @@ public class UseAssertSame extends Recipe {
                 int parameterCount = assertTrue.getParameterTypes().size();
                 JavaType.FullyQualified assertions = assertTrue.getDeclaringType();
                 for (JavaType.Method method : assertions.getMethods()) {
-                    if ("assertSame".equals(method.getName()) && method.getParameterNames().size() == parameterCount + 1 &&
-                        TypeUtils.isOfType(assertTrue.getParameterTypes().get(parameterCount - 1), method.getParameterTypes().get(parameterCount))) {
+                    List<JavaType> parameterTypes = method.getParameterTypes();
+                    if (newMethodName.equals(method.getName()) && parameterTypes.size() == parameterCount + 1 &&
+                        (parameterCount == 1 || TypeUtils.isOfType(assertTrue.getParameterTypes().get(parameterCount - 1), parameterTypes.get(parameterCount)))) {
                         return method;
                     }
                 }

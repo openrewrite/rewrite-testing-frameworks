@@ -18,11 +18,18 @@ package org.openrewrite.java.testing.junit5;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
+import org.openrewrite.SourceFile;
+import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.kotlin.Assertions.kotlin;
 
@@ -324,5 +331,73 @@ class UseAssertSameTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Test
+    void methodTypeIsTheDeclaredOverloadWhenDeclaredParameterNamesAreMissing() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(UseAssertSameTest::dropParameterNamesOfDeclaredMethods),
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class MyTest {
+                  void test(String a, String b) {
+                      assertTrue(a == b);
+                      assertTrue(a == b, "message");
+                      assertFalse(a == b);
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertNotSame;
+              import static org.junit.jupiter.api.Assertions.assertSame;
+
+              class MyTest {
+                  void test(String a, String b) {
+                      assertSame(a, b);
+                      assertSame(a, b, "message");
+                      assertNotSame(a, b);
+                  }
+              }
+              """,
+            spec -> spec.afterRecipe(cu -> new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                    JavaType.Method type = method.getMethodType();
+                    assertThat(type).isNotNull();
+                    assertThat(type.getName()).isEqualTo(method.getSimpleName());
+                    assertThat(type.getParameterTypes()).hasSize(method.getArguments().size());
+                    return method;
+                }
+            }.visit(cu, 0))
+          )
+        );
+    }
+
+    /// Serialized LSTs can leave out the parameter names of methods a type declares, while the
+    /// method type at the call site keeps them.
+    private static void dropParameterNamesOfDeclaredMethods(List<SourceFile> sourceFiles) {
+        for (SourceFile sourceFile : sourceFiles) {
+            new JavaIsoVisitor<Integer>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                    if (method.getMethodType() != null) {
+                        for (JavaType.Method declared : method.getMethodType().getDeclaringType().getMethods()) {
+                            declared.unsafeSet(declared.getName(), declared.getFlagsBitMap(), declared.getDeclaringType(),
+                              declared.getReturnType(), new String[0],
+                              declared.getParameterTypes().toArray(new JavaType[0]),
+                              declared.getThrownExceptions().toArray(new JavaType[0]),
+                              declared.getAnnotations().toArray(new JavaType.FullyQualified[0]),
+                              declared.getDefaultValue(),
+                              declared.getDeclaredFormalTypeNames().toArray(new String[0]));
+                        }
+                    }
+                    return super.visitMethodInvocation(method, p);
+                }
+            }.visit(sourceFile, 0);
+        }
     }
 }
