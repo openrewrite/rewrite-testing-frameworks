@@ -139,7 +139,12 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             // assertThat(actual)
             Expression actual = arguments.get(arguments.size() - 2);
             String witness = witness(actual);
-            template.append(witness == null ? "assertThat(#{any()})\n" : "Assertions.<" + witness + ">assertThat(#{any()})\n");
+            if (witness == null) {
+                template.append("assertThat(#{any()})\n");
+            } else {
+                template.append("Assertions.<" + witness + ">assertThat(#{any()})\n");
+                maybeAddImport("org.assertj.core.api.Assertions");
+            }
             parameters.add(actual);
 
             // .as("...")
@@ -163,9 +168,6 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             maybeRemoveImport("org.hamcrest.CoreMatchers.anyOf");
             maybeRemoveImport("org.hamcrest.CoreMatchers.allOf");
             maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
-            if (witness != null) {
-                maybeAddImport("org.assertj.core.api.Assertions");
-            }
             if (hamcrestAssertThat.startsWith("MatcherAssert")) {
                 maybeAddImport("org.hamcrest.MatcherAssert");
             }
