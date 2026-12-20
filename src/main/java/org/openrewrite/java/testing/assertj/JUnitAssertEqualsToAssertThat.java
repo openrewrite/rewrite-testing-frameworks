@@ -164,9 +164,7 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
             private Set<String> declaredInThisFile() {
                 Cursor cuCursor = getCursor().dropParentUntil(J.CompilationUnit.class::isInstance);
                 J.CompilationUnit cu = cuCursor.getValue();
-                return cuCursor.computeMessageIfAbsent("DECLARED_TYPES", k -> {
-                    Set<String> declared = new HashSet<>();
-                    new JavaIsoVisitor<Set<String>>() {
+                return cuCursor.computeMessageIfAbsent("DECLARED_TYPES", k -> new JavaIsoVisitor<Set<String>>() {
                         @Override
                         public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Set<String> fqns) {
                             if (classDecl.getType() != null) {
@@ -174,9 +172,7 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                             }
                             return super.visitClassDeclaration(classDecl, fqns);
                         }
-                    }.visit(cu, declared);
-                    return declared;
-                });
+                    }.reduce(cu, new HashSet<>()));
             }
         });
     }

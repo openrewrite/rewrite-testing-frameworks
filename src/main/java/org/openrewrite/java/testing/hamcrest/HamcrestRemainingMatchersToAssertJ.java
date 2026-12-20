@@ -295,10 +295,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
      */
     private static JavaParser adapterParser(Collection<String> adapters, ExecutionContext ctx) {
         List<String> classpath = new ArrayList<>(singletonList("assertj-core-3"));
-        if (!Collections.disjoint(adapters, MOCK_MVC)) {
+        if (!disjoint(adapters, MOCK_MVC)) {
             classpath.addAll(Arrays.asList("spring-test-6", "jakarta.servlet-api-6", "json-path-2"));
         }
-        if (!Collections.disjoint(adapters, MOCKITO)) {
+        if (!disjoint(adapters, MOCKITO)) {
             classpath.add("mockito-core-3.12");
         }
         return JavaParser.fromJavaVersion()
@@ -523,10 +523,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     maybeRemoveImport(owner + "." + matcher.getSimpleName());
                     maybeRemoveImport("org.hamcrest.Matchers." + matcher.getSimpleName());
                     maybeRemoveImport("org.hamcrest.CoreMatchers." + matcher.getSimpleName());
-                    if (expectation.kind == MockMvcExpectation.Kind.HEADER) {
-                        maybeRemoveImport("org.hamcrest.Matchers.nullValue");
-                        maybeRemoveImport("org.hamcrest.CoreMatchers.nullValue");
-                    }
+                    maybeRemoveImport("org.hamcrest.Matchers.nullValue");
+                    maybeRemoveImport("org.hamcrest.CoreMatchers.nullValue");
                     maybeRemoveImport(owner);
                 }
                 J.MethodInvocation replaced = template.build().apply(getCursor(), mi.getCoordinates().replace(), args.toArray());
@@ -1963,8 +1961,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     }
 
     private static List<JavaType.FullyQualified> declaredTypes(J.CompilationUnit cu) {
-        List<JavaType.FullyQualified> declared = new ArrayList<>();
-        new JavaIsoVisitor<List<JavaType.FullyQualified>>() {
+        return new JavaIsoVisitor<List<JavaType.FullyQualified>>() {
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, List<JavaType.FullyQualified> found) {
                 if (classDecl.getType() != null) {
@@ -1972,8 +1969,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 }
                 return super.visitClassDeclaration(classDecl, found);
             }
-        }.visit(cu, declared);
-        return declared;
+        }.reduce(cu, new ArrayList<>());
     }
 
     /**

@@ -17,6 +17,9 @@ package org.openrewrite.java.testing.hamcrest;
 
 import java.util.*;
 
+import static java.util.Collections.singleton;
+import static java.util.Collections.unmodifiableSet;
+
 /**
  * The source of the {@code HamcrestAdapters} class that the migration generates once per module, holding only the
  * adapters that module's tests need. Each adapter keeps the behavior of a Hamcrest matcher that AssertJ has no
@@ -49,12 +52,12 @@ final class HamcrestAdapterSource {
     /**
      * The adapters written against Spring's MockMvc, which only the modules that use MockMvc have.
      */
-    static final Set<String> MOCK_MVC = Collections.unmodifiableSet(new HashSet<>(Arrays.asList(JSON_PATH, HEADER, CONTENT)));
+    static final Set<String> MOCK_MVC = unmodifiableSet(new HashSet<>(Arrays.asList(JSON_PATH, HEADER, CONTENT)));
 
     /**
      * The adapters written against Mockito, which only the modules that use Mockito have.
      */
-    static final Set<String> MOCKITO = Collections.singleton(MATCHING);
+    static final Set<String> MOCKITO = singleton(MATCHING);
 
     private static final Map<String, String> METHODS = new LinkedHashMap<>();
     private static final Map<String, Set<String>> IMPORTS = new HashMap<>();
