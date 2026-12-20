@@ -163,7 +163,9 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             maybeRemoveImport("org.hamcrest.CoreMatchers.anyOf");
             maybeRemoveImport("org.hamcrest.CoreMatchers.allOf");
             maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
-            maybeAddImport("org.assertj.core.api.Assertions");
+            if (witness != null) {
+                maybeAddImport("org.assertj.core.api.Assertions");
+            }
             if (hamcrestAssertThat.startsWith("MatcherAssert")) {
                 maybeAddImport("org.hamcrest.MatcherAssert");
             }
