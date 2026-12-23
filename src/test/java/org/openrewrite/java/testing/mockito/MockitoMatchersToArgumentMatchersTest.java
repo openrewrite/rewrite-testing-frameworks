@@ -44,13 +44,13 @@ class MockitoMatchersToArgumentMatchersTest implements RewriteTest {
               import java.util.List;
               import java.util.Map;
               import java.util.Set;
-                            
+
               import static org.mockito.ArgumentMatchers.anyListOf;
               import static org.mockito.ArgumentMatchers.anySetOf;
               import static org.mockito.ArgumentMatchers.anyMapOf;
               import static org.mockito.Mockito.mock;
               import static org.mockito.Mockito.when;
-                            
+
               public class MockitoVarargMatcherTest {
                   public static class Foo {
                       public boolean addList(List<String> strings) { return true; }
@@ -71,13 +71,13 @@ class MockitoMatchersToArgumentMatchersTest implements RewriteTest {
               import java.util.List;
               import java.util.Map;
               import java.util.Set;
-                            
+
               import static org.mockito.ArgumentMatchers.anyList;
               import static org.mockito.ArgumentMatchers.anySet;
               import static org.mockito.ArgumentMatchers.anyMap;
               import static org.mockito.Mockito.mock;
               import static org.mockito.Mockito.when;
-                            
+
               public class MockitoVarargMatcherTest {
                   public static class Foo {
                       public boolean addList(List<String> strings) { return true; }

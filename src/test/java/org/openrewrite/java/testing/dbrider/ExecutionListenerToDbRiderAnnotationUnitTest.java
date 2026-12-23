@@ -43,13 +43,13 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(mergeMode = TestExecutionListeners.MergeMode.MERGE_WITH_DEFAULTS, listeners = {DBRiderTestExecutionListener.class})
               public class Sample {}
               """,
             """
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               public class Sample {}
               """
@@ -65,14 +65,14 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(mergeMode = TestExecutionListeners.MergeMode.REPLACE_DEFAULTS, listeners = {DBRiderTestExecutionListener.class})
               public class Sample {}
               """,
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners
               public class Sample {}
@@ -89,14 +89,14 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(listeners = {DBRiderTestExecutionListener.class})
               public class Sample {}
               """,
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners
               public class Sample {}
@@ -113,14 +113,14 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(DBRiderTestExecutionListener.class)
               public class Sample {}
               """,
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners
               public class Sample {}
@@ -137,14 +137,14 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners({DBRiderTestExecutionListener.class})
               public class Sample {}
               """,
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners
               public class Sample {}
@@ -161,14 +161,14 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(value = {DBRiderTestExecutionListener.class}, inheritListeners = false)
               public class Sample {}
               """,
             """
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners(inheritListeners = false)
               public class Sample {}
@@ -186,7 +186,7 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
               import org.springframework.test.context.TestExecutionListeners;
               import org.springframework.test.context.support.DirtiesContextTestExecutionListener;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @TestExecutionListeners(mergeMode = TestExecutionListeners.MergeMode.REPLACE_DEFAULTS, listeners = {DBRiderTestExecutionListener.class, DirtiesContextTestExecutionListener.class})
               public class Sample {}
               """,
@@ -194,7 +194,7 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
               import org.springframework.test.context.TestExecutionListeners;
               import org.springframework.test.context.support.DirtiesContextTestExecutionListener;
               import com.github.database.rider.junit5.api.DBRider;
-              
+
               @DBRider
               @TestExecutionListeners(listeners = {DirtiesContextTestExecutionListener.class})
               public class Sample {}
@@ -225,7 +225,7 @@ class ExecutionListenerToDbRiderAnnotationUnitTest implements RewriteTest {
               import com.github.database.rider.junit5.api.DBRider;
               import org.springframework.test.context.TestExecutionListeners;
               import com.github.database.rider.spring.DBRiderTestExecutionListener;
-              
+
               @DBRider
               @TestExecutionListeners(listeners = {DBRiderTestExecutionListener.class}, inheritListeners = false)
               public class Sample {}

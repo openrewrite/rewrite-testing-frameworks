@@ -44,7 +44,7 @@ class MockUtilsToStaticTest implements RewriteTest {
               package mockito.example;
 
               import org.mockito.internal.util.MockUtil;
-              
+
               public class MockitoMockUtils {
                   public void isMockExample() {
                       new MockUtil().isMock("I am a real String");
@@ -55,7 +55,7 @@ class MockUtilsToStaticTest implements RewriteTest {
               package mockito.example;
 
               import org.mockito.internal.util.MockUtil;
-              
+
               public class MockitoMockUtils {
                   public void isMockExample() {
                       MockUtil.isMock("I am a real String");
@@ -75,7 +75,7 @@ class MockUtilsToStaticTest implements RewriteTest {
               package mockito.example;
 
               import org.mockito.internal.util.MockUtil;
-              
+
               public class MockitoMockUtils {
                   public void isMockExample() {
                       MockUtil util = new MockUtil();
@@ -107,7 +107,7 @@ class MockUtilsToStaticTest implements RewriteTest {
               package mockito.example;
 
               import org.mockito.internal.util.MockUtil;
-              
+
               public class MockitoMockUtils {
                   MockUtil util = new MockUtil();
                   public void isMockExample() {

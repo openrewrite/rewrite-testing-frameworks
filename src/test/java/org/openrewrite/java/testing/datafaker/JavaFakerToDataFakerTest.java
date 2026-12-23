@@ -46,7 +46,7 @@ class JavaFakerToDataFakerTest implements RewriteTest {
                       Faker faker = new Faker();
                       String name = faker.name().fullName();
                       String address = faker.address().fullAddress();
-                      
+
                       String md5 = faker.crypto().md5();
                       String relationship = faker.relationships().sibling();
                   }
@@ -59,7 +59,7 @@ class JavaFakerToDataFakerTest implements RewriteTest {
                       Faker faker = new Faker();
                       String name = faker.name().fullName();
                       String address = faker.address().fullAddress();
-                      
+
                       String md5 = faker.hashing().md5();
                       String relationship = faker.relationships().sibling();
                   }
