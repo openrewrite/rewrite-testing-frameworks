@@ -39,13 +39,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
           java(
             """
               import mockit.Mocked;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Mocked
                   Object mockedObject;
-              
+
                   void test(@Mocked Object o, @Mocked Object o2) {
                       assertNotNull(o);
                       assertNotNull(o2);
@@ -54,14 +54,14 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
               import static org.mockito.Mockito.mock;
-              
+
               class A {
                   @Mock
                   Object mockedObject;
-              
+
                   void test() {
                       Object o = mock(Object.class);
                       Object o2 = mock(Object.class);
@@ -81,13 +81,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
           java(
             """
               import mockit.Mocked;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Mocked
                   Object mockedObject;
-              
+
                   void test() {
                       assertNotNull(mockedObject);
                   }
@@ -95,13 +95,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Mock
                   Object mockedObject;
-              
+
                   void test() {
                       assertNotNull(mockedObject);
                   }
@@ -118,13 +118,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
           java(
             """
               import mockit.Injectable;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Injectable
                   Object mockedObject;
-              
+
                   void test(@Injectable Object o, @Injectable Object o2) {
                       assertNotNull(o);
                       assertNotNull(o2);
@@ -133,14 +133,14 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
               import static org.mockito.Mockito.mock;
-              
+
               class A {
                   @Mock
                   Object mockedObject;
-              
+
                   void test() {
                       Object o = mock(Object.class);
                       Object o2 = mock(Object.class);
@@ -160,13 +160,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
           java(
             """
               import mockit.Injectable;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Injectable
                   Object mockedObject;
-              
+
                   void test() {
                       assertNotNull(mockedObject);
                   }
@@ -174,13 +174,13 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
               """,
             """
               import org.mockito.Mock;
-              
+
               import static org.junit.jupiter.api.Assertions.assertNotNull;
-              
+
               class A {
                   @Mock
                   Object mockedObject;
-              
+
                   void test() {
                       assertNotNull(mockedObject);
                   }

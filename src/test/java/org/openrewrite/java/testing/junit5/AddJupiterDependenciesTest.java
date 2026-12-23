@@ -36,7 +36,7 @@ class AddJupiterDependenciesTest implements RewriteTest {
     @Language("java")
     private static final String SOME_TEST = """
       import org.junit.jupiter.api.Test;
-      
+
       class FooTest {
           @Test
           void bar() {
