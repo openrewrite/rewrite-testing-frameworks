@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.junit5;
 
 import org.intellij.lang.annotations.Language;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -124,53 +125,6 @@ class AddJupiterDependenciesTest implements RewriteTest {
     }
 
     @Test
-    void retainsAggregateWhenApiIsAlreadyDeclared() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(java(SOME_TEST)),
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>project</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter</artifactId>
-                            <version>6.0.0</version>
-                            <scope>test</scope>
-                        </dependency>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter-api</artifactId>
-                            <version>6.0.0</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <artifactId>maven-dependency-plugin</artifactId>
-                                <version>3.8.1</version>
-                                <executions>
-                                    <execution>
-                                        <goals><goal>analyze-only</goal></goals>
-                                        <configuration><failOnWarning>true</failOnWarning></configuration>
-                                    </execution>
-                                </executions>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
     void inheritsDependencyAnalysisAndDeclaresParameterizedApi() {
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion()
@@ -246,81 +200,6 @@ class AddJupiterDependenciesTest implements RewriteTest {
                   .contains("<version>5.10.2</version>")
                   .actual())
               )
-            )
-          )
-        );
-    }
-
-    @Test
-    void retainsAggregateWithoutDependencyAnalysis() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(java(SOME_TEST)),
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>project</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter</artifactId>
-                            <version>5.10.2</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <artifactId>maven-dependency-plugin</artifactId>
-                                <version>3.8.1</version>
-                                <executions>
-                                    <execution>
-                                        <goals><goal>copy-dependencies</goal></goals>
-                                    </execution>
-                                </executions>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
-    void retainsAggregateForDependencyPluginWithoutExecutions() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(java(SOME_TEST)),
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>project</artifactId>
-                    <version>1.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter</artifactId>
-                            <version>5.10.2</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                    <build>
-                        <plugins>
-                            <plugin>
-                                <artifactId>maven-dependency-plugin</artifactId>
-                                <version>3.8.1</version>
-                            </plugin>
-                        </plugins>
-                    </build>
-                </project>
-                """
             )
           )
         );
@@ -526,37 +405,6 @@ class AddJupiterDependenciesTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotAddWithoutJUnit() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  public class NotATest {
-                      public void addition() {
-                          assert 4 == 2 + 2;
-                      }
-                  }
-                  """
-              )
-            ),
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>project</artifactId>
-                    <version>0.0.1</version>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1113")
     @Test
     void addWhenOnlyJUnit3TestCaseIsUsed() {
@@ -593,5 +441,162 @@ class AddJupiterDependenciesTest implements RewriteTest {
             )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void retainsAggregateWhenApiIsAlreadyDeclared() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(java(SOME_TEST)),
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>org.example</groupId>
+                        <artifactId>project</artifactId>
+                        <version>1.0</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter</artifactId>
+                                <version>6.0.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter-api</artifactId>
+                                <version>6.0.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                        <build>
+                            <plugins>
+                                <plugin>
+                                    <artifactId>maven-dependency-plugin</artifactId>
+                                    <version>3.8.1</version>
+                                    <executions>
+                                        <execution>
+                                            <goals><goal>analyze-only</goal></goals>
+                                            <configuration><failOnWarning>true</failOnWarning></configuration>
+                                        </execution>
+                                    </executions>
+                                </plugin>
+                            </plugins>
+                        </build>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void retainsAggregateWithoutDependencyAnalysis() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(java(SOME_TEST)),
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>org.example</groupId>
+                        <artifactId>project</artifactId>
+                        <version>1.0</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter</artifactId>
+                                <version>5.10.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                        <build>
+                            <plugins>
+                                <plugin>
+                                    <artifactId>maven-dependency-plugin</artifactId>
+                                    <version>3.8.1</version>
+                                    <executions>
+                                        <execution>
+                                            <goals><goal>copy-dependencies</goal></goals>
+                                        </execution>
+                                    </executions>
+                                </plugin>
+                            </plugins>
+                        </build>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void retainsAggregateForDependencyPluginWithoutExecutions() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(java(SOME_TEST)),
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>org.example</groupId>
+                        <artifactId>project</artifactId>
+                        <version>1.0</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter</artifactId>
+                                <version>5.10.2</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                        <build>
+                            <plugins>
+                                <plugin>
+                                    <artifactId>maven-dependency-plugin</artifactId>
+                                    <version>3.8.1</version>
+                                </plugin>
+                            </plugins>
+                        </build>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void doNotAddWithoutJUnit() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(
+                  //language=java
+                  java(
+                    """
+                      public class NotATest {
+                          public void addition() {
+                              assert 4 == 2 + 2;
+                          }
+                      }
+                      """
+                  )
+                ),
+                pomXml(
+                  //language=xml
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>org.example</groupId>
+                        <artifactId>project</artifactId>
+                        <version>0.0.1</version>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
     }
 }

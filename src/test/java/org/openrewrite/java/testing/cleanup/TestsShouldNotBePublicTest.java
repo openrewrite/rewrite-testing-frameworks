@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.cleanup;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openrewrite.DocumentExample;
@@ -123,108 +124,6 @@ class TestsShouldNotBePublicTest implements RewriteTest {
         );
     }
 
-    @Test
-    void ignorePublicAbstractClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              public abstract class ATest {
-
-                  @BeforeEach
-                  public void beforeEach_public() {
-                  }
-
-                  @BeforeEach
-                  protected void beforeEach_protected() {
-                  }
-
-                  @BeforeEach
-                  void beforeEach_packagePrivate() {
-                  }
-
-                  @AfterEach
-                  public void afterEach_public() {
-                  }
-
-                  @AfterEach
-                  protected void afterEach_protected() {
-                  }
-
-                  @AfterEach
-                  void afterEach_packagePrivate() {
-                  }
-
-                  @Test
-                  void testMethod_packagePrivate() {
-                  }
-
-                  @Test
-                  public void testMethod_public() {
-                  }
-
-                  @Test
-                  protected void testMethod_protected() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreInterface() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              public interface ATest {
-
-                  @BeforeEach
-                  default void beforeEach_public() {
-                  }
-
-                  @Test
-                  default void testMethod_packagePrivate() {
-                  }
-
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreOverriddenMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              abstract class AbstractTest {
-                  public abstract void testMethod();
-              }
-
-              class BTest extends AbstractTest {
-
-                  @Test
-                  @Override
-                  public void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1359")
     @Test
     void removePublicClassModifierWhenTestMethodsAreInherited() {
@@ -276,71 +175,6 @@ class TestsShouldNotBePublicTest implements RewriteTest {
               """,
             """
               class ConcreteSmokeTest implements SmokeTests {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepPublicClassModifierWhenSuperclassHasNoTestMethods() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              public abstract class AbstractHelper {
-                  void help() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              public class Helper extends AbstractHelper {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignorePublicClassWithPublicVariables() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              public class ATest {
-
-                  public int foo;
-
-                  @Test
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignorePublicClassWithPublicMethodsThatAreNotRelatedToTests() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              public class ATest {
-
-                  public int foo() {
-                      return 0;
-                  }
-
-                  @Test
-                  void testMethod() {
-                  }
               }
               """
           )
@@ -419,87 +253,6 @@ class TestsShouldNotBePublicTest implements RewriteTest {
                   @TestFactory
                   Collection<DynamicTest> testFactoryMethod() {
                       return null;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @SuppressWarnings("JUnitMalformedDeclaration")
-    @Test
-    void ignorePrivateMethodModifiers() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.Collections;
-              import org.junit.jupiter.api.*;
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.ValueSource;
-
-              class ATest {
-
-                  @BeforeEach
-                  private void beforeEachMethod() {
-                  }
-                  @AfterEach
-                  private void afterEachMethod() {
-                  }
-                  @Test
-                  private void testMethod() {
-                  }
-                  @RepeatedTest(2)
-                  private void repeatedTestMethod() {
-                  }
-                  @ValueSource(strings = {"a", "b"})
-                  @ParameterizedTest
-                  private void parameterizedTestMethod(String input) {
-                  }
-                  @TestFactory
-                  private Collection<DynamicTest> testFactoryMethod() {
-                      return Collections.emptyList();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreProtectedMethodModifiers() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.Collections;
-              import org.junit.jupiter.api.*;
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.ValueSource;
-
-              class ATest {
-
-                  @BeforeEach
-                  protected void beforeEachMethod() {
-                  }
-                  @AfterEach
-                  protected void afterEachMethod() {
-                  }
-                  @Test
-                  protected void testMethod() {
-                  }
-                  @RepeatedTest(2)
-                  protected void repeatedTestMethod() {
-                  }
-                  @ValueSource(strings = {"a", "b"})
-                  @ParameterizedTest
-                  protected void parameterizedTestMethod(String input) {
-                  }
-                  @TestFactory
-                  protected Collection<DynamicTest> testFactoryMethod() {
-                      return Collections.emptyList();
                   }
               }
               """
@@ -618,254 +371,6 @@ class TestsShouldNotBePublicTest implements RewriteTest {
 
                   @CustomTest
                   void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/309")
-    @Test
-    void baseclassForTestsNeedsToStayPublic() {
-        //language=java
-        rewriteRun(
-          spec -> spec.recipe(new TestsShouldNotBePublic(true)),
-          java(
-            // base class for tests should stay public
-            """
-              package com.hello;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class MyTestBase {
-                @BeforeEach
-                void setUp() {
-                }
-              }
-              """
-          ),
-          java(
-            // test class extends base class from another package
-            """
-              package com.world;
-
-              import com.hello.MyTestBase;
-              import org.junit.jupiter.api.Test;
-
-              class MyTest extends MyTestBase {
-                @Test
-                void isWorking() {
-                }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
-    @Test
-    void preserveLifecycleMethodForCrossPackageSubclass() {
-        rewriteRun(
-          java(
-            """
-              package base;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class BaseTest {
-                  @BeforeEach
-                  public void setUp() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package child;
-
-              import base.BaseTest;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              class ChildTest extends BaseTest {
-                  @Override
-                  @BeforeEach
-                  public void setUp() {
-                      super.setUp();
-                  }
-
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveLifecycleMethodThroughGenericIntermediateClass() {
-        rewriteRun(
-          java(
-            """
-              package base;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class GenericBase<T> {
-                  @BeforeEach
-                  public void setUp() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package middle;
-
-              import base.GenericBase;
-
-              public class MiddleTest extends GenericBase<String> {
-              }
-              """
-          ),
-          java(
-            """
-              package child;
-
-              import middle.MiddleTest;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              class ChildTest extends MiddleTest {
-                  @Override
-                  @BeforeEach
-                  public void setUp() {
-                      super.setUp();
-                  }
-
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveProtectedLifecycleMethodForCrossPackageSubclass() {
-        rewriteRun(
-          spec -> spec.recipe(new TestsShouldNotBePublic(true)),
-          java(
-            """
-              package base;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class BaseTest {
-                  @BeforeEach
-                  protected void setUp() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package child;
-
-              import base.BaseTest;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              class ChildTest extends BaseTest {
-                  @Override
-                  @BeforeEach
-                  protected void setUp() {
-                      super.setUp();
-                  }
-
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveLifecycleMethodForAnonymousSubclass() {
-        rewriteRun(
-          java(
-            """
-              package base;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class BaseTest {
-                  @BeforeEach
-                  public void setUp() {
-                  }
-
-                  public void helper() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package child;
-
-              import base.BaseTest;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-
-              class ChildTest {
-                  @Test
-                  void works() {
-                      new BaseTest() {
-                          @Override
-                          @BeforeEach
-                          public void setUp() {
-                              super.setUp();
-                          }
-                      }.setUp();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preservePublicClassForAnonymousSubclass() {
-        rewriteRun(
-          java(
-            """
-              package base;
-
-              import org.junit.jupiter.api.BeforeEach;
-
-              public class BaseTest {
-                  @BeforeEach
-                  public void setUp() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package child;
-
-              import base.BaseTest;
-              import org.junit.jupiter.api.Test;
-
-              class ChildTest {
-                  @Test
-                  void works() {
-                      new BaseTest() {}.setUp();
                   }
               }
               """
@@ -1030,167 +535,6 @@ class TestsShouldNotBePublicTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/458")
-    @Test
-    void preserveClassImportedForJavadocInAnotherPackage() {
-        rewriteRun(
-          java(
-            """
-              package fixture;
-
-              import org.junit.jupiter.api.Test;
-
-              public class FixtureTest {
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package consumer;
-
-              import fixture.FixtureTest;
-
-              /**
-               * See {@link FixtureTest}.
-               */
-              class Reference {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveClassReferencedByFullyQualifiedName() {
-        rewriteRun(
-          java(
-            """
-              package fixture;
-
-              import org.junit.jupiter.api.Test;
-
-              public class FixtureTest {
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package consumer;
-
-              class Reference {
-                  Class<?> fixtureType = fixture.FixtureTest.class;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveClassReferencedThroughWildcardImport() {
-        rewriteRun(
-          java(
-            """
-              package fixture;
-
-              import org.junit.jupiter.api.Test;
-
-              public class FixtureTest {
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package consumer;
-
-              import fixture.*;
-
-              class Reference {
-                  Class<?> fixtureType = FixtureTest.class;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveEnclosingClassOfReferencedNestedTest() {
-        rewriteRun(
-          java(
-            """
-              package fixture;
-
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-
-              public class OuterTest {
-                  @Test
-                  void outer() {
-                  }
-
-                  @Nested
-                  public class NestedTest {
-                      @Test
-                      void inner() {
-                      }
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package consumer;
-
-              import fixture.OuterTest.NestedTest;
-
-              class Reference {
-                  Class<?> fixtureType = NestedTest.class;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveClassUsedByStaticImport() {
-        rewriteRun(
-          java(
-            """
-              package fixture;
-
-              import org.junit.jupiter.api.Test;
-
-              public class FixtureTest {
-                  public static final int VALUE = 1;
-
-                  @Test
-                  void works() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package consumer;
-
-              import static fixture.FixtureTest.VALUE;
-
-              class Reference {
-                  int value = VALUE;
-              }
-              """
-          )
-        );
-    }
-
     @Test
     void removePublicClassWhenOnlyReferencedInSamePackage() {
         rewriteRun(
@@ -1343,6 +687,667 @@ class TestsShouldNotBePublicTest implements RewriteTest {
     @Test
     void preserveNestedClassImportedWithWhitespaceWithoutTypeMetadata() {
         preserveNestedClassUsedByStaticImport(true, false, "fixture . OuterTest . NestedTest");
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void ignorePublicAbstractClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  public abstract class ATest {
+
+                      @BeforeEach
+                      public void beforeEach_public() {
+                      }
+
+                      @BeforeEach
+                      protected void beforeEach_protected() {
+                      }
+
+                      @BeforeEach
+                      void beforeEach_packagePrivate() {
+                      }
+
+                      @AfterEach
+                      public void afterEach_public() {
+                      }
+
+                      @AfterEach
+                      protected void afterEach_protected() {
+                      }
+
+                      @AfterEach
+                      void afterEach_packagePrivate() {
+                      }
+
+                      @Test
+                      void testMethod_packagePrivate() {
+                      }
+
+                      @Test
+                      public void testMethod_public() {
+                      }
+
+                      @Test
+                      protected void testMethod_protected() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreInterface() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  public interface ATest {
+
+                      @BeforeEach
+                      default void beforeEach_public() {
+                      }
+
+                      @Test
+                      default void testMethod_packagePrivate() {
+                      }
+
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreOverriddenMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  abstract class AbstractTest {
+                      public abstract void testMethod();
+                  }
+
+                  class BTest extends AbstractTest {
+
+                      @Test
+                      @Override
+                      public void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepPublicClassModifierWhenSuperclassHasNoTestMethods() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  public abstract class AbstractHelper {
+                      void help() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  public class Helper extends AbstractHelper {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignorePublicClassWithPublicVariables() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  public class ATest {
+
+                      public int foo;
+
+                      @Test
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignorePublicClassWithPublicMethodsThatAreNotRelatedToTests() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  public class ATest {
+
+                      public int foo() {
+                          return 0;
+                      }
+
+                      @Test
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @SuppressWarnings("JUnitMalformedDeclaration")
+        @Test
+        void ignorePrivateMethodModifiers() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Collection;
+                  import java.util.Collections;
+                  import org.junit.jupiter.api.*;
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.ValueSource;
+
+                  class ATest {
+
+                      @BeforeEach
+                      private void beforeEachMethod() {
+                      }
+                      @AfterEach
+                      private void afterEachMethod() {
+                      }
+                      @Test
+                      private void testMethod() {
+                      }
+                      @RepeatedTest(2)
+                      private void repeatedTestMethod() {
+                      }
+                      @ValueSource(strings = {"a", "b"})
+                      @ParameterizedTest
+                      private void parameterizedTestMethod(String input) {
+                      }
+                      @TestFactory
+                      private Collection<DynamicTest> testFactoryMethod() {
+                          return Collections.emptyList();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreProtectedMethodModifiers() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Collection;
+                  import java.util.Collections;
+                  import org.junit.jupiter.api.*;
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.ValueSource;
+
+                  class ATest {
+
+                      @BeforeEach
+                      protected void beforeEachMethod() {
+                      }
+                      @AfterEach
+                      protected void afterEachMethod() {
+                      }
+                      @Test
+                      protected void testMethod() {
+                      }
+                      @RepeatedTest(2)
+                      protected void repeatedTestMethod() {
+                      }
+                      @ValueSource(strings = {"a", "b"})
+                      @ParameterizedTest
+                      protected void parameterizedTestMethod(String input) {
+                      }
+                      @TestFactory
+                      protected Collection<DynamicTest> testFactoryMethod() {
+                          return Collections.emptyList();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/309")
+        @Test
+        void baseclassForTestsNeedsToStayPublic() {
+            //language=java
+            rewriteRun(
+              spec -> spec.recipe(new TestsShouldNotBePublic(true)),
+              java(
+                // base class for tests should stay public
+                """
+                  package com.hello;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class MyTestBase {
+                    @BeforeEach
+                    void setUp() {
+                    }
+                  }
+                  """
+              ),
+              java(
+                // test class extends base class from another package
+                """
+                  package com.world;
+
+                  import com.hello.MyTestBase;
+                  import org.junit.jupiter.api.Test;
+
+                  class MyTest extends MyTestBase {
+                    @Test
+                    void isWorking() {
+                    }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
+        @Test
+        void preserveLifecycleMethodForCrossPackageSubclass() {
+            rewriteRun(
+              java(
+                """
+                  package base;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class BaseTest {
+                      @BeforeEach
+                      public void setUp() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package child;
+
+                  import base.BaseTest;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  class ChildTest extends BaseTest {
+                      @Override
+                      @BeforeEach
+                      public void setUp() {
+                          super.setUp();
+                      }
+
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveLifecycleMethodThroughGenericIntermediateClass() {
+            rewriteRun(
+              java(
+                """
+                  package base;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class GenericBase<T> {
+                      @BeforeEach
+                      public void setUp() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package middle;
+
+                  import base.GenericBase;
+
+                  public class MiddleTest extends GenericBase<String> {
+                  }
+                  """
+              ),
+              java(
+                """
+                  package child;
+
+                  import middle.MiddleTest;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  class ChildTest extends MiddleTest {
+                      @Override
+                      @BeforeEach
+                      public void setUp() {
+                          super.setUp();
+                      }
+
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveProtectedLifecycleMethodForCrossPackageSubclass() {
+            rewriteRun(
+              spec -> spec.recipe(new TestsShouldNotBePublic(true)),
+              java(
+                """
+                  package base;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class BaseTest {
+                      @BeforeEach
+                      protected void setUp() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package child;
+
+                  import base.BaseTest;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  class ChildTest extends BaseTest {
+                      @Override
+                      @BeforeEach
+                      protected void setUp() {
+                          super.setUp();
+                      }
+
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveLifecycleMethodForAnonymousSubclass() {
+            rewriteRun(
+              java(
+                """
+                  package base;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class BaseTest {
+                      @BeforeEach
+                      public void setUp() {
+                      }
+
+                      public void helper() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package child;
+
+                  import base.BaseTest;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+
+                  class ChildTest {
+                      @Test
+                      void works() {
+                          new BaseTest() {
+                              @Override
+                              @BeforeEach
+                              public void setUp() {
+                                  super.setUp();
+                              }
+                          }.setUp();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preservePublicClassForAnonymousSubclass() {
+            rewriteRun(
+              java(
+                """
+                  package base;
+
+                  import org.junit.jupiter.api.BeforeEach;
+
+                  public class BaseTest {
+                      @BeforeEach
+                      public void setUp() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package child;
+
+                  import base.BaseTest;
+                  import org.junit.jupiter.api.Test;
+
+                  class ChildTest {
+                      @Test
+                      void works() {
+                          new BaseTest() {}.setUp();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/458")
+        @Test
+        void preserveClassImportedForJavadocInAnotherPackage() {
+            rewriteRun(
+              java(
+                """
+                  package fixture;
+
+                  import org.junit.jupiter.api.Test;
+
+                  public class FixtureTest {
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package consumer;
+
+                  import fixture.FixtureTest;
+
+                  /**
+                   * See {@link FixtureTest}.
+                   */
+                  class Reference {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveClassReferencedByFullyQualifiedName() {
+            rewriteRun(
+              java(
+                """
+                  package fixture;
+
+                  import org.junit.jupiter.api.Test;
+
+                  public class FixtureTest {
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package consumer;
+
+                  class Reference {
+                      Class<?> fixtureType = fixture.FixtureTest.class;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveClassReferencedThroughWildcardImport() {
+            rewriteRun(
+              java(
+                """
+                  package fixture;
+
+                  import org.junit.jupiter.api.Test;
+
+                  public class FixtureTest {
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package consumer;
+
+                  import fixture.*;
+
+                  class Reference {
+                      Class<?> fixtureType = FixtureTest.class;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveEnclosingClassOfReferencedNestedTest() {
+            rewriteRun(
+              java(
+                """
+                  package fixture;
+
+                  import org.junit.jupiter.api.Nested;
+                  import org.junit.jupiter.api.Test;
+
+                  public class OuterTest {
+                      @Test
+                      void outer() {
+                      }
+
+                      @Nested
+                      public class NestedTest {
+                          @Test
+                          void inner() {
+                          }
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package consumer;
+
+                  import fixture.OuterTest.NestedTest;
+
+                  class Reference {
+                      Class<?> fixtureType = NestedTest.class;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveClassUsedByStaticImport() {
+            rewriteRun(
+              java(
+                """
+                  package fixture;
+
+                  import org.junit.jupiter.api.Test;
+
+                  public class FixtureTest {
+                      public static final int VALUE = 1;
+
+                      @Test
+                      void works() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package consumer;
+
+                  import static fixture.FixtureTest.VALUE;
+
+                  class Reference {
+                      int value = VALUE;
+                  }
+                  """
+              )
+            );
+        }
     }
 
     private void preserveNestedClassUsedByStaticImport(boolean clearImportTypes, boolean includeJavadoc) {

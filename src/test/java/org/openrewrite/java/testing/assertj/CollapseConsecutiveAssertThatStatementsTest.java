@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -256,123 +257,6 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     }
 
     @Test
-    void ignoreIfAssertThatOnDifferentVariables() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      List<String> listB = Arrays.asList("a", "b", "c");
-                      assertThat(listA).isNotNull();
-                      assertThat(listB).containsExactly("a", "b", "c");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreIfAssertThatOnMethodInvocation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void test() {
-                      assertThat(notification()).isNotNull();
-                      assertThat(notification()).isTrue();
-                  }
-                  private boolean notification() {
-                      return true;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreIfAssertThatChainExists() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA).containsExactly("a", "b", "c");
-                      assertThat(listA)
-                          .isNotNull()
-                          .hasSize(3);
-                      assertThat(listA).containsExactly("a", "b", "c");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreIfStatementPresentBetweenTwoAssertThat() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA).isNotNull();
-                      int x=3;
-                      assertThat(listA).hasSize(x);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreIncorrectUseOfExtracting() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Node { Node parent; Node getParent() { return parent; } }
-
-              class MyTest {
-                  // Should not collapse these two, even if `extracting` is used incorrectly
-                  void b(Node node) {
-                      assertThat(node).extracting(Node::getParent);
-                      assertThat(node).isNotNull();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void ignoreDifferentFieldAccess() {
         //language=java
         rewriteRun(
@@ -487,5 +371,126 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void ignoreIfAssertThatOnDifferentVariables() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test() {
+                          List<String> listA = Arrays.asList("a", "b", "c");
+                          List<String> listB = Arrays.asList("a", "b", "c");
+                          assertThat(listA).isNotNull();
+                          assertThat(listB).containsExactly("a", "b", "c");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreIfAssertThatOnMethodInvocation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test() {
+                          assertThat(notification()).isNotNull();
+                          assertThat(notification()).isTrue();
+                      }
+                      private boolean notification() {
+                          return true;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreIfAssertThatChainExists() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test() {
+                          List<String> listA = Arrays.asList("a", "b", "c");
+                          assertThat(listA).containsExactly("a", "b", "c");
+                          assertThat(listA)
+                              .isNotNull()
+                              .hasSize(3);
+                          assertThat(listA).containsExactly("a", "b", "c");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreIfStatementPresentBetweenTwoAssertThat() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test() {
+                          List<String> listA = Arrays.asList("a", "b", "c");
+                          assertThat(listA).isNotNull();
+                          int x=3;
+                          assertThat(listA).hasSize(x);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreIncorrectUseOfExtracting() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Node { Node parent; Node getParent() { return parent; } }
+
+                  class MyTest {
+                      // Should not collapse these two, even if `extracting` is used incorrectly
+                      void b(Node node) {
+                          assertThat(node).extracting(Node::getParent);
+                          assertThat(node).isNotNull();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

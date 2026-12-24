@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -394,62 +395,6 @@ class CloseUnclosedStaticMocksTest implements RewriteTest {
     }
 
     @Test
-    void alreadyClosed() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.mockito.MockedStatic;
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.mockito.Mockito.*;
-
-              class Test {
-                  private MockedStatic<A> mockA;
-                  private MockedStatic<B> mockB;
-
-                  @BeforeEach
-                  public void setUp() {
-                      mockA = mockStatic(A.class);
-                      mockB = mockStatic(B.class);
-                  }
-
-                  void test() {
-                      assertEquals(A.getNumber(), 42);
-                      assertEquals(B.getLong(), 42L);
-                  }
-
-                  @AfterEach
-                  public void tearDown() {
-                      mockA.close();
-                      mockB.close();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void unclosedMockInNonLifecycleOrTestMethod() {
-        // language=java
-        rewriteRun(
-          java(
-            """
-            import static org.junit.jupiter.api.Assertions.assertEquals;
-            import static org.mockito.Mockito.mockStatic;
-
-            public class TestClass {
-                void utilityMethod() {
-                    mockStatic(A.class);
-                }
-            }
-            """
-          ));
-    }
-
-    @Test
     void withNestedClass() {
         //language=java
         rewriteRun(
@@ -505,28 +450,88 @@ class CloseUnclosedStaticMocksTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotWrapClassLevelField() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.MockedStatic;
-              import org.mockito.Mockito;
+    @Nested
+    class NoChange {
 
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void alreadyClosed() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.mockito.MockedStatic;
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.mockito.Mockito.*;
 
-              class TestClass {
-                  private static final MockedStatic<A> MOCKED_STATIC = Mockito.mockStatic(A.class);
+                  class Test {
+                      private MockedStatic<A> mockA;
+                      private MockedStatic<B> mockB;
 
-                  @Test
-                  void test() {
-                      assertEquals(A.getNumber(), 42);
+                      @BeforeEach
+                      public void setUp() {
+                          mockA = mockStatic(A.class);
+                          mockB = mockStatic(B.class);
+                      }
+
+                      void test() {
+                          assertEquals(A.getNumber(), 42);
+                          assertEquals(B.getLong(), 42L);
+                      }
+
+                      @AfterEach
+                      public void tearDown() {
+                          mockA.close();
+                          mockB.close();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void unclosedMockInNonLifecycleOrTestMethod() {
+            // language=java
+            rewriteRun(
+              java(
+                """
+                import static org.junit.jupiter.api.Assertions.assertEquals;
+                import static org.mockito.Mockito.mockStatic;
+
+                public class TestClass {
+                    void utilityMethod() {
+                        mockStatic(A.class);
+                    }
+                }
+                """
+              ));
+        }
+
+        @Test
+        void doNotWrapClassLevelField() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.mockito.MockedStatic;
+                  import org.mockito.Mockito;
+
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+
+                  class TestClass {
+                      private static final MockedStatic<A> MOCKED_STATIC = Mockito.mockStatic(A.class);
+
+                      @Test
+                      void test() {
+                          assertEquals(A.getNumber(), 42);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -209,30 +210,6 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
-    void kotlinReifiedAssertThrowsIsNotChanged() {
-        rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.assertThrows
-
-              class MyTest {
-                  fun test() {
-                      assertThrows<IllegalArgumentException> {
-                          foo()
-                          bar(baz())
-                      }
-                  }
-                  fun foo() {}
-                  fun bar(s: String) {}
-                  fun baz(): String = ""
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void javaNestedAssertThrows() {
         // Only assertThrows calls that are direct method-body statements are rewritten; the inner nested one is left untouched
         rewriteRun(
@@ -386,33 +363,6 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
                           check(props));
                   }
                   void check(Properties props) {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leadingStatementsStayInLambdaWhereAnotherArgumentReadsAFieldOfTheirName() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertThrows;
-
-              class MyTest {
-                  String message = "boom";
-
-                  @Test
-                  void test() {
-                      assertThrows(IllegalStateException.class, () -> {
-                          String message = "x";
-                          check(message);
-                      }, message);
-                  }
-                  void check(String s) {}
               }
               """
           )
@@ -607,59 +557,6 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
                           foo(), "message");
                   }
                   void foo() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void makeNoChangesAsOneLine() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
-
-              class MyTest {
-
-                  @Test
-                  public void test() {
-                      IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> foo());
-                      assertEquals("Error message", exception.getMessage());
-                  }
-                  void foo() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/618")
-    @Test
-    void bodyNull() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.*;
-
-              class MyTest {
-
-                  @Test
-                  void test() {
-                      assertThrows(IllegalStateException.class, () -> System.out.println("foo"));
-                  }
-
-                  interface InnerInterface {
-                      String createParser(String input);
                   }
               }
               """
@@ -1677,54 +1574,6 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
-    void leadingStatementDeclaringExpectedExceptionIsNotChanged() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.IOException;
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.*;
-
-              class MyTest {
-                  @Test
-                  void test() throws IOException {
-                      assertThrows(IOException.class, () -> {
-                          read();
-                          close();
-                      });
-                  }
-                  void read() throws IOException {}
-                  void close() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void emptyLambdaIsNotChanged() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.*;
-
-              class MyTest {
-                  @Test
-                  void test() {
-                      assertThrows(RuntimeException.class, () -> {});
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void unrelatedBlockLambdaIsKept() {
         rewriteRun(
           //language=java
@@ -1768,5 +1617,161 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void kotlinReifiedAssertThrowsIsNotChanged() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.assertThrows
+
+                  class MyTest {
+                      fun test() {
+                          assertThrows<IllegalArgumentException> {
+                              foo()
+                              bar(baz())
+                          }
+                      }
+                      fun foo() {}
+                      fun bar(s: String) {}
+                      fun baz(): String = ""
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leadingStatementsStayInLambdaWhereAnotherArgumentReadsAFieldOfTheirName() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertThrows;
+
+                  class MyTest {
+                      String message = "boom";
+
+                      @Test
+                      void test() {
+                          assertThrows(IllegalStateException.class, () -> {
+                              String message = "x";
+                              check(message);
+                          }, message);
+                      }
+                      void check(String s) {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void makeNoChangesAsOneLine() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.junit.jupiter.api.Assertions.assertThrows;
+
+                  class MyTest {
+
+                      @Test
+                      public void test() {
+                          IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> foo());
+                          assertEquals("Error message", exception.getMessage());
+                      }
+                      void foo() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/618")
+        @Test
+        void bodyNull() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.*;
+
+                  class MyTest {
+
+                      @Test
+                      void test() {
+                          assertThrows(IllegalStateException.class, () -> System.out.println("foo"));
+                      }
+
+                      interface InnerInterface {
+                          String createParser(String input);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leadingStatementDeclaringExpectedExceptionIsNotChanged() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.*;
+
+                  class MyTest {
+                      @Test
+                      void test() throws IOException {
+                          assertThrows(IOException.class, () -> {
+                              read();
+                              close();
+                          });
+                      }
+                      void read() throws IOException {}
+                      void close() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void emptyLambdaIsNotChanged() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.*;
+
+                  class MyTest {
+                      @Test
+                      void test() {
+                          assertThrows(RuntimeException.class, () -> {});
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

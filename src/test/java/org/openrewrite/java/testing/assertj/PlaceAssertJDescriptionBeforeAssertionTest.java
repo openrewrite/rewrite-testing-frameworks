@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -349,48 +350,6 @@ class PlaceAssertJDescriptionBeforeAssertionTest implements RewriteTest {
     }
 
     @Test
-    void keepFailMessageNotAvailableOnThrowableTypeAssert() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
-
-              class Test {
-                  void test() {
-                      assertThatIllegalArgumentException()
-                              .isThrownBy(() -> {
-                                  throw new IllegalArgumentException();
-                              })
-                              .withFailMessage("priority");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepMessageDirectlyAfterEntry() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Test {
-                  void test(int i, boolean condition) {
-                      assertThat(i).as("description").isEqualTo(1);
-                      assertThat(i).withFailMessage("message").isEqualTo(1);
-                      assertThat(condition).withFailMessage("Kafka Sync Producer should have been enabled.");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void moveFailMessagePastEarlierDescription() {
         rewriteRun(
           //language=java
@@ -410,26 +369,6 @@ class PlaceAssertJDescriptionBeforeAssertionTest implements RewriteTest {
               class Test {
                   void test(int i) {
                       assertThat(i).withFailMessage("message").as("description").isEqualTo(1);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepDescriptionOverriddenByEarlierDescription() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.BDDAssertions.then;
-
-              class Test {
-                  void test(String first, String second) {
-                      then(second).as("second span id")
-                              .isNotEqualTo(first).as("first span id");
-                      then(second).withFailMessage("message").isNotEqualTo(first).overridingErrorMessage("ignored");
                   }
               }
               """
@@ -481,74 +420,6 @@ class PlaceAssertJDescriptionBeforeAssertionTest implements RewriteTest {
                       assertThat(t).rootCause().as("root cause").hasMessage("root cause");
                       assertThatThrownBy(() -> {}).cause().as("cause").hasMessage("cause");
                       assertThat(o).satisfies(it -> assertThat(it).isNotNull()).as("satisfies");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepFailMessageOnThrowableAssertAlternative() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
-
-              class Test {
-                  void test() {
-                      assertThatExceptionOfType(IllegalStateException.class)
-                              .isThrownBy(() -> {
-                                  throw new IllegalStateException("boom");
-                              })
-                              .withMessage("boom")
-                              .withFailMessage("ignored by the delegated withMessage(..)");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepNonStatementChain() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.AbstractIntegerAssert;
-
-              import java.util.function.Supplier;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Test {
-                  AbstractIntegerAssert<?> test(int x) {
-                      return assertThat(x).isEqualTo(1).as("description");
-                  }
-
-                  Supplier<AbstractIntegerAssert<?>> supply(int x) {
-                      return () -> assertThat(x).isEqualTo(1).as("description");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepCustomAssertConstructor() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.AbstractObjectAssert;
-
-              class HttpHeadersAssert extends AbstractObjectAssert<HttpHeadersAssert, String> {
-                  HttpHeadersAssert(String actual) {
-                      super(actual, HttpHeadersAssert.class);
-                      as("HTTP headers");
                   }
               }
               """
@@ -630,5 +501,139 @@ class PlaceAssertJDescriptionBeforeAssertionTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void keepFailMessageNotAvailableOnThrowableTypeAssert() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException;
+
+                  class Test {
+                      void test() {
+                          assertThatIllegalArgumentException()
+                                  .isThrownBy(() -> {
+                                      throw new IllegalArgumentException();
+                                  })
+                                  .withFailMessage("priority");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepMessageDirectlyAfterEntry() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Test {
+                      void test(int i, boolean condition) {
+                          assertThat(i).as("description").isEqualTo(1);
+                          assertThat(i).withFailMessage("message").isEqualTo(1);
+                          assertThat(condition).withFailMessage("Kafka Sync Producer should have been enabled.");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepDescriptionOverriddenByEarlierDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.BDDAssertions.then;
+
+                  class Test {
+                      void test(String first, String second) {
+                          then(second).as("second span id")
+                                  .isNotEqualTo(first).as("first span id");
+                          then(second).withFailMessage("message").isNotEqualTo(first).overridingErrorMessage("ignored");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepFailMessageOnThrowableAssertAlternative() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+
+                  class Test {
+                      void test() {
+                          assertThatExceptionOfType(IllegalStateException.class)
+                                  .isThrownBy(() -> {
+                                      throw new IllegalStateException("boom");
+                                  })
+                                  .withMessage("boom")
+                                  .withFailMessage("ignored by the delegated withMessage(..)");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepNonStatementChain() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.assertj.core.api.AbstractIntegerAssert;
+
+                  import java.util.function.Supplier;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Test {
+                      AbstractIntegerAssert<?> test(int x) {
+                          return assertThat(x).isEqualTo(1).as("description");
+                      }
+
+                      Supplier<AbstractIntegerAssert<?>> supply(int x) {
+                          return () -> assertThat(x).isEqualTo(1).as("description");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepCustomAssertConstructor() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.assertj.core.api.AbstractObjectAssert;
+
+                  class HttpHeadersAssert extends AbstractObjectAssert<HttpHeadersAssert, String> {
+                      HttpHeadersAssert(String actual) {
+                          super(actual, HttpHeadersAssert.class);
+                          as("HTTP headers");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

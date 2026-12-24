@@ -362,10 +362,8 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
         );
     }
 
-    /**
-     * Awaitility 2 has {@code until(Runnable)} where Awaitility 3 has {@code untilAsserted(..)}, and no
-     * {@code until(supplier, predicate)}.
-     */
+    /// Awaitility 2 has `until(Runnable)` where Awaitility 3 has `untilAsserted(..)`, and no
+    /// `until(supplier, predicate)`.
     @Test
     void awaitility2WaitsWithUntilOfARunnable() {
         rewriteRun(

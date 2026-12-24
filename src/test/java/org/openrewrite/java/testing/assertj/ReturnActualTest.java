@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -56,35 +57,6 @@ class ReturnActualTest implements RewriteTest {
               class MyTest {
                   String test(String s) {
                       return assertThat(s).isNotNull().actual();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForCollectionsWhoseActualIsWildcard() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Collection;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  List<String> list(List<String> list) {
-                      assertThat(list).isNotNull();
-                      return list;
-                  }
-                  Collection<String> collection(Collection<String> collection) {
-                      assertThat(collection).isNotNull();
-                      return collection;
-                  }
-                  Iterable<String> iterable(Iterable<String> iterable) {
-                      assertThat(iterable).isNotNull();
-                      return iterable;
                   }
               }
               """
@@ -151,91 +123,6 @@ class ReturnActualTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenDifferentVariable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  List<String> test(List<String> list, List<String> other) {
-                      assertThat(list).isNotNull();
-                      return other;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenStatementBetween() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  List<String> test(List<String> list) {
-                      assertThat(list).isNotNull();
-                      System.out.println("something");
-                      return list;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenAssertThatArgumentIsMethodCall() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import java.util.ArrayList;
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  List<String> getList() { return new ArrayList<>(); }
-                  List<String> test() {
-                      List<String> list = getList();
-                      assertThat(getList()).isNotNull();
-                      return list;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeWhenChainChangesType() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Node { Node parent; Node getParent() { return parent; } }
-
-              class MyTest {
-                  Node test(Node node) {
-                      assertThat(node).extracting(Node::getParent).isNotNull();
-                      return node;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void lambdaBlockToExpression() {
         //language=java
         rewriteRun(
@@ -267,23 +154,141 @@ class ReturnActualTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenVoidReturn() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+    @Nested
+    class NoChange {
 
-              class MyTest {
-                  void test(List<String> list) {
-                      assertThat(list).isNotNull();
-                      return;
+        @Test
+        void noChangeForCollectionsWhoseActualIsWildcard() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Collection;
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      List<String> list(List<String> list) {
+                          assertThat(list).isNotNull();
+                          return list;
+                      }
+                      Collection<String> collection(Collection<String> collection) {
+                          assertThat(collection).isNotNull();
+                          return collection;
+                      }
+                      Iterable<String> iterable(Iterable<String> iterable) {
+                          assertThat(iterable).isNotNull();
+                          return iterable;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenDifferentVariable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      List<String> test(List<String> list, List<String> other) {
+                          assertThat(list).isNotNull();
+                          return other;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenStatementBetween() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      List<String> test(List<String> list) {
+                          assertThat(list).isNotNull();
+                          System.out.println("something");
+                          return list;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenAssertThatArgumentIsMethodCall() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import java.util.ArrayList;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      List<String> getList() { return new ArrayList<>(); }
+                      List<String> test() {
+                          List<String> list = getList();
+                          assertThat(getList()).isNotNull();
+                          return list;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenChainChangesType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Node { Node parent; Node getParent() { return parent; } }
+
+                  class MyTest {
+                      Node test(Node node) {
+                          assertThat(node).extracting(Node::getParent).isNotNull();
+                          return node;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenVoidReturn() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test(List<String> list) {
+                          assertThat(list).isNotNull();
+                          return;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

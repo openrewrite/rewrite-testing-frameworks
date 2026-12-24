@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -158,72 +159,6 @@ class SystemPropertyRulesToPioneerTest implements RewriteTest {
     }
 
     @Test
-    void keepRuleWithNonLiteralValue() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.ProvideSystemProperty;
-
-              class ConfigTest {
-                  private static final String HOME = System.getProperty("user.home");
-
-                  @Rule
-                  public final ProvideSystemProperty properties = new ProvideSystemProperty("home", HOME);
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepRuleThatIsReferenced() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.ProvideSystemProperty;
-              import org.junit.jupiter.api.Test;
-
-              class ConfigTest {
-                  @Rule
-                  public final ProvideSystemProperty properties = new ProvideSystemProperty("a", "1");
-
-                  @Test
-                  void overrides() {
-                      properties.setProperty("a", "2");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepRulesThatTouchTheSameKey() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.ClearSystemProperties;
-              import org.junit.contrib.java.lang.system.ProvideSystemProperty;
-
-              class ConfigTest {
-                  @Rule
-                  public final ProvideSystemProperty properties = new ProvideSystemProperty("a", "1");
-
-                  @Rule
-                  public final ClearSystemProperties cleared = new ClearSystemProperties("a");
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void ruleDeclaredAsTestRule() {
         rewriteRun(
           //language=java
@@ -249,52 +184,122 @@ class SystemPropertyRulesToPioneerTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepRuleOnAbstractClass() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.RestoreSystemProperties;
+    @Nested
+    class NoChange {
 
-              public abstract class QueryTestBase {
-                  @Rule
-                  public RestoreSystemProperties restoreSystemProperties = new RestoreSystemProperties();
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void keepRuleWithNonLiteralValue() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.contrib.java.lang.system.ProvideSystemProperty;
 
-    @Test
-    void keepRuleReadBySubclassInAnotherFile() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.RestoreSystemProperties;
+                  class ConfigTest {
+                      private static final String HOME = System.getProperty("user.home");
 
-              public class BaseTest {
-                  @Rule
-                  public final RestoreSystemProperties restore = new RestoreSystemProperties();
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import org.junit.Test;
-
-              public class SubTest extends BaseTest {
-                  @Test
-                  public void restores() {
-                      restore.toString();
+                      @Rule
+                      public final ProvideSystemProperty properties = new ProvideSystemProperty("home", HOME);
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepRuleThatIsReferenced() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.contrib.java.lang.system.ProvideSystemProperty;
+                  import org.junit.jupiter.api.Test;
+
+                  class ConfigTest {
+                      @Rule
+                      public final ProvideSystemProperty properties = new ProvideSystemProperty("a", "1");
+
+                      @Test
+                      void overrides() {
+                          properties.setProperty("a", "2");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepRulesThatTouchTheSameKey() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.contrib.java.lang.system.ClearSystemProperties;
+                  import org.junit.contrib.java.lang.system.ProvideSystemProperty;
+
+                  class ConfigTest {
+                      @Rule
+                      public final ProvideSystemProperty properties = new ProvideSystemProperty("a", "1");
+
+                      @Rule
+                      public final ClearSystemProperties cleared = new ClearSystemProperties("a");
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepRuleOnAbstractClass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.contrib.java.lang.system.RestoreSystemProperties;
+
+                  public abstract class QueryTestBase {
+                      @Rule
+                      public RestoreSystemProperties restoreSystemProperties = new RestoreSystemProperties();
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepRuleReadBySubclassInAnotherFile() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.contrib.java.lang.system.RestoreSystemProperties;
+
+                  public class BaseTest {
+                      @Rule
+                      public final RestoreSystemProperties restore = new RestoreSystemProperties();
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import org.junit.Test;
+
+                  public class SubTest extends BaseTest {
+                      @Test
+                      public void restores() {
+                          restore.toString();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit6;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -208,50 +209,6 @@ class JUnit5to6MigrationTest implements RewriteTest {
                 .containsPattern("org.junit.platform:junit-platform-launcher:6\\.\\d+\\.\\d+")
                 .containsPattern("org.junit.vintage:junit-vintage-engine:6\\.\\d+\\.\\d+")
                 .actual())
-            )
-          )
-        );
-    }
-
-    @Test
-    void leavesMavenModuleUsingTestNgAlone() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(
-              java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(17))),
-              java(TESTNG_TEST, spec -> spec.markers(javaVersion(17)))
-            ),
-            pomXml(pomWithTestNg("project"))
-          )
-        );
-    }
-
-    @Test
-    void leavesGradleModuleUsingTestNgAlone() {
-        rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          mavenProject("project",
-            srcTestJava(
-              java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(17))),
-              java(TESTNG_TEST, spec -> spec.markers(javaVersion(17)))
-            ),
-            //language=groovy
-            buildGradle(
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.1'
-                    testImplementation 'org.testng:testng:7.11.0'
-                }
-                tasks.withType(Test).configureEach {
-                    useJUnitPlatform()
-                }
-                """
             )
           )
         );
@@ -522,13 +479,6 @@ class JUnit5to6MigrationTest implements RewriteTest {
     }
 
     @Test
-    void leavesProjectBelowJava17Alone() {
-        rewriteRun(
-          java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(11)))
-        );
-    }
-
-    @Test
     void stepsMigrateWithoutJavaVersionCheck() {
         rewriteRun(
           spec -> spec.recipeFromResources("org.openrewrite.java.testing.junit6.JUnit5to6MigrationSteps"),
@@ -547,6 +497,61 @@ class JUnit5to6MigrationTest implements RewriteTest {
             spec -> spec.markers(javaVersion(11))
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void leavesMavenModuleUsingTestNgAlone() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(
+                  java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(17))),
+                  java(TESTNG_TEST, spec -> spec.markers(javaVersion(17)))
+                ),
+                pomXml(pomWithTestNg("project"))
+              )
+            );
+        }
+
+        @Test
+        void leavesGradleModuleUsingTestNgAlone() {
+            rewriteRun(
+              spec -> spec.beforeRecipe(withToolingApi()),
+              mavenProject("project",
+                srcTestJava(
+                  java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(17))),
+                  java(TESTNG_TEST, spec -> spec.markers(javaVersion(17)))
+                ),
+                //language=groovy
+                buildGradle(
+                  """
+                    plugins {
+                        id 'java-library'
+                    }
+                    repositories {
+                        mavenCentral()
+                    }
+                    dependencies {
+                        testImplementation 'org.junit.jupiter:junit-jupiter:5.14.1'
+                        testImplementation 'org.testng:testng:7.11.0'
+                    }
+                    tasks.withType(Test).configureEach {
+                        useJUnitPlatform()
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void leavesProjectBelowJava17Alone() {
+            rewriteRun(
+              java(JUNIT5_EXTENSION, spec -> spec.markers(javaVersion(11)))
+            );
+        }
     }
 
     //language=java

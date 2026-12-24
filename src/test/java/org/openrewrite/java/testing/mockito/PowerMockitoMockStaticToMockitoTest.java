@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -408,33 +409,6 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
     }
 
     @Test
-    void argumentOfWhenOnInstanceMethodsAreNotReplaced() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.mockito.Mockito.*;
-
-              import java.util.Calendar;
-              import java.util.Locale;
-
-              import org.junit.jupiter.api.Test;
-
-              public class MyTest {
-
-                  private Calendar calendarMock = mock(Calendar.class);
-
-                  @Test
-                  void testStaticMethod() {
-                    when(calendarMock.toString()).thenReturn(null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void argumentOfVerifyOnParameterlessStaticMethodIsReplacedBySimpleLambda() {
         //language=java
         rewriteRun(
@@ -483,56 +457,6 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
                       mockedCurrency.verify(() -> Currency.getInstance(Locale.ENGLISH), never());
                       mockedCurrency.verify(Currency::getAvailableCurrencies, atLeastOnce());
                   }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void interfacesAndAbstractClassesWithEmptyMethodBodiesRemainsUntouched() {
-        //language=java
-        rewriteRun(java(
-            """
-              public interface MyInterface {
-
-                  void checkThis();
-
-              }
-              """)
-          , java(
-            """
-              public abstract class MyAbstractClass {
-
-                  public boolean isItTrue() { return true; }
-
-                  public abstract boolean isItImplemented();
-
-              }
-              """
-          ));
-    }
-
-    @Test
-    void mockStaticInTryWithResources() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.MockedStatic;
-
-              import java.nio.file.Files;
-
-              import static org.mockito.Mockito.mockStatic;
-
-              class A {
-                @Test
-                void testTryWithResource() {
-                  try (MockedStatic<Files> mocked = mockStatic(Files.class)) {
-                    // test logic that uses mocked
-                  }
-                }
               }
               """
           )
@@ -605,134 +529,6 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
 
                   @Test
                   public void testStaticMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/980")
-    @Test
-    void mockitoOnlyFileWithoutPowerMockitoIsLeftUntouched() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.mockito.Mockito.mockStatic;
-
-              import java.util.Calendar;
-
-              import org.junit.jupiter.api.Test;
-
-              class MyTest {
-
-                  @Test
-                  void testStaticMethod() {
-                      mockStatic(Calendar.class);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/611")
-    @Test
-    void existingMockitoMockStaticShouldNotBeTouched() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-            import static org.mockito.Mockito.mockStatic;
-
-            import org.mockito.MockedStatic;
-
-            class TestClass {
-                MockedStatic<String> mocked = mockStatic(String.class);
-            }
-            """
-          )
-        );
-    }
-
-    @Test
-    void mockStaticReturnedFromHelperMethodShouldNotBeRemoved() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.mockito.Mockito.mockStatic;
-
-              import org.mockito.MockedStatic;
-
-              class TestClass {
-                  @SuppressWarnings("rawtypes")
-                  private static MockedStatic<String> mockStringStatic() {
-                      return mockStatic(String.class);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/358")
-    @Test
-    void doesNotExplodeOnTopLevelMethodDeclaration() {
-        rewriteRun(
-          groovy(
-            "def myFun() { }"
-          )
-        );
-    }
-
-    @Test
-    void shouldNotModifyKotlinFilesUsingMockitoStatic() {
-        rewriteRun(
-          spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mockito.mock
-              import org.mockito.Mockito.`when`
-
-              class MyTest {
-                  @Test
-                  fun testSomething() {
-                      val mockList = mock(MutableList::class.java)
-                      `when`(mockList.size).thenReturn(100)
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/moderneinc/customer-requests/issues/1703")
-    @Test
-    void shouldNotModifyKotlinFilesWithMockStatic() {
-        // Kotlin files are skipped because Kotlin's .use { } blocks don't map to J.Try.Resource
-        // in the AST, causing the recipe to incorrectly delete mockStatic() calls
-        rewriteRun(
-          spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-              import org.mockito.MockedStatic
-              import org.mockito.Mockito.mock
-              import org.mockito.Mockito.mockStatic
-              import java.util.Calendar
-
-              class MyTest {
-                  @Test
-                  fun testStaticMethod() {
-                      val calendarMock: Calendar = mock(Calendar::class.java)
-                      mockStatic(Calendar::class.java).use { mockedCalendar ->
-                          mockedCalendar.`when`<Calendar>(Calendar::getInstance).thenReturn(calendarMock)
-                      }
                   }
               }
               """
@@ -884,50 +680,6 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
 
                   @Test
                   public void testStaticMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/982")
-    @Test
-    void prepareForTestWithFullyQualifiedNamesStringLiteralIsLeftUnchanged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.core.classloader.annotations.PrepareForTest;
-
-              @PrepareForTest(fullyQualifiedNames = "com.example.SomeClass")
-              public class MyTest {
-
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/982")
-    @Test
-    void prepareForTestWithFullyQualifiedNamesStringArrayIsLeftUnchanged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.core.classloader.annotations.PrepareForTest;
-
-              @PrepareForTest(fullyQualifiedNames = {"com.example.Foo", "com.example.Bar"})
-              public class MyTest {
-
-                  @Test
-                  public void testSomething() {
                   }
               }
               """
@@ -1722,5 +1474,258 @@ class PowerMockitoMockStaticToMockitoTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void argumentOfWhenOnInstanceMethodsAreNotReplaced() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.mockito.Mockito.*;
+
+                  import java.util.Calendar;
+                  import java.util.Locale;
+
+                  import org.junit.jupiter.api.Test;
+
+                  public class MyTest {
+
+                      private Calendar calendarMock = mock(Calendar.class);
+
+                      @Test
+                      void testStaticMethod() {
+                        when(calendarMock.toString()).thenReturn(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void interfacesAndAbstractClassesWithEmptyMethodBodiesRemainsUntouched() {
+            //language=java
+            rewriteRun(java(
+                """
+                  public interface MyInterface {
+
+                      void checkThis();
+
+                  }
+                  """)
+              , java(
+                """
+                  public abstract class MyAbstractClass {
+
+                      public boolean isItTrue() { return true; }
+
+                      public abstract boolean isItImplemented();
+
+                  }
+                  """
+              ));
+        }
+
+        @Test
+        void mockStaticInTryWithResources() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.mockito.MockedStatic;
+
+                  import java.nio.file.Files;
+
+                  import static org.mockito.Mockito.mockStatic;
+
+                  class A {
+                    @Test
+                    void testTryWithResource() {
+                      try (MockedStatic<Files> mocked = mockStatic(Files.class)) {
+                        // test logic that uses mocked
+                      }
+                    }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/980")
+        @Test
+        void mockitoOnlyFileWithoutPowerMockitoIsLeftUntouched() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.mockito.Mockito.mockStatic;
+
+                  import java.util.Calendar;
+
+                  import org.junit.jupiter.api.Test;
+
+                  class MyTest {
+
+                      @Test
+                      void testStaticMethod() {
+                          mockStatic(Calendar.class);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/611")
+        @Test
+        void existingMockitoMockStaticShouldNotBeTouched() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                import static org.mockito.Mockito.mockStatic;
+
+                import org.mockito.MockedStatic;
+
+                class TestClass {
+                    MockedStatic<String> mocked = mockStatic(String.class);
+                }
+                """
+              )
+            );
+        }
+
+        @Test
+        void mockStaticReturnedFromHelperMethodShouldNotBeRemoved() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.mockito.Mockito.mockStatic;
+
+                  import org.mockito.MockedStatic;
+
+                  class TestClass {
+                      @SuppressWarnings("rawtypes")
+                      private static MockedStatic<String> mockStringStatic() {
+                          return mockStatic(String.class);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/358")
+        @Test
+        void doesNotExplodeOnTopLevelMethodDeclaration() {
+            rewriteRun(
+              groovy(
+                "def myFun() { }"
+              )
+            );
+        }
+
+        @Test
+        void shouldNotModifyKotlinFilesUsingMockitoStatic() {
+            rewriteRun(
+              spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.mockito.Mockito.mock
+                  import org.mockito.Mockito.`when`
+
+                  class MyTest {
+                      @Test
+                      fun testSomething() {
+                          val mockList = mock(MutableList::class.java)
+                          `when`(mockList.size).thenReturn(100)
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/moderneinc/customer-requests/issues/1703")
+        @Test
+        void shouldNotModifyKotlinFilesWithMockStatic() {
+            // Kotlin files are skipped because Kotlin's .use { } blocks don't map to J.Try.Resource
+            // in the AST, causing the recipe to incorrectly delete mockStatic() calls
+            rewriteRun(
+              spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.mockito.MockedStatic
+                  import org.mockito.Mockito.mock
+                  import org.mockito.Mockito.mockStatic
+                  import java.util.Calendar
+
+                  class MyTest {
+                      @Test
+                      fun testStaticMethod() {
+                          val calendarMock: Calendar = mock(Calendar::class.java)
+                          mockStatic(Calendar::class.java).use { mockedCalendar ->
+                              mockedCalendar.`when`<Calendar>(Calendar::getInstance).thenReturn(calendarMock)
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/982")
+        @Test
+        void prepareForTestWithFullyQualifiedNamesStringLiteralIsLeftUnchanged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.core.classloader.annotations.PrepareForTest;
+
+                  @PrepareForTest(fullyQualifiedNames = "com.example.SomeClass")
+                  public class MyTest {
+
+                      @Test
+                      public void testSomething() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/982")
+        @Test
+        void prepareForTestWithFullyQualifiedNamesStringArrayIsLeftUnchanged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.core.classloader.annotations.PrepareForTest;
+
+                  @PrepareForTest(fullyQualifiedNames = {"com.example.Foo", "com.example.Bar"})
+                  public class MyTest {
+
+                      @Test
+                      public void testSomething() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

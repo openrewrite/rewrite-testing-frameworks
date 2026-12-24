@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -168,105 +169,109 @@ class AssertEqualsIntegralDeltaToAssertEqualsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeForFloatingPoint() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+    @Nested
+    class NoChange {
 
-              public class Test {
-                  void test() {
-                      assertEquals(1.0, 2.0, 0.1);
+        @Test
+        void noChangeForFloatingPoint() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+
+                  public class Test {
+                      void test() {
+                          assertEquals(1.0, 2.0, 0.1);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForNonZeroDelta() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void noChangeForNonZeroDelta() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              class Test {
-                  void test(long elapsed) {
-                      assertEquals(100, elapsed, 50);
+                  class Test {
+                      void test(long elapsed) {
+                          assertEquals(100, elapsed, 50);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForNonZeroDeltaWithMessage() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void noChangeForNonZeroDeltaWithMessage() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              class Test {
-                  void test(long elapsed) {
-                      assertEquals(100L, elapsed, 0.5, "elapsed");
+                  class Test {
+                      void test(long elapsed) {
+                          assertEquals(100L, elapsed, 0.5, "elapsed");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForDeltaVariable() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void noChangeForDeltaVariable() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              class Test {
-                  void test(long elapsed, double tolerance) {
-                      assertEquals(100, elapsed, tolerance);
+                  class Test {
+                      void test(long elapsed, double tolerance) {
+                          assertEquals(100, elapsed, tolerance);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForMessageArg() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void noChangeForMessageArg() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2, "expected to be equal");
+                  public class Test {
+                      void test() {
+                          assertEquals(1, 2, "expected to be equal");
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForTwoArgs() {
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+        @Test
+        void noChangeForTwoArgs() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2);
+                  public class Test {
+                      void test() {
+                          assertEquals(1, 2);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

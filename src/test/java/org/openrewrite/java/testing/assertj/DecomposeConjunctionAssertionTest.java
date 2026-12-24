@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -179,57 +180,61 @@ class DecomposeConjunctionAssertionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doesNotDecomposeIsFalse() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+    @Nested
+    class NoChange {
 
-              class A {
-                  void foo(boolean a, boolean b) {
-                      assertThat(a && b).isFalse();
+        @Test
+        void doesNotDecomposeIsFalse() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void foo(boolean a, boolean b) {
+                          assertThat(a && b).isFalse();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doesNotDecomposeWithDescription() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void doesNotDecomposeWithDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b) {
-                      assertThat(a && b).as("both hold").isTrue();
+                  class A {
+                      void foo(boolean a, boolean b) {
+                          assertThat(a && b).as("both hold").isTrue();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doesNotChangePlainAssertion() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void doesNotChangePlainAssertion() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a) {
-                      assertThat(a).isTrue();
+                  class A {
+                      void foo(boolean a) {
+                          assertThat(a).isTrue();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

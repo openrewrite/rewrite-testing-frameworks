@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -109,173 +110,6 @@ class RemoveTestPrefixTest implements RewriteTest {
         );
     }
 
-    @Test
-    void ignoreTooShortMethodName() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-
-    @Test
-    void ignoreOverriddenMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              abstract class AbstractTest {
-                  public abstract void testMethod();
-              }
-
-              class BTest extends AbstractTest {
-                  @Test
-                  @Override
-                  public void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreInvalidName() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void test1Method() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreKeyword() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testSwitch() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreNull() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testNull() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreUnderscoreOnly() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void test_() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreNotAnnotatedMethods() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class ATest {
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreToString() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testToString() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void renamedMethodExists() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testMyDoSomethingLogic() {
-                  }
-
-                  void myDoSomethingLogic() {}
-              }
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/462")
     @Test
     void renameImpliedMethodSource() {
@@ -354,81 +188,6 @@ class RemoveTestPrefixTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/462")
-    @Test
-    void skipImpliedMethodSourceWhenSourceMethodConflicts() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
-              import java.util.stream.Stream;
-
-              class ATest {
-                  @Test
-                  @MethodSource
-                  void testMyDoSomethingLogic(Arguments args) {
-                  }
-
-                  static Stream<Arguments> testMyDoSomethingLogic() {
-                      return Stream.empty();
-                  }
-
-                  static Stream<Arguments> myDoSomethingLogic() {
-                      return Stream.empty();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/471")
-    @Test
-    void ignoreTestingAsPrefix() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testingEnvironment() {
-                  }
-
-                  @Test
-                  void tests() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/258")
-    @Test
-    void ignoreWhenStaticImportConflicts() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static java.util.List.of;
-
-              class FooTest {
-                  @Test
-                  void testOf() {
-                    of();
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/258")
     @Test
     void removeOnQualifiedMethodDespiteConflict() {
@@ -497,87 +256,333 @@ class RemoveTestPrefixTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/680")
-    @Test
-    void ignoreConflictingStaticImport() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static java.lang.String.valueOf;
+    @Nested
+    class NoChange {
 
-              import org.junit.jupiter.api.Test;
+        @Test
+        void ignoreTooShortMethodName() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              class FooTest {
-                @Test
-                void testValueOf() {
-                }
-
-                @Test
-                void foo() {
-                    // make sure the imported method is referenced
-                    valueOf(123);
-                }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void ignoreMethodOverriddenInAnotherFile() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class BaseTest {
-                  @Test
-                  void testFoo() {
+                  class ATest {
+                      @Test
+                      void test() {
+                      }
                   }
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                  """
+              )
+            );
+        }
 
-              class SubTest extends BaseTest {
-                  @Override
-                  @Test
-                  void testFoo() {
-                  }
-              }
-              """
-          )
-        );
-    }
 
-    @Test
-    void keepImpliedMethodSourceWhenTestRenameIsSkipped() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
-              import java.util.stream.Stream;
-              import static java.util.List.of;
+        @Test
+        void ignoreOverriddenMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              class FooTest {
-                  @ParameterizedTest
-                  @MethodSource
-                  void testOf(Arguments args) {
+                  abstract class AbstractTest {
+                      public abstract void testMethod();
                   }
 
-                  static Stream<Arguments> testOf() {
-                      return Stream.of(Arguments.of(1));
+                  class BTest extends AbstractTest {
+                      @Test
+                      @Override
+                      public void testMethod() {
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreInvalidName() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void test1Method() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreKeyword() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void testSwitch() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreNull() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void testNull() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreUnderscoreOnly() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void test_() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreNotAnnotatedMethods() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class ATest {
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreToString() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void testToString() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void renamedMethodExists() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void testMyDoSomethingLogic() {
+                      }
+
+                      void myDoSomethingLogic() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/462")
+        @Test
+        void skipImpliedMethodSourceWhenSourceMethodConflicts() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.params.provider.Arguments;
+                  import org.junit.jupiter.params.provider.MethodSource;
+                  import java.util.stream.Stream;
+
+                  class ATest {
+                      @Test
+                      @MethodSource
+                      void testMyDoSomethingLogic(Arguments args) {
+                      }
+
+                      static Stream<Arguments> testMyDoSomethingLogic() {
+                          return Stream.empty();
+                      }
+
+                      static Stream<Arguments> myDoSomethingLogic() {
+                          return Stream.empty();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/471")
+        @Test
+        void ignoreTestingAsPrefix() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void testingEnvironment() {
+                      }
+
+                      @Test
+                      void tests() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/258")
+        @Test
+        void ignoreWhenStaticImportConflicts() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static java.util.List.of;
+
+                  class FooTest {
+                      @Test
+                      void testOf() {
+                        of();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/680")
+        @Test
+        void ignoreConflictingStaticImport() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static java.lang.String.valueOf;
+
+                  import org.junit.jupiter.api.Test;
+
+                  class FooTest {
+                    @Test
+                    void testValueOf() {
+                    }
+
+                    @Test
+                    void foo() {
+                        // make sure the imported method is referenced
+                        valueOf(123);
+                    }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void ignoreMethodOverriddenInAnotherFile() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class BaseTest {
+                      @Test
+                      void testFoo() {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class SubTest extends BaseTest {
+                      @Override
+                      @Test
+                      void testFoo() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepImpliedMethodSourceWhenTestRenameIsSkipped() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.Arguments;
+                  import org.junit.jupiter.params.provider.MethodSource;
+                  import java.util.stream.Stream;
+                  import static java.util.List.of;
+
+                  class FooTest {
+                      @ParameterizedTest
+                      @MethodSource
+                      void testOf(Arguments args) {
+                      }
+
+                      static Stream<Arguments> testOf() {
+                          return Stream.of(Arguments.of(1));
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

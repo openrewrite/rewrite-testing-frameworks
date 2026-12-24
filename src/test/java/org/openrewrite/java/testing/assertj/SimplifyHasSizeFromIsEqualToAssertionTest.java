@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -249,84 +250,6 @@ class SimplifyHasSizeFromIsEqualToAssertionTest implements RewriteTest {
     }
 
     @Test
-    void doesNotChangeAlreadyDedicatedForm() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod(List<String> list) {
-                      assertThat(list).hasSize(4);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotChangeObjectEquality() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod(List<String> list) {
-                      assertThat("1").isEqualTo(list.get(0));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotChangeNonSizeMethod() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod(String s) {
-                      assertThat(2).isEqualTo(s.indexOf('a'));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotChangeNegativeLiteral() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod(List<String> list) {
-                      assertThat(-1).isEqualTo(list.size());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void collectionOfClassDeclaredInTestFile() {
         rewriteRun(
           //language=java
@@ -361,26 +284,108 @@ class SimplifyHasSizeFromIsEqualToAssertionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeSizeOfIterableThatIsNotCollection() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+    @Nested
+    class NoChange {
 
-              class MyTest {
-                  interface Page extends Iterable<String> {
-                      // capacity, which need not equal the number of elements iterated
-                      int size();
-                  }
+        @Test
+        void doesNotChangeAlreadyDedicatedForm() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
 
-                  void testMethod(Page page) {
-                      assertThat(2).isEqualTo(page.size());
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void testMethod(List<String> list) {
+                          assertThat(list).hasSize(4);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotChangeObjectEquality() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void testMethod(List<String> list) {
+                          assertThat("1").isEqualTo(list.get(0));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotChangeNonSizeMethod() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void testMethod(String s) {
+                          assertThat(2).isEqualTo(s.indexOf('a'));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotChangeNegativeLiteral() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void testMethod(List<String> list) {
+                          assertThat(-1).isEqualTo(list.size());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeSizeOfIterableThatIsNotCollection() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      interface Page extends Iterable<String> {
+                          // capacity, which need not equal the number of elements iterated
+                          int size();
+                      }
+
+                      void testMethod(Page page) {
+                          assertThat(2).isEqualTo(page.size());
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

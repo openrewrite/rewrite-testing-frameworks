@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -145,186 +146,190 @@ class RemoveJupiterMigrationSupportTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenDependencyAbsent() {
-        rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter-api</artifactId>
-                            <version>5.9.3</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
-        );
-    }
+    @Nested
+    class NoChange {
 
-    @Test
-    void keepsDependencyUsedByEnableRuleMigrationSupport() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.jupiter.api.Test;
-                  import org.junit.jupiter.migrationsupport.rules.EnableRuleMigrationSupport;
-                  import org.junit.rules.TemporaryFolder;
-
-                  @EnableRuleMigrationSupport
-                  class FooTest {
-                      @Rule
-                      public TemporaryFolder folder = new TemporaryFolder();
-
-                      @Test
-                      void foo() {
-                      }
-                  }
+        @Test
+        void noChangeWhenDependencyAbsent() {
+            rewriteRun(
+              mavenProject("project",
+                //language=xml
+                pomXml(
                   """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter-api</artifactId>
+                                <version>5.9.3</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
               )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter-migrationsupport</artifactId>
-                            <version>5.9.3</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
-        );
-    }
+            );
+        }
 
-    @Test
-    void keepsManagedDependencyUsedByChildModule() {
-        rewriteRun(
-          mavenProject("parent",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>1.0</version>
-                    <packaging>pom</packaging>
-                    <modules><module>child</module></modules>
-                    <dependencyManagement>
+        @Test
+        void keepsDependencyUsedByEnableRuleMigrationSupport() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(
+                  //language=java
+                  java(
+                    """
+                      import org.junit.Rule;
+                      import org.junit.jupiter.api.Test;
+                      import org.junit.jupiter.migrationsupport.rules.EnableRuleMigrationSupport;
+                      import org.junit.rules.TemporaryFolder;
+
+                      @EnableRuleMigrationSupport
+                      class FooTest {
+                          @Rule
+                          public TemporaryFolder folder = new TemporaryFolder();
+
+                          @Test
+                          void foo() {
+                          }
+                      }
+                      """
+                  )
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
                         <dependencies>
                             <dependency>
                                 <groupId>org.junit.jupiter</groupId>
                                 <artifactId>junit-jupiter-migrationsupport</artifactId>
                                 <version>5.9.3</version>
+                                <scope>test</scope>
                             </dependency>
                         </dependencies>
-                    </dependencyManagement>
-                </project>
-                """
-            ),
-            mavenProject("child",
-              srcTestJava(
-                //language=java
-                java(
-                  """
-                    import org.junit.jupiter.api.extension.ExtendWith;
-                    import org.junit.jupiter.migrationsupport.rules.ExternalResourceSupport;
-
-                    @ExtendWith(ExternalResourceSupport.class)
-                    class FooTest {
-                    }
+                    </project>
                     """
                 )
-              ),
-              //language=xml
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>com.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>1.0</version>
-                      </parent>
-                      <artifactId>child</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>org.junit.jupiter</groupId>
-                              <artifactId>junit-jupiter-migrationsupport</artifactId>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """
               )
-            )
-          )
-        );
-    }
+            );
+        }
 
-    @Test
-    void keepsDependencyForExternalResourceRuleOfJUnit4() {
-        rewriteRun(
-          mavenProject("project",
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.ExternalResource;
-
-                  class FooTest {
-                      @Rule
-                      public ExternalResource resource = new ExternalResource() {
-                      };
-                  }
+        @Test
+        void keepsManagedDependencyUsedByChildModule() {
+            rewriteRun(
+              mavenProject("parent",
+                //language=xml
+                pomXml(
                   """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>parent</artifactId>
+                        <version>1.0</version>
+                        <packaging>pom</packaging>
+                        <modules><module>child</module></modules>
+                        <dependencyManagement>
+                            <dependencies>
+                                <dependency>
+                                    <groupId>org.junit.jupiter</groupId>
+                                    <artifactId>junit-jupiter-migrationsupport</artifactId>
+                                    <version>5.9.3</version>
+                                </dependency>
+                            </dependencies>
+                        </dependencyManagement>
+                    </project>
+                    """
+                ),
+                mavenProject("child",
+                  srcTestJava(
+                    //language=java
+                    java(
+                      """
+                        import org.junit.jupiter.api.extension.ExtendWith;
+                        import org.junit.jupiter.migrationsupport.rules.ExternalResourceSupport;
+
+                        @ExtendWith(ExternalResourceSupport.class)
+                        class FooTest {
+                        }
+                        """
+                    )
+                  ),
+                  //language=xml
+                  pomXml(
+                    """
+                      <project>
+                          <modelVersion>4.0.0</modelVersion>
+                          <parent>
+                              <groupId>com.example</groupId>
+                              <artifactId>parent</artifactId>
+                              <version>1.0</version>
+                          </parent>
+                          <artifactId>child</artifactId>
+                          <dependencies>
+                              <dependency>
+                                  <groupId>org.junit.jupiter</groupId>
+                                  <artifactId>junit-jupiter-migrationsupport</artifactId>
+                                  <scope>test</scope>
+                              </dependency>
+                          </dependencies>
+                      </project>
+                      """
+                  )
+                )
               )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.junit.jupiter</groupId>
-                            <artifactId>junit-jupiter-migrationsupport</artifactId>
-                            <version>5.9.3</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
-        );
+            );
+        }
+
+        @Test
+        void keepsDependencyForExternalResourceRuleOfJUnit4() {
+            rewriteRun(
+              mavenProject("project",
+                srcTestJava(
+                  //language=java
+                  java(
+                    """
+                      import org.junit.Rule;
+                      import org.junit.rules.ExternalResource;
+
+                      class FooTest {
+                          @Rule
+                          public ExternalResource resource = new ExternalResource() {
+                          };
+                      }
+                      """
+                  )
+                ),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.junit.jupiter</groupId>
+                                <artifactId>junit-jupiter-migrationsupport</artifactId>
+                                <version>5.9.3</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
     }
 }

@@ -79,7 +79,7 @@ public class UpdateMockWebServerMockResponse extends Recipe {
                         JavaType.ShallowClass.build(NEW_MOCKRESPONSE_FQN_BUILDER),
                         "build",
                         NEW_MOCKRESPONSE_TYPE,
-                        (List<String>) null,
+                        null,
                         null,
                         null,
                         null,

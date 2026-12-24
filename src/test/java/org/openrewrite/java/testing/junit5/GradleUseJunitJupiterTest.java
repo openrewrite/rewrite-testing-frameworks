@@ -229,7 +229,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     }
 
     @Test
-    void testSuiteUseJUnit() {
+    void suiteUseJUnit() {
         rewriteRun(
           //language=groovy
           buildGradle(
@@ -414,7 +414,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     @Nested
     class NoChange {
         @Test
-        void testSuiteAlreadyUsesJUnitJupiter() {
+        void suiteAlreadyUsesJUnitJupiter() {
             rewriteRun(
               //language=groovy
               buildGradle(
@@ -654,7 +654,7 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         }
 
         @Test
-        void testSuiteUseJUnit() {
+        void suiteUseJUnit() {
             rewriteRun(
               //language=kotlin
               buildGradleKts(

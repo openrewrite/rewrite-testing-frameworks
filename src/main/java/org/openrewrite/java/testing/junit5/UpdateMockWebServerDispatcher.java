@@ -25,7 +25,6 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
-import java.util.List;
 import java.util.UUID;
 
 import static java.util.Collections.emptyList;
@@ -71,7 +70,7 @@ public class UpdateMockWebServerDispatcher extends Recipe {
                         JavaType.ShallowClass.build(NEW_MOCK_RESPONSE_BUILDER_FQN),
                         "build",
                         mockResponseType,
-                        (List<String>) null,
+                        null,
                         null,
                         null,
                         null,

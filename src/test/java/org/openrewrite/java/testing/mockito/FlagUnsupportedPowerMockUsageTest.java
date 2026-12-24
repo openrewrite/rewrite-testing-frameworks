@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -99,61 +100,6 @@ class FlagUnsupportedPowerMockUsageTest implements RewriteTest {
     }
 
     @Test
-    void supportedUsageIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-
-              class Request<T> {
-                  static <T> Request<T> build(List<T> items) {
-                      return new Request<>();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.util.Collections;
-
-              import org.junit.Test;
-              import org.powermock.api.mockito.PowerMockito;
-
-              public class GenericTest {
-                  @Test
-                  public void test() {
-                      PowerMockito.mockStatic(Request.class);
-                      PowerMockito.when(Request.build(Collections.emptyList())).thenReturn(null);
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.util.Calendar;
-
-              import org.junit.Test;
-              import org.powermock.api.mockito.PowerMockito;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  private int field;
-
-                  @Test
-                  public void test() {
-                      PowerMockito.mockStatic(Calendar.class);
-                      PowerMockito.verifyStatic(Calendar.class);
-                      Calendar.getInstance();
-                      Whitebox.setInternalState(this, "field", 1);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void fluentCallIsFlaggedOnceThroughTheCallStartingTheChain() {
         //language=java
         rewriteRun(
@@ -230,31 +176,6 @@ class FlagUnsupportedPowerMockUsageTest implements RewriteTest {
     }
 
     @Test
-    void staticMethodInheritedFromClassThatIsAlsoMocked() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.net.Inet4Address;
-              import java.net.InetAddress;
-
-              import org.junit.Test;
-              import org.powermock.api.mockito.PowerMockito;
-
-              public class MyTest {
-                  @Test
-                  public void test() throws Exception {
-                      PowerMockito.mockStatic(Inet4Address.class);
-                      PowerMockito.mockStatic(InetAddress.class);
-                      PowerMockito.when(Inet4Address.getLocalHost()).thenReturn(null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void staticMethodsOfClassesMockitoRefusesToMock() {
         //language=java
         rewriteRun(
@@ -281,224 +202,6 @@ class FlagUnsupportedPowerMockUsageTest implements RewriteTest {
                       /* TODO `mockStatic(System.class)` cannot be migrated, as Mockito does not mock the static methods of `System`; migrate it manually to replace PowerMock */
                       PowerMockito.mockStatic(System.class);
                       PowerMockito.when(System.currentTimeMillis()).thenReturn(1L);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnFieldOfRuntimeClassIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              interface Service {
-              }
-              """
-          ),
-          java(
-            """
-              class ServiceImpl implements Service {
-                  private Object repository;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Service service = new ServiceImpl();
-                      Whitebox.setInternalState(service, "repository", new Object());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnTargetOfUnknownClassIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  private void inject(Object client, Object httpClient) {
-                      Whitebox.setInternalState(client, "client", httpClient);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnTargetCreatedByFactoryIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              interface Service {
-                  static Service create() {
-                      return new ServiceImpl();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class ServiceImpl implements Service {
-                  private Object repository;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Service service = Service.create();
-                      Whitebox.setInternalState(service, "repository", new Object());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnFieldInheritedByRuntimeClassIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              interface Service {
-              }
-              """
-          ),
-          java(
-            """
-              class BaseService implements Service {
-                  private Object repository;
-              }
-              """
-          ),
-          java(
-            """
-              class ServiceImpl extends BaseService {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Service service = new ServiceImpl();
-                      Whitebox.setInternalState(service, "repository", new Object());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxInvokingOverloadedMethodOfDeclaredTypeIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Service {
-                  static Service create() {
-                      return new Service();
-                  }
-
-                  private int compute(int value) {
-                      return value;
-                  }
-
-                  private int compute(String value) {
-                      return value.length();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  @Test
-                  public void test() throws Exception {
-                      Service service = Service.create();
-                      Whitebox.invokeMethod(service, "compute", 1);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnFieldOfUnreferenceableSuperclassIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  private static class Base {
-                      private int count;
-                  }
-
-                  private static class Sub extends Base {
-                  }
-
-                  @Test
-                  public void test() {
-                      Sub target = new Sub();
-                      Object value = Whitebox.getInternalState(target, "count");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void whiteboxOnSpyOfUnknownClassIsNotFlagged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.mockito.Mockito;
-              import org.powermock.reflect.Whitebox;
-
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Object target = Mockito.spy(new Object());
-                      Object value = Whitebox.getInternalState(target, "field");
                   }
               }
               """
@@ -628,5 +331,307 @@ class FlagUnsupportedPowerMockUsageTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void supportedUsageIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+
+                  class Request<T> {
+                      static <T> Request<T> build(List<T> items) {
+                          return new Request<>();
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import java.util.Collections;
+
+                  import org.junit.Test;
+                  import org.powermock.api.mockito.PowerMockito;
+
+                  public class GenericTest {
+                      @Test
+                      public void test() {
+                          PowerMockito.mockStatic(Request.class);
+                          PowerMockito.when(Request.build(Collections.emptyList())).thenReturn(null);
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import java.util.Calendar;
+
+                  import org.junit.Test;
+                  import org.powermock.api.mockito.PowerMockito;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      private int field;
+
+                      @Test
+                      public void test() {
+                          PowerMockito.mockStatic(Calendar.class);
+                          PowerMockito.verifyStatic(Calendar.class);
+                          Calendar.getInstance();
+                          Whitebox.setInternalState(this, "field", 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void staticMethodInheritedFromClassThatIsAlsoMocked() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.net.Inet4Address;
+                  import java.net.InetAddress;
+
+                  import org.junit.Test;
+                  import org.powermock.api.mockito.PowerMockito;
+
+                  public class MyTest {
+                      @Test
+                      public void test() throws Exception {
+                          PowerMockito.mockStatic(Inet4Address.class);
+                          PowerMockito.mockStatic(InetAddress.class);
+                          PowerMockito.when(Inet4Address.getLocalHost()).thenReturn(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnFieldOfRuntimeClassIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  interface Service {
+                  }
+                  """
+              ),
+              java(
+                """
+                  class ServiceImpl implements Service {
+                      private Object repository;
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      @Test
+                      public void test() {
+                          Service service = new ServiceImpl();
+                          Whitebox.setInternalState(service, "repository", new Object());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnTargetOfUnknownClassIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      private void inject(Object client, Object httpClient) {
+                          Whitebox.setInternalState(client, "client", httpClient);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnTargetCreatedByFactoryIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  interface Service {
+                      static Service create() {
+                          return new ServiceImpl();
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  class ServiceImpl implements Service {
+                      private Object repository;
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      @Test
+                      public void test() {
+                          Service service = Service.create();
+                          Whitebox.setInternalState(service, "repository", new Object());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnFieldInheritedByRuntimeClassIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  interface Service {
+                  }
+                  """
+              ),
+              java(
+                """
+                  class BaseService implements Service {
+                      private Object repository;
+                  }
+                  """
+              ),
+              java(
+                """
+                  class ServiceImpl extends BaseService {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      @Test
+                      public void test() {
+                          Service service = new ServiceImpl();
+                          Whitebox.setInternalState(service, "repository", new Object());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxInvokingOverloadedMethodOfDeclaredTypeIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Service {
+                      static Service create() {
+                          return new Service();
+                      }
+
+                      private int compute(int value) {
+                          return value;
+                      }
+
+                      private int compute(String value) {
+                          return value.length();
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      @Test
+                      public void test() throws Exception {
+                          Service service = Service.create();
+                          Whitebox.invokeMethod(service, "compute", 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnFieldOfUnreferenceableSuperclassIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      private static class Base {
+                          private int count;
+                      }
+
+                      private static class Sub extends Base {
+                      }
+
+                      @Test
+                      public void test() {
+                          Sub target = new Sub();
+                          Object value = Whitebox.getInternalState(target, "count");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void whiteboxOnSpyOfUnknownClassIsNotFlagged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.mockito.Mockito;
+                  import org.powermock.reflect.Whitebox;
+
+                  public class MyTest {
+                      @Test
+                      public void test() {
+                          Object target = Mockito.spy(new Object());
+                          Object value = Whitebox.getInternalState(target, "field");
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

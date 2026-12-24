@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
@@ -94,66 +95,70 @@ class TempDirNonFinalTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241, https://github.com/openrewrite/rewrite-testing-frameworks/issues/483")
-    @Test
-    void tempDirFileParameter() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.io.TempDir;
+    @Nested
+    class NoChange {
 
-              import java.nio.file.Path;
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241, https://github.com/openrewrite/rewrite-testing-frameworks/issues/483")
+        @Test
+        void tempDirFileParameter() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.io.TempDir;
 
-              class MyTest {
-                  @Test
-                  void fileTest(@TempDir final File tempDir) {
+                  import java.nio.file.Path;
+
+                  class MyTest {
+                      @Test
+                      void fileTest(@TempDir final File tempDir) {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
-    @Test
-    void tempDirStaticFile() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.io.TempDir;
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
+        @Test
+        void tempDirStaticFile() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                  import java.io.File;
 
-              class MyTest {
-                  @TempDir
-                  static File tempDir;
-              }
-              """
-          )
-        );
-    }
+                  class MyTest {
+                      @TempDir
+                      static File tempDir;
+                  }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
-    @Test
-    void tempDirStaticPath() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.io.TempDir;
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
+        @Test
+        void tempDirStaticPath() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.io.TempDir;
 
-              import java.nio.file.Path;
+                  import java.nio.file.Path;
 
-              class MyTest {
-                  @TempDir
-                  static Path tempDir;
-              }
-              """
-          )
-        );
+                  class MyTest {
+                      @TempDir
+                      static Path tempDir;
+                  }
+                  """
+              )
+            );
+        }
     }
 }

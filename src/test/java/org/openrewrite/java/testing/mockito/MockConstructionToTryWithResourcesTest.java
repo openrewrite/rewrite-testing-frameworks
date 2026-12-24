@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -90,65 +91,6 @@ class MockConstructionToTryWithResourcesTest implements RewriteTest {
                           A instance = new A();
                           assertEquals("XYZ", instance.method("test"));
                       }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotChangeIfAlreadyInTryWithResources() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.MockedConstruction;
-
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.mockito.Mockito.mockConstruction;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.ArgumentMatchers.any;
-
-              class TestClass {
-                  @Test
-                  void test() {
-                      try (MockedConstruction<A> aMockedConstruction = mockConstruction(A.class, (mock, context) -> {
-                          when(mock.method(any())).thenReturn("XYZ");
-                      })) {
-                          A instance = new A();
-                          assertEquals("XYZ", instance.method("test"));
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotChangeIfNoCloseCall() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.MockedConstruction;
-
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.mockito.Mockito.mockConstruction;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.ArgumentMatchers.any;
-
-              class TestClass {
-                  @Test
-                  void test() {
-                      MockedConstruction<A> aMockedConstruction = mockConstruction(A.class, (mock, context) -> {
-                          when(mock.method(any())).thenReturn("XYZ");
-                      });
-                      A instance = new A();
-                      assertEquals("XYZ", instance.method("test"));
                   }
               }
               """
@@ -402,53 +344,116 @@ class MockConstructionToTryWithResourcesTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
-    @Test
-    void shouldNotWrapWhenLocalDeclaredInBodyIsUsedAfterClose() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.mockito.MockedConstruction;
+    @Nested
+    class NoChange {
 
-              import static org.mockito.Mockito.mockConstruction;
+        @Test
+        void shouldNotChangeIfAlreadyInTryWithResources() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.mockito.MockedConstruction;
 
-              class TestClass {
-                  void test() {
-                      MockedConstruction<A> mc = mockConstruction(A.class);
-                      A a = new A();
-                      mc.close();
-                      a.method("test");
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.mockito.Mockito.mockConstruction;
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.ArgumentMatchers.any;
+
+                  class TestClass {
+                      @Test
+                      void test() {
+                          try (MockedConstruction<A> aMockedConstruction = mockConstruction(A.class, (mock, context) -> {
+                              when(mock.method(any())).thenReturn("XYZ");
+                          })) {
+                              A instance = new A();
+                              assertEquals("XYZ", instance.method("test"));
+                          }
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
-    @Test
-    void shouldNotWrapWhenCloseAlsoOccursInsideBody() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.mockito.MockedConstruction;
+        @Test
+        void shouldNotChangeIfNoCloseCall() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.mockito.MockedConstruction;
 
-              import static org.mockito.Mockito.mockConstruction;
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.mockito.Mockito.mockConstruction;
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.ArgumentMatchers.any;
 
-              class TestClass {
-                  void test(boolean early) {
-                      MockedConstruction<A> mc = mockConstruction(A.class);
-                      if (early) {
+                  class TestClass {
+                      @Test
+                      void test() {
+                          MockedConstruction<A> aMockedConstruction = mockConstruction(A.class, (mock, context) -> {
+                              when(mock.method(any())).thenReturn("XYZ");
+                          });
+                          A instance = new A();
+                          assertEquals("XYZ", instance.method("test"));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
+        @Test
+        void shouldNotWrapWhenLocalDeclaredInBodyIsUsedAfterClose() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.mockito.MockedConstruction;
+
+                  import static org.mockito.Mockito.mockConstruction;
+
+                  class TestClass {
+                      void test() {
+                          MockedConstruction<A> mc = mockConstruction(A.class);
+                          A a = new A();
+                          mc.close();
+                          a.method("test");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1211")
+        @Test
+        void shouldNotWrapWhenCloseAlsoOccursInsideBody() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.mockito.MockedConstruction;
+
+                  import static org.mockito.Mockito.mockConstruction;
+
+                  class TestClass {
+                      void test(boolean early) {
+                          MockedConstruction<A> mc = mockConstruction(A.class);
+                          if (early) {
+                              mc.close();
+                          }
+                          new A().method("test");
                           mc.close();
                       }
-                      new A().method("test");
-                      mc.close();
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

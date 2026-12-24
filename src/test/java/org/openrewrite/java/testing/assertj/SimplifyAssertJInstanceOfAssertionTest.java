@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -119,25 +120,6 @@ class SimplifyAssertJInstanceOfAssertionTest implements RewriteTest {
     }
 
     @Test
-    void doesNotChangeNotInstanceOfAsItFailsOnNull() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class A {
-                  void foo(Object error) {
-                      assertThat(error instanceof RuntimeException).isFalse();
-                      assertThat(!(error instanceof RuntimeException)).isTrue();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void fullyQualifiedAssertThat() {
         rewriteRun(
           //language=java
@@ -191,40 +173,63 @@ class SimplifyAssertJInstanceOfAssertionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doesNotChangeNonInstanceOf() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+    @Nested
+    class NoChange {
 
-              class A {
-                  void foo(boolean condition) {
-                      assertThat(condition).isTrue();
+        @Test
+        void doesNotChangeNotInstanceOfAsItFailsOnNull() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void foo(Object error) {
+                          assertThat(error instanceof RuntimeException).isFalse();
+                          assertThat(!(error instanceof RuntimeException)).isTrue();
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doesNotChangePatternInstanceOf() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void doesNotChangeNonInstanceOf() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error instanceof String s).isTrue();
-                      String value = error instanceof String s ? s : "";
+                  class A {
+                      void foo(boolean condition) {
+                          assertThat(condition).isTrue();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotChangePatternInstanceOf() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void foo(Object error) {
+                          assertThat(error instanceof String s).isTrue();
+                          String value = error instanceof String s ? s : "";
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

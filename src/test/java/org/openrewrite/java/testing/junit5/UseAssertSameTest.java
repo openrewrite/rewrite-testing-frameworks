@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -200,94 +201,6 @@ class UseAssertSameTest implements RewriteTest {
     }
 
     @Test
-    void assertTrueNotNullShouldNotConvert() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertTrue;
-
-              class MyTest {
-
-                  @Test
-                  public void test(Object obj) {
-                      assertTrue(obj != null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void primitiveComparisonShouldNotConvert() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertTrue;
-
-              class MyTest {
-
-                  @Test
-                  public void test() {
-                      assertTrue(123L == 123);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void assertFalseNullShouldNotConvert() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-
-              class MyTest {
-
-                  @Test
-                  public void test(Object obj) {
-                      assertFalse(obj == null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void kotlinEqualityIsNotIdentity() {
-        rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Assertions.assertTrue
-              import org.junit.jupiter.api.Test
-
-              class MyTest {
-                  @Test
-                  fun test() {
-                      assertTrue(listOf(1) == listOf(1))
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void onlyConvertsReferenceComparisons() {
         // Wrappers are reference types so == is reference equality (assertSame).
         // With a primitive operand Java unboxes, so defer to AssertTrueComparisonToAssertEquals.
@@ -369,12 +282,104 @@ class UseAssertSameTest implements RewriteTest {
                     JavaType.Method type = method.getMethodType();
                     assertThat(type).isNotNull();
                     assertThat(type.getName()).isEqualTo(method.getSimpleName());
-                    assertThat(type.getParameterTypes()).hasSize(method.getArguments().size());
+                    assertThat(type.getParameterTypes()).hasSameSizeAs(method.getArguments());
                     return method;
                 }
             }.visit(cu, 0))
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void assertTrueNotNullShouldNotConvert() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertTrue;
+
+                  class MyTest {
+
+                      @Test
+                      public void test(Object obj) {
+                          assertTrue(obj != null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void primitiveComparisonShouldNotConvert() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertTrue;
+
+                  class MyTest {
+
+                      @Test
+                      public void test() {
+                          assertTrue(123L == 123);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void assertFalseNullShouldNotConvert() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertFalse;
+
+                  class MyTest {
+
+                      @Test
+                      public void test(Object obj) {
+                          assertFalse(obj == null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void kotlinEqualityIsNotIdentity() {
+            rewriteRun(
+              spec -> spec.parser(KotlinParser.builder()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Assertions.assertTrue
+                  import org.junit.jupiter.api.Test
+
+                  class MyTest {
+                      @Test
+                      fun test() {
+                          assertTrue(listOf(1) == listOf(1))
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 
     /// Serialized LSTs can leave out the parameter names of methods a type declares, while the

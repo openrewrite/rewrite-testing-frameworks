@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -251,45 +252,6 @@ class TestMethodsShouldBeVoidTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeVoidMethods() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  void testMethod() {
-                      System.out.println("already void");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeNonTestMethods() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class ATest {
-                  int notATestMethod() {
-                      return 42;
-                  }
-
-                  String helperMethod() {
-                      return "helper";
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void handleMultipleReturns() {
         //language=java
         rewriteRun(
@@ -406,116 +368,6 @@ class TestMethodsShouldBeVoidTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeEarlyReturnWithSideEffects() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATest {
-                  @Test
-                  int testMethod() {
-                      if (System.getenv("SKIP") != null) {
-                          return cleanUp();
-                      }
-                      return 1;
-                  }
-
-                  private int cleanUp() {
-                      return 0;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeTestInvokedAsHelper() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-
-              class ATest {
-                  @Test
-                  int compute() {
-                      return 42;
-                  }
-
-                  @Test
-                  void reuse() {
-                      assertEquals(42, compute());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeOverride() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.concurrent.Callable;
-
-              import org.junit.jupiter.api.Test;
-
-              class ATest implements Callable<Integer> {
-                  @Override
-                  @Test
-                  public Integer call() {
-                      return 42;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeAbstractTestMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              abstract class ATest {
-                  @Test
-                  abstract int testMethod();
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeKotlin() {
-        rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-
-              class ATest {
-                  @Test
-                  fun testMethod(): Int {
-                      return 42
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void preserveExpressionFromReturn() {
         //language=java
         rewriteRun(
@@ -552,64 +404,217 @@ class TestMethodsShouldBeVoidTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/874")
-    @Test
-    void doesNotMatchNullableAnnotation() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpath("jspecify")),
-          //language=java
-          java(
-            """
-              import org.jspecify.annotations.Nullable;
+    @Nested
+    class NoChange {
 
-              public interface Doer {
-                  @Nullable
-                  String getFile(String input);
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void doNotChangeVoidMethods() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/934")
-    @Test
-    void factoryMustReturnAValueInKotlin() {
-        rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.DynamicTest
-              import org.junit.jupiter.api.TestFactory
-
-              class Doer {
-                  @TestFactory
-                  fun createSomeTests() : List<DynamicTest> {return listOf<DynamicTest>()}
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/934")
-    @Test
-    void factoryMustReturnAValueInJava() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.DynamicTest;
-              import org.junit.jupiter.api.TestFactory;
-              import java.util.List;
-              import java.util.ArrayList;
-
-              class Doer {
-                  @TestFactory
-                  List<DynamicTest> createSomeTests() {
-                      return new ArrayList<DynamicTest>();
+                  class ATest {
+                      @Test
+                      void testMethod() {
+                          System.out.println("already void");
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeNonTestMethods() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class ATest {
+                      int notATestMethod() {
+                          return 42;
+                      }
+
+                      String helperMethod() {
+                          return "helper";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeEarlyReturnWithSideEffects() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      int testMethod() {
+                          if (System.getenv("SKIP") != null) {
+                              return cleanUp();
+                          }
+                          return 1;
+                      }
+
+                      private int cleanUp() {
+                          return 0;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeTestInvokedAsHelper() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+
+                  class ATest {
+                      @Test
+                      int compute() {
+                          return 42;
+                      }
+
+                      @Test
+                      void reuse() {
+                          assertEquals(42, compute());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeOverride() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.concurrent.Callable;
+
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest implements Callable<Integer> {
+                      @Override
+                      @Test
+                      public Integer call() {
+                          return 42;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeAbstractTestMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  abstract class ATest {
+                      @Test
+                      abstract int testMethod();
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeKotlin() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+
+                  class ATest {
+                      @Test
+                      fun testMethod(): Int {
+                          return 42
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/874")
+        @Test
+        void doesNotMatchNullableAnnotation() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpath("jspecify")),
+              //language=java
+              java(
+                """
+                  import org.jspecify.annotations.Nullable;
+
+                  public interface Doer {
+                      @Nullable
+                      String getFile(String input);
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/934")
+        @Test
+        void factoryMustReturnAValueInKotlin() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.DynamicTest
+                  import org.junit.jupiter.api.TestFactory
+
+                  class Doer {
+                      @TestFactory
+                      fun createSomeTests() : List<DynamicTest> {return listOf<DynamicTest>()}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/934")
+        @Test
+        void factoryMustReturnAValueInJava() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.DynamicTest;
+                  import org.junit.jupiter.api.TestFactory;
+                  import java.util.List;
+                  import java.util.ArrayList;
+
+                  class Doer {
+                      @TestFactory
+                      List<DynamicTest> createSomeTests() {
+                          return new ArrayList<DynamicTest>();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

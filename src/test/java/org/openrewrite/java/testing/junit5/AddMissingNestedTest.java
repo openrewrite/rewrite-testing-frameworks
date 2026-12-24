@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -385,30 +386,6 @@ class AddMissingNestedTest implements RewriteTest {
     }
 
     @Test
-    void doesNotRepeatTheMarkerOnASecondRun() {
-        //language=java
-        rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
-
-                class RootTest {
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
-                    static class InnerTest {
-                        static Object state = new Object();
-
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 11)
-        );
-    }
-
-    @Test
     void removesStaticWithStaticMethodWithoutJavaVersion() {
         //language=java
         rewriteRun(
@@ -571,90 +548,118 @@ class AddMissingNestedTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doesNotNestAnnotationType() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-            import static java.lang.annotation.RetentionPolicy.RUNTIME;
+    @Nested
+    class NoChange {
 
-            import java.lang.annotation.Retention;
-            import org.junit.jupiter.api.Test;
+        @Test
+        void doesNotRepeatTheMarkerOnASecondRun() {
+            //language=java
+            rewriteRun(
+              version(
+                java(
+                  """
+                    import org.junit.jupiter.api.Test;
 
-            public class SingleTest {
-                @CustomTest
-                public void test() {
+                    class RootTest {
+                        /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                        static class InnerTest {
+                            static Object state = new Object();
+
+                            @Test
+                            void test() {
+                            }
+                        }
+                    }
+                    """
+                ), 11)
+            );
+        }
+
+        @Test
+        void doesNotNestAnnotationType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                import static java.lang.annotation.RetentionPolicy.RUNTIME;
+
+                import java.lang.annotation.Retention;
+                import org.junit.jupiter.api.Test;
+
+                public class SingleTest {
+                    @CustomTest
+                    public void test() {
+                    }
+
+                    @Retention(RUNTIME)
+                    @Test
+                    @interface CustomTest {
+                    }
                 }
+                """
+              )
+            );
+        }
 
-                @Retention(RUNTIME)
-                @Test
-                @interface CustomTest {
-                }
-            }
-            """
-          )
-        );
-    }
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/759")
+        @Test
+        void abstractInnerClass() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/759")
-    @Test
-    void abstractInnerClass() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              public class RootTest {
-                  public abstract class InnerTest {
-                      @Test
-                      public void test() {
+                  public class RootTest {
+                      public abstract class InnerTest {
+                          @Test
+                          public void test() {
+                          }
                       }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doesNotAnnotateKotlinObject() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+        @Test
+        void doesNotAnnotateKotlinObject() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
 
-              class RootTest {
-                  object InnerObject {
-                      @Test
-                      fun test() {
+                  class RootTest {
+                      object InnerObject {
+                          @Test
+                          fun test() {
+                          }
                       }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doesNotAnnotateKotlinCompanionObject() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+        @Test
+        void doesNotAnnotateKotlinCompanionObject() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
 
-              class RootTest {
-                  companion object {
-                      @Test
-                      fun test() {
+                  class RootTest {
+                      companion object {
+                          @Test
+                          fun test() {
+                          }
                       }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

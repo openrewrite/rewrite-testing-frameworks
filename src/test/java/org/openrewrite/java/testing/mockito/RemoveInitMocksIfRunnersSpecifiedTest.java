@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -184,30 +185,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
     }
 
     @Test
-    void notRemoveInitMocksWithoutRunners() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.MockitoAnnotations;
-
-              class A {
-
-                  public void setUp() {
-                      MockitoAnnotations.initMocks(this);
-                  }
-
-                  public void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removeOpenMocksInJUnit5() {
         rewriteRun(
           //language=java
@@ -276,30 +253,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
               class A {
 
                   public void setUp() {
-                  }
-
-                  public void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notRemoveOpenMocksWithoutRunners() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.MockitoAnnotations;
-
-              class A {
-
-                  public void setUp() {
-                      MockitoAnnotations.openMocks(this);
                   }
 
                   public void test() {
@@ -782,36 +735,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
     }
 
     @Test
-    void doNotRemoveResourceReferencedInBody() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  @Mock
-                  Runnable runnable;
-
-                  @Test
-                  void test() throws Exception {
-                      try (AutoCloseable mocks = MockitoAnnotations.openMocks(this)) {
-                          runnable.run();
-                          mocks.close();
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void keepCommentsFromTryAndFirstStatement() {
         rewriteRun(
           //language=java
@@ -854,232 +777,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
                       /* keep me */
                       // inner
                       runnable.run();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveHelperInitializationAndClose() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              class HelperInitializationTest {
-                  @Mock
-                  Runnable managed;
-                  final Helper helper = new Helper();
-                  AutoCloseable helperMocks;
-
-                  @BeforeEach
-                  void setUp() {
-                      helperMocks = MockitoAnnotations.openMocks(helper);
-                  }
-
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      helperMocks.close();
-                  }
-
-                  @Test
-                  void helperIsInitialized() {
-                      assertNotNull(managed, "extension initializes the managed instance");
-                      assertNotNull(helper.value, "manual initialization of helper must remain");
-                  }
-
-                  static class Helper {
-                      @Mock
-                      Runnable value;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveInitializationInOrdinaryStaticFixtureConstructor() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              class FixtureInitializationTest {
-                  @Test
-                  void fixtureIsInitialized() {
-                      assertNotNull(new Fixture().value);
-                  }
-
-                  static class Fixture {
-                      @Mock
-                      Runnable value;
-
-                      Fixture() {
-                          MockitoAnnotations.openMocks(this);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveForeignSameTypeNullComputedAndAmbiguousTargets() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              import static org.mockito.MockitoAnnotations.initMocks;
-              import static org.mockito.MockitoAnnotations.openMocks;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  Object helper = new Object();
-                  int evaluations;
-
-                  Object nextTarget() {
-                      evaluations++;
-                      return helper;
-                  }
-
-                  void setup(A other) {
-                      initMocks(other);
-                      openMocks(other);
-                      MockitoAnnotations.initMocks(helper);
-                      MockitoAnnotations.openMocks(new A());
-                      MockitoAnnotations.initMocks(null);
-                      MockitoAnnotations.openMocks((A) null);
-                      MockitoAnnotations.openMocks(nextTarget());
-                      A alias = this;
-                      MockitoAnnotations.openMocks(alias);
-                      MockitoAnnotations.openMocks((A) this);
-                      MockitoAnnotations.openMocks((this));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveForeignTargetWithJUnit4Runner() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.MockitoJUnitRunner;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class A {
-                  void setup(A other) {
-                      MockitoAnnotations.initMocks(other);
-                      MockitoAnnotations.openMocks(other);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveOrdinaryMemberLocalAndAnonymousInstances() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  class Fixture {
-                      Fixture() {
-                          MockitoAnnotations.initMocks(this);
-                      }
-                  }
-
-                  void setup() {
-                      class LocalFixture {
-                          LocalFixture() {
-                              MockitoAnnotations.openMocks(this);
-                          }
-                      }
-                      new LocalFixture();
-                      Runnable callback = new Runnable() {
-                          @Override
-                          public void run() {
-                              MockitoAnnotations.openMocks(this);
-                          }
-                      };
-                      callback.run();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveNestedBelowUnmanagedHelperAndJUnit4Runner() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  class Helper {
-                      @Nested
-                      class NestedFixture {
-                          void setup() {
-                              MockitoAnnotations.openMocks(this);
-                          }
-                      }
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.runner.RunWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.MockitoJUnitRunner;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class B {
-                  @Nested
-                  class NestedFixture {
-                      void setup() {
-                          MockitoAnnotations.initMocks(this);
-                      }
                   }
               }
               """
@@ -1222,38 +919,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
     }
 
     @Test
-    void preserveComputedAndNullResourceTargets() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  int evaluations;
-
-                  Object nextTarget() {
-                      evaluations++;
-                      return null;
-                  }
-
-                  void test() throws Exception {
-                      try (AutoCloseable mocks = MockitoAnnotations.openMocks(nextTarget())) {
-                          System.out.println("body");
-                      }
-                      try (AutoCloseable mocks = MockitoAnnotations.openMocks(null)) {
-                          System.out.println("body");
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void keepForeignHandleInMixedDeclaration() {
         rewriteRun(
           java(
@@ -1310,72 +975,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
     }
 
     @Test
-    void preserveSharedHandleAndForeignOwnerWithSameFieldName() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  AutoCloseable mocks;
-
-                  void setup(Object other) throws Exception {
-                      mocks = MockitoAnnotations.openMocks(this);
-                      mocks.close();
-                      mocks = MockitoAnnotations.openMocks(other);
-                  }
-
-                  void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  class Fixture {
-                      AutoCloseable mocks;
-
-                      void setup() {
-                          mocks = MockitoAnnotations.openMocks(this);
-                      }
-
-                      void teardown() throws Exception {
-                          mocks.close();
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveEscapingManagedHandle() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class A {
-                  AutoCloseable mocks;
-
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  AutoCloseable handle() {
-                      return mocks;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void preserveFormalParameterWhenRemovingManagedInitialization() {
         rewriteRun(
           java(
@@ -1411,185 +1010,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
                   @Test
                   void works() throws Exception {
                       initialize(null);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveManagedResourceUsedByAnotherResource() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class DependentResourceTest {
-                  @Test
-                  void works() throws Exception {
-                      try (AutoCloseable managed = MockitoAnnotations.openMocks(this);
-                           AutoCloseable dependent = managed) {
-                          System.out.println("body");
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveHandleReadByAnotherTopLevelClass() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              class ExternalHandleTest {
-                  AutoCloseable mocks;
-
-                  @BeforeEach
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  @AfterEach
-                  void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  @Test
-                  void handleRemainsObservable() {
-                      assertNotNull(new HandleReader().read(this));
-                  }
-              }
-
-              class HandleReader {
-                  AutoCloseable read(ExternalHandleTest owner) {
-                      return owner.mocks;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveHandleReadInAnotherSourceFile() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              class ExternalHandleTest {
-                  AutoCloseable mocks;
-
-                  @BeforeEach
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  @AfterEach
-                  void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  @Test
-                  void handleRemainsObservable() {
-                      assertNotNull(new HandleReader().read(this));
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class HandleReader {
-                  AutoCloseable read(ExternalHandleTest owner) {
-                      return owner.mocks;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preservePrivateNestedHandleReadByEnclosingClass() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              class Container {
-                  @ExtendWith(MockitoExtension.class)
-                  static class ManagedOwner {
-                      private AutoCloseable mocks;
-
-                      void setup() {
-                          mocks = MockitoAnnotations.openMocks(this);
-                      }
-
-                      void teardown() throws Exception {
-                          mocks.close();
-                      }
-                  }
-
-                  AutoCloseable read(ManagedOwner owner) {
-                      return owner.mocks;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveInheritedHandleDeclaredInAnotherSourceFile() {
-        rewriteRun(
-          java(
-            """
-              class Parent {
-                  protected AutoCloseable mocks;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class Child extends Parent {
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  void teardown() throws Exception {
-                      mocks.close();
                   }
               }
               """
@@ -1644,155 +1064,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
                   }
               }
               """
-          )
-        );
-    }
-
-    @Test
-    void preserveHandleWithUnusedExplicitStaticImport() {
-        rewriteRun(
-          java(
-            """
-              package review.f7.importonly;
-
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              public class StaticHandleTest {
-                  public static AutoCloseable mocks;
-
-                  @BeforeEach void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  @AfterEach void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  @Test void works() {
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/importonly/StaticHandleTest.java")
-          ),
-          java(
-            """
-              package review.f7.importonly;
-
-              import static review.f7.importonly.StaticHandleTest.mocks;
-
-              final class UnusedFieldImport {
-              }
-              """,
-            spec -> spec.path("review/f7/importonly/UnusedFieldImport.java")
-          )
-        );
-    }
-
-    @Test
-    void preserveHandleReadThroughExplicitStaticImport() {
-        rewriteRun(
-          java(
-            """
-              package review.f7.imported;
-
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              public class StaticHandleTest {
-                  public static AutoCloseable mocks;
-
-                  @BeforeEach void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  @AfterEach void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  @Test void handleRemainsObservable() {
-                      assertNotNull(ImportedHandleReader.read());
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/imported/StaticHandleTest.java")
-          ),
-          java(
-            """
-              package review.f7.imported;
-
-              import static review.f7.imported.StaticHandleTest.mocks;
-
-              final class ImportedHandleReader {
-                  static AutoCloseable read() {
-                      return mocks;
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/imported/ImportedHandleReader.java")
-          )
-        );
-    }
-
-    @Test
-    void preserveHandleReadThroughWildcardStaticImport() {
-        rewriteRun(
-          java(
-            """
-              package review.f7.imported;
-
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-
-              @ExtendWith(MockitoExtension.class)
-              public class StaticHandleTest {
-                  public static AutoCloseable mocks;
-
-                  @BeforeEach void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-
-                  @AfterEach void teardown() throws Exception {
-                      mocks.close();
-                  }
-
-                  @Test void handleRemainsObservable() {
-                      assertNotNull(ImportedHandleReader.read());
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/imported/StaticHandleTest.java")
-          ),
-          java(
-            """
-              package review.f7.imported;
-
-              import static review.f7.imported.StaticHandleTest.*;
-
-              final class ImportedHandleReader {
-                  static AutoCloseable read() {
-                      return mocks;
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/imported/ImportedHandleReader.java")
           )
         );
     }
@@ -1894,127 +1165,6 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
     }
 
     @Test
-    void preserveObjectHandleReadInAnotherSourceFile() {
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class ManagedOwner {
-                  Object mocks;
-
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class Reader {
-                  Object read(ManagedOwner owner) {
-                      return owner.mocks;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveInheritedObjectHandle() {
-        rewriteRun(
-          java(
-            """
-              class Parent {
-                  protected Object mocks;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class Child extends Parent {
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveInheritedGenericHandle() {
-        rewriteRun(
-          java(
-            """
-              class GenericParent<T> {
-                  protected T mocks;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class Child extends GenericParent<Object> {
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preserveObjectHandleWithUnusedExplicitStaticImport() {
-        rewriteRun(
-          java(
-            """
-              package review.f7.objectimport;
-
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              public class ManagedOwner {
-                  public static Object mocks;
-
-                  void setup() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
-              }
-              """,
-            spec -> spec.path("review/f7/objectimport/ManagedOwner.java")
-          ),
-          java(
-            """
-              package review.f7.objectimport;
-
-              import static review.f7.objectimport.ManagedOwner.mocks;
-
-              class ImportOnly {
-              }
-              """,
-            spec -> spec.path("review/f7/objectimport/ImportOnly.java")
-          )
-        );
-    }
-
-    @Test
     void unrelatedObjectFieldWithSameNameDoesNotPreventCleanup() {
         rewriteRun(
           java(
@@ -2083,5 +1233,860 @@ class RemoveInitMocksIfRunnersSpecifiedTest implements RewriteTest {
           """;
         rewriteRun(java(owner), java(reader));
         rewriteRun(java(reader), java(owner));
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void notRemoveInitMocksWithoutRunners() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import org.mockito.MockitoAnnotations;
+
+                  class A {
+
+                      public void setUp() {
+                          MockitoAnnotations.initMocks(this);
+                      }
+
+                      public void test() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notRemoveOpenMocksWithoutRunners() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import org.mockito.MockitoAnnotations;
+
+                  class A {
+
+                      public void setUp() {
+                          MockitoAnnotations.openMocks(this);
+                      }
+
+                      public void test() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveResourceReferencedInBody() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.Mock;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      @Mock
+                      Runnable runnable;
+
+                      @Test
+                      void test() throws Exception {
+                          try (AutoCloseable mocks = MockitoAnnotations.openMocks(this)) {
+                              runnable.run();
+                              mocks.close();
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveHelperInitializationAndClose() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.Mock;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class HelperInitializationTest {
+                      @Mock
+                      Runnable managed;
+                      final Helper helper = new Helper();
+                      AutoCloseable helperMocks;
+
+                      @BeforeEach
+                      void setUp() {
+                          helperMocks = MockitoAnnotations.openMocks(helper);
+                      }
+
+                      @AfterEach
+                      void tearDown() throws Exception {
+                          helperMocks.close();
+                      }
+
+                      @Test
+                      void helperIsInitialized() {
+                          assertNotNull(managed, "extension initializes the managed instance");
+                          assertNotNull(helper.value, "manual initialization of helper must remain");
+                      }
+
+                      static class Helper {
+                          @Mock
+                          Runnable value;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveInitializationInOrdinaryStaticFixtureConstructor() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.Mock;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class FixtureInitializationTest {
+                      @Test
+                      void fixtureIsInitialized() {
+                          assertNotNull(new Fixture().value);
+                      }
+
+                      static class Fixture {
+                          @Mock
+                          Runnable value;
+
+                          Fixture() {
+                              MockitoAnnotations.openMocks(this);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveForeignSameTypeNullComputedAndAmbiguousTargets() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  import static org.mockito.MockitoAnnotations.initMocks;
+                  import static org.mockito.MockitoAnnotations.openMocks;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      Object helper = new Object();
+                      int evaluations;
+
+                      Object nextTarget() {
+                          evaluations++;
+                          return helper;
+                      }
+
+                      void setup(A other) {
+                          initMocks(other);
+                          openMocks(other);
+                          MockitoAnnotations.initMocks(helper);
+                          MockitoAnnotations.openMocks(new A());
+                          MockitoAnnotations.initMocks(null);
+                          MockitoAnnotations.openMocks((A) null);
+                          MockitoAnnotations.openMocks(nextTarget());
+                          A alias = this;
+                          MockitoAnnotations.openMocks(alias);
+                          MockitoAnnotations.openMocks((A) this);
+                          MockitoAnnotations.openMocks((this));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveForeignTargetWithJUnit4Runner() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.runner.RunWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.MockitoJUnitRunner;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class A {
+                      void setup(A other) {
+                          MockitoAnnotations.initMocks(other);
+                          MockitoAnnotations.openMocks(other);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveOrdinaryMemberLocalAndAnonymousInstances() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      class Fixture {
+                          Fixture() {
+                              MockitoAnnotations.initMocks(this);
+                          }
+                      }
+
+                      void setup() {
+                          class LocalFixture {
+                              LocalFixture() {
+                                  MockitoAnnotations.openMocks(this);
+                              }
+                          }
+                          new LocalFixture();
+                          Runnable callback = new Runnable() {
+                              @Override
+                              public void run() {
+                                  MockitoAnnotations.openMocks(this);
+                              }
+                          };
+                          callback.run();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveNestedBelowUnmanagedHelperAndJUnit4Runner() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Nested;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      class Helper {
+                          @Nested
+                          class NestedFixture {
+                              void setup() {
+                                  MockitoAnnotations.openMocks(this);
+                              }
+                          }
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Nested;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.MockitoJUnitRunner;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class B {
+                      @Nested
+                      class NestedFixture {
+                          void setup() {
+                              MockitoAnnotations.initMocks(this);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveComputedAndNullResourceTargets() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      int evaluations;
+
+                      Object nextTarget() {
+                          evaluations++;
+                          return null;
+                      }
+
+                      void test() throws Exception {
+                          try (AutoCloseable mocks = MockitoAnnotations.openMocks(nextTarget())) {
+                              System.out.println("body");
+                          }
+                          try (AutoCloseable mocks = MockitoAnnotations.openMocks(null)) {
+                              System.out.println("body");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveSharedHandleAndForeignOwnerWithSameFieldName() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      AutoCloseable mocks;
+
+                      void setup(Object other) throws Exception {
+                          mocks = MockitoAnnotations.openMocks(this);
+                          mocks.close();
+                          mocks = MockitoAnnotations.openMocks(other);
+                      }
+
+                      void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      class Fixture {
+                          AutoCloseable mocks;
+
+                          void setup() {
+                              mocks = MockitoAnnotations.openMocks(this);
+                          }
+
+                          void teardown() throws Exception {
+                              mocks.close();
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveEscapingManagedHandle() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class A {
+                      AutoCloseable mocks;
+
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      AutoCloseable handle() {
+                          return mocks;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveManagedResourceUsedByAnotherResource() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class DependentResourceTest {
+                      @Test
+                      void works() throws Exception {
+                          try (AutoCloseable managed = MockitoAnnotations.openMocks(this);
+                               AutoCloseable dependent = managed) {
+                              System.out.println("body");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveHandleReadByAnotherTopLevelClass() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class ExternalHandleTest {
+                      AutoCloseable mocks;
+
+                      @BeforeEach
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      @AfterEach
+                      void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      @Test
+                      void handleRemainsObservable() {
+                          assertNotNull(new HandleReader().read(this));
+                      }
+                  }
+
+                  class HandleReader {
+                      AutoCloseable read(ExternalHandleTest owner) {
+                          return owner.mocks;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveHandleReadInAnotherSourceFile() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class ExternalHandleTest {
+                      AutoCloseable mocks;
+
+                      @BeforeEach
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      @AfterEach
+                      void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      @Test
+                      void handleRemainsObservable() {
+                          assertNotNull(new HandleReader().read(this));
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  class HandleReader {
+                      AutoCloseable read(ExternalHandleTest owner) {
+                          return owner.mocks;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preservePrivateNestedHandleReadByEnclosingClass() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  class Container {
+                      @ExtendWith(MockitoExtension.class)
+                      static class ManagedOwner {
+                          private AutoCloseable mocks;
+
+                          void setup() {
+                              mocks = MockitoAnnotations.openMocks(this);
+                          }
+
+                          void teardown() throws Exception {
+                              mocks.close();
+                          }
+                      }
+
+                      AutoCloseable read(ManagedOwner owner) {
+                          return owner.mocks;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveInheritedHandleDeclaredInAnotherSourceFile() {
+            rewriteRun(
+              java(
+                """
+                  class Parent {
+                      protected AutoCloseable mocks;
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class Child extends Parent {
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      void teardown() throws Exception {
+                          mocks.close();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveHandleWithUnusedExplicitStaticImport() {
+            rewriteRun(
+              java(
+                """
+                  package review.f7.importonly;
+
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  public class StaticHandleTest {
+                      public static AutoCloseable mocks;
+
+                      @BeforeEach void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      @AfterEach void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      @Test void works() {
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/importonly/StaticHandleTest.java")
+              ),
+              java(
+                """
+                  package review.f7.importonly;
+
+                  import static review.f7.importonly.StaticHandleTest.mocks;
+
+                  final class UnusedFieldImport {
+                  }
+                  """,
+                spec -> spec.path("review/f7/importonly/UnusedFieldImport.java")
+              )
+            );
+        }
+
+        @Test
+        void preserveHandleReadThroughExplicitStaticImport() {
+            rewriteRun(
+              java(
+                """
+                  package review.f7.imported;
+
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  public class StaticHandleTest {
+                      public static AutoCloseable mocks;
+
+                      @BeforeEach void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      @AfterEach void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      @Test void handleRemainsObservable() {
+                          assertNotNull(ImportedHandleReader.read());
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/imported/StaticHandleTest.java")
+              ),
+              java(
+                """
+                  package review.f7.imported;
+
+                  import static review.f7.imported.StaticHandleTest.mocks;
+
+                  final class ImportedHandleReader {
+                      static AutoCloseable read() {
+                          return mocks;
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/imported/ImportedHandleReader.java")
+              )
+            );
+        }
+
+        @Test
+        void preserveHandleReadThroughWildcardStaticImport() {
+            rewriteRun(
+              java(
+                """
+                  package review.f7.imported;
+
+                  import org.junit.jupiter.api.AfterEach;
+                  import org.junit.jupiter.api.BeforeEach;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+                  @ExtendWith(MockitoExtension.class)
+                  public class StaticHandleTest {
+                      public static AutoCloseable mocks;
+
+                      @BeforeEach void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+
+                      @AfterEach void teardown() throws Exception {
+                          mocks.close();
+                      }
+
+                      @Test void handleRemainsObservable() {
+                          assertNotNull(ImportedHandleReader.read());
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/imported/StaticHandleTest.java")
+              ),
+              java(
+                """
+                  package review.f7.imported;
+
+                  import static review.f7.imported.StaticHandleTest.*;
+
+                  final class ImportedHandleReader {
+                      static AutoCloseable read() {
+                          return mocks;
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/imported/ImportedHandleReader.java")
+              )
+            );
+        }
+
+        @Test
+        void preserveObjectHandleReadInAnotherSourceFile() {
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class ManagedOwner {
+                      Object mocks;
+
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  class Reader {
+                      Object read(ManagedOwner owner) {
+                          return owner.mocks;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveInheritedObjectHandle() {
+            rewriteRun(
+              java(
+                """
+                  class Parent {
+                      protected Object mocks;
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class Child extends Parent {
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveInheritedGenericHandle() {
+            rewriteRun(
+              java(
+                """
+                  class GenericParent<T> {
+                      protected T mocks;
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class Child extends GenericParent<Object> {
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveObjectHandleWithUnusedExplicitStaticImport() {
+            rewriteRun(
+              java(
+                """
+                  package review.f7.objectimport;
+
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.MockitoAnnotations;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  public class ManagedOwner {
+                      public static Object mocks;
+
+                      void setup() {
+                          mocks = MockitoAnnotations.openMocks(this);
+                      }
+                  }
+                  """,
+                spec -> spec.path("review/f7/objectimport/ManagedOwner.java")
+              ),
+              java(
+                """
+                  package review.f7.objectimport;
+
+                  import static review.f7.objectimport.ManagedOwner.mocks;
+
+                  class ImportOnly {
+                  }
+                  """,
+                spec -> spec.path("review/f7/objectimport/ImportOnly.java")
+              )
+            );
+        }
     }
 }

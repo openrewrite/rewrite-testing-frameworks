@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -307,27 +308,6 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
     }
 
     @Test
-    void doesNotSimplifyIsNotNullBeforeNegatedAssertions() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Test {
-                  void test(Object obj, Object other) {
-                      // isNotEqualTo passes when actual is null, so isNotNull is NOT redundant
-                      assertThat(obj).isNotNull().isNotEqualTo(other);
-                      // isNotSameAs passes when actual is null, so isNotNull is NOT redundant
-                      assertThat(obj).isNotNull().isNotSameAs(other);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void simplifyArrayAssertions() {
         rewriteRun(
           //language=java
@@ -473,31 +453,6 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
     }
 
     @Test
-    void doesNotSimplifyIsNotEmptyBeforeAssertionsThatPassOnEmpty() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import java.util.*;
-
-              class Test {
-                  void test(List<String> list, List<String> expected, String[] values, String str, String part) {
-                      assertThat(list).isNotEmpty().containsAll(expected);
-                      assertThat(list).isNotEmpty().containsAnyElementsOf(expected);
-                      assertThat(list).isNotEmpty().containsSequence(expected);
-                      assertThat(list).isNotEmpty().contains(values);
-                      assertThat(str).isNotEmpty().contains(part);
-                      assertThat(str).isNotEmpty().contains("");
-                      assertThat(str).isNotEmpty().containsPattern("a*");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void simplifyIsNotEmptyBeforeContainsWithValues() {
         rewriteRun(
           //language=java
@@ -525,26 +480,6 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
                       assertThat(list).containsSequence("a", "b");
                       assertThat(map).containsEntry("key", "value");
                       assertThat(str).contains("text");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotSimplifyIsNotNullBeforeMatchesPredicate() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import java.util.Objects;
-
-              class Test {
-                  void test(Object obj, String str) {
-                      assertThat(obj).isNotNull().matches(Objects::isNull);
-                      assertThat(str).isNotNull().matches(s -> s == null || s.isEmpty());
                   }
               }
               """
@@ -588,49 +523,6 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
     }
 
     @Test
-    void doesNotSimplifyHasSizeBeforeContains() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import java.util.List;
-
-              class Test {
-                  void test(List<String> list) {
-                      // These should NOT be simplified - contains doesn't verify exact size
-                      assertThat(list).hasSize(3).contains("a", "b");
-                      assertThat(list).hasSize(3).containsOnly("a", "b", "c");
-                      assertThat(list).hasSize(3).containsAll(List.of("a", "b"));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotSimplifyWhenNotRedundant() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Test {
-                  void test(String str) {
-                      // These should not be simplified
-                      assertThat(str).isNotNull();
-                      assertThat(str).isNotEmpty();
-                      assertThat(str).isNotNull().isNotNull(); // Double isNotNull - keep as is
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void preservesMethodArguments() {
         rewriteRun(
           //language=java
@@ -659,5 +551,118 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doesNotSimplifyIsNotNullBeforeNegatedAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Test {
+                      void test(Object obj, Object other) {
+                          // isNotEqualTo passes when actual is null, so isNotNull is NOT redundant
+                          assertThat(obj).isNotNull().isNotEqualTo(other);
+                          // isNotSameAs passes when actual is null, so isNotNull is NOT redundant
+                          assertThat(obj).isNotNull().isNotSameAs(other);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotSimplifyIsNotEmptyBeforeAssertionsThatPassOnEmpty() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+                  import java.util.*;
+
+                  class Test {
+                      void test(List<String> list, List<String> expected, String[] values, String str, String part) {
+                          assertThat(list).isNotEmpty().containsAll(expected);
+                          assertThat(list).isNotEmpty().containsAnyElementsOf(expected);
+                          assertThat(list).isNotEmpty().containsSequence(expected);
+                          assertThat(list).isNotEmpty().contains(values);
+                          assertThat(str).isNotEmpty().contains(part);
+                          assertThat(str).isNotEmpty().contains("");
+                          assertThat(str).isNotEmpty().containsPattern("a*");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotSimplifyIsNotNullBeforeMatchesPredicate() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+                  import java.util.Objects;
+
+                  class Test {
+                      void test(Object obj, String str) {
+                          assertThat(obj).isNotNull().matches(Objects::isNull);
+                          assertThat(str).isNotNull().matches(s -> s == null || s.isEmpty());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotSimplifyHasSizeBeforeContains() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+                  import java.util.List;
+
+                  class Test {
+                      void test(List<String> list) {
+                          // These should NOT be simplified - contains doesn't verify exact size
+                          assertThat(list).hasSize(3).contains("a", "b");
+                          assertThat(list).hasSize(3).containsOnly("a", "b", "c");
+                          assertThat(list).hasSize(3).containsAll(List.of("a", "b"));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotSimplifyWhenNotRedundant() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Test {
+                      void test(String str) {
+                          // These should not be simplified
+                          assertThat(str).isNotNull();
+                          assertThat(str).isNotEmpty();
+                          assertThat(str).isNotNull().isNotNull(); // Double isNotNull - keep as is
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

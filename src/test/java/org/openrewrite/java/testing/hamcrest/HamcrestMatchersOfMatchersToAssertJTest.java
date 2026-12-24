@@ -25,9 +25,7 @@ import org.openrewrite.test.RewriteTest;
 import static org.openrewrite.java.Assertions.java;
 import static org.openrewrite.java.Assertions.srcTestJava;
 
-/**
- * The matchers that a project declares which take other matchers.
- */
+/// The matchers that a project declares which take other matchers.
 class HamcrestMatchersOfMatchersToAssertJTest implements RewriteTest {
 
     @Override

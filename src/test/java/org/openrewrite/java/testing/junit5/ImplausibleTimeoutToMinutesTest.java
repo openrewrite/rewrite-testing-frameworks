@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -155,44 +156,6 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     }
 
     @Test
-    void plausibleTimeoutUnchanged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
-
-              class MyTest {
-                  @Timeout(30)
-                  void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void explicitNonSecondsUnitUnchanged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
-
-              import java.util.concurrent.TimeUnit;
-
-              class MyTest {
-                  @Timeout(value = 10000, unit = TimeUnit.MILLISECONDS)
-                  void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void customThreshold() {
         //language=java
         rewriteRun(
@@ -313,25 +276,67 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
         );
     }
 
-    @Test
-    void notWholeMinutesUnchanged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+    @Nested
+    class NoChange {
 
-              class MyTest {
-                  @Timeout(10000)
-                  void a() {
-                  }
+        @Test
+        void plausibleTimeoutUnchanged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Timeout;
 
-                  @Timeout(value = 1000, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                  void b() {
+                  class MyTest {
+                      @Timeout(30)
+                      void test() {
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void explicitNonSecondsUnitUnchanged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Timeout;
+
+                  import java.util.concurrent.TimeUnit;
+
+                  class MyTest {
+                      @Timeout(value = 10000, unit = TimeUnit.MILLISECONDS)
+                      void test() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notWholeMinutesUnchanged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Timeout;
+
+                  class MyTest {
+                      @Timeout(10000)
+                      void a() {
+                      }
+
+                      @Timeout(value = 1000, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                      void b() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

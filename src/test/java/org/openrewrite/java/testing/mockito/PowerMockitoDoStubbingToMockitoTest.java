@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -124,28 +125,6 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     }
 
     @Test
-    void noChangeForStaticMethodStubbing() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
-
-              class MyTest {
-
-                  @Test
-                  void test() throws Exception {
-                      PowerMockito.doReturn(Calendar.getInstance()).when(Calendar.class, "getInstance");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void addsCommentForPrivateMethodStubbing() {
         //language=java
         rewriteRun(
@@ -226,25 +205,6 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenTheMethodCanNotBeResolved() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-
-              class MyTest {
-                  void setUp() throws Exception {
-                      Object o = PowerMockito.spy(new Object());
-                      PowerMockito.doNothing().when(o, "doesNotExist", "a");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void doStubbingWithStringMethodNameAndArgs() {
         //language=java
         rewriteRun(
@@ -278,29 +238,6 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
                   void setUp() throws Exception {
                       calendarSpy = PowerMockito.spy(Calendar.getInstance());
                       PowerMockito.doNothing().when(calendarSpy).set(2026, 0, 1);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void leavesTheDoStubbingTargetAloneWhenAMemberIsStubbedByName() {
-        //language=java
-        rewriteRun(
-          spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
-
-              class MyTest {
-                  private static final String UPDATE_TIME = "updateTime";
-
-                  void setUp() throws Exception {
-                      Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(spy, UPDATE_TIME);
                   }
               }
               """
@@ -509,31 +446,6 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         );
     }
 
-    @Test
-    void staticCallNotMockedInThisFileIsLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class Hudson {
-                  static Hudson getInstance() { return null; }
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-
-              class MyTest {
-                  void setUp(Hudson mocked) throws Exception {
-                      PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
-                  }
-              }
-              """
-          )
-        );
-    }
-
     // from koraktor/steam-condenser-java WebApiTest
     @Test
     void doReturnByNameOnStaticMethod() {
@@ -655,33 +567,6 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     }
 
     @Test
-    void packagePrivateMethodOfAnotherPackageIsLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package other;
-
-              public class Device {
-                  void sleep(int ms) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-
-              class MyTest {
-                  void test(other.Device device) throws Exception {
-                      PowerMockito.doNothing().when(device, "sleep", 10);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void retargetsTheChainsThatDoNotStubByNameInTheSameFile() {
         //language=java
         rewriteRun(
@@ -714,5 +599,125 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void noChangeForStaticMethodStubbing() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.powermock.api.mockito.PowerMockito;
+                  import java.util.Calendar;
+
+                  class MyTest {
+
+                      @Test
+                      void test() throws Exception {
+                          PowerMockito.doReturn(Calendar.getInstance()).when(Calendar.class, "getInstance");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenTheMethodCanNotBeResolved() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.powermock.api.mockito.PowerMockito;
+
+                  class MyTest {
+                      void setUp() throws Exception {
+                          Object o = PowerMockito.spy(new Object());
+                          PowerMockito.doNothing().when(o, "doesNotExist", "a");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leavesTheDoStubbingTargetAloneWhenAMemberIsStubbedByName() {
+            //language=java
+            rewriteRun(
+              spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
+              java(
+                """
+                  import org.powermock.api.mockito.PowerMockito;
+                  import java.util.Calendar;
+
+                  class MyTest {
+                      private static final String UPDATE_TIME = "updateTime";
+
+                      void setUp() throws Exception {
+                          Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                          PowerMockito.doNothing().when(spy, UPDATE_TIME);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void staticCallNotMockedInThisFileIsLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class Hudson {
+                      static Hudson getInstance() { return null; }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.powermock.api.mockito.PowerMockito;
+
+                  class MyTest {
+                      void setUp(Hudson mocked) throws Exception {
+                          PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void packagePrivateMethodOfAnotherPackageIsLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package other;
+
+                  public class Device {
+                      void sleep(int ms) {}
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.powermock.api.mockito.PowerMockito;
+
+                  class MyTest {
+                      void test(other.Device device) throws Exception {
+                          PowerMockito.doNothing().when(device, "sleep", 10);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

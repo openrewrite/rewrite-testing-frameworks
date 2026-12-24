@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -303,62 +304,6 @@ class PowerMockitoWhenNewToMockitoTest implements RewriteTest {
     }
 
     @Test
-    void sameTypeStubbedTwiceWithAReassignedLocalIsLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-
-              import org.junit.Test;
-
-              import static org.mockito.Mockito.mock;
-              import static org.powermock.api.mockito.PowerMockito.whenNew;
-
-              public class MyTest {
-                  @Test
-                  public void test() throws Exception {
-                      File file = mock(File.class);
-                      whenNew(File.class).withArguments("a.txt").thenReturn(file);
-                      file = mock(File.class);
-                      whenNew(File.class).withArguments("b.txt").thenReturn(file);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void sameTypeStubbedAgainInNestedBlockIsLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-
-              import org.junit.Test;
-
-              import static org.mockito.Mockito.mock;
-              import static org.powermock.api.mockito.PowerMockito.whenNew;
-
-              public class MyTest {
-                  boolean other;
-
-                  @Test
-                  public void test() throws Exception {
-                      whenNew(File.class).withArguments("a.txt").thenReturn(mock(File.class));
-                      if (other) {
-                          whenNew(File.class).withArguments("b.txt").thenReturn(mock(File.class));
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void restubbingInTestClosesMockFromSetUp() {
         //language=java
         rewriteRun(
@@ -473,32 +418,6 @@ class PowerMockitoWhenNewToMockitoTest implements RewriteTest {
                           }
                           mockedConstructionFile = Mockito.mockConstructionWithAnswer(File.class, AdditionalAnswers.delegatesTo(mock(File.class)));
                       }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void sameTypeAlsoStubbedToThrowIsLeftAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import java.io.IOException;
-
-              import org.junit.Test;
-
-              import static org.mockito.Mockito.mock;
-              import static org.powermock.api.mockito.PowerMockito.whenNew;
-
-              public class MyTest {
-                  @Test
-                  public void test() throws Exception {
-                      whenNew(File.class).withArguments("bad.txt").thenThrow(new IOException());
-                      whenNew(File.class).withArguments("good.txt").thenReturn(mock(File.class));
                   }
               }
               """
@@ -631,5 +550,91 @@ class PowerMockitoWhenNewToMockitoTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void sameTypeStubbedTwiceWithAReassignedLocalIsLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+
+                  import org.junit.Test;
+
+                  import static org.mockito.Mockito.mock;
+                  import static org.powermock.api.mockito.PowerMockito.whenNew;
+
+                  public class MyTest {
+                      @Test
+                      public void test() throws Exception {
+                          File file = mock(File.class);
+                          whenNew(File.class).withArguments("a.txt").thenReturn(file);
+                          file = mock(File.class);
+                          whenNew(File.class).withArguments("b.txt").thenReturn(file);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void sameTypeStubbedAgainInNestedBlockIsLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+
+                  import org.junit.Test;
+
+                  import static org.mockito.Mockito.mock;
+                  import static org.powermock.api.mockito.PowerMockito.whenNew;
+
+                  public class MyTest {
+                      boolean other;
+
+                      @Test
+                      public void test() throws Exception {
+                          whenNew(File.class).withArguments("a.txt").thenReturn(mock(File.class));
+                          if (other) {
+                              whenNew(File.class).withArguments("b.txt").thenReturn(mock(File.class));
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void sameTypeAlsoStubbedToThrowIsLeftAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.File;
+                  import java.io.IOException;
+
+                  import org.junit.Test;
+
+                  import static org.mockito.Mockito.mock;
+                  import static org.powermock.api.mockito.PowerMockito.whenNew;
+
+                  public class MyTest {
+                      @Test
+                      public void test() throws Exception {
+                          whenNew(File.class).withArguments("bad.txt").thenThrow(new IOException());
+                          whenNew(File.class).withArguments("good.txt").thenReturn(mock(File.class));
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
