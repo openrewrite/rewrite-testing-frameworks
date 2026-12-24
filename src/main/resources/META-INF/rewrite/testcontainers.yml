@@ -283,7 +283,7 @@ recipeList:
       image: "vault:1.1.3"
   - org.openrewrite.java.testing.testcontainers.ReplaceContainerImageName:
       containerClass: org.testcontainers.vault.VaultContainer
-      imagePrefix: "vault:"
+      imagePrefix: "vault"
       newImage: "hashicorp/vault"
   # The following require a call to `DockerImageName.parse(image)`
   - org.openrewrite.java.testing.testcontainers.ExplicitContainerImage:
