@@ -23,6 +23,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
@@ -41,7 +42,10 @@ public class AssertTrueInstanceofToAssertInstanceOf extends Recipe {
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
-        return Preconditions.check(Preconditions.or(new UsesMethod<>(JUNIT5_ASSERT_TRUE), new UsesMethod<>(JUNIT4_ASSERT_TRUE)), new JavaIsoVisitor<ExecutionContext>() {
+        return Preconditions.check(Preconditions.or(
+                new UsesMethod<>(JUNIT5_ASSERT_TRUE),
+                Preconditions.and(new UsesMethod<>(JUNIT4_ASSERT_TRUE), new UsesType<>("org.junit.jupiter..*", false))
+        ), new JavaIsoVisitor<ExecutionContext>() {
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
