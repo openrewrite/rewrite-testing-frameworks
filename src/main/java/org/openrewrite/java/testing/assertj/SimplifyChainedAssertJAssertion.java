@@ -127,6 +127,12 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     return mi;
                 }
 
+                // `hasToString` takes a `String`, where the replaced assertion takes any `Object`
+                if ("hasToString".equals(dedicatedAssertion) &&
+                    !TypeUtils.isAssignableTo("java.lang.String", mi.getArguments().get(0).getType())) {
+                    return mi;
+                }
+
                 // Extract the actual argument for the new assertThat call
                 Expression actual = assertThatArg.getSelect() != null ? assertThatArg.getSelect() : assertThatArg;
                 if (!TypeUtils.isAssignableTo(requiredType, actual.getType())) {

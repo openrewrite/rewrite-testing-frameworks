@@ -31,6 +31,8 @@ import org.openrewrite.kotlin.KotlinTemplate;
 import org.openrewrite.kotlin.tree.K;
 import org.openrewrite.marker.Markers;
 
+import java.util.List;
+
 import static java.util.Collections.emptyList;
 import static org.openrewrite.Tree.randomId;
 import static org.openrewrite.java.VariableNameUtils.GenerationStrategy.INCREMENT_NUMBER;
@@ -185,7 +187,7 @@ public class ReplaceInitMockToOpenMock extends Recipe {
                                             AUTO_CLOSEABLE,
                                             "close",
                                             JavaType.Primitive.Void,
-                                            null,
+                                            (List<String>) null,
                                             null,
                                             null,
                                             null,

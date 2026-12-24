@@ -469,6 +469,26 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     }
 
     @Test
+    void keepsToStringComparedWithOtherThanString() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Map;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void testMethod(Object argument, Map<String, Object> expected) {
+                      assertThat(argument.toString()).isEqualTo(expected.get("key"));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doesNotRewriteParameterizedByteArrayOutputStreamToString() {
         rewriteRun(
           java(
