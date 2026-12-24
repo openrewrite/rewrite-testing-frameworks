@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -61,42 +62,6 @@ class ThenThrowCheckedExceptionToRuntimeExceptionTest implements RewriteTest {
                   }
               }
               """,
-            """
-              import static org.mockito.Mockito.when;
-
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(RuntimeException.class);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotReplaceDeclaredCheckedException() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.Mockito.when;
-
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.executeWithThrows("a")).thenThrow(java.io.IOException.class);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotReplaceRuntimeException() {
-        rewriteRun(
-          //language=java
-          java(
             """
               import static org.mockito.Mockito.when;
 
@@ -165,27 +130,67 @@ class ThenThrowCheckedExceptionToRuntimeExceptionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepsExceptionForMethodThrowingATypeVariable() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.Mockito.when;
+    @Nested
+    class NoChange {
 
-              class Executor {
-                  <E extends Exception> String run() throws E {
-                      return "";
-                  }
-              }
+        @Test
+        void doesNotReplaceDeclaredCheckedException() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(Executor executor) {
-                      when(executor.<java.io.IOException>run()).thenThrow(java.io.IOException.class);
+                  class MyTest {
+                      void test(MyService service) {
+                          when(service.executeWithThrows("a")).thenThrow(java.io.IOException.class);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotReplaceRuntimeException() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.mockito.Mockito.when;
+
+                  class MyTest {
+                      void test(MyService service) {
+                          when(service.execute("a", "b")).thenThrow(RuntimeException.class);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsExceptionForMethodThrowingATypeVariable() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.mockito.Mockito.when;
+
+                  class Executor {
+                      <E extends Exception> String run() throws E {
+                          return "";
+                      }
+                  }
+
+                  class MyTest {
+                      void test(Executor executor) {
+                          when(executor.<java.io.IOException>run()).thenThrow(java.io.IOException.class);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

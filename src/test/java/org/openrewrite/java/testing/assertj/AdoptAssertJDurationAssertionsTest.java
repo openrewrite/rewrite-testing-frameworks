@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -232,32 +233,6 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     }
 
     @Test
-    void keepDurationUnits() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class Foo {
-                  void testMethod(Duration time) {
-                      assertThat(time).hasNanos(6000000L);
-                      assertThat(time).hasMillis(5000);
-                      assertThat(time).hasSeconds(600);
-                      assertThat(time).hasMinutes(120);
-                      assertThat(time).hasHours(24 * 2);
-                      assertThat(time).hasMillis(0);
-                      assertThat(time).hasNanos(4_000_000_000_000L);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void shouldRetainAsDescription() {
         //language=java
         rewriteRun(
@@ -360,66 +335,96 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotConvertComparisonsToEquality() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.time.Duration;
+    @Nested
+    class NoChange {
 
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void keepDurationUnits() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.time.Duration;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      assertThat(duration.getSeconds()).isGreaterThan(5);
-                      assertThat(duration.getSeconds()).isLessThan(5);
-                      assertThat(duration.getSeconds()).as("description").isGreaterThan(5);
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Foo {
+                      void testMethod(Duration time) {
+                          assertThat(time).hasNanos(6000000L);
+                          assertThat(time).hasMillis(5000);
+                          assertThat(time).hasSeconds(600);
+                          assertThat(time).hasMinutes(120);
+                          assertThat(time).hasHours(24 * 2);
+                          assertThat(time).hasMillis(0);
+                          assertThat(time).hasNanos(4_000_000_000_000L);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotConvertNanoOfSecondToHasNanos() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.time.Duration;
+        @Test
+        void doNotConvertComparisonsToEquality() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.time.Duration;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      assertThat(duration.getNano()).isEqualTo(1);
+                  class Foo {
+                      void testMethod(Duration duration) {
+                          assertThat(duration.getSeconds()).isGreaterThan(5);
+                          assertThat(duration.getSeconds()).isLessThan(5);
+                          assertThat(duration.getSeconds()).as("description").isGreaterThan(5);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void shouldNotMatchUnrelatedToDurations() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void doNotConvertNanoOfSecondToHasNanos() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.time.Duration;
 
-              class Foo {
-                  void testMethod() {
-                      assertThat(bar()).isEqualTo(0);
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Foo {
+                      void testMethod(Duration duration) {
+                          assertThat(duration.getNano()).isEqualTo(1);
+                      }
                   }
-                  int bar() {
-                      return 0;
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotMatchUnrelatedToDurations() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Foo {
+                      void testMethod() {
+                          assertThat(bar()).isEqualTo(0);
+                      }
+                      int bar() {
+                          return 0;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

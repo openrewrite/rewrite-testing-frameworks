@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.hamcrest;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -517,32 +518,6 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void expectedExceptionWithoutMatcherStays() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.junit.rules.ExpectedException;
-
-              public class A {
-                  @Rule
-                  public ExpectedException thrown = ExpectedException.none();
-
-                  @Test
-                  public void test() {
-                      thrown.expect(IllegalStateException.class);
-                      thrown.expectMessage("boom");
-                      throw new IllegalStateException("boom");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void hamcrestJUnitDependencyIsRemoved() {
         rewriteRun(
           spec -> spec.expectedCyclesThatMakeChanges(2),
@@ -597,50 +572,6 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void sourcesCompiledForJava7KeepHamcrest() {
-        rewriteRun(
-          mavenProject("project",
-            //language=java
-            srcTestJava(java(
-              """
-                import static org.hamcrest.MatcherAssert.assertThat;
-                import static org.hamcrest.Matchers.anyOf;
-                import static org.hamcrest.Matchers.is;
-                import static org.hamcrest.Matchers.samePropertyValuesAs;
-
-                class A {
-                    void test(Object a, Object b) {
-                        assertThat("abc", anyOf(is("abc"), is("def")));
-                        assertThat(a, samePropertyValuesAs(b));
-                    }
-                }
-                """,
-              spec -> spec.markers(javaVersion(7))
-            )),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>demo</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.hamcrest</groupId>
-                            <artifactId>hamcrest</artifactId>
-                            <version>3.0</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          )
-        );
-    }
-
-    @Test
     void allOfHasItemsOfAList() {
         //language=java
         rewriteRun(
@@ -670,65 +601,6 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                   }
               }
               """
-          )
-        );
-    }
-
-    @Test
-    void dependencyStaysWhileAnotherModuleUsesHamcrest() {
-        rewriteRun(
-          mavenProject("a",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>a</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.hamcrest</groupId>
-                            <artifactId>hamcrest</artifactId>
-                            <version>3.0</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            )
-          ),
-          mavenProject("b",
-            //language=java
-            srcTestJava(java(
-              """
-                import org.hamcrest.BaseMatcher;
-                import org.hamcrest.Description;
-
-                class IsEven extends BaseMatcher<Integer> {
-                    @Override
-                    public boolean matches(Object item) {
-                        return ((Integer) item) % 2 == 0;
-                    }
-
-                    @Override
-                    public void describeTo(Description description) {
-                        description.appendText("even");
-                    }
-                }
-                """
-            )),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>b</artifactId>
-                    <version>0.0.1-SNAPSHOT</version>
-                </project>
-                """
-            )
           )
         );
     }
@@ -849,55 +721,6 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void resultOfGenericMethodMatchedByAMatcherThatStaysIsNotCast() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-
-              import org.hamcrest.Matcher;
-
-              import static org.hamcrest.MatcherAssert.assertThat;
-
-              class A {
-                  <T> T get(int index) {
-                      return null;
-                  }
-
-                  void test(Matcher<List<?>> matcher) {
-                      // a cast to Object would leave the matcher of a list nothing to match
-                      assertThat(get(3), matcher);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void importsOfSourcesWithoutTypesStay() {
-        rewriteRun(
-          // as in sources that the build doesn't compile, such as Maven Invoker's integration tests
-          spec -> spec.parser(JavaParser.fromJavaVersion())
-            .typeValidationOptions(TypeValidation.none()),
-          //language=java
-          java(
-            """
-              import org.hamcrest.MatcherAssert;
-              import org.hamcrest.Matchers;
-
-              class A {
-                  void test(java.util.List<String> deps) {
-                      MatcherAssert.assertThat(deps, Matchers.not(Matchers.empty()));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void isOfArrayOfArrays() {
         //language=java
         rewriteRun(
@@ -967,25 +790,6 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void noAdaptersForMatchersOutsideAssertions() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.hamcrest.Matcher;
-
-              import static org.hamcrest.Matchers.anything;
-              import static org.hamcrest.Matchers.not;
-
-              public class CustomSetterMustExistRule {
-                  private Matcher[] excludeMatchers = new Matcher[]{not(anything())};
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void adaptersOnlyForTheMatchersOfAssertions() {
         //language=java
         rewriteRun(
@@ -1030,7 +834,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
             spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
               .contains("satisfying(")
@@ -1075,12 +879,9 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> {
-                assertThat(actual).contains("satisfying");
-                return actual;
-            })
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual).contains("satisfying").actual())
           )
         );
     }
@@ -1125,12 +926,9 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> {
-                assertThat(actual).contains("satisfying");
-                return actual;
-            })
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual).contains("satisfying").actual())
           )
         );
     }
@@ -1270,13 +1068,10 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
                     </dependencies>
                 </project>
                 """,
-              spec -> spec.after(pom -> {
-                  assertThat(pom)
-                    .contains("<artifactId>assertj-core</artifactId>")
-                    .doesNotContain("<exclusion>")
-                    .doesNotContain("<artifactId>hamcrest</artifactId>");
-                  return pom;
-              })
+              spec -> spec.after(pom -> assertThat(pom)
+                          .contains("<artifactId>assertj-core</artifactId>")
+                          .doesNotContain("<exclusion>")
+                          .doesNotContain("<artifactId>hamcrest</artifactId>").actual())
             )
           )
         );
@@ -1365,12 +1160,9 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> {
-                assertThat(actual).contains("satisfying");
-                return actual;
-            })
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual).contains("satisfying").actual())
           )
         );
     }
@@ -1408,12 +1200,9 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> {
-                assertThat(actual).contains("satisfying");
-                return actual;
-            })
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual).contains("satisfying").actual())
           )
         );
     }
@@ -1539,12 +1328,9 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> {
-                assertThat(actual).contains("satisfying");
-                return actual;
-            })
+            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual).contains("satisfying").actual())
           )
         );
     }
@@ -1618,7 +1404,7 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           ),
           java(
-            null,
+            doesNotExist(),
             "",
             spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
               .contains("property(")
@@ -1680,5 +1466,206 @@ class HamcrestRemainingMatchersToAssertJTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void expectedExceptionWithoutMatcherStays() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.Test;
+                  import org.junit.rules.ExpectedException;
+
+                  public class A {
+                      @Rule
+                      public ExpectedException thrown = ExpectedException.none();
+
+                      @Test
+                      public void test() {
+                          thrown.expect(IllegalStateException.class);
+                          thrown.expectMessage("boom");
+                          throw new IllegalStateException("boom");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void sourcesCompiledForJava7KeepHamcrest() {
+            rewriteRun(
+              mavenProject("project",
+                //language=java
+                srcTestJava(java(
+                  """
+                    import static org.hamcrest.MatcherAssert.assertThat;
+                    import static org.hamcrest.Matchers.anyOf;
+                    import static org.hamcrest.Matchers.is;
+                    import static org.hamcrest.Matchers.samePropertyValuesAs;
+
+                    class A {
+                        void test(Object a, Object b) {
+                            assertThat("abc", anyOf(is("abc"), is("def")));
+                            assertThat(a, samePropertyValuesAs(b));
+                        }
+                    }
+                    """,
+                  spec -> spec.markers(javaVersion(7))
+                )),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>demo</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest</artifactId>
+                                <version>3.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void dependencyStaysWhileAnotherModuleUsesHamcrest() {
+            rewriteRun(
+              mavenProject("a",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>a</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.hamcrest</groupId>
+                                <artifactId>hamcrest</artifactId>
+                                <version>3.0</version>
+                                <scope>test</scope>
+                            </dependency>
+                        </dependencies>
+                    </project>
+                    """
+                )
+              ),
+              mavenProject("b",
+                //language=java
+                srcTestJava(java(
+                  """
+                    import org.hamcrest.BaseMatcher;
+                    import org.hamcrest.Description;
+
+                    class IsEven extends BaseMatcher<Integer> {
+                        @Override
+                        public boolean matches(Object item) {
+                            return ((Integer) item) % 2 == 0;
+                        }
+
+                        @Override
+                        public void describeTo(Description description) {
+                            description.appendText("even");
+                        }
+                    }
+                    """
+                )),
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <modelVersion>4.0.0</modelVersion>
+                        <groupId>com.example</groupId>
+                        <artifactId>b</artifactId>
+                        <version>0.0.1-SNAPSHOT</version>
+                    </project>
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void resultOfGenericMethodMatchedByAMatcherThatStaysIsNotCast() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+
+                  import org.hamcrest.Matcher;
+
+                  import static org.hamcrest.MatcherAssert.assertThat;
+
+                  class A {
+                      <T> T get(int index) {
+                          return null;
+                      }
+
+                      void test(Matcher<List<?>> matcher) {
+                          // a cast to Object would leave the matcher of a list nothing to match
+                          assertThat(get(3), matcher);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void importsOfSourcesWithoutTypesStay() {
+            rewriteRun(
+              // as in sources that the build doesn't compile, such as Maven Invoker's integration tests
+              spec -> spec.parser(JavaParser.fromJavaVersion())
+                .typeValidationOptions(TypeValidation.none()),
+              //language=java
+              java(
+                """
+                  import org.hamcrest.MatcherAssert;
+                  import org.hamcrest.Matchers;
+
+                  class A {
+                      void test(java.util.List<String> deps) {
+                          MatcherAssert.assertThat(deps, Matchers.not(Matchers.empty()));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noAdaptersForMatchersOutsideAssertions() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.hamcrest.Matcher;
+
+                  import static org.hamcrest.Matchers.anything;
+                  import static org.hamcrest.Matchers.not;
+
+                  public class CustomSetterMustExistRule {
+                      private Matcher[] excludeMatchers = new Matcher[]{not(anything())};
+                  }
+                  """
+              )
+            );
+        }
     }
 }

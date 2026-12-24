@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -251,219 +252,6 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     }
 
     @Test
-    void notRemoveRulesIfNotInitialized() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
-
-              class MyTest {
-
-                  @Rule
-                  public Timeout timeout = null;
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void notRemoveRulesWithBuilder() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
-
-              class MyTest {
-
-                  @Rule
-                  public Timeout timeout = Timeout.builder()
-                                          .withTimeout(2, TimeUnit.SECONDS)
-                                          .withLookingForStuckThread(true)
-                                          .build();
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsTimeoutReferencedFromRuleChain() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.RuleChain;
-              import org.junit.rules.Timeout;
-
-              class MyTest {
-
-                  private final Timeout timeout = Timeout.seconds(5);
-
-                  @Rule
-                  public RuleChain chain = RuleChain.outerRule(timeout);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsRuleTimeoutReferencedInMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import org.junit.runner.Description;
-              import org.junit.runners.model.Statement;
-
-              class MyTest {
-
-                  @Rule
-                  public Timeout timeout = Timeout.seconds(5);
-
-                  Statement wrap(Statement base) {
-                      return this.timeout.apply(base, Description.EMPTY);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsTimeoutFieldWithoutRuleAnnotation() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.rules.Timeout;
-
-              class MyTest {
-
-                  private final Timeout timeout = Timeout.seconds(5);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsMultipleTimeoutRules() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-
-              class MyTest {
-
-                  @Rule
-                  public Timeout first = Timeout.seconds(5);
-
-                  @Rule
-                  public Timeout second = Timeout.seconds(10);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsMultiVariableDeclaration() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-
-              class MyTest {
-
-                  @Rule
-                  public Timeout first = Timeout.seconds(5), second = Timeout.seconds(10);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsClassRuleTimeout() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.rules.Timeout;
-
-              class MyTest {
-
-                  @ClassRule
-                  public static Timeout timeout = Timeout.seconds(5);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsTimeoutRuleWhenClassAlreadyHasJupiterTimeout() {
-        //language=java
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-
-              @org.junit.jupiter.api.Timeout(10)
-              class MyTest {
-
-                  @Rule
-                  public Timeout timeout = Timeout.seconds(5);
-
-                  void testMethod() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void localVariableWithSameNameIsNotAReference() {
         //language=java
         rewriteRun(
@@ -544,5 +332,222 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void notRemoveRulesIfNotInitialized() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+                  import java.util.concurrent.TimeUnit;
+
+                  class MyTest {
+
+                      @Rule
+                      public Timeout timeout = null;
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void notRemoveRulesWithBuilder() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+                  import java.util.concurrent.TimeUnit;
+
+                  class MyTest {
+
+                      @Rule
+                      public Timeout timeout = Timeout.builder()
+                                              .withTimeout(2, TimeUnit.SECONDS)
+                                              .withLookingForStuckThread(true)
+                                              .build();
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsTimeoutReferencedFromRuleChain() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.RuleChain;
+                  import org.junit.rules.Timeout;
+
+                  class MyTest {
+
+                      private final Timeout timeout = Timeout.seconds(5);
+
+                      @Rule
+                      public RuleChain chain = RuleChain.outerRule(timeout);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsRuleTimeoutReferencedInMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+                  import org.junit.runner.Description;
+                  import org.junit.runners.model.Statement;
+
+                  class MyTest {
+
+                      @Rule
+                      public Timeout timeout = Timeout.seconds(5);
+
+                      Statement wrap(Statement base) {
+                          return this.timeout.apply(base, Description.EMPTY);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsTimeoutFieldWithoutRuleAnnotation() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.rules.Timeout;
+
+                  class MyTest {
+
+                      private final Timeout timeout = Timeout.seconds(5);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsMultipleTimeoutRules() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+
+                  class MyTest {
+
+                      @Rule
+                      public Timeout first = Timeout.seconds(5);
+
+                      @Rule
+                      public Timeout second = Timeout.seconds(10);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsMultiVariableDeclaration() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+
+                  class MyTest {
+
+                      @Rule
+                      public Timeout first = Timeout.seconds(5), second = Timeout.seconds(10);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsClassRuleTimeout() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.ClassRule;
+                  import org.junit.rules.Timeout;
+
+                  class MyTest {
+
+                      @ClassRule
+                      public static Timeout timeout = Timeout.seconds(5);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsTimeoutRuleWhenClassAlreadyHasJupiterTimeout() {
+            //language=java
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
+              java(
+                """
+                  import org.junit.Rule;
+                  import org.junit.rules.Timeout;
+
+                  @org.junit.jupiter.api.Timeout(10)
+                  class MyTest {
+
+                      @Rule
+                      public Timeout timeout = Timeout.seconds(5);
+
+                      void testMethod() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

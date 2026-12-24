@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -507,55 +508,6 @@ class AssertionsArgumentOrderTest implements RewriteTest {
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
     @Test
-    void retainNullLiteralArgumentOfEqualityAssertions() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.junit.jupiter.api.Assertions.assertNotEquals;
-
-              class MyTest {
-                  void someTest() {
-                      assertEquals(someString(), null);
-                      assertNotEquals(someString(), null);
-                      assertNotEquals(someString(), null, "message");
-                      assertNotEquals(someString(), (Object) null);
-                  }
-                  String someString() {
-                      return null;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
-    @Test
-    void retainNullLiteralArgumentOfJunit4AndTestNgEqualityAssertions() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              class MyTest {
-                  void someTest() {
-                      org.junit.Assert.assertEquals(someString(), null);
-                      org.junit.Assert.assertEquals("message", someString(), null);
-                      org.testng.Assert.assertEquals(null, someString());
-                      org.testng.Assert.assertNotEquals(null, someString());
-                  }
-                  String someString() {
-                      return null;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
-    @Test
     void stillReorderNullLiteralArgumentOfReferenceAssertions() {
         rewriteRun(
           //language=java
@@ -622,82 +574,6 @@ class AssertionsArgumentOrderTest implements RewriteTest {
                   }
                   Object getValue() {
                       return null;
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotSwapNonLiteralValueOfNullAssertions() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.junit.Assert.assertNotNull;
-              import static org.junit.Assert.assertNull;
-
-              class MyTest {
-                  static final String NAME = "name";
-                  static final Integer LIMIT = 0;
-                  void someMethod(String message) {
-                      assertNotNull("value of " + message, NAME);
-                      assertNotNull("limit of " + message, LIMIT);
-                      assertNull(message, NAME);
-                      assertNull(message, null);
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-              import static org.junit.jupiter.api.Assertions.assertNull;
-
-              class MyJupiterTest {
-                  static final String NAME = "name";
-                  static final Integer LIMIT = 0;
-                  void someMethod(String message) {
-                      assertNotNull(NAME, "value of " + message);
-                      assertNotNull(LIMIT, "limit of " + message);
-                      assertNull(NAME, message);
-                      assertNull(null, message);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotSwapConstantMessageOfNullAssertions() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.junit.Assert.assertNotNull;
-              import static org.junit.Assert.assertNull;
-
-              class MyTest {
-                  static final String MESSAGE = "message";
-                  void someMethod() {
-                      assertNull(MESSAGE, "value");
-                      assertNotNull(null, "value");
-                  }
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertNull;
-
-              class MyJupiterTest {
-                  static final String MESSAGE = "message";
-                  void someMethod() {
-                      assertNull("value", MESSAGE);
                   }
               }
               """
@@ -824,38 +700,167 @@ class AssertionsArgumentOrderTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotSwapWithoutMirroredOverload() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()),
-          //language=java
-          java(
-            """
-              package org.testng;
+    @Nested
+    class NoChange {
 
-              public class Assert {
-                  public static void assertEquals(Long actual, long expected, String message) {}
-                  public static void assertEquals(double actual, double expected, String message) {}
-                  public static void assertEquals(Object actual, Object expected, String message) {}
-              }
-              """
-          ),
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertEquals;
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
+        @Test
+        void retainNullLiteralArgumentOfEqualityAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-              class MyTest {
-                  static final Long EXPECTED = 1L;
-                  void someMethod() {
-                      assertEquals(EXPECTED, getId(), "message");
+                  class MyTest {
+                      void someTest() {
+                          assertEquals(someString(), null);
+                          assertNotEquals(someString(), null);
+                          assertNotEquals(someString(), null, "message");
+                          assertNotEquals(someString(), (Object) null);
+                      }
+                      String someString() {
+                          return null;
+                      }
                   }
-                  long getId() {
-                      return 1L;
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
+        @Test
+        void retainNullLiteralArgumentOfJunit4AndTestNgEqualityAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class MyTest {
+                      void someTest() {
+                          org.junit.Assert.assertEquals(someString(), null);
+                          org.junit.Assert.assertEquals("message", someString(), null);
+                          org.testng.Assert.assertEquals(null, someString());
+                          org.testng.Assert.assertNotEquals(null, someString());
+                      }
+                      String someString() {
+                          return null;
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotSwapNonLiteralValueOfNullAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.junit.Assert.assertNotNull;
+                  import static org.junit.Assert.assertNull;
+
+                  class MyTest {
+                      static final String NAME = "name";
+                      static final Integer LIMIT = 0;
+                      void someMethod(String message) {
+                          assertNotNull("value of " + message, NAME);
+                          assertNotNull("limit of " + message, LIMIT);
+                          assertNull(message, NAME);
+                          assertNull(message, null);
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertNotNull;
+                  import static org.junit.jupiter.api.Assertions.assertNull;
+
+                  class MyJupiterTest {
+                      static final String NAME = "name";
+                      static final Integer LIMIT = 0;
+                      void someMethod(String message) {
+                          assertNotNull(NAME, "value of " + message);
+                          assertNotNull(LIMIT, "limit of " + message);
+                          assertNull(NAME, message);
+                          assertNull(null, message);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotSwapConstantMessageOfNullAssertions() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.junit.Assert.assertNotNull;
+                  import static org.junit.Assert.assertNull;
+
+                  class MyTest {
+                      static final String MESSAGE = "message";
+                      void someMethod() {
+                          assertNull(MESSAGE, "value");
+                          assertNotNull(null, "value");
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertNull;
+
+                  class MyJupiterTest {
+                      static final String MESSAGE = "message";
+                      void someMethod() {
+                          assertNull("value", MESSAGE);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotSwapWithoutMirroredOverload() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()),
+              //language=java
+              java(
+                """
+                  package org.testng;
+
+                  public class Assert {
+                      public static void assertEquals(Long actual, long expected, String message) {}
+                      public static void assertEquals(double actual, double expected, String message) {}
+                      public static void assertEquals(Object actual, Object expected, String message) {}
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import static org.testng.Assert.assertEquals;
+
+                  class MyTest {
+                      static final Long EXPECTED = 1L;
+                      void someMethod() {
+                          assertEquals(EXPECTED, getId(), "message");
+                      }
+                      long getId() {
+                          return 1L;
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

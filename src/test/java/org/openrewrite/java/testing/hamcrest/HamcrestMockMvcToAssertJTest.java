@@ -331,7 +331,10 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
         //language=java
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "hamcrest-3", "assertj-core-3", "spring-test-4")),
+            .classpathFromResources(new InMemoryExecutionContext(),
+              "hamcrest-3",
+              "assertj-core-3",
+              "spring-test-4")),
           java(
             """
               import org.springframework.test.web.servlet.ResultActions;

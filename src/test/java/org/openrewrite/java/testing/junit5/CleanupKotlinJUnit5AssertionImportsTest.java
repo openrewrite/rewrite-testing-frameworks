@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -63,26 +64,6 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
                   fun testSomething() {
                       assertNull(null)
                       assertNotNull("test")
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsStaticAssertionsWildcardImportWhenApiWildcardPresent() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.*
-              import org.junit.jupiter.api.Assertions.*
-
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertEquals(1, 1)
                   }
               }
               """
@@ -152,65 +133,89 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeWhenOnlyApiWildcardImportPresent() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.*
+    @Nested
+    class NoChange {
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertNull(null)
+        @Test
+        void keepsStaticAssertionsWildcardImportWhenApiWildcardPresent() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.*
+                  import org.junit.jupiter.api.Assertions.*
+
+                  class ATest {
+                      @Test
+                      fun testSomething() {
+                          assertEquals(1, 1)
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeWhenOnlyStaticAssertionsImportPresent() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-              import org.junit.jupiter.api.Assertions.*
+        @Test
+        void noChangeWhenOnlyApiWildcardImportPresent() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.*
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertNull(null)
+                  class ATest {
+                      @Test
+                      fun testSomething() {
+                          assertNull(null)
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noChangeForJavaFiles() {
-        // Java files should not be affected by this recipe
-        // This test ensures the recipe only operates on Kotlin files
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
-          java(
-            """
-              import org.junit.jupiter.api.*;
-              import static org.junit.jupiter.api.Assertions.*;
+        @Test
+        void noChangeWhenOnlyStaticAssertionsImportPresent() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.junit.jupiter.api.Assertions.*
 
-              class ATest {
-                  @Test
-                  void testSomething() {
-                      assertNull(null);
+                  class ATest {
+                      @Test
+                      fun testSomething() {
+                          assertNull(null)
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForJavaFiles() {
+            // Java files should not be affected by this recipe
+            // This test ensures the recipe only operates on Kotlin files
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+              java(
+                """
+                  import org.junit.jupiter.api.*;
+                  import static org.junit.jupiter.api.Assertions.*;
+
+                  class ATest {
+                      @Test
+                      void testSomething() {
+                          assertNull(null);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

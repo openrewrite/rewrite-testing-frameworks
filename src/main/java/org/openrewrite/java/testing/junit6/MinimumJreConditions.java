@@ -71,17 +71,15 @@ public class MinimumJreConditions extends Recipe {
             @Override
             public J.CompilationUnit visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
                 J.CompilationUnit c = super.visitCompilationUnit(cu, ctx);
-                if (cu != c) {
-                    maybeRemoveImport("org.junit.jupiter.api.Test");
-                    maybeRemoveImport("org.junit.jupiter.api.TestFactory");
-                    maybeRemoveImport("org.junit.jupiter.api.TestTemplate");
-                    maybeRemoveImport("org.junit.jupiter.api.RepeatedTest");
-                    maybeRemoveImport("org.junit.jupiter.params.ParameterizedTest");
-                    maybeRemoveImport(ENABLED_ON_JRE);
-                    maybeRemoveImport(DISABLED_ON_JRE);
-                    maybeRemoveImport(ENABLED_FOR_JRE_RANGE);
-                    maybeRemoveImport(DISABLED_FOR_JRE_RANGE);
-                }
+                maybeRemoveImport("org.junit.jupiter.api.Test");
+                maybeRemoveImport("org.junit.jupiter.api.TestFactory");
+                maybeRemoveImport("org.junit.jupiter.api.TestTemplate");
+                maybeRemoveImport("org.junit.jupiter.api.RepeatedTest");
+                maybeRemoveImport("org.junit.jupiter.params.ParameterizedTest");
+                maybeRemoveImport(ENABLED_ON_JRE);
+                maybeRemoveImport(DISABLED_ON_JRE);
+                maybeRemoveImport(ENABLED_FOR_JRE_RANGE);
+                maybeRemoveImport(DISABLED_FOR_JRE_RANGE);
                 return c;
             }
 

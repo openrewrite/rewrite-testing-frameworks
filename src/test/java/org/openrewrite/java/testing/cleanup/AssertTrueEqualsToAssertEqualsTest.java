@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
@@ -103,73 +104,77 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
         );
     }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/238")
-    @SuppressWarnings("SimplifiableAssertion")
-    @Test
-    void retainArraysEquals() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import org.junit.jupiter.api.Assertions;
+    @Nested
+    class NoChange {
 
-              public class Test {
-                  void test() {
-                      int[] a = {1, 2, 3};
-                      int[] b = {1, 2, 3};
-                      Assertions.assertTrue(Arrays.equals(a, b));
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/238")
+        @SuppressWarnings("SimplifiableAssertion")
+        @Test
+        void retainArraysEquals() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import org.junit.jupiter.api.Assertions;
+
+                  public class Test {
+                      void test() {
+                          int[] a = {1, 2, 3};
+                          int[] b = {1, 2, 3};
+                          Assertions.assertTrue(Arrays.equals(a, b));
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @SuppressWarnings("ConstantConditions")
-    @Test
-    void retainEqualsAndedWithSomethingElse() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import org.junit.jupiter.api.Assertions;
+        @SuppressWarnings("ConstantConditions")
+        @Test
+        void retainEqualsAndedWithSomethingElse() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "b";
-                      Assertions.assertTrue(a.equals(b) && a.length() > 0);
+                  public class Test {
+                      void test() {
+                          String a = "a";
+                          String b = "b";
+                          Assertions.assertTrue(a.equals(b) && a.length() > 0);
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
-    @SuppressWarnings({"ConstantConditions", "SimplifiableAssertion"})
-    @Test
-    void retainEqualsNull() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
+        @SuppressWarnings({"ConstantConditions", "SimplifiableAssertion"})
+        @Test
+        void retainEqualsNull() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Assertions;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                  import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      assertTrue(a.equals(null));
-                      assertTrue(a.equals(null), "message");
-                      Assertions.assertTrue(a.equals((Object) null));
+                  public class Test {
+                      void test() {
+                          String a = "a";
+                          assertTrue(a.equals(null));
+                          assertTrue(a.equals(null), "message");
+                          Assertions.assertTrue(a.equals((Object) null));
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

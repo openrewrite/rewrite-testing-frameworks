@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.hamcrest;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -73,66 +74,6 @@ class HamcrestClassOverloadTest implements RewriteTest {
     }
 
     @Test
-    void retainLegacyClassMatcher() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check(String value) {
-                      assertThat(value, is(String.class));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyArrayClassMatcher() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check(String[] value) {
-                      assertThat(value, is(String[].class));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyPropertyClassMatcher() {
-        rewriteRun(
-          spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
-              import static org.hamcrest.Matchers.is;
-
-              class Example {
-                  public String getValue() {
-                      return "value";
-                  }
-
-                  void check() {
-                      assertThat(this, hasProperty("value", is(String.class)));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void migrateModernClassValueEquality() {
         rewriteRun(
           spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
@@ -157,43 +98,6 @@ class HamcrestClassOverloadTest implements RewriteTest {
                   }
               }
               """
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyMatcherForClassObjects() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check() {
-                      assertThat(String.class, is(Class.class));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainClassMatcherWhenDeclarationsAreUnavailable() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check(String value) {
-                      assertThat(value, is(String.class));
-                  }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutMatcherDeclarations)
           )
         );
     }
@@ -228,178 +132,279 @@ class HamcrestClassOverloadTest implements RewriteTest {
         );
     }
 
-    @Test
-    void retainLegacyMatcherWithPartialDeclarations() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
+    @Nested
+    class NoChange {
 
-              class Example {
-                  void check(String value) {
-                      assertThat(value, is(String.class));
+        @Test
+        void retainLegacyClassMatcher() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check(String value) {
+                          assertThat(value, is(String.class));
+                      }
                   }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutClassOverloadDeclaration)
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void retainLegacyPropertyMatcherWithPartialDeclarations() {
-        rewriteRun(
-          spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
-              import static org.hamcrest.Matchers.is;
+        @Test
+        void retainLegacyArrayClassMatcher() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
 
-              class Example {
-                  public String getValue() {
-                      return "value";
+                  class Example {
+                      void check(String[] value) {
+                          assertThat(value, is(String[].class));
+                      }
                   }
+                  """
+              )
+            );
+        }
 
-                  void check() {
-                      assertThat(this, hasProperty("value", is(String.class)));
+        @Test
+        void retainLegacyPropertyClassMatcher() {
+            rewriteRun(
+              spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.Matchers.hasProperty;
+                  import static org.hamcrest.Matchers.is;
+
+                  class Example {
+                      public String getValue() {
+                          return "value";
+                      }
+
+                      void check() {
+                          assertThat(this, hasProperty("value", is(String.class)));
+                      }
                   }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutClassOverloadDeclaration)
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void retainLegacyMatcherWithUnknownParameterType() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
+        @Test
+        void retainLegacyMatcherForClassObjects() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
 
-              class Example {
-                  void check(String value) {
-                      assertThat(value, is(String.class));
+                  class Example {
+                      void check() {
+                          assertThat(String.class, is(Class.class));
+                      }
                   }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(cu -> mutateMatcherMethods(cu, method ->
-              method.withParameterTypes(List.of(JavaType.Unknown.getInstance()))))
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void retainModernClassValueWhenMatcherValueTypeIsUnavailable() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "hamcrest-3", "assertj-core-3")),
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
+        @Test
+        void retainClassMatcherWhenDeclarationsAreUnavailable() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
 
-              class Example {
-                  void check() {
-                      assertThat(String.class, is(String.class));
+                  class Example {
+                      void check(String value) {
+                          assertThat(value, is(String.class));
+                      }
                   }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(cu -> mutateMatcherMethods(cu, method ->
-              method.withReturnType(((JavaType.Parameterized) method.getReturnType()).getType())))
-          )
-        );
+                  """,
+                spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutMatcherDeclarations)
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyMatcherWithPartialDeclarations() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check(String value) {
+                          assertThat(value, is(String.class));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutClassOverloadDeclaration)
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyPropertyMatcherWithPartialDeclarations() {
+            rewriteRun(
+              spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.Matchers.hasProperty;
+                  import static org.hamcrest.Matchers.is;
+
+                  class Example {
+                      public String getValue() {
+                          return "value";
+                      }
+
+                      void check() {
+                          assertThat(this, hasProperty("value", is(String.class)));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withoutClassOverloadDeclaration)
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyMatcherWithUnknownParameterType() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check(String value) {
+                          assertThat(value, is(String.class));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(cu -> mutateMatcherMethods(cu, method ->
+                  method.withParameterTypes(List.of(JavaType.Unknown.getInstance()))))
+              )
+            );
+        }
+
+        @Test
+        void retainModernClassValueWhenMatcherValueTypeIsUnavailable() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                "hamcrest-3", "assertj-core-3")),
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check() {
+                          assertThat(String.class, is(String.class));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(cu -> mutateMatcherMethods(cu, method ->
+                  method.withReturnType(((JavaType.Parameterized) method.getReturnType()).getType())))
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyClassObjectMatcherWithErasedParameter() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check() {
+                          assertThat(String.class, is(Class.class));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withErasedClassParameter)
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyPropertyClassObjectMatcherWithErasedParameter() {
+            rewriteRun(
+              spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.Matchers.hasProperty;
+                  import static org.hamcrest.Matchers.is;
+
+                  class Example {
+                      public Class<?> getType() {
+                          return String.class;
+                      }
+
+                      void check() {
+                          assertThat(this, hasProperty("type", is(Class.class)));
+                      }
+                  }
+                  """,
+                spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withErasedClassParameter)
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyRawClassVariableMatcher() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.CoreMatchers.is;
+
+                  class Example {
+                      void check() {
+                          Class actual = String.class;
+                          Class expected = Class.class;
+                          assertThat(actual, is(expected));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainLegacyGenericClassVariableMatcher() {
+            rewriteRun(
+              java(
+                """
+                  import static org.hamcrest.MatcherAssert.assertThat;
+                  import static org.hamcrest.Matchers.is;
+
+                  class Example {
+                      void check() {
+                          Class<String> expected = String.class;
+                          assertThat("value", is(expected));
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 
     private static J.CompilationUnit withoutMatcherDeclarations(J.CompilationUnit cu) {
         return mutateMatcherMethods(cu, method -> method.withDeclaringType(
           matcherClass(method).withMethods(List.of())));
-    }
-
-    @Test
-    void retainLegacyClassObjectMatcherWithErasedParameter() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check() {
-                      assertThat(String.class, is(Class.class));
-                  }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withErasedClassParameter)
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyPropertyClassObjectMatcherWithErasedParameter() {
-        rewriteRun(
-          spec -> spec.recipe(new HamcrestHasPropertyToAssertJ()),
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
-              import static org.hamcrest.Matchers.is;
-
-              class Example {
-                  public Class<?> getType() {
-                      return String.class;
-                  }
-
-                  void check() {
-                      assertThat(this, hasProperty("type", is(Class.class)));
-                  }
-              }
-              """,
-            spec -> spec.mapBeforeRecipe(HamcrestClassOverloadTest::withErasedClassParameter)
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyRawClassVariableMatcher() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.is;
-
-              class Example {
-                  void check() {
-                      Class actual = String.class;
-                      Class expected = Class.class;
-                      assertThat(actual, is(expected));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainLegacyGenericClassVariableMatcher() {
-        rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
-
-              class Example {
-                  void check() {
-                      Class<String> expected = String.class;
-                      assertThat("value", is(expected));
-                  }
-              }
-              """
-          )
-        );
     }
 
     private static J.CompilationUnit withErasedClassParameter(J.CompilationUnit cu) {

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -270,121 +271,6 @@ class JUnitTryFailToAssertThatThrownByTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeIfNotEndingWithFail() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          System.out.println("No exception thrown");
-                      } catch (RuntimeException e) {
-                          fail("Unexpected exception");
-                      }
-                  }
-
-                  void doSomething() { }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfMultipleCatchBlocks() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (IllegalArgumentException e) {
-                          // Handle IAE
-                      } catch (RuntimeException e) {
-                          // Handle other runtime exceptions
-                      }
-                  }
-
-                  void doSomething() { }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfHasFinally() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          // Expected
-                      } finally {
-                          cleanup();
-                      }
-                  }
-
-                  void doSomething() { }
-                  void cleanup() { }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfCatchHasMultipleStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          System.out.println("Got exception: " + e);
-                          assertEquals("error", e.getMessage());
-                      }
-                  }
-
-                  void doSomething() { }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void singleStatementLambda() {
         //language=java
         rewriteRun(
@@ -495,117 +381,6 @@ class JUnitTryFailToAssertThatThrownByTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeIfCatchHasReturnStatement() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  boolean testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          return true;
-                      }
-                      return false;
-                  }
-
-                  void doSomething() { throw new RuntimeException(); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfExceptionIsRethrown() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() throws Exception {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          throw new Exception("Wrapped", e);
-                      }
-                  }
-
-                  void doSomething() { throw new RuntimeException(); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfExceptionIsLogged() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail("Expected exception");
-                      } catch (RuntimeException e) {
-                          System.out.println("Got expected exception: " + e);
-                      }
-                  }
-
-                  void doSomething() { throw new RuntimeException("error"); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfExceptionVariableIsUsed() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  private Exception lastException;
-
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          lastException = e;
-                      }
-                  }
-
-                  void doSomething() { throw new RuntimeException(); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void dropsCommentsInCatchBlock() {
         //language=java
         rewriteRun(
@@ -642,94 +417,6 @@ class JUnitTryFailToAssertThatThrownByTest implements RewriteTest {
                   }
 
                   void doSomething() { throw new RuntimeException(); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfTryWithResources() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.io.StringReader;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try (StringReader reader = new StringReader("test")) {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          // Expected
-                      }
-                  }
-
-                  void doSomething() { throw new RuntimeException(); }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfCatchHasCustomAssertions() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.*;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          assertTrue(e.getMessage().contains("error"));
-                          assertNotNull(e.getCause());
-                      }
-                  }
-
-                  void doSomething() {
-                      throw new RuntimeException("error", new IllegalStateException());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeIfExceptionUsedInComplexWay() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          doSomething();
-                          fail();
-                      } catch (RuntimeException e) {
-                          String message = e.getMessage();
-                          if (message != null && message.contains("specific")) {
-                              System.out.println("Got specific error: " + message);
-                          }
-                      }
-                  }
-
-                  void doSomething() { throw new RuntimeException("specific error"); }
               }
               """
           )
@@ -782,94 +469,412 @@ class JUnitTryFailToAssertThatThrownByTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeIfMessageOfAnotherThrowableIsCompared() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.junit.jupiter.api.Assertions.fail;
+    @Nested
+    class NoChange {
 
-              class MyTest {
-                  @Test
-                  void testException() {
-                      Exception other = new Exception("expected");
-                      try {
-                          process();
-                          fail("Should have thrown");
-                      } catch (IllegalStateException e) {
-                          assertEquals("expected", other.getMessage());
+        @Test
+        void doNotChangeIfNotEndingWithFail() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              System.out.println("No exception thrown");
+                          } catch (RuntimeException e) {
+                              fail("Unexpected exception");
+                          }
+                      }
+
+                      void doSomething() { }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfMultipleCatchBlocks() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (IllegalArgumentException e) {
+                              // Handle IAE
+                          } catch (RuntimeException e) {
+                              // Handle other runtime exceptions
+                          }
+                      }
+
+                      void doSomething() { }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfHasFinally() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              // Expected
+                          } finally {
+                              cleanup();
+                          }
+                      }
+
+                      void doSomething() { }
+                      void cleanup() { }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfCatchHasMultipleStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              System.out.println("Got exception: " + e);
+                              assertEquals("error", e.getMessage());
+                          }
+                      }
+
+                      void doSomething() { }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfCatchHasReturnStatement() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      boolean testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              return true;
+                          }
+                          return false;
+                      }
+
+                      void doSomething() { throw new RuntimeException(); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfExceptionIsRethrown() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() throws Exception {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              throw new Exception("Wrapped", e);
+                          }
+                      }
+
+                      void doSomething() { throw new RuntimeException(); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfExceptionIsLogged() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail("Expected exception");
+                          } catch (RuntimeException e) {
+                              System.out.println("Got expected exception: " + e);
+                          }
+                      }
+
+                      void doSomething() { throw new RuntimeException("error"); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfExceptionVariableIsUsed() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      private Exception lastException;
+
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              lastException = e;
+                          }
+                      }
+
+                      void doSomething() { throw new RuntimeException(); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfTryWithResources() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import java.io.StringReader;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try (StringReader reader = new StringReader("test")) {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              // Expected
+                          }
+                      }
+
+                      void doSomething() { throw new RuntimeException(); }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfCatchHasCustomAssertions() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.*;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              assertTrue(e.getMessage().contains("error"));
+                              assertNotNull(e.getCause());
+                          }
+                      }
+
+                      void doSomething() {
+                          throw new RuntimeException("error", new IllegalStateException());
                       }
                   }
+                  """
+              )
+            );
+        }
 
-                  void process() {
-                      throw new IllegalStateException("expected");
+        @Test
+        void doNotChangeIfExceptionUsedInComplexWay() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail();
+                          } catch (RuntimeException e) {
+                              String message = e.getMessage();
+                              if (message != null && message.contains("specific")) {
+                                  System.out.println("Got specific error: " + message);
+                              }
+                          }
+                      }
+
+                      void doSomething() { throw new RuntimeException("specific error"); }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotChangeIfTryBodyIsASingleDeclaration() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
+        @Test
+        void doNotChangeIfMessageOfAnotherThrowableIsCompared() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                  import static org.junit.jupiter.api.Assertions.fail;
 
-              class MyTest {
-                  @Test
-                  void testException() {
-                      try {
-                          int value = process();
-                          fail("Should have thrown");
-                      } catch (IllegalStateException e) {
-                          // expected
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          Exception other = new Exception("expected");
+                          try {
+                              process();
+                              fail("Should have thrown");
+                          } catch (IllegalStateException e) {
+                              assertEquals("expected", other.getMessage());
+                          }
+                      }
+
+                      void process() {
+                          throw new IllegalStateException("expected");
                       }
                   }
+                  """
+              )
+            );
+        }
 
-                  int process() {
-                      throw new IllegalStateException();
-                  }
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void doNotChangeIfTryBodyIsASingleDeclaration() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
 
-    @Test
-    void doNotChangeIfTryBodyAssignsToALocalVariable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class MyTest {
-                  @Test
-                  void testException() {
-                      int value = 0;
-                      try {
-                          value = process();
-                          fail("Should have thrown");
-                      } catch (IllegalStateException e) {
-                          // expected
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              int value = process();
+                              fail("Should have thrown");
+                          } catch (IllegalStateException e) {
+                              // expected
+                          }
                       }
-                      System.out.println(value);
-                  }
 
-                  int process() {
-                      throw new IllegalStateException();
+                      int process() {
+                          throw new IllegalStateException();
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeIfTryBodyAssignsToALocalVariable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          int value = 0;
+                          try {
+                              value = process();
+                              fail("Should have thrown");
+                          } catch (IllegalStateException e) {
+                              // expected
+                          }
+                          System.out.println(value);
+                      }
+
+                      int process() {
+                          throw new IllegalStateException();
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -199,81 +200,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
     }
 
     @Test
-    void retainsDoNothingOnSpyField() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Spy;
-              import java.util.ArrayList;
-              import java.util.List;
-
-              import static org.mockito.Mockito.doNothing;
-
-              class MyTest {
-                  @Spy
-                  private List<String> spyList = new ArrayList<>();
-
-                  void test() {
-                      doNothing().when(spyList).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingOnMockCallingRealMethods() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Answers;
-              import org.mockito.Mock;
-              import java.util.ArrayList;
-
-              import static org.mockito.Mockito.doNothing;
-
-              class MyTest {
-                  @Mock(answer = Answers.CALLS_REAL_METHODS)
-                  private ArrayList<String> partialMock;
-
-                  void test() {
-                      doNothing().when(partialMock).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingOnMockCallingRealMethodsWithStaticImport() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Mock;
-              import java.util.ArrayList;
-
-              import static org.mockito.Answers.CALLS_REAL_METHODS;
-              import static org.mockito.Mockito.doNothing;
-
-              class MyTest {
-                  @Mock(answer = CALLS_REAL_METHODS)
-                  private ArrayList<String> partialMock;
-
-                  void test() {
-                      doNothing().when(partialMock).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removesDoNothingOnMockWithDeepStubs() {
         rewriteRun(
           //language=Java
@@ -312,35 +238,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
     }
 
     @Test
-    void retainsDoNothingOnMockFieldReassignedToSpy() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Mock;
-              import java.util.ArrayList;
-
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.spy;
-
-              class MyTest {
-                  @Mock
-                  private ArrayList<String> list;
-
-                  void setUp() {
-                      list = spy(new ArrayList<>());
-                  }
-
-                  void test() {
-                      doNothing().when(list).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removesDoNothingOnMockFieldAccessedThroughThis() {
         rewriteRun(
           //language=Java
@@ -369,124 +266,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
                   private ArrayList<String> list;
 
                   void test() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingOnMockFieldReassignedToSpyThroughThis() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Mock;
-              import java.util.ArrayList;
-
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.spy;
-
-              class MyTest {
-                  @Mock
-                  private ArrayList<String> list;
-
-                  void setUp() {
-                      this.list = spy(new ArrayList<>());
-                  }
-
-                  void test() {
-                      doNothing().when(list).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingOnLocalSpyShadowingMockField() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.Mock;
-              import java.util.ArrayList;
-              import java.util.List;
-
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.spy;
-
-              class MyTest {
-                  @Mock
-                  private List<String> list;
-
-                  void test() {
-                      List<String> list = spy(new ArrayList<>());
-                      doNothing().when(list).clear();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsChainedDoNothing() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.doThrow;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Test
-                  public void test() throws IOException {
-                      doThrow(new IOException()).doNothing().when(bufferedWriter).write("test");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingChainedBeforeDoThrow() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.doThrow;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Test
-                  public void test() throws IOException {
-                      doNothing().doThrow(new IOException()).when(bufferedWriter).write("test");
                   }
               }
               """
@@ -539,99 +318,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
 
                   @Test
                   public void test() throws IOException {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingWithArgumentCaptor() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.ArgumentCaptor;
-              import org.mockito.Mock;
-
-              import static org.mockito.Mockito.doNothing;
-
-              class ExampleTest {
-                  @Mock
-                  Client client;
-                  ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-
-                  void setUp() {
-                      doNothing().when(client).send(captor.capture());
-                  }
-
-                  interface Client {
-                      void send(String message);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingWithNestedArgumentCaptor() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.mockito.ArgumentCaptor;
-              import org.mockito.Mock;
-
-              import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.Mockito.doNothing;
-
-              class ExampleTest {
-                  @Mock
-                  Client client;
-                  ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
-
-                  void setUp() {
-                      doNothing().when(client).send(eq("prefix"), captor.capture());
-                  }
-
-                  interface Client {
-                      void send(String prefix, String message);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void retainsDoNothingInSwitchExpressionArm() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-
-              import static org.mockito.Mockito.doNothing;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Test
-                  public void test() throws IOException {
-                      String status = System.getProperty("status", "ACTIVE");
-                      switch (status) {
-                          case "ACTIVE" -> doNothing().when(bufferedWriter).write("active");
-                          default -> {}
-                      }
                   }
               }
               """
@@ -762,38 +448,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
     }
 
     @Test
-    void retainsDoNothingInsideLambdaBody() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-              import java.util.List;
-
-              import static org.mockito.Mockito.doNothing;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Test
-                  public void test() throws IOException {
-                      List<String> texts = List.of("first", "second");
-                      texts.forEach(text -> doNothing().when(bufferedWriter).write(text));
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removesDoNothingInLambdaBlockLeavingEmptyBlock() {
         rewriteRun(
           //language=Java
@@ -900,74 +554,6 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWithoutDoNothing() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-
-              import static org.mockito.Mockito.doThrow;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Test
-                  public void test() throws IOException {
-                      doThrow(new IOException()).when(bufferedWriter).write("test");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsDoNothingThatOverridesEarlierDoThrow() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import org.junit.Before;
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import java.io.BufferedWriter;
-              import java.io.IOException;
-
-              import static org.mockito.ArgumentMatchers.anyString;
-              import static org.mockito.Mockito.doNothing;
-              import static org.mockito.Mockito.doThrow;
-
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
-                  @Mock
-                  private BufferedWriter bufferedWriter;
-
-                  @Before
-                  public void setUp() throws IOException {
-                      doThrow(new IOException("boom")).when(bufferedWriter).write(anyString());
-                  }
-
-                  @Test
-                  public void test() throws IOException {
-                      doNothing().when(bufferedWriter).write(anyString());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removesDoNothingOnDifferentMethodThanDoThrow() {
         rewriteRun(
           //language=Java
@@ -1029,5 +615,424 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void retainsDoNothingOnSpyField() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Spy;
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  import static org.mockito.Mockito.doNothing;
+
+                  class MyTest {
+                      @Spy
+                      private List<String> spyList = new ArrayList<>();
+
+                      void test() {
+                          doNothing().when(spyList).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingOnMockCallingRealMethods() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Answers;
+                  import org.mockito.Mock;
+                  import java.util.ArrayList;
+
+                  import static org.mockito.Mockito.doNothing;
+
+                  class MyTest {
+                      @Mock(answer = Answers.CALLS_REAL_METHODS)
+                      private ArrayList<String> partialMock;
+
+                      void test() {
+                          doNothing().when(partialMock).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingOnMockCallingRealMethodsWithStaticImport() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Mock;
+                  import java.util.ArrayList;
+
+                  import static org.mockito.Answers.CALLS_REAL_METHODS;
+                  import static org.mockito.Mockito.doNothing;
+
+                  class MyTest {
+                      @Mock(answer = CALLS_REAL_METHODS)
+                      private ArrayList<String> partialMock;
+
+                      void test() {
+                          doNothing().when(partialMock).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingOnMockFieldReassignedToSpy() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Mock;
+                  import java.util.ArrayList;
+
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.spy;
+
+                  class MyTest {
+                      @Mock
+                      private ArrayList<String> list;
+
+                      void setUp() {
+                          list = spy(new ArrayList<>());
+                      }
+
+                      void test() {
+                          doNothing().when(list).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingOnMockFieldReassignedToSpyThroughThis() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Mock;
+                  import java.util.ArrayList;
+
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.spy;
+
+                  class MyTest {
+                      @Mock
+                      private ArrayList<String> list;
+
+                      void setUp() {
+                          this.list = spy(new ArrayList<>());
+                      }
+
+                      void test() {
+                          doNothing().when(list).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingOnLocalSpyShadowingMockField() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.Mock;
+                  import java.util.ArrayList;
+                  import java.util.List;
+
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.spy;
+
+                  class MyTest {
+                      @Mock
+                      private List<String> list;
+
+                      void test() {
+                          List<String> list = spy(new ArrayList<>());
+                          doNothing().when(list).clear();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsChainedDoNothing() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.doThrow;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Test
+                      public void test() throws IOException {
+                          doThrow(new IOException()).doNothing().when(bufferedWriter).write("test");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingChainedBeforeDoThrow() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.doThrow;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Test
+                      public void test() throws IOException {
+                          doNothing().doThrow(new IOException()).when(bufferedWriter).write("test");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingWithArgumentCaptor() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.ArgumentCaptor;
+                  import org.mockito.Mock;
+
+                  import static org.mockito.Mockito.doNothing;
+
+                  class ExampleTest {
+                      @Mock
+                      Client client;
+                      ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+
+                      void setUp() {
+                          doNothing().when(client).send(captor.capture());
+                      }
+
+                      interface Client {
+                          void send(String message);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingWithNestedArgumentCaptor() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.mockito.ArgumentCaptor;
+                  import org.mockito.Mock;
+
+                  import static org.mockito.ArgumentMatchers.eq;
+                  import static org.mockito.Mockito.doNothing;
+
+                  class ExampleTest {
+                      @Mock
+                      Client client;
+                      ArgumentCaptor<String> captor = ArgumentCaptor.forClass(String.class);
+
+                      void setUp() {
+                          doNothing().when(client).send(eq("prefix"), captor.capture());
+                      }
+
+                      interface Client {
+                          void send(String prefix, String message);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingInSwitchExpressionArm() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+
+                  import static org.mockito.Mockito.doNothing;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Test
+                      public void test() throws IOException {
+                          String status = System.getProperty("status", "ACTIVE");
+                          switch (status) {
+                              case "ACTIVE" -> doNothing().when(bufferedWriter).write("active");
+                              default -> {}
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void retainsDoNothingInsideLambdaBody() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+                  import java.util.List;
+
+                  import static org.mockito.Mockito.doNothing;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Test
+                      public void test() throws IOException {
+                          List<String> texts = List.of("first", "second");
+                          texts.forEach(text -> doNothing().when(bufferedWriter).write(text));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWithoutDoNothing() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+
+                  import static org.mockito.Mockito.doThrow;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Test
+                      public void test() throws IOException {
+                          doThrow(new IOException()).when(bufferedWriter).write("test");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsDoNothingThatOverridesEarlierDoThrow() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import org.junit.Before;
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+                  import java.io.BufferedWriter;
+                  import java.io.IOException;
+
+                  import static org.mockito.ArgumentMatchers.anyString;
+                  import static org.mockito.Mockito.doNothing;
+                  import static org.mockito.Mockito.doThrow;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  class MyTest {
+                      @Mock
+                      private BufferedWriter bufferedWriter;
+
+                      @Before
+                      public void setUp() throws IOException {
+                          doThrow(new IOException("boom")).when(bufferedWriter).write(anyString());
+                      }
+
+                      @Test
+                      public void test() throws IOException {
+                          doNothing().when(bufferedWriter).write(anyString());
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

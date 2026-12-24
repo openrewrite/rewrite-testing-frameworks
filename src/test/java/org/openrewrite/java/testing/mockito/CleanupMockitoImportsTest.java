@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -54,164 +55,6 @@ class CleanupMockitoImportsTest implements RewriteTest {
               import java.util.Arrays;
 
               public class MyTest {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void leavesOtherImportsAlone() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.Collections;
-              import java.util.HashSet;
-              import java.util.List;
-
-              public class MyTest {}
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotRemoveImportsPossiblyAssociatedWithAnUntypedMockitoMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.mockito.Mockito.when;
-              import static org.mockito.BDDMockito.given;
-              import static org.mockito.Mockito.verifyZeroInteractions;
-
-              class MyObjectTest {
-                MyObject myObject;
-                MyMockClass myMock;
-
-                void test() {
-                  when(myObject.getSomeField()).thenReturn("testValue");
-                  given(myObject.getSomeField()).willReturn("testValue");
-                  verifyZeroInteractions(myMock);
-                }
-              }
-              class MyObject {
-                String getSomeField() { return null; }
-              }
-              class MyMockClass {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotRemoveImportsAssociatedWithAnUntypedMockitoMethodMixed() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.mockito.Mockito;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.BDDMockito.given;
-              import static org.mockito.Mockito.verifyZeroInteractions;
-
-              class MyObjectTest {
-                MyObject myObject;
-                MyMockClass myMock;
-
-                void test() {
-                  when(myObject.getSomeField()).thenReturn("testValue");
-                  given(myObject.getSomeField()).willReturn("testValue");
-                  verifyZeroInteractions(myMock);
-                  Mockito.reset();
-                }
-              }
-              class MyObject {
-                String getSomeField() { return null; }
-              }
-              class MyMockClass {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotRemoveImportsAssociatedWithATypedMockitoMethodMixed() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.mockito.Mockito;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.BDDMockito.given;
-              import static org.mockito.Mockito.verifyZeroInteractions;
-
-              class MyObjectTest {
-                MyObject myObject;
-                MyMockClass myMock;
-
-                void test() {
-                  when(myObject.getSomeField()).thenReturn("testValue");
-                  given(myObject.getSomeField()).willReturn("testValue");
-                  verifyZeroInteractions(myMock);
-                  Mockito.mock(OtherClass.class);
-                }
-              }
-              class MyObject {
-                String getSomeField() { return null; }
-              }
-              class MyMockClass {
-              }
-              class OtherClass {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotRemoveMockStaticImportPossiblyAssociatedWithAnUntypedMockitoMethod() {
-        //language=java
-        rewriteRun(
-          // The input's `mockStatic(MyObject.class)` call is deliberately left without a method type.
-          spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
-          java(
-            """
-              import static org.mockito.Mockito.mockStatic;
-
-              class MyObjectTest {
-                void test() {
-                  mockStatic(MyObject.class);
-                }
-              }
-              class MyObject {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotRemoveStartImportsPossiblyAssociatedWithAnUntypedMockitoMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.mockito.Mockito.when;
-
-              class MyObjectTest {
-                MyObject myObject;
-
-                void test() {
-                  when(myObject.getSomeField()).thenReturn("testValue");
-                }
-              }
-              class MyObject {
-                String getSomeField() { return null; }
-              }
               """
           )
         );
@@ -263,33 +106,6 @@ class CleanupMockitoImportsTest implements RewriteTest {
     }
 
     @Test
-    void preserveStarImports() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package mockito.example;
-
-              import java.util.List;
-
-              import static org.mockito.Mockito.*;
-
-              public class MockitoArgumentMatchersTest {
-                  static class Foo {
-                      boolean bool(String str, int i, Object obj) { return false; }
-                  }
-
-                  public void usesMatchers() {
-                      Foo mockFoo = mock(Foo.class);
-                      when(mockFoo.bool(anyString(), anyInt(), any(Object.class))).thenReturn(true);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removeUnusedStarImports() {
         //language=java
         rewriteRun(
@@ -308,21 +124,210 @@ class CleanupMockitoImportsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotRemoveMockitoImportsForKotlin() {
-        rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.mockito.Mock
-              import org.mockito.kotlin.times
-              class Foo {
-                fun bar() {
-                  org.mockito.Mockito.mock(Foo::class.java)
-                }
-              }
-              """
-          )
-        );
+    @Nested
+    class NoChange {
+
+        @Test
+        void leavesOtherImportsAlone() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Arrays;
+                  import java.util.Collections;
+                  import java.util.HashSet;
+                  import java.util.List;
+
+                  public class MyTest {}
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveImportsPossiblyAssociatedWithAnUntypedMockitoMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.BDDMockito.given;
+                  import static org.mockito.Mockito.verifyZeroInteractions;
+
+                  class MyObjectTest {
+                    MyObject myObject;
+                    MyMockClass myMock;
+
+                    void test() {
+                      when(myObject.getSomeField()).thenReturn("testValue");
+                      given(myObject.getSomeField()).willReturn("testValue");
+                      verifyZeroInteractions(myMock);
+                    }
+                  }
+                  class MyObject {
+                    String getSomeField() { return null; }
+                  }
+                  class MyMockClass {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveImportsAssociatedWithAnUntypedMockitoMethodMixed() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.mockito.Mockito;
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.BDDMockito.given;
+                  import static org.mockito.Mockito.verifyZeroInteractions;
+
+                  class MyObjectTest {
+                    MyObject myObject;
+                    MyMockClass myMock;
+
+                    void test() {
+                      when(myObject.getSomeField()).thenReturn("testValue");
+                      given(myObject.getSomeField()).willReturn("testValue");
+                      verifyZeroInteractions(myMock);
+                      Mockito.reset();
+                    }
+                  }
+                  class MyObject {
+                    String getSomeField() { return null; }
+                  }
+                  class MyMockClass {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveImportsAssociatedWithATypedMockitoMethodMixed() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.mockito.Mockito;
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.BDDMockito.given;
+                  import static org.mockito.Mockito.verifyZeroInteractions;
+
+                  class MyObjectTest {
+                    MyObject myObject;
+                    MyMockClass myMock;
+
+                    void test() {
+                      when(myObject.getSomeField()).thenReturn("testValue");
+                      given(myObject.getSomeField()).willReturn("testValue");
+                      verifyZeroInteractions(myMock);
+                      Mockito.mock(OtherClass.class);
+                    }
+                  }
+                  class MyObject {
+                    String getSomeField() { return null; }
+                  }
+                  class MyMockClass {
+                  }
+                  class OtherClass {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveMockStaticImportPossiblyAssociatedWithAnUntypedMockitoMethod() {
+            //language=java
+            rewriteRun(
+              // The input's `mockStatic(MyObject.class)` call is deliberately left without a method type.
+              spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
+              java(
+                """
+                  import static org.mockito.Mockito.mockStatic;
+
+                  class MyObjectTest {
+                    void test() {
+                      mockStatic(MyObject.class);
+                    }
+                  }
+                  class MyObject {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveStartImportsPossiblyAssociatedWithAnUntypedMockitoMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.mockito.Mockito.when;
+
+                  class MyObjectTest {
+                    MyObject myObject;
+
+                    void test() {
+                      when(myObject.getSomeField()).thenReturn("testValue");
+                    }
+                  }
+                  class MyObject {
+                    String getSomeField() { return null; }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void preserveStarImports() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package mockito.example;
+
+                  import java.util.List;
+
+                  import static org.mockito.Mockito.*;
+
+                  public class MockitoArgumentMatchersTest {
+                      static class Foo {
+                          boolean bool(String str, int i, Object obj) { return false; }
+                      }
+
+                      public void usesMatchers() {
+                          Foo mockFoo = mock(Foo.class);
+                          when(mockFoo.bool(anyString(), anyInt(), any(Object.class))).thenReturn(true);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotRemoveMockitoImportsForKotlin() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.mockito.Mock
+                  import org.mockito.kotlin.times
+                  class Foo {
+                    fun bar() {
+                      org.mockito.Mockito.mock(Foo::class.java)
+                    }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

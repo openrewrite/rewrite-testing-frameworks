@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -97,29 +98,6 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
                   @Test
                   public void testing() {
                       when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void preservesUnannotatedDelegate() {
-        rewriteRun(
-          java(
-            """
-              import org.mockito.junit.MockitoRule;
-
-              class Adapter {
-                  private final MockitoRule delegate;
-
-                  Adapter(MockitoRule delegate) {
-                      this.delegate = delegate;
-                  }
-
-                  void configure() {
-                      delegate.silent();
                   }
               }
               """
@@ -384,80 +362,6 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
                   public void exampleTest() {
                       verify(list).add(100);
                       verificationCollectorRule.collectAndReport();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/86")
-    @Test
-    void unchangedMockitoCollectorRule() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-
-              import org.junit.Rule;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.VerificationCollector;
-
-              class MyTest {
-
-                  @Rule
-                  VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
-
-                  @Mock
-                  private List<Integer> list;
-
-                  public void exampleTest() {
-                      list.add(100);
-                      verificationCollectorRule.collectAndReport();
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/86")
-    @Test
-    void unchangedMockitoCollectorDeclaredInMethod() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.util.List;
-
-              import org.mockito.Mock;
-              import org.mockito.exceptions.base.MockitoAssertionError;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.VerificationCollector;
-
-              import static org.junit.Assert.assertTrue;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.verify;
-
-              class MyTest {
-
-                  public void unsupported() {
-                      VerificationCollector collector = MockitoJUnit.collector().assertLazily();
-
-                      List<Object> mockList = mock(List.class);
-                      verify(mockList).add("one");
-                      verify(mockList).clear();
-
-                      try {
-                          collector.collectAndReport();
-                      } catch (MockitoAssertionError error) {
-                          assertTrue(error.getMessage()
-                              .contains("1. Wanted but not invoked:"));
-                          assertTrue(error.getMessage()
-                              .contains("2. Wanted but not invoked:"));
-                      }
                   }
               }
               """
@@ -1124,5 +1028,106 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void preservesUnannotatedDelegate() {
+            rewriteRun(
+              java(
+                """
+                  import org.mockito.junit.MockitoRule;
+
+                  class Adapter {
+                      private final MockitoRule delegate;
+
+                      Adapter(MockitoRule delegate) {
+                          this.delegate = delegate;
+                      }
+
+                      void configure() {
+                          delegate.silent();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/86")
+        @Test
+        void unchangedMockitoCollectorRule() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+
+                  import org.junit.Rule;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnit;
+                  import org.mockito.junit.VerificationCollector;
+
+                  class MyTest {
+
+                      @Rule
+                      VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
+
+                      @Mock
+                      private List<Integer> list;
+
+                      public void exampleTest() {
+                          list.add(100);
+                          verificationCollectorRule.collectAndReport();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/86")
+        @Test
+        void unchangedMockitoCollectorDeclaredInMethod() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.List;
+
+                  import org.mockito.Mock;
+                  import org.mockito.exceptions.base.MockitoAssertionError;
+                  import org.mockito.junit.MockitoJUnit;
+                  import org.mockito.junit.VerificationCollector;
+
+                  import static org.junit.Assert.assertTrue;
+                  import static org.mockito.Mockito.mock;
+                  import static org.mockito.Mockito.verify;
+
+                  class MyTest {
+
+                      public void unsupported() {
+                          VerificationCollector collector = MockitoJUnit.collector().assertLazily();
+
+                          List<Object> mockList = mock(List.class);
+                          verify(mockList).add("one");
+                          verify(mockList).clear();
+
+                          try {
+                              collector.collectAndReport();
+                          } catch (MockitoAssertionError error) {
+                              assertTrue(error.getMessage()
+                                  .contains("1. Wanted but not invoked:"));
+                              assertTrue(error.getMessage()
+                                  .contains("2. Wanted but not invoked:"));
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

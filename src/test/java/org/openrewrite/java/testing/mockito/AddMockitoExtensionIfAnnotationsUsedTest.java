@@ -16,6 +16,7 @@
 
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -114,29 +115,6 @@ class AddMockitoExtensionIfAnnotationsUsedTest implements RewriteTest {
     }
 
     @Test
-    void doNotAddIfPresentWithJUnit5() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Captor;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-
-              @ExtendWith(MockitoExtension.class)
-              class Test {
-                  @Captor
-                  Service service;
-                  @Mock
-                  Service service;
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void addForMockWithJUnit4() {
         rewriteRun(
           //language=java
@@ -159,52 +137,6 @@ class AddMockitoExtensionIfAnnotationsUsedTest implements RewriteTest {
               import org.mockito.junit.MockitoJUnitRunner;
 
               @RunWith(MockitoJUnitRunner.class)
-              public class MyTest {
-                  @Mock
-                  Service service;
-                  @Test
-                  public void test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotAddIfPresentWithJUnit4() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
-
-              @RunWith(MockitoJUnitRunner.class)
-              public class MyTest {
-                  @Mock
-                  Service service;
-                  @Test
-                  public void test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotAddIfOtherRunnerPresentWithJUnit4() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.junit.runners.JUnit4;
-              import org.mockito.Mock;
-
-              @RunWith(JUnit4.class)
               public class MyTest {
                   @Mock
                   Service service;
@@ -244,56 +176,6 @@ class AddMockitoExtensionIfAnnotationsUsedTest implements RewriteTest {
               @Disabled
               @ExtendWith(MockitoExtension.class)
               class Test {
-                  @Mock
-                  Service service;
-                  @Test
-                  void test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotAddWhenSpringExtensionPresent() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api",
-              "mockito-junit-jupiter",
-              "mockito-core-3",
-              "spring-test-6.1")
-            .dependsOn("public class Service {}")),
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-              @ExtendWith(SpringExtension.class)
-              class MyTest {
-                  @Mock
-                  Service service;
-                  @Test
-                  void test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotAddToAbstractClass() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.Mock;
-
-              abstract class BaseTest {
                   @Mock
                   Service service;
                   @Test
@@ -397,32 +279,6 @@ class AddMockitoExtensionIfAnnotationsUsedTest implements RewriteTest {
     }
 
     @Test
-    void doNotAddIfPresentInKotlinWithJUnit5() {
-        rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api", "mockito-junit-jupiter", "mockito-core-3")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-              import org.junit.jupiter.api.extension.ExtendWith
-              import org.mockito.Mock
-              import org.mockito.junit.jupiter.MockitoExtension
-
-              @ExtendWith(MockitoExtension::class)
-              internal class MyTest {
-                  @Mock
-                  lateinit var service: String
-
-                  @Test
-                  fun test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void addForMockKotlinWithJUnit5() {
         rewriteRun(
           //language=kotlin
@@ -456,5 +312,154 @@ class AddMockitoExtensionIfAnnotationsUsedTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void doNotAddIfPresentWithJUnit5() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.Captor;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+
+                  @ExtendWith(MockitoExtension.class)
+                  class Test {
+                      @Captor
+                      Service service;
+                      @Mock
+                      Service service;
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotAddIfPresentWithJUnit4() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.mockito.Mock;
+                  import org.mockito.junit.MockitoJUnitRunner;
+
+                  @RunWith(MockitoJUnitRunner.class)
+                  public class MyTest {
+                      @Mock
+                      Service service;
+                      @Test
+                      public void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotAddIfOtherRunnerPresentWithJUnit4() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.junit.runners.JUnit4;
+                  import org.mockito.Mock;
+
+                  @RunWith(JUnit4.class)
+                  public class MyTest {
+                      @Mock
+                      Service service;
+                      @Test
+                      public void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotAddWhenSpringExtensionPresent() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion()
+                .classpathFromResources(new InMemoryExecutionContext(),
+                  "junit-jupiter-api",
+                  "mockito-junit-jupiter",
+                  "mockito-core-3",
+                  "spring-test-6.1")
+                .dependsOn("public class Service {}")),
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.Mock;
+                  import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+                  @ExtendWith(SpringExtension.class)
+                  class MyTest {
+                      @Mock
+                      Service service;
+                      @Test
+                      void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotAddToAbstractClass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.mockito.Mock;
+
+                  abstract class BaseTest {
+                      @Mock
+                      Service service;
+                      @Test
+                      void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotAddIfPresentInKotlinWithJUnit5() {
+            rewriteRun(
+              spec -> spec.parser(KotlinParser.builder()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api", "mockito-junit-jupiter", "mockito-core-3")),
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.junit.jupiter.api.extension.ExtendWith
+                  import org.mockito.Mock
+                  import org.mockito.junit.jupiter.MockitoExtension
+
+                  @ExtendWith(MockitoExtension::class)
+                  internal class MyTest {
+                      @Mock
+                      lateinit var service: String
+
+                      @Test
+                      fun test() {}
+                  }
+                  """
+              )
+            );
+        }
     }
 }

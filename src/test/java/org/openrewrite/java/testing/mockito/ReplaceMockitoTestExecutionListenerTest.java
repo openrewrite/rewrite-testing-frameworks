@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -272,29 +273,6 @@ class ReplaceMockitoTestExecutionListenerTest implements RewriteTest {
         );
     }
 
-    @Test
-    void junit5ExtendWithAlreadyPresent() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.springframework.test.context.TestExecutionListeners;
-              import org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener;
-              import org.junit.jupiter.api.Test;
-
-              @ExtendWith(MockitoExtension.class)
-              @TestExecutionListeners(listeners = {MockitoTestExecutionListener.class}, inheritListeners = false)
-              public class SampleTest {
-                  @Test
-                  void test() {}
-              }
-              """
-          )
-        );
-    }
-
     // --- JUnit 4 tests ---
 
     @Test
@@ -321,29 +299,6 @@ class ReplaceMockitoTestExecutionListenerTest implements RewriteTest {
 
               @RunWith(MockitoJUnitRunner.class)
               @TestExecutionListeners
-              public class SampleTest {
-                  @Test
-                  public void test() {}
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void junit4ExistingRunWithSkips() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.test.context.TestExecutionListeners;
-              import org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener;
-              import org.springframework.test.context.junit4.SpringRunner;
-
-              @RunWith(SpringRunner.class)
-              @TestExecutionListeners(listeners = {MockitoTestExecutionListener.class})
               public class SampleTest {
                   @Test
                   public void test() {}
@@ -633,18 +588,68 @@ class ReplaceMockitoTestExecutionListenerTest implements RewriteTest {
         );
     }
 
-    // --- Negative tests ---
+    @Nested
+    class NoChange {
 
-    @Test
-    void doNotTouchIfNoListenerPresent() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              @Deprecated
-              public class SampleTest {}
-              """
-          )
-        );
+        @Test
+        void junit5ExtendWithAlreadyPresent() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import org.springframework.test.context.TestExecutionListeners;
+                  import org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener;
+                  import org.junit.jupiter.api.Test;
+
+                  @ExtendWith(MockitoExtension.class)
+                  @TestExecutionListeners(listeners = {MockitoTestExecutionListener.class}, inheritListeners = false)
+                  public class SampleTest {
+                      @Test
+                      void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void junit4ExistingRunWithSkips() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.springframework.test.context.TestExecutionListeners;
+                  import org.springframework.boot.test.mock.mockito.MockitoTestExecutionListener;
+                  import org.springframework.test.context.junit4.SpringRunner;
+
+                  @RunWith(SpringRunner.class)
+                  @TestExecutionListeners(listeners = {MockitoTestExecutionListener.class})
+                  public class SampleTest {
+                      @Test
+                      public void test() {}
+                  }
+                  """
+              )
+            );
+        }
+
+        // --- Negative tests ---
+
+        @Test
+        void doNotTouchIfNoListenerPresent() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  @Deprecated
+                  public class SampleTest {}
+                  """
+              )
+            );
+        }
     }
 }

@@ -64,11 +64,9 @@ public class CloseUnclosedStaticMocks extends Recipe {
         @Override
         public J visitCompilationUnit(J.CompilationUnit cu, ExecutionContext ctx) {
             J j = super.visitCompilationUnit(cu, ctx);
-            if (j != cu) {
-                maybeAddImport("org.mockito.MockedStatic");
-                maybeAddImport("org.junit.jupiter.api.AfterEach");
-                maybeAddImport("org.junit.jupiter.api.AfterAll");
-            }
+            maybeAddImport("org.mockito.MockedStatic");
+            maybeAddImport("org.junit.jupiter.api.AfterEach");
+            maybeAddImport("org.junit.jupiter.api.AfterAll");
             return j;
         }
 

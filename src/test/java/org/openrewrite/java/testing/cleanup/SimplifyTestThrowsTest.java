@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -62,76 +63,80 @@ class SimplifyTestThrowsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void normalMethodNoChanges() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import org.junit.jupiter.api.Test;
+    @Nested
+    class NoChange {
 
-              class ATest {
-                  void noTest() throws IOException {
+        @Test
+        void normalMethodNoChanges() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      void noTest() throws IOException {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void noThrowsDeclaration() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+        @Test
+        void noThrowsDeclaration() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void noThrows() {
+                  class ATest {
+                      @Test
+                      void noThrows() {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void usesGeneralExceptionAlready() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+        @Test
+        void usesGeneralExceptionAlready() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void throwsEx() throws Exception {
+                  class ATest {
+                      @Test
+                      void throwsEx() throws Exception {
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
 
-    @Test
-    void retainThrowable() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+        @Test
+        void retainThrowable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void throwsMultiple() throws Throwable {
+                  class ATest {
+                      @Test
+                      void throwsMultiple() throws Throwable {
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
     }
 }

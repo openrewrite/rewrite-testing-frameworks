@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -94,27 +95,6 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
                       String b = "ab";
 
                       assertThat(a).isNotNull().hasSameSizeAs(b);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void stringCompare() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod() {
-                      String a = "ab";
-                      String b = "ab";
-
-                      assertThat(a).hasSize(b.compareTo("foo"));
                   }
               }
               """
@@ -267,30 +247,6 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
     }
 
     @Test
-    void noChangeWhenAssertTypeLacksMatchingHasSameSizeAs() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Map;
-
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void testMethod(List<String> list, Map<String, String> map, Integer[] array, String str) {
-                      assertThat(list).hasSize(str.length());
-                      assertThat(list).hasSize(map.size());
-                      assertThat(array).hasSize(str.length());
-                      assertThat(str).hasSize(map.size());
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void iterableSizeOnOtherAssertTypes() {
         rewriteRun(
           //language=java
@@ -325,48 +281,97 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeUnqualifiedSizeInsideCollectionSubclass() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.ArrayList;
+    @Nested
+    class NoChange {
 
-              import static org.assertj.core.api.Assertions.assertThat;
+        @Test
+        void stringCompare() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyList extends ArrayList<String> {
-                  void check(java.util.List<String> other) {
-                      assertThat(other).hasSize(size());
+                  class MyTest {
+                      void testMethod() {
+                          String a = "ab";
+                          String b = "ab";
+
+                          assertThat(a).hasSize(b.compareTo("foo"));
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void doNotChangeSizeOfIterableThatIsNotCollection() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+        @Test
+        void noChangeWhenAssertTypeLacksMatchingHasSameSizeAs() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+                  import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                  import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  interface Page extends Iterable<String> {
-                      // capacity, which need not equal the number of elements iterated
-                      int size();
+                  class MyTest {
+                      void testMethod(List<String> list, Map<String, String> map, Integer[] array, String str) {
+                          assertThat(list).hasSize(str.length());
+                          assertThat(list).hasSize(map.size());
+                          assertThat(array).hasSize(str.length());
+                          assertThat(str).hasSize(map.size());
+                      }
                   }
+                  """
+              )
+            );
+        }
 
-                  void check(List<String> list, Page page) {
-                      assertThat(list).hasSize(page.size());
+        @Test
+        void doNotChangeUnqualifiedSizeInsideCollectionSubclass() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.ArrayList;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyList extends ArrayList<String> {
+                      void check(java.util.List<String> other) {
+                          assertThat(other).hasSize(size());
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeSizeOfIterableThatIsNotCollection() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      interface Page extends Iterable<String> {
+                          // capacity, which need not equal the number of elements iterated
+                          int size();
+                      }
+
+                      void check(List<String> list, Page page) {
+                          assertThat(list).hasSize(page.size());
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

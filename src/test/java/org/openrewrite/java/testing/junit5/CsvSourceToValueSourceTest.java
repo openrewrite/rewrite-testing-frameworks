@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -307,48 +308,6 @@ class CsvSourceToValueSourceTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceWhenMultipleParameters() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource({"apple, 1", "banana, 2", "cherry, 3"})
-                  void testWithMultipleParams(String fruit, int count) {
-                      System.out.println(fruit + ": " + count);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceWhenAdditionalAruguments() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource(value = {"apple", "banana", "N/A"}, nullValues = "N/A")
-                  void testWithMultipleParams(String fruit) {
-                      System.out.println(fruit);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceCsvSourceWithSingleValue() {
         rewriteRun(
           //language=java
@@ -440,113 +399,6 @@ class CsvSourceToValueSourceTest implements RewriteTest {
                   @ValueSource(chars = {'a', 'b', 'c'})
                   void testWithChars(char letter) {
                       System.out.println(letter);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceWhenArgumentsAccessorIsUsed() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource("apple, 1")
-                  void testWithArgumentsAccessor(ArgumentsAccessor args) {
-                      String fruit = args.getString(0);
-                      int count = args.getInteger(1);
-                      System.out.println(fruit + ": " + count);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceWhenAggregateWithIsUsed() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.ParameterContext;
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.aggregator.AggregateWith;
-              import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
-              import org.junit.jupiter.params.aggregator.ArgumentsAggregator;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource("John, Doe")
-                  void testWithAggregator(@AggregateWith(PersonAggregator.class) Person person) {
-                      System.out.println(person);
-                  }
-
-                  static class Person {}
-                  static class PersonAggregator implements ArgumentsAggregator {
-                      @Override
-                      public Object aggregateArguments(ArgumentsAccessor accessor, ParameterContext context) {
-                          return new Person();
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceProperCsvWithMultipleColumns() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource({
-                      "apple, 1, red",
-                      "banana, 2, yellow",
-                      "cherry, 3, red"
-                  })
-                  void testWithProperCsv(String fruit, int count, String color) {
-                      System.out.println(fruit + ": " + count + " (" + color + ")");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceTextBlockAsValue() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource(\"""
-                          # Lower-case letters
-                          asdf
-                          a
-                          \""")
-                  void testWithStrings(String fruit) {
-                      System.out.println(fruit);
                   }
               }
               """
@@ -725,117 +577,6 @@ class CsvSourceToValueSourceTest implements RewriteTest {
     }
 
     @Test
-    void doNotReplaceTextBlockWithSingleQuotes() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource(textBlock = \"""
-                      'apple'
-                      banana
-                      \""")
-                  void testWithStrings(String fruit) {
-                      System.out.println(fruit);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceTextBlockWithMultipleColumns() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource(textBlock = \"""
-                      apple, 1
-                      banana, 2
-                      cherry, 3
-                      \""")
-                  void testWithMultipleParams(String fruit, int count) {
-                      System.out.println(fruit + ": " + count);
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceValuesChangedByCsvParsing() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource({"x, y", "z, w"})
-                  void withDelimiter(String s) {
-                  }
-
-                  @ParameterizedTest
-                  @CsvSource({"'a'", "b"})
-                  void withQuotes(String s) {
-                  }
-
-                  @ParameterizedTest
-                  @CsvSource({" padded ", "b"})
-                  void withSurroundingWhitespace(String s) {
-                  }
-
-                  @ParameterizedTest
-                  @CsvSource({"", "b"})
-                  void withEmptyValue(String s) {
-                  }
-
-                  @ParameterizedTest
-                  @CsvSource({"1, 2", "3"})
-                  void withDelimiterForInts(int i) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotReplaceNonLiteralValues() {
-        rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.ParameterizedTest;
-              import org.junit.jupiter.params.provider.CsvSource;
-
-              class TestClass {
-                  static final String FRUIT = "apple, 1";
-
-                  @ParameterizedTest
-                  @CsvSource({FRUIT, "banana"})
-                  void testWithStrings(String fruit) {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void replaceCsvSourceWithSingleValueKotlin() {
         rewriteRun(
           //language=kotlin
@@ -866,23 +607,287 @@ class CsvSourceToValueSourceTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotReplaceKotlinValuesChangedByCsvParsing() {
-        rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.params.ParameterizedTest
-              import org.junit.jupiter.params.provider.CsvSource
+    @Nested
+    class NoChange {
 
-              class TestClass {
-                  @ParameterizedTest
-                  @CsvSource(value = ["x, y", "z"])
-                  fun testWithStrings(s: String) {
+        @Test
+        void doNotReplaceWhenMultipleParameters() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource({"apple, 1", "banana, 2", "cherry, 3"})
+                      void testWithMultipleParams(String fruit, int count) {
+                          System.out.println(fruit + ": " + count);
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceWhenAdditionalAruguments() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource(value = {"apple", "banana", "N/A"}, nullValues = "N/A")
+                      void testWithMultipleParams(String fruit) {
+                          System.out.println(fruit);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceWhenArgumentsAccessorIsUsed() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource("apple, 1")
+                      void testWithArgumentsAccessor(ArgumentsAccessor args) {
+                          String fruit = args.getString(0);
+                          int count = args.getInteger(1);
+                          System.out.println(fruit + ": " + count);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceWhenAggregateWithIsUsed() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ParameterContext;
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.aggregator.AggregateWith;
+                  import org.junit.jupiter.params.aggregator.ArgumentsAccessor;
+                  import org.junit.jupiter.params.aggregator.ArgumentsAggregator;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource("John, Doe")
+                      void testWithAggregator(@AggregateWith(PersonAggregator.class) Person person) {
+                          System.out.println(person);
+                      }
+
+                      static class Person {}
+                      static class PersonAggregator implements ArgumentsAggregator {
+                          @Override
+                          public Object aggregateArguments(ArgumentsAccessor accessor, ParameterContext context) {
+                              return new Person();
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceProperCsvWithMultipleColumns() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource({
+                          "apple, 1, red",
+                          "banana, 2, yellow",
+                          "cherry, 3, red"
+                      })
+                      void testWithProperCsv(String fruit, int count, String color) {
+                          System.out.println(fruit + ": " + count + " (" + color + ")");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceTextBlockAsValue() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource(\"""
+                              # Lower-case letters
+                              asdf
+                              a
+                              \""")
+                      void testWithStrings(String fruit) {
+                          System.out.println(fruit);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceTextBlockWithSingleQuotes() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource(textBlock = \"""
+                          'apple'
+                          banana
+                          \""")
+                      void testWithStrings(String fruit) {
+                          System.out.println(fruit);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceTextBlockWithMultipleColumns() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource(textBlock = \"""
+                          apple, 1
+                          banana, 2
+                          cherry, 3
+                          \""")
+                      void testWithMultipleParams(String fruit, int count) {
+                          System.out.println(fruit + ": " + count);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceValuesChangedByCsvParsing() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource({"x, y", "z, w"})
+                      void withDelimiter(String s) {
+                      }
+
+                      @ParameterizedTest
+                      @CsvSource({"'a'", "b"})
+                      void withQuotes(String s) {
+                      }
+
+                      @ParameterizedTest
+                      @CsvSource({" padded ", "b"})
+                      void withSurroundingWhitespace(String s) {
+                      }
+
+                      @ParameterizedTest
+                      @CsvSource({"", "b"})
+                      void withEmptyValue(String s) {
+                      }
+
+                      @ParameterizedTest
+                      @CsvSource({"1, 2", "3"})
+                      void withDelimiterForInts(int i) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceNonLiteralValues() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest;
+                  import org.junit.jupiter.params.provider.CsvSource;
+
+                  class TestClass {
+                      static final String FRUIT = "apple, 1";
+
+                      @ParameterizedTest
+                      @CsvSource({FRUIT, "banana"})
+                      void testWithStrings(String fruit) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotReplaceKotlinValuesChangedByCsvParsing() {
+            rewriteRun(
+              //language=kotlin
+              kotlin(
+                """
+                  import org.junit.jupiter.params.ParameterizedTest
+                  import org.junit.jupiter.params.provider.CsvSource
+
+                  class TestClass {
+                      @ParameterizedTest
+                      @CsvSource(value = ["x, y", "z"])
+                      fun testWithStrings(s: String) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

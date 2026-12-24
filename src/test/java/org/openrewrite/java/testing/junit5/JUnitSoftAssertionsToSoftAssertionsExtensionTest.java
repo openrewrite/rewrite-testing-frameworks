@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -252,94 +253,6 @@ class JUnitSoftAssertionsToSoftAssertionsExtensionTest implements RewriteTest {
     }
 
     @Test
-    void noChangeForLocalSoftAssertions() {
-        rewriteRun(
-          // language=java
-          java(
-            """
-              import org.assertj.core.api.JUnitSoftAssertions;
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
-
-              class SoftlyTest {
-                  @Rule
-                  public final TemporaryFolder folder = new TemporaryFolder();
-
-                  void notATest() {
-                      JUnitSoftAssertions softly = new JUnitSoftAssertions();
-                      softly.assertThat("foo").isEqualTo("bar");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForClassRule() {
-        rewriteRun(
-          // language=java
-          java(
-            """
-              import org.assertj.core.api.JUnitSoftAssertions;
-              import org.junit.ClassRule;
-
-              class SoftlyTest {
-                  @ClassRule
-                  public static final JUnitSoftAssertions softly = new JUnitSoftAssertions();
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForClassRuleAlongsideRule() {
-        rewriteRun(
-          // language=java
-          java(
-            """
-              import org.assertj.core.api.JUnitSoftAssertions;
-              import org.junit.ClassRule;
-              import org.junit.Rule;
-
-              class SoftlyTest {
-                  @ClassRule
-                  public static final JUnitSoftAssertions classSoftly = new JUnitSoftAssertions();
-
-                  @Rule
-                  public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void noChangeForRuleChainMember() {
-        rewriteRun(
-          // language=java
-          java(
-            """
-              import org.assertj.core.api.JUnitSoftAssertions;
-              import org.junit.Rule;
-              import org.junit.rules.RuleChain;
-
-              class SoftlyTest {
-                  private final JUnitSoftAssertions chained = new JUnitSoftAssertions();
-
-                  @Rule
-                  public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
-
-                  @Rule
-                  public final RuleChain chain = RuleChain.outerRule(chained);
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void convertOnlyTheRuleTypeWithoutRemainingRuleFields() {
         rewriteRun(
           // language=java
@@ -379,62 +292,154 @@ class JUnitSoftAssertionsToSoftAssertionsExtensionTest implements RewriteTest {
         );
     }
 
-    @Test
-    void noChangeOnKotlin() {
-        rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "assertj-core-3")),
-          // language=kotlin
-          kotlin(
-            """
-              import org.assertj.core.api.JUnitSoftAssertions
-              import org.junit.Rule
+    @Nested
+    class NoChange {
 
-              class SoftlyTest {
-                  @get:Rule
-                  val softly: JUnitSoftAssertions = JUnitSoftAssertions()
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void noChangeForLocalSoftAssertions() {
+            rewriteRun(
+              // language=java
+              java(
+                """
+                  import org.assertj.core.api.JUnitSoftAssertions;
+                  import org.junit.Rule;
+                  import org.junit.rules.TemporaryFolder;
 
-    @Test
-    void noChangeWhenRuleIsPassedToHelperInAnotherFile() {
-        rewriteRun(
-          // language=java
-          java(
-            """
-              package helpers;
+                  class SoftlyTest {
+                      @Rule
+                      public final TemporaryFolder folder = new TemporaryFolder();
 
-              import org.assertj.core.api.JUnitSoftAssertions;
-
-              public class Helper {
-                  public static void check(JUnitSoftAssertions softly) {
-                      softly.assertThat(1).isEqualTo(1);
+                      void notATest() {
+                          JUnitSoftAssertions softly = new JUnitSoftAssertions();
+                          softly.assertThat("foo").isEqualTo("bar");
+                      }
                   }
-              }
-              """
-          ),
-          // language=java
-          java(
-            """
-              import helpers.Helper;
-              import org.assertj.core.api.JUnitSoftAssertions;
-              import org.junit.Rule;
-              import org.junit.Test;
+                  """
+              )
+            );
+        }
 
-              public class MyTest {
-                  @Rule
-                  public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
+        @Test
+        void noChangeForClassRule() {
+            rewriteRun(
+              // language=java
+              java(
+                """
+                  import org.assertj.core.api.JUnitSoftAssertions;
+                  import org.junit.ClassRule;
 
-                  @Test
-                  public void test() {
-                      Helper.check(softly);
+                  class SoftlyTest {
+                      @ClassRule
+                      public static final JUnitSoftAssertions softly = new JUnitSoftAssertions();
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForClassRuleAlongsideRule() {
+            rewriteRun(
+              // language=java
+              java(
+                """
+                  import org.assertj.core.api.JUnitSoftAssertions;
+                  import org.junit.ClassRule;
+                  import org.junit.Rule;
+
+                  class SoftlyTest {
+                      @ClassRule
+                      public static final JUnitSoftAssertions classSoftly = new JUnitSoftAssertions();
+
+                      @Rule
+                      public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeForRuleChainMember() {
+            rewriteRun(
+              // language=java
+              java(
+                """
+                  import org.assertj.core.api.JUnitSoftAssertions;
+                  import org.junit.Rule;
+                  import org.junit.rules.RuleChain;
+
+                  class SoftlyTest {
+                      private final JUnitSoftAssertions chained = new JUnitSoftAssertions();
+
+                      @Rule
+                      public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
+
+                      @Rule
+                      public final RuleChain chain = RuleChain.outerRule(chained);
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeOnKotlin() {
+            rewriteRun(
+              spec -> spec.parser(KotlinParser.builder()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "assertj-core-3")),
+              // language=kotlin
+              kotlin(
+                """
+                  import org.assertj.core.api.JUnitSoftAssertions
+                  import org.junit.Rule
+
+                  class SoftlyTest {
+                      @get:Rule
+                      val softly: JUnitSoftAssertions = JUnitSoftAssertions()
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenRuleIsPassedToHelperInAnotherFile() {
+            rewriteRun(
+              // language=java
+              java(
+                """
+                  package helpers;
+
+                  import org.assertj.core.api.JUnitSoftAssertions;
+
+                  public class Helper {
+                      public static void check(JUnitSoftAssertions softly) {
+                          softly.assertThat(1).isEqualTo(1);
+                      }
+                  }
+                  """
+              ),
+              // language=java
+              java(
+                """
+                  import helpers.Helper;
+                  import org.assertj.core.api.JUnitSoftAssertions;
+                  import org.junit.Rule;
+                  import org.junit.Test;
+
+                  public class MyTest {
+                      @Rule
+                      public final JUnitSoftAssertions softly = new JUnitSoftAssertions();
+
+                      @Test
+                      public void test() {
+                          Helper.check(softly);
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

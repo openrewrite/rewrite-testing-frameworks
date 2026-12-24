@@ -809,12 +809,9 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
                         </dependencies>
                     </project>
                     """,
-                  sourceSpecs -> sourceSpecs.after(after -> {
-                      assertThat(after)
-                        .contains("<artifactId>assertj-core</artifactId>")
-                        .contains("<artifactId>hamcrest-core</artifactId>");
-                      return after;
-                  })
+                  sourceSpecs -> sourceSpecs.after(after -> assertThat(after)
+                              .contains("<artifactId>assertj-core</artifactId>")
+                              .contains("<artifactId>hamcrest-core</artifactId>").actual())
                 )
               )
             );
@@ -850,12 +847,9 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
                         </dependencies>
                     </project>
                     """,
-                  sourceSpecs -> sourceSpecs.after(after -> {
-                      assertThat(after)
-                        .contains("<artifactId>assertj-core</artifactId>")
-                        .doesNotContain("hamcrest");
-                      return after;
-                  })
+                  sourceSpecs -> sourceSpecs.after(after -> assertThat(after)
+                              .contains("<artifactId>assertj-core</artifactId>")
+                              .doesNotContain("hamcrest").actual())
                 )
               )
             );
@@ -885,22 +879,17 @@ class MigrateHamcrestToAssertJTest implements RewriteTest {
                         testImplementation "org.hamcrest:hamcrest:2.2"
                     }
                     """,
-                  sourceSpecs -> sourceSpecs.after(after -> {
-                      assertThat(after)
-                        .contains("assertj-core")
-                        .contains("testImplementation(\"junit:junit:4.13.2\")")
-                        .doesNotContain("org.hamcrest");
-                      return after;
-                  })
+                  sourceSpecs -> sourceSpecs.after(after -> assertThat(after)
+                              .contains("assertj-core")
+                              .contains("testImplementation(\"junit:junit:4.13.2\")")
+                              .doesNotContain("org.hamcrest").actual())
                 )
               )
             );
         }
 
-        /**
-         * A Spring Boot project, as JHipster generates them, whose AssertJ is managed by Spring Boot and may be
-         * overridden by an {@code assertj.version} property.
-         */
+        /// A Spring Boot project, as JHipster generates them, whose AssertJ is managed by Spring Boot and may be
+        /// overridden by an `assertj.version` property.
         private static String springBootPom(String bootVersion, String assertjVersionProperty, boolean hamcrest) {
             //language=xml
             return """

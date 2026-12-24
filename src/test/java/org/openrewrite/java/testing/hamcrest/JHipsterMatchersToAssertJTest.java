@@ -308,7 +308,8 @@ class JHipsterMatchersToAssertJTest implements RewriteTest {
         //language=java
         rewriteRun(
           // `sameNumber` isn't used, so it becomes a requirement on its own
-          java(TEST_UTIL, """
+          java(TEST_UTIL,
+      """
       package com.example.web.rest;
 
       import static org.assertj.core.api.Assertions.assertThat;
@@ -396,7 +397,8 @@ class JHipsterMatchersToAssertJTest implements RewriteTest {
 
           private TestUtil() {}
       }
-      """, spec -> spec.path(TEST_UTIL_PATH)),
+      """,
+                  spec -> spec.path(TEST_UTIL_PATH)),
           java(
             """
               package com.example.web.rest;

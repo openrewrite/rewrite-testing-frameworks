@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -59,75 +60,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
               """,
             """
               class MyTest {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void isNotTest() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              class MyTest {
-                  void method() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void emptyTestWithComments() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              class MyTest {
-                  @Test
-                  public void method() {
-                      // comment
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestInClassWithMetaAnnotatedExtension() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor;
-              import org.junit.jupiter.api.extension.ExtendWith;
-
-              import java.lang.annotation.Retention;
-              import java.lang.annotation.RetentionPolicy;
-
-              class ContextExtension implements TestInstancePostProcessor {
-              }
-
-              @Retention(RetentionPolicy.RUNTIME)
-              @ExtendWith(ContextExtension.class)
-              @interface ApplicationTest {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              @ApplicationTest
-              class ApplicationTests {
-                  @Test
-                  void contextLoads() {
-                  }
               }
               """
           )
@@ -202,122 +134,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
     }
 
     @Test
-    void keepsEmptyTestWhoseSuperclassRegistersExtension() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor;
-              import org.junit.jupiter.api.extension.ExtendWith;
-
-              class ContextExtension implements TestInstancePostProcessor {
-              }
-
-              @ExtendWith(ContextExtension.class)
-              abstract class AbstractIntegrationTest {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ApplicationTests extends AbstractIntegrationTest {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfSpringBootTest() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.springframework.boot.test.context.SpringBootTest;
-
-              @SpringBootTest
-              class ApplicationTests {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfSpringJUnitConfig() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
-
-              @SpringJUnitConfig
-              class ApplicationTests {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestNestedInSpringBootTest() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-              import org.springframework.boot.test.context.SpringBootTest;
-
-              @SpringBootTest
-              class ApplicationTests {
-                  @Nested
-                  class Inner {
-                      @Test
-                      void contextLoads() {
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfTestNgSpringContext() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.test.context.ContextConfiguration;
-              import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
-              import org.testng.annotations.Test;
-
-              @ContextConfiguration
-              public class ApplicationTests extends AbstractTestNGSpringContextTests {
-                  @Test
-                  public void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void removesEmptyTestOfMockitoExtension() {
         //language=java
         rewriteRun(
@@ -355,26 +171,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
               """
           )
         );
-    }
-
-    @Test
-    void keepsEmptyTestWhenClassAnnotationDoesNotResolve() {
-        //language=java
-        rewriteRun(
-          spec -> spec.typeValidationOptions(TypeValidation.none()),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-
-              @WebMvcTest
-              class ApplicationTests {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          ));
     }
 
     @Test
@@ -516,76 +312,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
     }
 
     @Test
-    void keepsEmptyTestOfMockitoAndSpringExtension() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-              @ExtendWith({MockitoExtension.class, SpringExtension.class})
-              class ApplicationTests {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfSpringRunner() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.test.context.junit4.SpringRunner;
-
-              @RunWith(SpringRunner.class)
-              public class ApplicationTests {
-                  @Test
-                  public void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestWhoseInterfaceHasSpringExtension() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.springframework.test.context.junit.jupiter.SpringExtension;
-
-              @ExtendWith(SpringExtension.class)
-              interface SpringTest {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ApplicationTests implements SpringTest {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          ));
-    }
-
-    @Test
     void removesEmptyTestOfMetaAnnotationWithInertExtension() {
         //language=java
         rewriteRun(
@@ -616,43 +342,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
             """
               @MockitoTest
               class ATests {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfMetaAnnotationWithExtensions() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.jupiter.api.extension.Extensions;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import java.lang.annotation.Retention;
-              import java.lang.annotation.RetentionPolicy;
-
-              class ContextExtension implements TestInstancePostProcessor {
-              }
-
-              @Retention(RetentionPolicy.RUNTIME)
-              @Extensions({@ExtendWith(MockitoExtension.class), @ExtendWith(ContextExtension.class)})
-              @interface AppTest {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              @AppTest
-              class ATests {
-                  @Test
-                  void contextLoads() {
-                  }
               }
               """
           )
@@ -731,91 +420,6 @@ class RemoveEmptyTestsTest implements RewriteTest {
             """
               @A
               class ATests {
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfGenericSuperclassWithExtension() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor;
-              import org.junit.jupiter.api.extension.ExtendWith;
-
-              class ContextExtension implements TestInstancePostProcessor {
-              }
-
-              @ExtendWith(ContextExtension.class)
-              abstract class Base<T> {
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-
-              class ATests extends Base<String> {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfGroovyExtension() {
-        //language=groovy
-        rewriteRun(
-          spec -> spec.parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5")),
-          groovy(
-            """
-              import org.junit.jupiter.api.Test
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor
-              import org.junit.jupiter.api.extension.ExtendWith
-
-              class Ctx implements TestInstancePostProcessor {
-              }
-
-              @ExtendWith(Ctx)
-              class ATests {
-                  @Test
-                  void contextLoads() {
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void keepsEmptyTestOfGroovyNestedExtension() {
-        //language=groovy
-        rewriteRun(
-          spec -> spec.parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5")),
-          groovy(
-            """
-              import org.junit.jupiter.api.Test
-              import org.junit.jupiter.api.extension.TestInstancePostProcessor
-              import org.junit.jupiter.api.extension.ExtendWith
-
-              class Outer {
-                  static class Ctx implements TestInstancePostProcessor {
-                  }
-              }
-
-              @ExtendWith(Outer.Ctx)
-              class ATests {
-                  @Test
-                  void contextLoads() {
-                  }
               }
               """
           )
@@ -988,139 +592,540 @@ class RemoveEmptyTestsTest implements RewriteTest {
         );
     }
 
-    @Test
-    void keepsEmptyTestOfFrameworkThatStartsApplication() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package io.quarkus.test.junit;
+    @Nested
+    class NoChange {
 
-              import org.junit.jupiter.api.extension.BeforeAllCallback;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-
-              public class QuarkusIntegrationTestExtension implements BeforeAllCallback {
-                  public void beforeAll(ExtensionContext context) {
+        @Test
+        void isNotTest() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  class MyTest {
+                      void method() {
+                      }
                   }
-              }
-              """
-          ),
-          java(
-            """
-              import io.quarkus.test.junit.QuarkusIntegrationTestExtension;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                  """
+              )
+            );
+        }
 
-              @ExtendWith(QuarkusIntegrationTestExtension.class)
-              class ApplicationIT {
-                  @Test
-                  void applicationStarts() {
+        @Test
+        void emptyTestWithComments() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  class MyTest {
+                      @Test
+                      public void method() {
+                          // comment
+                      }
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              )
+            );
+        }
 
-    @Test
-    void keepsEmptyTestOfSubclassOfSpringRunner() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
-              import org.junit.runners.model.InitializationError;
+        @Test
+        void keepsEmptyTestInClassWithMetaAnnotatedExtension() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor;
+                  import org.junit.jupiter.api.extension.ExtendWith;
 
-              public class CamelSpringRunner extends SpringJUnit4ClassRunner {
-                  public CamelSpringRunner(Class<?> clazz) throws InitializationError {
-                      super(clazz);
+                  import java.lang.annotation.Retention;
+                  import java.lang.annotation.RetentionPolicy;
+
+                  class ContextExtension implements TestInstancePostProcessor {
                   }
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.test.context.ContextConfiguration;
 
-              @RunWith(CamelSpringRunner.class)
-              @ContextConfiguration("/context.xml")
-              public class RouteTest {
-                  @Test
-                  public void contextLoads() {
+                  @Retention(RetentionPolicy.RUNTIME)
+                  @ExtendWith(ContextExtension.class)
+                  @interface ApplicationTest {
                   }
-              }
-              """
-          )
-        );
-    }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-    @Test
-    void keepsEmptyTestOfDropwizardApp() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package io.dropwizard.testing.junit5;
-
-              import org.junit.jupiter.api.extension.BeforeAllCallback;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-
-              public class DropwizardExtensionsSupport implements BeforeAllCallback {
-                  public void beforeAll(ExtensionContext context) {
+                  @ApplicationTest
+                  class ApplicationTests {
+                      @Test
+                      void contextLoads() {
+                      }
                   }
-              }
-              """
-          ),
-          java(
-            """
-              import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                  """
+              )
+            );
+        }
 
-              @ExtendWith(DropwizardExtensionsSupport.class)
-              class AppTest {
-                  @Test
-                  void applicationStarts() {
+        @Test
+        void keepsEmptyTestWhoseSuperclassRegistersExtension() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+
+                  class ContextExtension implements TestInstancePostProcessor {
                   }
-              }
-              """
-          )
-        );
-    }
 
-    @Test
-    void keepsEmptyTestOfWeld() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              package org.jboss.weld.junit5.auto;
-
-              import org.junit.jupiter.api.extension.BeforeAllCallback;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-
-              public class WeldJunit5AutoExtension implements BeforeAllCallback {
-                  public void beforeAll(ExtensionContext context) {
+                  @ExtendWith(ContextExtension.class)
+                  abstract class AbstractIntegrationTest {
                   }
-              }
-              """
-          ),
-          java(
-            """
-              import org.jboss.weld.junit5.auto.WeldJunit5AutoExtension;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
 
-              @ExtendWith(WeldJunit5AutoExtension.class)
-              class BeansTest {
-                  @Test
-                  void deploymentIsValid() {
+                  class ApplicationTests extends AbstractIntegrationTest {
+                      @Test
+                      void contextLoads() {
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfSpringBootTest() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.springframework.boot.test.context.SpringBootTest;
+
+                  @SpringBootTest
+                  class ApplicationTests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfSpringJUnitConfig() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
+
+                  @SpringJUnitConfig
+                  class ApplicationTests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestNestedInSpringBootTest() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Nested;
+                  import org.junit.jupiter.api.Test;
+                  import org.springframework.boot.test.context.SpringBootTest;
+
+                  @SpringBootTest
+                  class ApplicationTests {
+                      @Nested
+                      class Inner {
+                          @Test
+                          void contextLoads() {
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfTestNgSpringContext() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.test.context.ContextConfiguration;
+                  import org.springframework.test.context.testng.AbstractTestNGSpringContextTests;
+                  import org.testng.annotations.Test;
+
+                  @ContextConfiguration
+                  public class ApplicationTests extends AbstractTestNGSpringContextTests {
+                      @Test
+                      public void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestWhenClassAnnotationDoesNotResolve() {
+            //language=java
+            rewriteRun(
+              spec -> spec.typeValidationOptions(TypeValidation.none()),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+
+                  @WebMvcTest
+                  class ApplicationTests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              ));
+        }
+
+        @Test
+        void keepsEmptyTestOfMockitoAndSpringExtension() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+                  @ExtendWith({MockitoExtension.class, SpringExtension.class})
+                  class ApplicationTests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfSpringRunner() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.springframework.test.context.junit4.SpringRunner;
+
+                  @RunWith(SpringRunner.class)
+                  public class ApplicationTests {
+                      @Test
+                      public void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestWhoseInterfaceHasSpringExtension() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.springframework.test.context.junit.jupiter.SpringExtension;
+
+                  @ExtendWith(SpringExtension.class)
+                  interface SpringTest {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ApplicationTests implements SpringTest {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              ));
+        }
+
+        @Test
+        void keepsEmptyTestOfMetaAnnotationWithExtensions() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+                  import org.junit.jupiter.api.extension.Extensions;
+                  import org.mockito.junit.jupiter.MockitoExtension;
+                  import java.lang.annotation.Retention;
+                  import java.lang.annotation.RetentionPolicy;
+
+                  class ContextExtension implements TestInstancePostProcessor {
+                  }
+
+                  @Retention(RetentionPolicy.RUNTIME)
+                  @Extensions({@ExtendWith(MockitoExtension.class), @ExtendWith(ContextExtension.class)})
+                  @interface AppTest {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  @AppTest
+                  class ATests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfGenericSuperclassWithExtension() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+
+                  class ContextExtension implements TestInstancePostProcessor {
+                  }
+
+                  @ExtendWith(ContextExtension.class)
+                  abstract class Base<T> {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+
+                  class ATests extends Base<String> {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfGroovyExtension() {
+            //language=groovy
+            rewriteRun(
+              spec -> spec.parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(),
+                "junit-jupiter-api-5")),
+              groovy(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor
+                  import org.junit.jupiter.api.extension.ExtendWith
+
+                  class Ctx implements TestInstancePostProcessor {
+                  }
+
+                  @ExtendWith(Ctx)
+                  class ATests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfGroovyNestedExtension() {
+            //language=groovy
+            rewriteRun(
+              spec -> spec.parser(GroovyParser.builder().classpathFromResource(new InMemoryExecutionContext(),
+                "junit-jupiter-api-5")),
+              groovy(
+                """
+                  import org.junit.jupiter.api.Test
+                  import org.junit.jupiter.api.extension.TestInstancePostProcessor
+                  import org.junit.jupiter.api.extension.ExtendWith
+
+                  class Outer {
+                      static class Ctx implements TestInstancePostProcessor {
+                      }
+                  }
+
+                  @ExtendWith(Outer.Ctx)
+                  class ATests {
+                      @Test
+                      void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfFrameworkThatStartsApplication() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package io.quarkus.test.junit;
+
+                  import org.junit.jupiter.api.extension.BeforeAllCallback;
+                  import org.junit.jupiter.api.extension.ExtensionContext;
+
+                  public class QuarkusIntegrationTestExtension implements BeforeAllCallback {
+                      public void beforeAll(ExtensionContext context) {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import io.quarkus.test.junit.QuarkusIntegrationTestExtension;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+
+                  @ExtendWith(QuarkusIntegrationTestExtension.class)
+                  class ApplicationIT {
+                      @Test
+                      void applicationStarts() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfSubclassOfSpringRunner() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+                  import org.junit.runners.model.InitializationError;
+
+                  public class CamelSpringRunner extends SpringJUnit4ClassRunner {
+                      public CamelSpringRunner(Class<?> clazz) throws InitializationError {
+                          super(clazz);
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.Test;
+                  import org.junit.runner.RunWith;
+                  import org.springframework.test.context.ContextConfiguration;
+
+                  @RunWith(CamelSpringRunner.class)
+                  @ContextConfiguration("/context.xml")
+                  public class RouteTest {
+                      @Test
+                      public void contextLoads() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfDropwizardApp() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package io.dropwizard.testing.junit5;
+
+                  import org.junit.jupiter.api.extension.BeforeAllCallback;
+                  import org.junit.jupiter.api.extension.ExtensionContext;
+
+                  public class DropwizardExtensionsSupport implements BeforeAllCallback {
+                      public void beforeAll(ExtensionContext context) {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import io.dropwizard.testing.junit5.DropwizardExtensionsSupport;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+
+                  @ExtendWith(DropwizardExtensionsSupport.class)
+                  class AppTest {
+                      @Test
+                      void applicationStarts() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void keepsEmptyTestOfWeld() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package org.jboss.weld.junit5.auto;
+
+                  import org.junit.jupiter.api.extension.BeforeAllCallback;
+                  import org.junit.jupiter.api.extension.ExtensionContext;
+
+                  public class WeldJunit5AutoExtension implements BeforeAllCallback {
+                      public void beforeAll(ExtensionContext context) {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.jboss.weld.junit5.auto.WeldJunit5AutoExtension;
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.extension.ExtendWith;
+
+                  @ExtendWith(WeldJunit5AutoExtension.class)
+                  class BeansTest {
+                      @Test
+                      void deploymentIsValid() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

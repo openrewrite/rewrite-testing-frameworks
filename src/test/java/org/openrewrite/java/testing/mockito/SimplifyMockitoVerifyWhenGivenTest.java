@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.mockito;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -124,28 +125,6 @@ class SimplifyMockitoVerifyWhenGivenTest implements RewriteTest {
                   void test() {
                       var mockString = mock(String.class);
                       when(mockString.replace("foo", "bar")).thenReturn("bar");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotRemoveEqWhenMatchersAreMixed() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.ArgumentMatchers.anyString;
-
-              class Test {
-                  void test() {
-                      var mockString = mock(String.class);
-                      when(mockString.replace(eq("foo"), anyString())).thenReturn("bar");
                   }
               }
               """
@@ -283,30 +262,6 @@ class SimplifyMockitoVerifyWhenGivenTest implements RewriteTest {
                       var mockString = mock(String.class);
                       InOrder inOrder = inOrder(mockString);
                       inOrder.verify(mockString).replace("foo", "bar");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void shouldNotRemoveEqFromInOrderVerifyWhenMixed() {
-        rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.inOrder;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.ArgumentMatchers.anyString;
-              import org.mockito.InOrder;
-
-              class Test {
-                  void test() {
-                      var mockString = mock(String.class);
-                      InOrder inOrder = inOrder(mockString);
-                      inOrder.verify(mockString).replace(eq("foo"), anyString());
                   }
               }
               """
@@ -479,34 +434,6 @@ class SimplifyMockitoVerifyWhenGivenTest implements RewriteTest {
     }
 
     @Test
-    void shouldNotRemoveMixedMatchersFromMockedStaticWhen() {
-        rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5")),
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.mockStatic;
-              import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.ArgumentMatchers.anyInt;
-              import org.mockito.MockedStatic;
-
-              class Foo {
-                  static String bar(int a, int b) { return ""; }
-              }
-
-              class Test {
-                  void test() {
-                      try (MockedStatic<Foo> mocked = mockStatic(Foo.class)) {
-                          mocked.when(() -> Foo.bar(eq(1), anyInt())).thenReturn("one");
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void shouldFixSonarExamples() {
         rewriteRun(
           //language=Java
@@ -558,5 +485,83 @@ class SimplifyMockitoVerifyWhenGivenTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void shouldNotRemoveEqWhenMatchersAreMixed() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import static org.mockito.Mockito.mock;
+                  import static org.mockito.Mockito.when;
+                  import static org.mockito.ArgumentMatchers.eq;
+                  import static org.mockito.ArgumentMatchers.anyString;
+
+                  class Test {
+                      void test() {
+                          var mockString = mock(String.class);
+                          when(mockString.replace(eq("foo"), anyString())).thenReturn("bar");
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotRemoveEqFromInOrderVerifyWhenMixed() {
+            rewriteRun(
+              //language=Java
+              java(
+                """
+                  import static org.mockito.Mockito.inOrder;
+                  import static org.mockito.Mockito.mock;
+                  import static org.mockito.ArgumentMatchers.eq;
+                  import static org.mockito.ArgumentMatchers.anyString;
+                  import org.mockito.InOrder;
+
+                  class Test {
+                      void test() {
+                          var mockString = mock(String.class);
+                          InOrder inOrder = inOrder(mockString);
+                          inOrder.verify(mockString).replace(eq("foo"), anyString());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void shouldNotRemoveMixedMatchersFromMockedStaticWhen() {
+            rewriteRun(
+              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5")),
+              //language=Java
+              java(
+                """
+                  import static org.mockito.Mockito.mockStatic;
+                  import static org.mockito.ArgumentMatchers.eq;
+                  import static org.mockito.ArgumentMatchers.anyInt;
+                  import org.mockito.MockedStatic;
+
+                  class Foo {
+                      static String bar(int a, int b) { return ""; }
+                  }
+
+                  class Test {
+                      void test() {
+                          try (MockedStatic<Foo> mocked = mockStatic(Foo.class)) {
+                              mocked.when(() -> Foo.bar(eq(1), anyInt())).thenReturn("one");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

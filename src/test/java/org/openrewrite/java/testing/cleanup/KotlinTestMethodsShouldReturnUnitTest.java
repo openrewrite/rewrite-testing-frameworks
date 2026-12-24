@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.cleanup;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -315,78 +316,6 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     }
 
     @Test
-    void doNotChangeNonLocalReturnFromInlineLambda() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-
-              class ATest {
-                  @Test
-                  fun myTest(): Int {
-                      listOf(1, 2).forEach {
-                          if (it == 2) return it
-                      }
-                      return 0
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeEarlyReturnWithSideEffects() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-
-              class ATest {
-                  @Test
-                  fun myTest(): Int {
-                      if (System.getenv("SKIP") != null) {
-                          return cleanUp()
-                      }
-                      return 1
-                  }
-
-                  fun cleanUp(): Int {
-                      return 0
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doNotChangeTestInvokedAsHelper() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-
-              class ATest {
-                  @Test
-                  fun compute(): Int {
-                      return 42
-                  }
-
-                  @Test
-                  fun reuse() {
-                      println(compute())
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void preserveReturnInAnonymousClass() {
         //language=kotlin
         rewriteRun(
@@ -482,43 +411,119 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
         );
     }
 
-    @Test
-    void doNotChangeTestFactoryMethods() {
-        // `@TestFactory` methods are required by JUnit Jupiter to return a value such as
-        // `Collection<DynamicTest>`, unlike `@Test`/`@ParameterizedTest`/`@RepeatedTest`/`@TestTemplate`,
-        // so they must not be forced to `Unit`.
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.DynamicTest
-              import org.junit.jupiter.api.TestFactory
+    @Nested
+    class NoChange {
 
-              class ATest {
-                  @TestFactory
-                  fun myTestFactory() = listOf(DynamicTest.dynamicTest("test") {})
-              }
-              """
-          )
-        );
-    }
+        @Test
+        void doNotChangeNonLocalReturnFromInlineLambda() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
 
-    @Test
-    void doNotChangeAlreadyUnitTestMethods() {
-        //language=kotlin
-        rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
-
-              class ATest {
-                  @Test
-                  fun testMethod() {
-                      println("already unit")
+                  class ATest {
+                      @Test
+                      fun myTest(): Int {
+                          listOf(1, 2).forEach {
+                              if (it == 2) return it
+                          }
+                          return 0
+                      }
                   }
-              }
-              """
-          )
-        );
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeEarlyReturnWithSideEffects() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+
+                  class ATest {
+                      @Test
+                      fun myTest(): Int {
+                          if (System.getenv("SKIP") != null) {
+                              return cleanUp()
+                          }
+                          return 1
+                      }
+
+                      fun cleanUp(): Int {
+                          return 0
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeTestInvokedAsHelper() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+
+                  class ATest {
+                      @Test
+                      fun compute(): Int {
+                          return 42
+                      }
+
+                      @Test
+                      fun reuse() {
+                          println(compute())
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeTestFactoryMethods() {
+            // `@TestFactory` methods are required by JUnit Jupiter to return a value such as
+            // `Collection<DynamicTest>`, unlike `@Test`/`@ParameterizedTest`/`@RepeatedTest`/`@TestTemplate`,
+            // so they must not be forced to `Unit`.
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.DynamicTest
+                  import org.junit.jupiter.api.TestFactory
+
+                  class ATest {
+                      @TestFactory
+                      fun myTestFactory() = listOf(DynamicTest.dynamicTest("test") {})
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doNotChangeAlreadyUnitTestMethods() {
+            //language=kotlin
+            rewriteRun(
+              kotlin(
+                """
+                  import org.junit.jupiter.api.Test
+
+                  class ATest {
+                      @Test
+                      fun testMethod() {
+                          println("already unit")
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }

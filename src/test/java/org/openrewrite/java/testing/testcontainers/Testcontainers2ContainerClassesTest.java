@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.testcontainers;
 
 import org.junit.jupiter.api.Test;
+import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
@@ -23,10 +24,8 @@ import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
 
-/**
- * Container classes that remain available (deprecated) in their old package in the Testcontainers 2.x jars,
- * so the 2.x parser classpath resolves both the old and the new type.
- */
+/// Container classes that remain available (deprecated) in their old package in the Testcontainers 2.x jars,
+/// so the 2.x parser classpath resolves both the old and the new type.
 class Testcontainers2ContainerClassesTest implements RewriteTest {
 
     @Override
@@ -35,10 +34,14 @@ class Testcontainers2ContainerClassesTest implements RewriteTest {
           .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2ContainerClasses")
           .parser(JavaParser.fromJavaVersion()
             .classpathFromResources(new InMemoryExecutionContext(),
-              "testcontainers-2", "testcontainers-clickhouse-2", "testcontainers-trino-2",
-              "testcontainers-mysql-2", "testcontainers-cassandra-2"));
+              "testcontainers-2",
+              "testcontainers-clickhouse-2",
+              "testcontainers-trino-2",
+              "testcontainers-mysql-2",
+              "testcontainers-cassandra-2"));
     }
 
+    @DocumentExample
     @Test
     void clickHouseContainer() {
         rewriteRun(

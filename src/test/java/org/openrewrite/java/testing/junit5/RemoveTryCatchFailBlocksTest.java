@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.junit5;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -185,111 +186,6 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
     }
 
     @Test
-    void failMethodArgIsNotGetMessage() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.Assertions;
-
-              class MyTest {
-                  @Test
-                  void aTest() {
-                      try {
-                          int divide = 50/0;
-                      } catch (Exception e) {
-                          Assertions.fail(cleanUpAndReturnMessage());
-                      }
-                  }
-
-                  String cleanUpAndReturnMessage() {
-                      System.out.println("clean up code");
-                      return "Oh no!";
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotRunWithMultipleCatchBlocks() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.Assertions;
-
-              class MyTest {
-                  @Test
-                  void aTest() {
-                      try {
-                          System.out.println("unsafe code here");
-                      } catch (Exception e) {
-                          Assertions.fail(e.getMessage());
-                      } catch (ArithmeticException other) {
-                          Assertions.fail(other.getMessage());
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void catchHasMultipleStatements() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.Assertions;
-
-              class MyTest {
-                  @Test
-                  void aTest() {
-                      try {
-                          System.out.println("unsafe code");
-                      } catch (Exception e) {
-                          System.out.println("hello world");
-                          Assertions.fail(e.getMessage());
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void doesNotRunOnTryWithResources() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.io.PrintWriter;
-              import org.junit.jupiter.api.Assertions;
-
-              class MyTest {
-                  @Test
-                  void aTest()  {
-                      try (PrintWriter writer = new PrintWriter("tests.txt")) {
-                          writer.println("hello world");
-                      } catch (Exception e) {
-                          Assertions.fail("Some message");
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
     void statementsBeforeAndAfterTryBlock() {
         //language=java
         rewriteRun(
@@ -368,57 +264,6 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
                       Assertions.assertDoesNotThrow(() -> {
                           int divide = 50 / 0;
                       });
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void failWithSupplierStringAsIdentifier() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
-              import java.util.function.Supplier;
-
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Supplier<String> supplier = () -> "error";
-                      try {
-                          int divide = 50 / 0;
-                      } catch (Exception e) {
-                          Assertions.fail(supplier);
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Test
-    void failWithSupplierStringAsLambda() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
-              import java.util.function.Supplier;
-
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      try {
-                          int divide = 50 / 0;
-                      } catch (Exception e) {
-                          Assertions.fail(() -> "error");
-                      }
                   }
               }
               """
@@ -545,34 +390,6 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
         );
     }
 
-    @Test
-    void failHasBinaryWithMethodCall() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
-
-              class MyTest {
-                  @Test
-                  public void testMethod() {
-                      try {
-                          int divide = 50 / 0;
-                      } catch (Exception e) {
-                          Assertions.fail("The error is: " + anotherMethod());
-                      }
-                  }
-
-                  public String anotherMethod() {
-                      return "anotherMethod";
-                  }
-              }
-              """
-          )
-        );
-    }
-
     @SuppressWarnings("resource")
     @Test
     void failHasBinaryWithGetMessage() {
@@ -607,81 +424,6 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
                       Assertions.assertDoesNotThrow(() -> {
                           FileOutputStream outputStream = new FileOutputStream("test.txt");
                       }, "The error is: ");
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/489")
-    @Test
-    void doesNotRunonTryFinally() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
-
-              class MyTest {
-                  @Test
-                  public void testMethod() {
-                      try {
-                          int divide = 50 / 0;
-                      } catch (ArithmeticException e) {
-                          Assertions.fail(e.getMessage());
-                      } finally {
-                          System.out.println("Some resource clean up should not be lost");
-                      }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/547")
-    @Test
-    void noChangeOnDirectReturn() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class Foo {
-                  String getFoo() {
-                    try {
-                      return "foo";
-                    } catch (RuntimeException e) {
-                      fail();
-                    }
-                  }
-              }
-              """
-          )
-        );
-    }
-
-    @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/547")
-    @Test
-    void noChangeOnNestedReturn() {
-        //language=java
-        rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.fail;
-
-              class Foo {
-                  String getBar(boolean b) {
-                    try {
-                      if (b) {
-                        return "bar";
-                      }
-                    } catch (RuntimeException e) {
-                      fail();
-                    }
                   }
               }
               """
@@ -813,5 +555,268 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
               """
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+
+        @Test
+        void failMethodArgIsNotGetMessage() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.Assertions;
+
+                  class MyTest {
+                      @Test
+                      void aTest() {
+                          try {
+                              int divide = 50/0;
+                          } catch (Exception e) {
+                              Assertions.fail(cleanUpAndReturnMessage());
+                          }
+                      }
+
+                      String cleanUpAndReturnMessage() {
+                          System.out.println("clean up code");
+                          return "Oh no!";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotRunWithMultipleCatchBlocks() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.Assertions;
+
+                  class MyTest {
+                      @Test
+                      void aTest() {
+                          try {
+                              System.out.println("unsafe code here");
+                          } catch (Exception e) {
+                              Assertions.fail(e.getMessage());
+                          } catch (ArithmeticException other) {
+                              Assertions.fail(other.getMessage());
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void catchHasMultipleStatements() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import org.junit.jupiter.api.Assertions;
+
+                  class MyTest {
+                      @Test
+                      void aTest() {
+                          try {
+                              System.out.println("unsafe code");
+                          } catch (Exception e) {
+                              System.out.println("hello world");
+                              Assertions.fail(e.getMessage());
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotRunOnTryWithResources() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import java.io.PrintWriter;
+                  import org.junit.jupiter.api.Assertions;
+
+                  class MyTest {
+                      @Test
+                      void aTest()  {
+                          try (PrintWriter writer = new PrintWriter("tests.txt")) {
+                              writer.println("hello world");
+                          } catch (Exception e) {
+                              Assertions.fail("Some message");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void failWithSupplierStringAsIdentifier() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Assertions;
+                  import org.junit.jupiter.api.Test;
+                  import java.util.function.Supplier;
+
+                  class MyTest {
+                      @Test
+                      void testMethod() {
+                          Supplier<String> supplier = () -> "error";
+                          try {
+                              int divide = 50 / 0;
+                          } catch (Exception e) {
+                              Assertions.fail(supplier);
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void failWithSupplierStringAsLambda() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Assertions;
+                  import org.junit.jupiter.api.Test;
+                  import java.util.function.Supplier;
+
+                  class MyTest {
+                      @Test
+                      void testMethod() {
+                          try {
+                              int divide = 50 / 0;
+                          } catch (Exception e) {
+                              Assertions.fail(() -> "error");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void failHasBinaryWithMethodCall() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Assertions;
+                  import org.junit.jupiter.api.Test;
+
+                  class MyTest {
+                      @Test
+                      public void testMethod() {
+                          try {
+                              int divide = 50 / 0;
+                          } catch (Exception e) {
+                              Assertions.fail("The error is: " + anotherMethod());
+                          }
+                      }
+
+                      public String anotherMethod() {
+                          return "anotherMethod";
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/489")
+        @Test
+        void doesNotRunonTryFinally() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import org.junit.jupiter.api.Assertions;
+                  import org.junit.jupiter.api.Test;
+
+                  class MyTest {
+                      @Test
+                      public void testMethod() {
+                          try {
+                              int divide = 50 / 0;
+                          } catch (ArithmeticException e) {
+                              Assertions.fail(e.getMessage());
+                          } finally {
+                              System.out.println("Some resource clean up should not be lost");
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/547")
+        @Test
+        void noChangeOnDirectReturn() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class Foo {
+                      String getFoo() {
+                        try {
+                          return "foo";
+                        } catch (RuntimeException e) {
+                          fail();
+                        }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/547")
+        @Test
+        void noChangeOnNestedReturn() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class Foo {
+                      String getBar(boolean b) {
+                        try {
+                          if (b) {
+                            return "bar";
+                          }
+                        } catch (RuntimeException e) {
+                          fail();
+                        }
+                      }
+                  }
+                  """
+              )
+            );
+        }
     }
 }
