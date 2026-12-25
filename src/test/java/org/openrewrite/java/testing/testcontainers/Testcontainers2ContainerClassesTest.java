@@ -31,110 +31,110 @@ class Testcontainers2ContainerClassesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2ContainerClasses")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "testcontainers-2",
-              "testcontainers-clickhouse-2",
-              "testcontainers-trino-2",
-              "testcontainers-mysql-2",
-              "testcontainers-cassandra-2"));
+                .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2ContainerClasses")
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "testcontainers-2",
+                                "testcontainers-clickhouse-2",
+                                "testcontainers-trino-2",
+                                "testcontainers-mysql-2",
+                                "testcontainers-cassandra-2"));
     }
 
     @DocumentExample
     @Test
     void clickHouseContainer() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.ClickHouseContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.ClickHouseContainer;
 
-              class A {
-                  ClickHouseContainer clickhouse = null;
-              }
-              """,
-            """
-              import org.testcontainers.clickhouse.ClickHouseContainer;
+                                class A {
+                                    ClickHouseContainer clickhouse = null;
+                                }
+                                """,
+                        """
+                                import org.testcontainers.clickhouse.ClickHouseContainer;
 
-              class A {
-                  ClickHouseContainer clickhouse = null;
-              }
-              """
-          )
+                                class A {
+                                    ClickHouseContainer clickhouse = null;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void trinoContainer() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.TrinoContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.TrinoContainer;
 
-              class A {
-                  TrinoContainer trino = null;
-              }
-              """,
-            """
-              import org.testcontainers.trino.TrinoContainer;
+                                class A {
+                                    TrinoContainer trino = null;
+                                }
+                                """,
+                        """
+                                import org.testcontainers.trino.TrinoContainer;
 
-              class A {
-                  TrinoContainer trino = null;
-              }
-              """
-          )
+                                class A {
+                                    TrinoContainer trino = null;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mySqlR2dbcContainer() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.MySQLR2DBCDatabaseContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.MySQLR2DBCDatabaseContainer;
 
-              class A {
-                  MySQLR2DBCDatabaseContainer r2dbc = null;
-              }
-              """,
-            """
-              import org.testcontainers.mysql.MySQLR2DBCDatabaseContainer;
+                                class A {
+                                    MySQLR2DBCDatabaseContainer r2dbc = null;
+                                }
+                                """,
+                        """
+                                import org.testcontainers.mysql.MySQLR2DBCDatabaseContainer;
 
-              class A {
-                  MySQLR2DBCDatabaseContainer r2dbc = null;
-              }
-              """
-          )
+                                class A {
+                                    MySQLR2DBCDatabaseContainer r2dbc = null;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void cassandraHelpers() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.delegate.CassandraDatabaseDelegate;
-              import org.testcontainers.containers.wait.CassandraQueryWaitStrategy;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.delegate.CassandraDatabaseDelegate;
+                                import org.testcontainers.containers.wait.CassandraQueryWaitStrategy;
 
-              class A {
-                  CassandraDatabaseDelegate delegate = null;
-                  CassandraQueryWaitStrategy strategy = null;
-              }
-              """,
-            """
-              import org.testcontainers.cassandra.CassandraDatabaseDelegate;
-              import org.testcontainers.cassandra.CassandraQueryWaitStrategy;
+                                class A {
+                                    CassandraDatabaseDelegate delegate = null;
+                                    CassandraQueryWaitStrategy strategy = null;
+                                }
+                                """,
+                        """
+                                import org.testcontainers.cassandra.CassandraDatabaseDelegate;
+                                import org.testcontainers.cassandra.CassandraQueryWaitStrategy;
 
-              class A {
-                  CassandraDatabaseDelegate delegate = null;
-                  CassandraQueryWaitStrategy strategy = null;
-              }
-              """
-          )
+                                class A {
+                                    CassandraDatabaseDelegate delegate = null;
+                                    CassandraQueryWaitStrategy strategy = null;
+                                }
+                                """
+                )
         );
     }
 }

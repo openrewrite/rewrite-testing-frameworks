@@ -61,7 +61,7 @@ public class HamcrestIsMatcherToAssertJ extends Recipe {
 
                 // Only handle is() matcher, but not is(Matcher) which nests another matcher
                 if (!IS_MATCHER.matches(matcherArgument) || IS_WITH_NESTED_MATCHER.matches(matcherArgument) ||
-                    HamcrestMatcherUtils.isLegacyClassMatcher(matcherArgument)) {
+                        HamcrestMatcherUtils.isLegacyClassMatcher(matcherArgument)) {
                     return mi;
                 }
 
@@ -90,8 +90,8 @@ public class HamcrestIsMatcherToAssertJ extends Recipe {
                 String template = isArrayOfArrays ?
                         "assertThat(#{any(Object[][])})" + reason + ".isDeepEqualTo(#{any(Object[][])})" :
                         isArray ?
-                        "assertThat(#{any(Object[])})" + reason + ".containsExactly(#{any(Object[])})" :
-                        "assertThat(#{any(Object)})" + reason + ".isEqualTo(#{any(Object)})";
+                                "assertThat(#{any(Object[])})" + reason + ".containsExactly(#{any(Object[])})" :
+                                "assertThat(#{any(Object)})" + reason + ".isEqualTo(#{any(Object)})";
 
                 Object[] templateArgs = reasonArgument != null ?
                         new Object[]{actualArgument, reasonArgument, expectedArgument} :
@@ -107,9 +107,9 @@ public class HamcrestIsMatcherToAssertJ extends Recipe {
             private boolean elementsFit(JavaType.Array actual, @Nullable JavaType expected) {
                 JavaType.Array expectedArray = TypeUtils.asArray(expected);
                 return expectedArray != null &&
-                       (TypeUtils.isAssignableTo(actual.getElemType(), expectedArray.getElemType()) ||
-                        // a type of the source path that the parser could not resolve
-                        actual.getElemType() instanceof JavaType.Unknown || expectedArray.getElemType() instanceof JavaType.Unknown);
+                        (TypeUtils.isAssignableTo(actual.getElemType(), expectedArray.getElemType()) ||
+                                // a type of the source path that the parser could not resolve
+                                actual.getElemType() instanceof JavaType.Unknown || expectedArray.getElemType() instanceof JavaType.Unknown);
             }
         });
     }

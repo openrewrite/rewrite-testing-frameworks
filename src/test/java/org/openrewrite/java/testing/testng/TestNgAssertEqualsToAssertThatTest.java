@@ -28,192 +28,192 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertEqualsToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertEqualsToAssertThat());
     }
 
     @DocumentExample
     @Test
     void collectionsUseElementWiseAssertion() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.testng.Assert.assertEquals;
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test(List<String> actual, List<String> expected) {
-                      assertEquals(actual, expected);
-                      assertEquals(actual, expected, "foo");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    void test(List<String> actual, List<String> expected) {
+                                        assertEquals(actual, expected);
+                                        assertEquals(actual, expected, "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(List<String> actual, List<String> expected) {
-                      assertThat(actual).containsExactlyElementsOf(expected);
-                      assertThat(actual).as("foo").containsExactlyElementsOf(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(List<String> actual, List<String> expected) {
+                                        assertThat(actual).containsExactlyElementsOf(expected);
+                                        assertThat(actual).as("foo").containsExactlyElementsOf(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void arraysUseContainsExactly() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertEquals;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test(String[] actual, String[] expected) {
-                      assertEquals(actual, expected);
-                      assertEquals(actual, expected, "foo");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(String[] actual, String[] expected) {
+                                        assertEquals(actual, expected);
+                                        assertEquals(actual, expected, "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(String[] actual, String[] expected) {
-                      assertThat(actual).containsExactly(expected);
-                      assertThat(actual).as("foo").containsExactly(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(String[] actual, String[] expected) {
+                                        assertThat(actual).containsExactly(expected);
+                                        assertThat(actual).as("foo").containsExactly(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void setsUseInAnyOrder() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Set;
+                //language=java
+                java(
+                        """
+                                import java.util.Set;
 
-              import static org.testng.Assert.assertEquals;
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test(Set<String> actual, Set<String> expected) {
-                      assertEquals(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    void test(Set<String> actual, Set<String> expected) {
+                                        assertEquals(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Set<String> actual, Set<String> expected) {
-                      assertThat(actual).containsExactlyInAnyOrderElementsOf(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Set<String> actual, Set<String> expected) {
+                                        assertThat(actual).containsExactlyInAnyOrderElementsOf(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mapsKeepIsEqualTo() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.testng.Assert.assertEquals;
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test(Map<String, String> actual, Map<String, String> expected) {
-                      assertEquals(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    void test(Map<String, String> actual, Map<String, String> expected) {
+                                        assertEquals(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Map<String, String> actual, Map<String, String> expected) {
-                      assertThat(actual).isEqualTo(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Map<String, String> actual, Map<String, String> expected) {
+                                        assertThat(actual).isEqualTo(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void iteratorsUseToIterable() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Iterator;
+                //language=java
+                java(
+                        """
+                                import java.util.Iterator;
 
-              import static org.testng.Assert.assertEquals;
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test(Iterator<String> actual, Iterator<String> expected) {
-                      assertEquals(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Iterator;
+                                class Test {
+                                    void test(Iterator<String> actual, Iterator<String> expected) {
+                                        assertEquals(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Iterator;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Iterator<String> actual, Iterator<String> expected) {
-                      assertThat(actual).toIterable().containsExactlyElementsOf(() -> expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Iterator<String> actual, Iterator<String> expected) {
+                                        assertThat(actual).toIterable().containsExactlyElementsOf(() -> expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void scalarsKeepIsEqualTo() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertEquals;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertEquals;
 
-              class Test {
-                  void test() {
-                      assertEquals(1, 1);
-                      assertEquals("a", "a", "foo");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertEquals(1, 1);
+                                        assertEquals("a", "a", "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(1).isEqualTo(1);
-                      assertThat("a").as("foo").isEqualTo("a");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(1).isEqualTo(1);
+                                        assertThat("a").as("foo").isEqualTo("a");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -28,12 +28,12 @@ class PowerMockRepositoryRemoveControlToCloseStaticMockTest implements RewriteTe
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "powermock-core-1",
-              "mockito-core-3.12",
-              "junit-4"))
-          .recipe(new PowerMockRepositoryRemoveControlToCloseStaticMock());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "powermock-core-1",
+                                "mockito-core-3.12",
+                                "junit-4"))
+                .recipe(new PowerMockRepositoryRemoveControlToCloseStaticMock());
     }
 
     @DocumentExample
@@ -41,57 +41,57 @@ class PowerMockRepositoryRemoveControlToCloseStaticMockTest implements RewriteTe
     void closesTheMockedStatic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              enum Platform {
-                  UNIX, WINDOWS;
-                  static Platform current() {
-                      return UNIX;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.mockito.MockedStatic;
-              import org.mockito.Mockito;
-              import org.powermock.core.MockRepository;
+                java(
+                        """
+                                enum Platform {
+                                    UNIX, WINDOWS;
+                                    static Platform current() {
+                                        return UNIX;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.mockito.MockedStatic;
+                                import org.mockito.Mockito;
+                                import org.powermock.core.MockRepository;
 
-              public class JobTest {
-                  private MockedStatic<Platform> mockedPlatform;
+                                public class JobTest {
+                                    private MockedStatic<Platform> mockedPlatform;
 
-                  @Test
-                  public void usesAgentPlatform() {
-                      mockedPlatform = Mockito.mockStatic(Platform.class);
-                      mockedPlatform.when(Platform::current).thenReturn(Platform.WINDOWS);
+                                    @Test
+                                    public void usesAgentPlatform() {
+                                        mockedPlatform = Mockito.mockStatic(Platform.class);
+                                        mockedPlatform.when(Platform::current).thenReturn(Platform.WINDOWS);
 
-                      // reset mock of Platform class
-                      MockRepository.removeClassMethodInvocationControl(Platform.class);
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.mockito.MockedStatic;
-              import org.mockito.Mockito;
+                                        // reset mock of Platform class
+                                        MockRepository.removeClassMethodInvocationControl(Platform.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.mockito.MockedStatic;
+                                import org.mockito.Mockito;
 
-              public class JobTest {
-                  private MockedStatic<Platform> mockedPlatform;
+                                public class JobTest {
+                                    private MockedStatic<Platform> mockedPlatform;
 
-                  @Test
-                  public void usesAgentPlatform() {
-                      mockedPlatform = Mockito.mockStatic(Platform.class);
-                      mockedPlatform.when(Platform::current).thenReturn(Platform.WINDOWS);
+                                    @Test
+                                    public void usesAgentPlatform() {
+                                        mockedPlatform = Mockito.mockStatic(Platform.class);
+                                        mockedPlatform.when(Platform::current).thenReturn(Platform.WINDOWS);
 
-                      // reset mock of Platform class
-                      if (mockedPlatform != null) {
-                          mockedPlatform.closeOnDemand();
-                      }
-                  }
-              }
-              """
-          )
+                                        // reset mock of Platform class
+                                        if (mockedPlatform != null) {
+                                            mockedPlatform.closeOnDemand();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,17 +99,17 @@ class PowerMockRepositoryRemoveControlToCloseStaticMockTest implements RewriteTe
     void leavesTypesThatAreNotMockedStatically() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.powermock.core.MockRepository;
+                java(
+                        """
+                                import org.powermock.core.MockRepository;
 
-              public class JobTest {
-                  void test() {
-                      MockRepository.removeClassMethodInvocationControl(String.class);
-                  }
-              }
-              """
-          )
+                                public class JobTest {
+                                    void test() {
+                                        MockRepository.removeClassMethodInvocationControl(String.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

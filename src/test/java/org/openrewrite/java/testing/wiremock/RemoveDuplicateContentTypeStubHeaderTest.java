@@ -34,100 +34,100 @@ class RemoveDuplicateContentTypeStubHeaderTest implements RewriteTest {
     @Test
     void keepsOnlyTheLastValue() {
         rewriteRun(
-          //language=json
-          json(
-            """
-              {
-                "request": {
-                  "method": "GET",
-                  "url": "/user"
-                },
-                "response": {
-                  "status": 200,
-                  "headers": {
-                    "Content-Type": [ "text/plain", "application/json" ]
-                  },
-                  "body": "{}"
-                }
-              }
-              """,
-            """
-              {
-                "request": {
-                  "method": "GET",
-                  "url": "/user"
-                },
-                "response": {
-                  "status": 200,
-                  "headers": {
-                    "Content-Type": "application/json"
-                  },
-                  "body": "{}"
-                }
-              }
-              """,
-            spec -> spec.path("src/test/resources/mappings/get-user.json")
-          )
+                //language=json
+                json(
+                        """
+                                {
+                                  "request": {
+                                    "method": "GET",
+                                    "url": "/user"
+                                  },
+                                  "response": {
+                                    "status": 200,
+                                    "headers": {
+                                      "Content-Type": [ "text/plain", "application/json" ]
+                                    },
+                                    "body": "{}"
+                                  }
+                                }
+                                """,
+                        """
+                                {
+                                  "request": {
+                                    "method": "GET",
+                                    "url": "/user"
+                                  },
+                                  "response": {
+                                    "status": 200,
+                                    "headers": {
+                                      "Content-Type": "application/json"
+                                    },
+                                    "body": "{}"
+                                  }
+                                }
+                                """,
+                        spec -> spec.path("src/test/resources/mappings/get-user.json")
+                )
         );
     }
 
     @Test
     void keepsTheLastOfThreeValuesAcrossLines() {
         rewriteRun(
-          //language=json
-          json(
-            """
-              {
-                "response": {
-                  "headers": {
-                    "Content-Type": [
-                      "text/plain",
-                      "text/html",
-                      "application/json"
-                    ]
-                  }
-                }
-              }
-              """,
-            """
-              {
-                "response": {
-                  "headers": {
-                    "Content-Type": "application/json"
-                  }
-                }
-              }
-              """,
-            spec -> spec.path("src/test/resources/mappings/get-user.json")
-          )
+                //language=json
+                json(
+                        """
+                                {
+                                  "response": {
+                                    "headers": {
+                                      "Content-Type": [
+                                        "text/plain",
+                                        "text/html",
+                                        "application/json"
+                                      ]
+                                    }
+                                  }
+                                }
+                                """,
+                        """
+                                {
+                                  "response": {
+                                    "headers": {
+                                      "Content-Type": "application/json"
+                                    }
+                                  }
+                                }
+                                """,
+                        spec -> spec.path("src/test/resources/mappings/get-user.json")
+                )
         );
     }
 
     @Test
     void headerNameIsMatchedCaseInsensitively() {
         rewriteRun(
-          //language=json
-          json(
-            """
-              {
-                "response": {
-                  "headers": {
-                    "content-type": [ "text/plain", "application/json" ]
-                  }
-                }
-              }
-              """,
-            """
-              {
-                "response": {
-                  "headers": {
-                    "content-type": "application/json"
-                  }
-                }
-              }
-              """,
-            spec -> spec.path("src/test/resources/mappings/get-user.json")
-          )
+                //language=json
+                json(
+                        """
+                                {
+                                  "response": {
+                                    "headers": {
+                                      "content-type": [ "text/plain", "application/json" ]
+                                    }
+                                  }
+                                }
+                                """,
+                        """
+                                {
+                                  "response": {
+                                    "headers": {
+                                      "content-type": "application/json"
+                                    }
+                                  }
+                                }
+                                """,
+                        spec -> spec.path("src/test/resources/mappings/get-user.json")
+                )
         );
     }
 
@@ -136,96 +136,96 @@ class RemoveDuplicateContentTypeStubHeaderTest implements RewriteTest {
         @Test
         void singleValueIsUntouched() {
             rewriteRun(
-              //language=json
-              json(
-                """
-                  {
-                    "response": {
-                      "headers": {
-                        "Content-Type": "application/json"
-                      }
-                    }
-                  }
-                  """,
-                spec -> spec.path("src/test/resources/mappings/get-user.json")
-              )
+                    //language=json
+                    json(
+                            """
+                                    {
+                                      "response": {
+                                        "headers": {
+                                          "Content-Type": "application/json"
+                                        }
+                                      }
+                                    }
+                                    """,
+                            spec -> spec.path("src/test/resources/mappings/get-user.json")
+                    )
             );
         }
 
         @Test
         void otherHeadersKeepEveryValue() {
             rewriteRun(
-              //language=json
-              json(
-                """
-                  {
-                    "response": {
-                      "headers": {
-                        "Set-Cookie": [ "a=1", "b=2" ]
-                      }
-                    }
-                  }
-                  """,
-                spec -> spec.path("src/test/resources/mappings/get-user.json")
-              )
+                    //language=json
+                    json(
+                            """
+                                    {
+                                      "response": {
+                                        "headers": {
+                                          "Set-Cookie": [ "a=1", "b=2" ]
+                                        }
+                                      }
+                                    }
+                                    """,
+                            spec -> spec.path("src/test/resources/mappings/get-user.json")
+                    )
             );
         }
 
         @Test
         void requestHeaderMatchersAreUntouched() {
             rewriteRun(
-              //language=json
-              json(
-                """
-                  {
-                    "request": {
-                      "method": "GET",
-                      "headers": {
-                        "Content-Type": {
-                          "equalTo": "application/json"
-                        }
-                      }
-                    }
-                  }
-                  """,
-                spec -> spec.path("src/test/resources/mappings/get-user.json")
-              )
+                    //language=json
+                    json(
+                            """
+                                    {
+                                      "request": {
+                                        "method": "GET",
+                                        "headers": {
+                                          "Content-Type": {
+                                            "equalTo": "application/json"
+                                          }
+                                        }
+                                      }
+                                    }
+                                    """,
+                            spec -> spec.path("src/test/resources/mappings/get-user.json")
+                    )
             );
         }
 
         @Test
         void contentTypeArrayOutsideHeadersIsUntouched() {
             rewriteRun(
-              //language=json
-              json(
-                """
-                  {
-                    "supported": {
-                      "Content-Type": [ "text/plain", "application/json" ]
-                    }
-                  }
-                  """,
-                spec -> spec.path("src/test/resources/mappings/get-user.json")
-              )
+                    //language=json
+                    json(
+                            """
+                                    {
+                                      "supported": {
+                                        "Content-Type": [ "text/plain", "application/json" ]
+                                      }
+                                    }
+                                    """,
+                            spec -> spec.path("src/test/resources/mappings/get-user.json")
+                    )
             );
         }
 
         @Test
         void stubShapedJsonOutsideMappingsIsUntouched() {
             rewriteRun(
-              //language=json
-              json(
-                """
-                  {
-                    "response": {
-                      "headers": {
-                        "Content-Type": [ "text/plain", "application/json" ]
-                      }
-                    }
-                  }
-                  """,
-                spec -> spec.path("src/test/resources/fixtures/config.json")
-              )
+                    //language=json
+                    json(
+                            """
+                                    {
+                                      "response": {
+                                        "headers": {
+                                          "Content-Type": [ "text/plain", "application/json" ]
+                                        }
+                                      }
+                                    }
+                                    """,
+                            spec -> spec.path("src/test/resources/fixtures/config.json")
+                    )
             );
         }
     }

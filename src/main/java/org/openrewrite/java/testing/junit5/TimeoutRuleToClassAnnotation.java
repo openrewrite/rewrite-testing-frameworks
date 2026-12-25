@@ -63,8 +63,8 @@ public class TimeoutRuleToClassAnnotation extends Recipe {
                     }
                 }
                 if (timeoutRule == null ||
-                    isReferenced(cd, timeoutRule) ||
-                    hasJupiterTimeoutAnnotation(cd)) {
+                        isReferenced(cd, timeoutRule) ||
+                        hasJupiterTimeoutAnnotation(cd)) {
                     return cd;
                 }
 
@@ -83,13 +83,13 @@ public class TimeoutRuleToClassAnnotation extends Recipe {
                 }
                 J.VariableDeclarations vd = (J.VariableDeclarations) statement;
                 if (vd.getVariables().size() != 1 ||
-                    !TypeUtils.isOfClassType(vd.getType(), "org.junit.rules.Timeout") ||
-                    !hasAnnotation(vd.getLeadingAnnotations(), RULE_MATCHER)) {
+                        !TypeUtils.isOfClassType(vd.getType(), "org.junit.rules.Timeout") ||
+                        !hasAnnotation(vd.getLeadingAnnotations(), RULE_MATCHER)) {
                     return false;
                 }
                 Expression timeoutInitializer = vd.getVariables().get(0).getInitializer();
                 return TIMEOUT_CONSTRUCTOR_MATCHER.matches(timeoutInitializer) ||
-                       MILLIS_SECONDS_MATCHER.matches(timeoutInitializer);
+                        MILLIS_SECONDS_MATCHER.matches(timeoutInitializer);
             }
 
             private boolean hasJupiterTimeoutAnnotation(J.ClassDeclaration cd) {

@@ -103,7 +103,7 @@ public class JUnitTryFailToAssertThatThrownBy extends Recipe {
                         J.Identifier id = (J.Identifier) target;
                         JavaType.Variable fieldType = id.getFieldType();
                         if (fieldType != null && fieldType.getOwner() instanceof JavaType.Method &&
-                            !declared.contains(id.getSimpleName())) {
+                                !declared.contains(id.getSimpleName())) {
                             assignsOuterLocal[0] = true;
                         }
                     }
@@ -215,7 +215,7 @@ public class JUnitTryFailToAssertThatThrownBy extends Recipe {
                     if (statement instanceof J.MethodInvocation) {
                         J.MethodInvocation mi = (J.MethodInvocation) statement;
                         if ((ASSERT_EQUALS_MATCHER.matches(mi) || JUNIT4_ASSERT_EQUALS_MATCHER.matches(mi)) &&
-                            2 <= mi.getArguments().size()) {
+                                2 <= mi.getArguments().size()) {
                             // Handle assertEquals for the exception's own message
                             Expression arg1 = mi.getArguments().get(0);
                             Expression arg2 = mi.getArguments().get(1);

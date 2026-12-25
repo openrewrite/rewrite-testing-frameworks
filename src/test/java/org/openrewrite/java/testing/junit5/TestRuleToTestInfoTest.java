@@ -30,9 +30,9 @@ class TestRuleToTestInfoTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new TestRuleToTestInfo());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new TestRuleToTestInfo());
     }
 
     @DocumentExample
@@ -40,49 +40,49 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void ruleToTestInfo() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TestName;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  @Rule
-                  public TestName name = new TestName();
-                  protected String randomName() {
-                      return name.getMethodName();
-                  }
+                                public class SomeTest {
+                                    @Rule
+                                    public TestName name = new TestName();
+                                    protected String randomName() {
+                                        return name.getMethodName();
+                                    }
 
-                  private static class SomeInnerClass {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.TestInfo;
+                                    private static class SomeInnerClass {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                 \s
-                  public String name;
-                  protected String randomName() {
-                      return name;
-                  }
+                                public class SomeTest {
+                                   \s
+                                    public String name;
+                                    protected String randomName() {
+                                        return name;
+                                    }
 
-                  private static class SomeInnerClass {
-                  }
+                                    private static class SomeInnerClass {
+                                    }
 
-                  @BeforeEach
-                  public void setup(TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup(TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -90,58 +90,58 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void ruleHasBeforeMethodToTestInfo() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Before;
-              import org.junit.Rule;
-              import org.junit.rules.TestName;
+                java(
+                        """
+                                import org.junit.Before;
+                                import org.junit.Rule;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  protected int count;
-                  @Rule
-                  public TestName name = new TestName();
-                  protected String randomName() {
-                      return name.getMethodName();
-                  }
+                                public class SomeTest {
+                                    protected int count;
+                                    @Rule
+                                    public TestName name = new TestName();
+                                    protected String randomName() {
+                                        return name.getMethodName();
+                                    }
 
-                  @Before
-                  public void setup() {
-                      count++;
-                  }
+                                    @Before
+                                    public void setup() {
+                                        count++;
+                                    }
 
-                  private static class SomeInnerClass {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.TestInfo;
+                                    private static class SomeInnerClass {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                  protected int count;
-                 \s
-                  public String name;
-                  protected String randomName() {
-                      return name;
-                  }
+                                public class SomeTest {
+                                    protected int count;
+                                   \s
+                                    public String name;
+                                    protected String randomName() {
+                                        return name;
+                                    }
 
-                  @BeforeEach
-                  public void setup(TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                      count++;
-                  }
+                                    @BeforeEach
+                                    public void setup(TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                        count++;
+                                    }
 
-                  private static class SomeInnerClass {
-                  }
-              }
-              """
-          )
+                                    private static class SomeInnerClass {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -149,43 +149,43 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void ruleIsFinal() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TestName;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  @Rule
-                  public final TestName name = new TestName();
-                  protected String randomName() {
-                      return name.getMethodName();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.TestInfo;
+                                public class SomeTest {
+                                    @Rule
+                                    public final TestName name = new TestName();
+                                    protected String randomName() {
+                                        return name.getMethodName();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                 \s
-                  public String name;
-                  protected String randomName() {
-                      return name;
-                  }
+                                public class SomeTest {
+                                   \s
+                                    public String name;
+                                    protected String randomName() {
+                                        return name;
+                                    }
 
-                  @BeforeEach
-                  public void setup(TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup(TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -193,63 +193,63 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void onlyRenameBeforeOnMethodThatGetsTestInfo() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Before;
-              import org.junit.Rule;
-              import org.junit.rules.TestName;
+                java(
+                        """
+                                import org.junit.Before;
+                                import org.junit.Rule;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  @Rule
-                  public TestName name = new TestName();
-                  protected String randomName() {
-                      return name.getMethodName();
-                  }
+                                public class SomeTest {
+                                    @Rule
+                                    public TestName name = new TestName();
+                                    protected String randomName() {
+                                        return name.getMethodName();
+                                    }
 
-                  static class Other {
-                      int count;
+                                    static class Other {
+                                        int count;
 
-                      @Before
-                      public void setup() {
-                          count++;
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.Before;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.TestInfo;
+                                        @Before
+                                        public void setup() {
+                                            count++;
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Before;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                 \s
-                  public String name;
-                  protected String randomName() {
-                      return name;
-                  }
+                                public class SomeTest {
+                                   \s
+                                    public String name;
+                                    protected String randomName() {
+                                        return name;
+                                    }
 
-                  static class Other {
-                      int count;
+                                    static class Other {
+                                        int count;
 
-                      @Before
-                      public void setup() {
-                          count++;
-                      }
-                  }
+                                        @Before
+                                        public void setup() {
+                                            count++;
+                                        }
+                                    }
 
-                  @BeforeEach
-                  public void setup(TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup(TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -257,55 +257,55 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void keepExistingBeforeEachParameters() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
-          //language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.RepetitionInfo;
-              import org.junit.rules.TestName;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
+                //language=java
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.RepetitionInfo;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  @Rule
-                  public TestName name = new TestName();
-                  protected String randomName() {
-                      return name.getMethodName();
-                  }
+                                public class SomeTest {
+                                    @Rule
+                                    public TestName name = new TestName();
+                                    protected String randomName() {
+                                        return name.getMethodName();
+                                    }
 
-                  @BeforeEach
-                  public void setup(RepetitionInfo repetitionInfo) {
-                      System.out.println(repetitionInfo.getCurrentRepetition());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.RepetitionInfo;
-              import org.junit.jupiter.api.TestInfo;
+                                    @BeforeEach
+                                    public void setup(RepetitionInfo repetitionInfo) {
+                                        System.out.println(repetitionInfo.getCurrentRepetition());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.RepetitionInfo;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                 \s
-                  public String name;
-                  protected String randomName() {
-                      return name;
-                  }
+                                public class SomeTest {
+                                   \s
+                                    public String name;
+                                    protected String randomName() {
+                                        return name;
+                                    }
 
-                  @BeforeEach
-                  public void setup(RepetitionInfo repetitionInfo, TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                      System.out.println(repetitionInfo.getCurrentRepetition());
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup(RepetitionInfo repetitionInfo, TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                        System.out.println(repetitionInfo.getCurrentRepetition());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -313,49 +313,49 @@ class TestRuleToTestInfoTest implements RewriteTest {
     void keepPrefixOfSelect() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TestName;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TestName;
 
-              public class SomeTest {
-                  @Rule
-                  public TestName name = new TestName();
-                  void log(String s) {
-                  }
-                  void test() {
-                      log(name.getMethodName());
-                      String s =name.getMethodName();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.TestInfo;
+                                public class SomeTest {
+                                    @Rule
+                                    public TestName name = new TestName();
+                                    void log(String s) {
+                                    }
+                                    void test() {
+                                        log(name.getMethodName());
+                                        String s =name.getMethodName();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.TestInfo;
 
-              import java.lang.reflect.Method;
-              import java.util.Optional;
+                                import java.lang.reflect.Method;
+                                import java.util.Optional;
 
-              public class SomeTest {
-                 \s
-                  public String name;
-                  void log(String s) {
-                  }
-                  void test() {
-                      log(name);
-                      String s =name;
-                  }
+                                public class SomeTest {
+                                   \s
+                                    public String name;
+                                    void log(String s) {
+                                    }
+                                    void test() {
+                                        log(name);
+                                        String s =name;
+                                    }
 
-                  @BeforeEach
-                  public void setup(TestInfo testInfo) {
-                      Optional<Method> testMethod = testInfo.getTestMethod();
-                      if (testMethod.isPresent()) {
-                          this.name = testMethod.get().getName();
-                      }
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup(TestInfo testInfo) {
+                                        Optional<Method> testMethod = testInfo.getTestMethod();
+                                        if (testMethod.isPresent()) {
+                                            this.name = testMethod.get().getName();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

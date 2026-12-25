@@ -69,11 +69,11 @@ class TestRunnerVisitor extends JUnit3MigrationVisitor {
         if (arg instanceof J.FieldAccess && plan.consumedIds.contains(arg.getId())) {
             classLiteral = arg;
         } else if (arg instanceof J.NewClass && ((J.NewClass) arg).getArguments().size() == 1 &&
-                   ((J.NewClass) arg).getArguments().get(0).unwrap() instanceof J.FieldAccess) {
+                ((J.NewClass) arg).getArguments().get(0).unwrap() instanceof J.FieldAccess) {
             classLiteral = ((J.NewClass) arg).getArguments().get(0).unwrap();
         } else if (arg instanceof J.MethodInvocation && "suite".equals(((J.MethodInvocation) arg).getSimpleName()) &&
-                   ((J.MethodInvocation) arg).getMethodType() != null &&
-                   plan.removesSuite(((J.MethodInvocation) arg).getMethodType().getDeclaringType().getFullyQualifiedName())) {
+                ((J.MethodInvocation) arg).getMethodType() != null &&
+                plan.removesSuite(((J.MethodInvocation) arg).getMethodType().getDeclaringType().getFullyQualifiedName())) {
             J.MethodInvocation suite = (J.MethodInvocation) arg;
             Expression select = suite.getSelect();
             if (select == null) {

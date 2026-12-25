@@ -28,11 +28,11 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5",
-            "hamcrest-3",
-            "assertj-core-3"))
-          .recipe(new HamcrestOfMatchersToAssertJ());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5",
+                        "hamcrest-3",
+                        "assertj-core-3"))
+                .recipe(new HamcrestOfMatchersToAssertJ());
     }
 
     @DocumentExample
@@ -40,41 +40,41 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void allOfMigrate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.allOf;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.allOf;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("hello world", allOf(equalTo("hello world"), hasLength(12)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("hello world", allOf(equalTo("hello world"), hasLength(12)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      org.assertj.core.api.Assertions.assertThat("hello world")
-                              .satisfies(
-                                      arg -> assertThat(arg, equalTo("hello world")),
-                                      arg -> assertThat(arg, hasLength(12))
-                              );
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        org.assertj.core.api.Assertions.assertThat("hello world")
+                                                .satisfies(
+                                                        arg -> assertThat(arg, equalTo("hello world")),
+                                                        arg -> assertThat(arg, hasLength(12))
+                                                );
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -82,42 +82,42 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void allOfMigrateHasReason() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.allOf;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.allOf;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("reason", "hello world", allOf(equalTo("hello world"), hasLength(12)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("reason", "hello world", allOf(equalTo("hello world"), hasLength(12)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      org.assertj.core.api.Assertions.assertThat("hello world")
-                              .as("reason")
-                              .satisfies(
-                                      arg -> assertThat(arg, equalTo("hello world")),
-                                      arg -> assertThat(arg, hasLength(12))
-                              );
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        org.assertj.core.api.Assertions.assertThat("hello world")
+                                                .as("reason")
+                                                .satisfies(
+                                                        arg -> assertThat(arg, equalTo("hello world")),
+                                                        arg -> assertThat(arg, hasLength(12))
+                                                );
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -125,24 +125,24 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void allOfArgumentIsIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import java.util.Arrays;
+                                import java.util.Arrays;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasLength;
-              import static org.hamcrest.Matchers.allOf;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.Matchers.allOf;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("hello world", allOf(Arrays.asList(hasLength(11), hasLength(11))));
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("hello world", allOf(Arrays.asList(hasLength(11), hasLength(11))));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -150,41 +150,41 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void anyOfMigrate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.anyOf;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.anyOf;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("hello world", anyOf(equalTo("hello world"), hasLength(12)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("hello world", anyOf(equalTo("hello world"), hasLength(12)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      org.assertj.core.api.Assertions.assertThat("hello world")
-                              .satisfiesAnyOf(
-                                      arg -> assertThat(arg, equalTo("hello world")),
-                                      arg -> assertThat(arg, hasLength(12))
-                              );
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        org.assertj.core.api.Assertions.assertThat("hello world")
+                                                .satisfiesAnyOf(
+                                                        arg -> assertThat(arg, equalTo("hello world")),
+                                                        arg -> assertThat(arg, hasLength(12))
+                                                );
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,44 +192,44 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void anyOfHasALotOfArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.anyOf;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.anyOf;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("hello world", anyOf(equalTo("hello world"), hasLength(12), hasLength(12), hasLength(12), hasLength(12)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("hello world", anyOf(equalTo("hello world"), hasLength(12), hasLength(12), hasLength(12), hasLength(12)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      org.assertj.core.api.Assertions.assertThat("hello world")
-                              .satisfiesAnyOf(
-                                      arg -> assertThat(arg, equalTo("hello world")),
-                                      arg -> assertThat(arg, hasLength(12)),
-                                      arg -> assertThat(arg, hasLength(12)),
-                                      arg -> assertThat(arg, hasLength(12)),
-                                      arg -> assertThat(arg, hasLength(12))
-                              );
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        org.assertj.core.api.Assertions.assertThat("hello world")
+                                                .satisfiesAnyOf(
+                                                        arg -> assertThat(arg, equalTo("hello world")),
+                                                        arg -> assertThat(arg, hasLength(12)),
+                                                        arg -> assertThat(arg, hasLength(12)),
+                                                        arg -> assertThat(arg, hasLength(12)),
+                                                        arg -> assertThat(arg, hasLength(12))
+                                                );
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -237,24 +237,24 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void anyOfArgumentIsIterable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import java.util.Arrays;
+                                import java.util.Arrays;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasLength;
-              import static org.hamcrest.Matchers.anyOf;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.Matchers.anyOf;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("hello world", anyOf(Arrays.asList(hasLength(11), hasLength(11))));
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("hello world", anyOf(Arrays.asList(hasLength(11), hasLength(11))));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -262,42 +262,42 @@ class HamcrestOfMatchersToAssertJTest implements RewriteTest {
     void assertThatHasReasonArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.anyOf;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.anyOf;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      assertThat("reason", "hello world", anyOf(equalTo("hello world"), hasLength(12)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        assertThat("reason", "hello world", anyOf(equalTo("hello world"), hasLength(12)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasLength;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasLength;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      org.assertj.core.api.Assertions.assertThat("hello world")
-                              .as("reason")
-                              .satisfiesAnyOf(
-                                      arg -> assertThat(arg, equalTo("hello world")),
-                                      arg -> assertThat(arg, hasLength(12))
-                              );
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        org.assertj.core.api.Assertions.assertThat("hello world")
+                                                .as("reason")
+                                                .satisfiesAnyOf(
+                                                        arg -> assertThat(arg, equalTo("hello world")),
+                                                        arg -> assertThat(arg, hasLength(12))
+                                                );
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -229,7 +229,7 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
             }
             JavaType.FullyQualified type = TypeUtils.asFullyQualified(classLiteral.getTarget().getType());
             if (type == null || type instanceof JavaType.Unknown || type.getOwningClass() != null ||
-                !TypeUtils.isAssignableTo("java.lang.Throwable", type)) {
+                    !TypeUtils.isAssignableTo("java.lang.Throwable", type)) {
                 return null;
             }
             return type;
@@ -237,7 +237,7 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
 
         private static boolean isCheckedException(JavaType exceptionType) {
             return !TypeUtils.isAssignableTo("java.lang.RuntimeException", exceptionType) &&
-                   !TypeUtils.isAssignableTo("java.lang.Error", exceptionType);
+                    !TypeUtils.isAssignableTo("java.lang.Error", exceptionType);
         }
 
         @Override
@@ -358,7 +358,7 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
         private static boolean isLifecycleMethod(J.MethodDeclaration method) {
             for (J.Annotation annotation : method.getLeadingAnnotations()) {
                 if (LIFECYCLE_ANNOTATION_MATCHER.matches(annotation) ||
-                    LIFECYCLE_AFTER_ANNOTATION_MATCHER.matches(annotation)) {
+                        LIFECYCLE_AFTER_ANNOTATION_MATCHER.matches(annotation)) {
                     return true;
                 }
             }

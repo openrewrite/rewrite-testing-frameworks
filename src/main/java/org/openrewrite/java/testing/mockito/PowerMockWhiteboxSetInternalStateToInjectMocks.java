@@ -257,7 +257,7 @@ public class PowerMockWhiteboxSetInternalStateToInjectMocks extends Recipe {
 
     /** Whether a mock other than the one being set would also be injected into a field of the target. */
     private static boolean injectsOtherMocks(J.VariableDeclarations target, J.VariableDeclarations value,
-                                             List<J.VariableDeclarations> fields) {
+            List<J.VariableDeclarations> fields) {
         JavaType.FullyQualified targetType = TypeUtils.asFullyQualified(target.getType());
         if (targetType == null) {
             return true;

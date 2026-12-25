@@ -31,9 +31,9 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new JUnitFailToAssertJFail());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new JUnitFailToAssertJFail());
     }
 
     @DocumentExample
@@ -41,32 +41,32 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void singleStaticMethodNoMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail("");
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail("");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -74,32 +74,32 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void singleStaticMethodWithMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail("This should fail");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail("This should fail");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail("This should fail");
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail("This should fail");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -107,34 +107,34 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void singleStaticMethodWithMessageAndCause() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Throwable t = new Throwable();
-                      fail("This should fail", t);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        Throwable t = new Throwable();
+                                        fail("This should fail", t);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Throwable t = new Throwable();
-                      fail("This should fail", t);
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        Throwable t = new Throwable();
+                                        fail("This should fail", t);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -142,36 +142,36 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void singleStaticMethodWithCause() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Throwable t = new Throwable();
-                      fail(t);
-                      fail(new Throwable());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        Throwable t = new Throwable();
+                                        fail(t);
+                                        fail(new Throwable());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Throwable t = new Throwable();
-                      fail("", t);
-                      fail("", new Throwable());
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        Throwable t = new Throwable();
+                                        fail("", t);
+                                        fail("", new Throwable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -179,36 +179,36 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void inlineReference() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      org.junit.jupiter.api.Assertions.fail();
-                      org.junit.jupiter.api.Assertions.fail("This should fail");
-                      org.junit.jupiter.api.Assertions.fail("This should fail", new Throwable());
-                      org.junit.jupiter.api.Assertions.fail(new Throwable());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        org.junit.jupiter.api.Assertions.fail();
+                                        org.junit.jupiter.api.Assertions.fail("This should fail");
+                                        org.junit.jupiter.api.Assertions.fail("This should fail", new Throwable());
+                                        org.junit.jupiter.api.Assertions.fail(new Throwable());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail("");
-                      fail("This should fail");
-                      fail("This should fail", new Throwable());
-                      fail("", new Throwable());
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail("");
+                                        fail("This should fail");
+                                        fail("This should fail", new Throwable());
+                                        fail("", new Throwable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -216,38 +216,38 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void mixedReferences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail();
-                      org.junit.jupiter.api.Assertions.fail("This should fail");
-                      fail("This should fail", new Throwable());
-                      org.junit.jupiter.api.Assertions.fail(new Throwable());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail();
+                                        org.junit.jupiter.api.Assertions.fail("This should fail");
+                                        fail("This should fail", new Throwable());
+                                        org.junit.jupiter.api.Assertions.fail(new Throwable());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      fail("");
-                      fail("This should fail");
-                      fail("This should fail", new Throwable());
-                      fail("", new Throwable());
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        fail("");
+                                        fail("This should fail");
+                                        fail("This should fail", new Throwable());
+                                        fail("", new Throwable());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -255,25 +255,25 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void supplierMessageIsNotConverted() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              import static org.junit.jupiter.api.Assertions.fail;
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      Supplier<String> message = () -> "lazy message";
-                      fail(message);
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        Supplier<String> message = () -> "lazy message";
+                                        fail(message);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -282,33 +282,33 @@ class JUnitFailToAssertJFailTest implements RewriteTest {
     void stringVariableArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              public class OpenrewriteTest {
-                  @Test
-                  public void smokeTest() {
-                      String failMessage = "OpenrewriteTest.smokeTest() is not implemented yet";
-                      Assertions.fail(failMessage);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class OpenrewriteTest {
+                                    @Test
+                                    public void smokeTest() {
+                                        String failMessage = "OpenrewriteTest.smokeTest() is not implemented yet";
+                                        Assertions.fail(failMessage);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class OpenrewriteTest {
-                  @Test
-                  public void smokeTest() {
-                      String failMessage = "OpenrewriteTest.smokeTest() is not implemented yet";
-                      fail(failMessage);
-                  }
-              }
-              """
-          )
+                                public class OpenrewriteTest {
+                                    @Test
+                                    public void smokeTest() {
+                                        String failMessage = "OpenrewriteTest.smokeTest() is not implemented yet";
+                                        fail(failMessage);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

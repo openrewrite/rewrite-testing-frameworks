@@ -267,8 +267,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
     private static boolean isAssertion(J.MethodInvocation method) {
         return ASSERT_THAT.matches(method) || JUNIT_ASSERT_THAT.matches(method) ||
-               HAMCREST_JUNIT_ASSERT_THAT.matches(method) ||
-               MATCHER_ASSUME_THAT.matches(method) || JUNIT_ASSUME_THAT.matches(method);
+                HAMCREST_JUNIT_ASSERT_THAT.matches(method) ||
+                MATCHER_ASSUME_THAT.matches(method) || JUNIT_ASSUME_THAT.matches(method);
     }
 
     /**
@@ -376,7 +376,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 Set<String> adapters = new TreeSet<>();
                 for (Statement statement : cu.getClasses().get(0).getBody().getStatements()) {
                     if (statement instanceof J.MethodDeclaration &&
-                        HamcrestAdapterSource.isAdapter(((J.MethodDeclaration) statement).getSimpleName())) {
+                            HamcrestAdapterSource.isAdapter(((J.MethodDeclaration) statement).getSimpleName())) {
                         adapters.add(((J.MethodDeclaration) statement).getSimpleName());
                     }
                 }
@@ -419,7 +419,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 }
                 List<Expression> args = mi.getArguments();
                 if (args.size() < 2 || !(args.get(args.size() - 1) instanceof J.MethodInvocation) ||
-                    !isHamcrestMatcher(args.get(args.size() - 1))) {
+                        !isHamcrestMatcher(args.get(args.size() - 1))) {
                     return mi;
                 }
                 Expression reason = args.size() == 3 ? args.get(0) : null;
@@ -467,7 +467,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                             // `jsonPath(expression, matcher)` becomes `jsonPath(expression).value(..)`, written as the
                             // call was, with a static import or qualified
                             code = (mi.getSelect() == null ? "" : RESULT_MATCHERS + "MockMvcResultMatchers.") +
-                                   "jsonPath(#{any(java.lang.String)}).value(#{any()})";
+                                    "jsonPath(#{any(java.lang.String)}).value(#{any()})";
                             args.add(expectation.arguments.get(0));
                         }
                         args.add(matcher.getArguments().get(0));
@@ -571,8 +571,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     }
                     //noinspection DataFlowIssue
                     code = "#{any(org.awaitility.core.ConditionFactory)}." +
-                           (condition.untilAsserted ? "untilAsserted" : "until") + "(() -> " + HAMCREST_ASSERT_THAT +
-                           read.code + ", #{any()}))";
+                            (condition.untilAsserted ? "untilAsserted" : "until") + "(() -> " + HAMCREST_ASSERT_THAT +
+                            read.code + ", #{any()}))";
                     args.addAll(read.arguments);
                 } else {
                     if (!condition.untilAsserted) {
@@ -592,8 +592,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     // each call replaces the sources of the one before
                     parser = parser.dependsOn(withStubs(adapterSource, stubsOf(mi.getType(), cu)));
                     code = "#{any(org.awaitility.core.ConditionFactory)}.until(" + supplier + ", " + CLASS_NAME + "." +
-                           PREDICATE + "(" + (type == null || type.contains("?") ? value : "(" + type + " " + value + ")") +
-                           " -> " + HAMCREST_ASSERT_THAT + value + ", #{any()})))";
+                            PREDICATE + "(" + (type == null || type.contains("?") ? value : "(" + type + " " + value + ")") +
+                            " -> " + HAMCREST_ASSERT_THAT + value + ", #{any()})))";
                     if (supplier.startsWith("#{")) {
                         args.add(condition.supplier);
                     }
@@ -652,8 +652,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     }
                     String value = Scope.at(getCursor()).freeName("value");
                     code = ARGUMENT_MATCHERS + "." + form + "(" + CLASS_NAME + "." + MATCHING + "(" +
-                           (type == null ? value : "(" + type + " " + value + ")") + " -> " +
-                           HAMCREST_ASSERT_THAT + value + ", #{any()})))";
+                            (type == null ? value : "(" + type + " " + value + ")") + " -> " +
+                            HAMCREST_ASSERT_THAT + value + ", #{any()})))";
                     args.add(argument.matcher);
                 }
                 maybeRemoveImport("org.mockito.hamcrest.MockitoHamcrest." + mi.getSimpleName());
@@ -680,8 +680,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
 
             private J.MethodInvocation applyWithAdapters(J.MethodInvocation mi, String root, String rootType, Expression actual,
-                                                         @Nullable Expression reason, Rewrite rewrite, J.MethodInvocation matcher,
-                                                         ExecutionContext ctx) {
+                    @Nullable Expression reason, Rewrite rewrite, J.MethodInvocation matcher,
+                    ExecutionContext ctx) {
                 String adapters = null;
                 if (!rewrite.adapters.isEmpty()) {
                     SourceSet sourceSet = acc.sourceSets.get(sourceSetKey(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class)));
@@ -707,7 +707,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 // which the parameter of a lambda the next pass migrates may not, such as a type of the project
                 // that the template parser doesn't know
                 if (matcher instanceof J.MethodInvocation && isHamcrestMatcher(matcher) &&
-                    HamcrestMatcherUtils.isTyped(mi)) {
+                        HamcrestMatcherUtils.isTyped(mi)) {
                     Rewrite direct = rewrite(actual, reason, (J.MethodInvocation) matcher);
                     if (direct != null && !direct.remove) {
                         removeAssumeImports();
@@ -729,8 +729,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
 
             private J.MethodInvocation apply(J.MethodInvocation mi, String root, String rootType, Expression actual,
-                                             @Nullable Expression reason, Rewrite rewrite, @Nullable String adapters,
-                                             J.@Nullable MethodInvocation matcher, ExecutionContext ctx) {
+                    @Nullable Expression reason, Rewrite rewrite, @Nullable String adapters,
+                    J.@Nullable MethodInvocation matcher, ExecutionContext ctx) {
                 JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion()
                         .classpathFromResources(ctx, "assertj-core-3", "hamcrest-3");
                 if (adapters != null) {
@@ -741,13 +741,13 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 // for a `Set<E>`, so a lambda that `satisfies(..)` takes would take a value that the matchers don't
                 // for the matchers of a lambda that passes them its parameter itself
                 String witness = passesTheLambdaParameterOn(rewrite.suffix) &&
-                                 (TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) ||
-                                  TypeUtils.isAssignableTo("java.util.Iterator", actual.getType())) ?
+                        (TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) ||
+                                TypeUtils.isAssignableTo("java.util.Iterator", actual.getType())) ?
                         typeName(actual.getType()) : null;
                 String rootCall = witness == null ? root :
                         rootType.substring(rootType.lastIndexOf('.') + 1) + ".<" + witness + ">" + root;
                 String code = rootCall + "(#{any()})" + (reason == null ? "" : ".as(#{any(java.lang.String)})") +
-                              rewrite.suffix.replace("HamcrestAdapters.", adapters == null ? "HamcrestAdapters." : CLASS_NAME + ".");
+                        rewrite.suffix.replace("HamcrestAdapters.", adapters == null ? "HamcrestAdapters." : CLASS_NAME + ".");
                 Set<String> shortened = new TreeSet<>();
                 code = shortenImportedTypeNames(code, getCursor().firstEnclosingOrThrow(J.CompilationUnit.class), shortened);
                 JavaTemplate.Builder template = JavaTemplate.builder(code)
@@ -818,7 +818,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         return new Rewrite(".canWrite()", emptyList());
                     case "blankOrNullString":
                         return new Rewrite(".satisfiesAnyOf(" + arg + " -> assertThat(" + arg + ").isNull(), " +
-                                           arg + " -> assertThat(" + arg + ").isBlank())", emptyList());
+                                arg + " -> assertThat(" + arg + ").isBlank())", emptyList());
                     case "oneOf":
                     case "isOneOf":
                         return values(".isIn", args);
@@ -856,7 +856,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         }
                         String element = elementType(actual.getType());
                         return new Rewrite(".is(HamcrestAdapters." + (element == null ? "" : "<" + element + ">") +
-                                           IN_RELATIVE_ORDER + "(" + lambdas(arg, args.size()) + "))", args,
+                                IN_RELATIVE_ORDER + "(" + lambdas(arg, args.size()) + "))", args,
                                 singleton(IN_RELATIVE_ORDER));
                     case "contains":
                         if (noMatchers(args)) {
@@ -893,9 +893,9 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         String key = scope.freeName("key");
                         String value = scope.freeName("value", n -> n.equals(key));
                         return new Rewrite(".anySatisfy((" + key + ", " + value + ") -> {\n" +
-                                           HAMCREST_ASSERT_THAT + key + ", #{any()});\n" +
-                                           HAMCREST_ASSERT_THAT + value + ", #{any()});\n" +
-                                           "})", args);
+                                HAMCREST_ASSERT_THAT + key + ", #{any()});\n" +
+                                HAMCREST_ASSERT_THAT + value + ", #{any()});\n" +
+                                "})", args);
                     }
                     case "hasKey":
                     case "hasValue": {
@@ -905,7 +905,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         String key = scope.freeName("key");
                         String value = scope.freeName("value", n -> n.equals(key));
                         return new Rewrite(".anySatisfy((" + key + ", " + value + ") -> " + HAMCREST_ASSERT_THAT +
-                                           ("hasKey".equals(name) ? key : value) + ", #{any()}))", args);
+                                ("hasKey".equals(name) ? key : value) + ", #{any()}))", args);
                     }
                     case "describedAs": {
                         if (args.size() < 2) {
@@ -923,12 +923,12 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         descriptionArgs.addAll(args.subList(2, args.size()));
                         descriptionArgs.add(args.get(1));
                         return new Rewrite(".as(HamcrestAdapters." + DESCRIPTION + "(#{any(java.lang.String)}" +
-                                           repeat(", #{any()}", args.size() - 2) + "))" + satisfies,
+                                repeat(", #{any()}", args.size() - 2) + "))" + satisfies,
                                 descriptionArgs, singleton(DESCRIPTION));
                     }
                     case "samePropertyValuesAs":
                         return new Rewrite(".is(HamcrestAdapters.<Object>" + SAME_PROPERTY_VALUES_AS + "(" +
-                                           placeholders(args.size()) + "))", args, singleton(SAME_PROPERTY_VALUES_AS));
+                                placeholders(args.size()) + "))", args, singleton(SAME_PROPERTY_VALUES_AS));
                     case "hasXPath": {
                         Expression valueMatcher = isMatcher(args.get(args.size() - 1)) ? args.get(args.size() - 1) : null;
                         List<Expression> xpathArgs = new ArrayList<>(args.subList(0, valueMatcher == null ? args.size() : args.size() - 1));
@@ -940,11 +940,11 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         List<Expression> all = new ArrayList<>(xpathArgs);
                         all.add(valueMatcher);
                         return new Rewrite(".satisfies(" + arg + " -> " + HAMCREST_ASSERT_THAT + "HamcrestAdapters." + EVALUATE_XPATH + "(" + arg +
-                                           ", #{any(java.lang.String)}" + namespaces + "), #{any()}))", all, singleton(EVALUATE_XPATH));
+                                ", #{any(java.lang.String)}" + namespaces + "), #{any()}))", all, singleton(EVALUATE_XPATH));
                     }
                     case "eventFrom":
                         return new Rewrite(".is(HamcrestAdapters." + EVENT_FROM + "(" +
-                                           (args.size() == 1 ? "java.util.EventObject.class, " : "#{any()}, ") + "#{any()}))",
+                                (args.size() == 1 ? "java.util.EventObject.class, " : "#{any()}, ") + "#{any()}))",
                                 args, singleton(EVENT_FROM));
                     case "hasProperty": {
                         if (args.size() != 2 || isValueMatcher(args.get(1))) {
@@ -952,8 +952,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         }
                         String valueType = propertyType(args.get(1));
                         return new Rewrite(".satisfies(" + arg + " -> " + HAMCREST_ASSERT_THAT + "HamcrestAdapters." +
-                                           (valueType == null ? "" : "<" + valueType + ">") + PROPERTY + "(" + arg +
-                                           ", #{any(java.lang.String)}), #{any()}))", args, singleton(PROPERTY));
+                                (valueType == null ? "" : "<" + valueType + ">") + PROPERTY + "(" + arg +
+                                ", #{any(java.lang.String)}), #{any()}))", args, singleton(PROPERTY));
                     }
                     case "not": {
                         if (args.size() != 1) {
@@ -970,8 +970,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                         // negated matcher may not accept
                         String actualType = typeName(actual.getType());
                         return new Rewrite(".isNot(HamcrestAdapters." + (actualType == null ? "" : "<" + actualType + ">") +
-                                           SATISFYING + "(" + arg + " -> " + HAMCREST_ASSERT_THAT + arg +
-                                           ", #{any()})))", args, singleton(SATISFYING));
+                                SATISFYING + "(" + arg + " -> " + HAMCREST_ASSERT_THAT + arg +
+                                ", #{any()})))", args, singleton(SATISFYING));
                     }
                     case "and":
                     case "or": {
@@ -1028,7 +1028,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     iterable.getTypeParameters().get(0) : null;
             if (element == null || !TypeUtils.isAssignableTo(element, component)) {
                 return new Rewrite(".asInstanceOf(org.assertj.core.api.InstanceOfAssertFactories.ITERABLE)" + assertion +
-                                   "(#{anyArray(java.lang.Object)})", args);
+                        "(#{anyArray(java.lang.Object)})", args);
             }
         }
         return values(assertion, args);
@@ -1037,7 +1037,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     private static boolean noMatchers(List<Expression> args) {
         for (Expression arg : args) {
             if (isMatcher(arg) || arg.getType() instanceof JavaType.Array &&
-                                  TypeUtils.isAssignableTo("org.hamcrest.Matcher", ((JavaType.Array) arg.getType()).getElemType())) {
+                    TypeUtils.isAssignableTo("org.hamcrest.Matcher", ((JavaType.Array) arg.getType()).getElemType())) {
                 return false;
             }
         }
@@ -1252,7 +1252,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 J.MemberReference reference = (J.MemberReference) supplier;
                 Expression receiver = reference.getContaining();
                 return isStable(receiver) && reference.getTypeParameters() == null &&
-                       !"new".equals(reference.getReference().getSimpleName()) ?
+                        !"new".equals(reference.getReference().getSimpleName()) ?
                         new Read(receiver.printTrimmed(cursor) + "." + reference.getReference().getSimpleName() + "()", emptyList()) : null;
             }
             return isStable(supplier) ? new Read(supplier.printTrimmed(cursor) + ".call()", emptyList()) : null;
@@ -1316,7 +1316,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
         static @Nullable MockitoArgument of(J.MethodInvocation method) {
             if (!MOCKITO_HAMCREST.matches(method) || method.getArguments().size() != 1 ||
-                !isHamcrestMatcher(method.getArguments().get(0)) || wrapsOwnMatcher(method.getArguments().get(0))) {
+                    !isHamcrestMatcher(method.getArguments().get(0)) || wrapsOwnMatcher(method.getArguments().get(0))) {
                 return null;
             }
             J.MethodInvocation matcher = (J.MethodInvocation) method.getArguments().get(0);
@@ -1334,7 +1334,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 J.MethodInvocation call = (J.MethodInvocation) current;
                 List<Expression> args = arguments(call);
                 if (!("is".equals(call.getSimpleName()) || "not".equals(call.getSimpleName())) ||
-                    args.size() != 1 || !isMatcher(args.get(0))) {
+                        args.size() != 1 || !isMatcher(args.get(0))) {
                     return false;
                 }
                 current = args.get(0);
@@ -1502,7 +1502,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             }
         }
 
-        enum Form { JSON_PATH_MATCHER, JSON_PATH_VALUE, HEADER_STRING, CONTENT_STRING }
+        enum Form {JSON_PATH_MATCHER, JSON_PATH_VALUE, HEADER_STRING, CONTENT_STRING}
 
         final Kind kind;
         final Form form;
@@ -1521,7 +1521,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         final @Nullable String adapter;
 
         private MockMvcExpectation(Kind kind, Form form, List<Expression> arguments, J.MethodInvocation matcher,
-                                   J.MethodInvocation expectation) {
+                J.MethodInvocation expectation) {
             this.kind = kind;
             this.form = form;
             this.arguments = arguments;
@@ -1541,7 +1541,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             if (MOCK_MVC_JSON_PATH_MATCHER.matches(method)) {
                 expectation = of(method, Kind.JSON_PATH, Form.JSON_PATH_MATCHER, singletonList(args.get(0)), args.get(1));
             } else if (JSON_PATH_VALUE_MATCHER.matches(method) && method.getSelect() instanceof J.MethodInvocation &&
-                       MOCK_MVC_JSON_PATH.matches(method.getSelect())) {
+                    MOCK_MVC_JSON_PATH.matches(method.getSelect())) {
                 List<Expression> pathArgs = new ArrayList<>();
                 for (Expression arg : ((J.MethodInvocation) method.getSelect()).getArguments()) {
                     if (!(arg instanceof J.Empty)) {
@@ -1560,10 +1560,10 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         }
 
         private static @Nullable MockMvcExpectation of(J.MethodInvocation expectation, Kind kind, Form form,
-                                                       List<Expression> arguments, Expression matcher) {
+                List<Expression> arguments, Expression matcher) {
             // not a matcher of the project's own, but for JHipster's, which become requirements the adapters take
             if (!(isHamcrestMatcher(matcher) || JHipsterMatchersToAssertJ.JHipsterMatcher.of(matcher) != null) ||
-                (kind != Kind.CONTENT && arguments.isEmpty())) {
+                    (kind != Kind.CONTENT && arguments.isEmpty())) {
                 return null;
             }
             MockMvcExpectation mockMvc = new MockMvcExpectation(kind, form, arguments, (J.MethodInvocation) matcher, expectation);
@@ -1590,7 +1590,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                     if (method != null) {
                         for (JavaType thrown : method.getThrownExceptions()) {
                             if (!TypeUtils.isAssignableTo("java.lang.RuntimeException", thrown) &&
-                                !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
+                                    !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
                                 found.set(true);
                             }
                         }
@@ -1623,7 +1623,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
                 return true;
             }
             if ("not".equals(matcher.getSimpleName()) && matcher.getArguments().size() == 1 &&
-                matcher.getArguments().get(0) instanceof J.MethodInvocation && isHamcrestMatcher(matcher.getArguments().get(0))) {
+                    matcher.getArguments().get(0) instanceof J.MethodInvocation && isHamcrestMatcher(matcher.getArguments().get(0))) {
                 J.MethodInvocation negated = (J.MethodInvocation) matcher.getArguments().get(0);
                 return "nullValue".equals(negated.getSimpleName()) && negated.getArguments().stream().allMatch(J.Empty.class::isInstance);
             }
@@ -1649,15 +1649,15 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             JavaType matched = bound(matcherType.getTypeParameters().get(0));
             JavaType.Parameterized parameterized = TypeUtils.asParameterized(matched);
             if (parameterized != null && parameterized.getTypeParameters().size() == 1 &&
-                (TypeUtils.isOfClassType(parameterized, "java.lang.Iterable") ||
-                 TypeUtils.isOfClassType(parameterized, "java.util.Collection") ||
-                 TypeUtils.isOfClassType(parameterized, "java.util.List"))) {
+                    (TypeUtils.isOfClassType(parameterized, "java.lang.Iterable") ||
+                            TypeUtils.isOfClassType(parameterized, "java.util.Collection") ||
+                            TypeUtils.isOfClassType(parameterized, "java.util.List"))) {
                 return "java.util.List<" + nameOrObject(bound(parameterized.getTypeParameters().get(0))) + ">";
             }
             if (parameterized != null && parameterized.getTypeParameters().size() == 2 &&
-                TypeUtils.isOfClassType(parameterized, "java.util.Map")) {
+                    TypeUtils.isOfClassType(parameterized, "java.util.Map")) {
                 return "java.util.Map<" + nameOrObject(bound(parameterized.getTypeParameters().get(0))) + ", " +
-                       nameOrObject(bound(parameterized.getTypeParameters().get(1))) + ">";
+                        nameOrObject(bound(parameterized.getTypeParameters().get(1))) + ">";
             }
             return nameOrObject(matched);
         }
@@ -1690,7 +1690,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         }
         String owner = type.getDeclaringType().getFullyQualifiedName();
         return owner.startsWith("org.hamcrest.") && !owner.startsWith("org.hamcrest.MatcherAssert") &&
-               !owner.startsWith("org.hamcrest.junit.");
+                !owner.startsWith("org.hamcrest.junit.");
     }
 
     private static boolean isMatcher(Expression expression) {
@@ -1743,7 +1743,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
     private static @Nullable String elementType(@Nullable JavaType type) {
         JavaType.Parameterized parameterized = TypeUtils.asParameterized(type);
         if (parameterized == null || parameterized.getTypeParameters().size() != 1 ||
-            !TypeUtils.isAssignableTo("java.util.Collection", parameterized)) {
+                !TypeUtils.isAssignableTo("java.util.Collection", parameterized)) {
             return null;
         }
         return nameable(parameterized.getTypeParameters().get(0));
@@ -1881,7 +1881,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
     @SuppressWarnings("unchecked")
     private static void collectStubbed(@Nullable JavaType type, Set<String> declared, Map<String, Map<String, Object>> topLevel,
-                                       Map<String, String> packages, Set<JavaType> seen) {
+            Map<String, String> packages, Set<JavaType> seen) {
         if (type == null || !seen.add(type)) {
             return;
         }
@@ -1907,7 +1907,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
         }
         JavaType.FullyQualified fq = (JavaType.FullyQualified) type;
         if (fq.getFullyQualifiedName().startsWith("java.") || fq.getPackageName().isEmpty() ||
-            declared.contains(fq.getFullyQualifiedName())) {
+                declared.contains(fq.getFullyQualifiedName())) {
             return;
         }
         Deque<JavaType.FullyQualified> enclosing = new ArrayDeque<>();
@@ -2054,7 +2054,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
     static boolean isGeneratedAdapters(J.CompilationUnit cu) {
         return cu.getClasses().size() == 1 && CLASS_NAME.equals(cu.getClasses().get(0).getSimpleName()) &&
-               cu.printAll().contains(MARKER);
+                cu.printAll().contains(MARKER);
     }
 
     static class Rewrite {

@@ -30,10 +30,10 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new ImplausibleTimeoutToMinutes(null));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new ImplausibleTimeoutToMinutes(null));
     }
 
     @DocumentExample
@@ -41,28 +41,28 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void implicitValueAndUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              class MyTest {
-                  @Timeout(7200)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(7200)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 120, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 120, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -70,28 +70,28 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void explicitValueImplicitUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              class MyTest {
-                  @Timeout(value = 1200)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(value = 1200)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 20, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 20, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,30 +99,30 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void explicitSecondsUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 6000, unit = TimeUnit.SECONDS)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(value = 6000, unit = TimeUnit.SECONDS)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 100, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 100, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -130,28 +130,28 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void longLiteralValue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              class MyTest {
-                  @Timeout(6000L)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(6000L)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 100, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 100, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,29 +159,29 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void customThreshold() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new ImplausibleTimeoutToMinutes(300)),
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                spec -> spec.recipe(new ImplausibleTimeoutToMinutes(300)),
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              class MyTest {
-                  @Timeout(600)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(600)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 10, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 10, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -189,28 +189,28 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void keepsThreadMode() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              class MyTest {
-                  @Timeout(value = 3600, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(value = 3600, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 60, unit = TimeUnit.MINUTES, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 60, unit = TimeUnit.MINUTES, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -218,30 +218,30 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void keepsThreadModeAndArgumentOrder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(threadMode = Timeout.ThreadMode.SEPARATE_THREAD, unit = TimeUnit.SECONDS, value = 3600)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(threadMode = Timeout.ThreadMode.SEPARATE_THREAD, unit = TimeUnit.SECONDS, value = 3600)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(threadMode = Timeout.ThreadMode.SEPARATE_THREAD, unit = TimeUnit.MINUTES, value = 60)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(threadMode = Timeout.ThreadMode.SEPARATE_THREAD, unit = TimeUnit.MINUTES, value = 60)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -249,30 +249,30 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
     void staticallyImportedSeconds() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Timeout;
+                java(
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import static java.util.concurrent.TimeUnit.SECONDS;
+                                import static java.util.concurrent.TimeUnit.SECONDS;
 
-              class MyTest {
-                  @Timeout(value = 3600, unit = SECONDS)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                class MyTest {
+                                    @Timeout(value = 3600, unit = SECONDS)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
-                  @Timeout(value = 60, unit = TimeUnit.MINUTES)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Timeout(value = 60, unit = TimeUnit.MINUTES)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -283,17 +283,17 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
         void plausibleTimeoutUnchanged() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Timeout;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Timeout;
 
-                  class MyTest {
-                      @Timeout(30)
-                      void test() {
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        @Timeout(30)
+                                        void test() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -301,19 +301,19 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
         void explicitNonSecondsUnitUnchanged() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Timeout;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Timeout;
 
-                  import java.util.concurrent.TimeUnit;
+                                    import java.util.concurrent.TimeUnit;
 
-                  class MyTest {
-                      @Timeout(value = 10000, unit = TimeUnit.MILLISECONDS)
-                      void test() {
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        @Timeout(value = 10000, unit = TimeUnit.MILLISECONDS)
+                                        void test() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -321,21 +321,21 @@ class ImplausibleTimeoutToMinutesTest implements RewriteTest {
         void notWholeMinutesUnchanged() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Timeout;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Timeout;
 
-                  class MyTest {
-                      @Timeout(10000)
-                      void a() {
-                      }
+                                    class MyTest {
+                                        @Timeout(10000)
+                                        void a() {
+                                        }
 
-                      @Timeout(value = 1000, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                      void b() {
-                      }
-                  }
-                  """
-              )
+                                        @Timeout(value = 1000, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                                        void b() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

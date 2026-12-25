@@ -32,9 +32,9 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new CollapseConsecutiveAssertThatStatements());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new CollapseConsecutiveAssertThatStatements());
     }
 
     @DocumentExample
@@ -42,37 +42,37 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void collapseIfConsecutiveAssertThatPresent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA).isNotNull();
-                      assertThat(listA).hasSize(3);
-                      assertThat(listA).containsExactly("a", "b", "c");
-                  }
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        assertThat(listA).isNotNull();
+                                        assertThat(listA).hasSize(3);
+                                        assertThat(listA).containsExactly("a", "b", "c");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA)
-                              .isNotNull()
-                              .hasSize(3)
-                              .containsExactly("a", "b", "c");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        assertThat(listA)
+                                                .isNotNull()
+                                                .hasSize(3)
+                                                .containsExactly("a", "b", "c");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -80,50 +80,50 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void collapseIfMultipleConsecutiveAssertThatPresent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      // Comment nor whitespace below duplicated
-                      assertThat(listA).isNotNull();
-                      assertThat(listA).hasSize(3);
-                      assertThat(listA).containsExactly("a", "b", "c");
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        // Comment nor whitespace below duplicated
+                                        assertThat(listA).isNotNull();
+                                        assertThat(listA).hasSize(3);
+                                        assertThat(listA).containsExactly("a", "b", "c");
 
-                      List<String> listB = Arrays.asList("a", "b", "c");
+                                        List<String> listB = Arrays.asList("a", "b", "c");
 
-                      assertThat(listB).isNotNull();
-                      assertThat(listB).hasSize(3);
-                  }
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                        assertThat(listB).isNotNull();
+                                        assertThat(listB).hasSize(3);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      // Comment nor whitespace below duplicated
-                      assertThat(listA)
-                              .isNotNull()
-                              .hasSize(3)
-                              .containsExactly("a", "b", "c");
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        // Comment nor whitespace below duplicated
+                                        assertThat(listA)
+                                                .isNotNull()
+                                                .hasSize(3)
+                                                .containsExactly("a", "b", "c");
 
-                      List<String> listB = Arrays.asList("a", "b", "c");
+                                        List<String> listB = Arrays.asList("a", "b", "c");
 
-                      assertThat(listB)
-                              .isNotNull()
-                              .hasSize(3);
-                  }
-              }
-              """
-          )
+                                        assertThat(listB)
+                                                .isNotNull()
+                                                .hasSize(3);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -131,44 +131,44 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void collapseIfMultipleConsecutiveAssertThatPresent2() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest2 {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA).isNotNull();
-                      assertThat(listA).hasSize(3);
-                      List<String> listB = Arrays.asList("a", "b", "c");
-                      assertThat(listA).containsExactly("a", "b", "c");
-                      assertThat(listB).isNotNull();
-                      assertThat(listB).hasSize(3);
-                  }
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest2 {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        assertThat(listA).isNotNull();
+                                        assertThat(listA).hasSize(3);
+                                        List<String> listB = Arrays.asList("a", "b", "c");
+                                        assertThat(listA).containsExactly("a", "b", "c");
+                                        assertThat(listB).isNotNull();
+                                        assertThat(listB).hasSize(3);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest2 {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      assertThat(listA)
-                              .isNotNull()
-                              .hasSize(3);
-                      List<String> listB = Arrays.asList("a", "b", "c");
-                      assertThat(listA).containsExactly("a", "b", "c");
-                      assertThat(listB)
-                              .isNotNull()
-                              .hasSize(3);
-                  }
-              }
-              """
-          )
+                                class MyTest2 {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        assertThat(listA)
+                                                .isNotNull()
+                                                .hasSize(3);
+                                        List<String> listB = Arrays.asList("a", "b", "c");
+                                        assertThat(listA).containsExactly("a", "b", "c");
+                                        assertThat(listB)
+                                                .isNotNull()
+                                                .hasSize(3);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -177,29 +177,29 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void collapseAssertThatsOnInteger() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test(Integer i) {
-                      assertThat(i).isNotNull();
-                      assertThat(i).isEqualTo(2);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void test(Integer i) {
+                                        assertThat(i).isNotNull();
+                                        assertThat(i).isEqualTo(2);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test(Integer i) {
-                      assertThat(i)
-                              .isNotNull()
-                              .isEqualTo(2);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Integer i) {
+                                        assertThat(i)
+                                                .isNotNull()
+                                                .isEqualTo(2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -208,51 +208,51 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void collapseAssertThatsOnOtherPrimitiveTypes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      String s = "hello";
-                      assertThat(s).isNotNull();
-                      assertThat(s).isEqualTo("hello");
-                      assertThat(s).hasSize(5);
+                                class MyTest {
+                                    void test() {
+                                        String s = "hello";
+                                        assertThat(s).isNotNull();
+                                        assertThat(s).isEqualTo("hello");
+                                        assertThat(s).hasSize(5);
 
-                      Long l = 100L;
-                      assertThat(l).isNotNull();
-                      assertThat(l).isGreaterThan(50L);
+                                        Long l = 100L;
+                                        assertThat(l).isNotNull();
+                                        assertThat(l).isGreaterThan(50L);
 
-                      Boolean b = true;
-                      assertThat(b).isNotNull();
-                      assertThat(b).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                        Boolean b = true;
+                                        assertThat(b).isNotNull();
+                                        assertThat(b).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      String s = "hello";
-                      assertThat(s)
-                              .isNotNull()
-                              .isEqualTo("hello")
-                              .hasSize(5);
+                                class MyTest {
+                                    void test() {
+                                        String s = "hello";
+                                        assertThat(s)
+                                                .isNotNull()
+                                                .isEqualTo("hello")
+                                                .hasSize(5);
 
-                      Long l = 100L;
-                      assertThat(l)
-                              .isNotNull()
-                              .isGreaterThan(50L);
+                                        Long l = 100L;
+                                        assertThat(l)
+                                                .isNotNull()
+                                                .isGreaterThan(50L);
 
-                      Boolean b = true;
-                      assertThat(b)
-                              .isNotNull()
-                              .isTrue();
-                  }
-              }
-              """
-          )
+                                        Boolean b = true;
+                                        assertThat(b)
+                                                .isNotNull()
+                                                .isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -260,41 +260,41 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void ignoreDifferentFieldAccess() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class ABC {
-                  Object a, b, c;
-              }
-              """,
-            SourceSpec::skip
-          ),
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                class ABC {
+                                    Object a, b, c;
+                                }
+                                """,
+                        SourceSpec::skip
+                ),
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test(ABC abc) {
-                      assertThat(abc.a).isNotNull();
-                      assertThat(abc.b).isNotNull();
-                      assertThat(abc.c).isNotNull();
-                      assertThat(abc.c).isNotNull();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void test(ABC abc) {
+                                        assertThat(abc.a).isNotNull();
+                                        assertThat(abc.b).isNotNull();
+                                        assertThat(abc.c).isNotNull();
+                                        assertThat(abc.c).isNotNull();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test(ABC abc) {
-                      assertThat(abc.a).isNotNull();
-                      assertThat(abc.b).isNotNull();
-                      assertThat(abc.c)
-                              .isNotNull()
-                              .isNotNull();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(ABC abc) {
+                                        assertThat(abc.a).isNotNull();
+                                        assertThat(abc.b).isNotNull();
+                                        assertThat(abc.c)
+                                                .isNotNull()
+                                                .isNotNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -302,74 +302,74 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
     void preserveCommentsWhenCollapsingAssertions() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      // Check not null
-                      assertThat(listA).isNotNull();
-                      // Check size is 3
-                      assertThat(listA).hasSize(3);
-                      // Check exact contents
-                      assertThat(listA).containsExactly("a", "b", "c");
-                  }
-              }
-              """,
-            """
-              import java.util.Arrays;
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        // Check not null
+                                        assertThat(listA).isNotNull();
+                                        // Check size is 3
+                                        assertThat(listA).hasSize(3);
+                                        // Check exact contents
+                                        assertThat(listA).containsExactly("a", "b", "c");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Arrays;
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      List<String> listA = Arrays.asList("a", "b", "c");
-                      // Check not null
-                      assertThat(listA)
-                              .isNotNull()
-                              // Check size is 3
-                              .hasSize(3)
-                              // Check exact contents
-                              .containsExactly("a", "b", "c");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test() {
+                                        List<String> listA = Arrays.asList("a", "b", "c");
+                                        // Check not null
+                                        assertThat(listA)
+                                                .isNotNull()
+                                                // Check size is 3
+                                                .hasSize(3)
+                                                // Check exact contents
+                                                .containsExactly("a", "b", "c");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesSectionCommentBeforeCollapsedChain() {
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void verify(String value) {
-                      // then
-                      assertThat(value).isNotNull();
-                      assertThat(value).isEqualTo("expected");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void verify(String value) {
+                                        // then
+                                        assertThat(value).isNotNull();
+                                        assertThat(value).isEqualTo("expected");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void verify(String value) {
-                      // then
-                      assertThat(value)
-                              .isNotNull()
-                              .isEqualTo("expected");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void verify(String value) {
+                                        // then
+                                        assertThat(value)
+                                                .isNotNull()
+                                                .isEqualTo("expected");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -380,22 +380,22 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         void ignoreIfAssertThatOnDifferentVariables() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void test() {
-                          List<String> listA = Arrays.asList("a", "b", "c");
-                          List<String> listB = Arrays.asList("a", "b", "c");
-                          assertThat(listA).isNotNull();
-                          assertThat(listB).containsExactly("a", "b", "c");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test() {
+                                            List<String> listA = Arrays.asList("a", "b", "c");
+                                            List<String> listB = Arrays.asList("a", "b", "c");
+                                            assertThat(listA).isNotNull();
+                                            assertThat(listB).containsExactly("a", "b", "c");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -403,23 +403,23 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         void ignoreIfAssertThatOnMethodInvocation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void test() {
-                          assertThat(notification()).isNotNull();
-                          assertThat(notification()).isTrue();
-                      }
-                      private boolean notification() {
-                          return true;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test() {
+                                            assertThat(notification()).isNotNull();
+                                            assertThat(notification()).isTrue();
+                                        }
+                                        private boolean notification() {
+                                            return true;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -427,24 +427,24 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         void ignoreIfAssertThatChainExists() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void test() {
-                          List<String> listA = Arrays.asList("a", "b", "c");
-                          assertThat(listA).containsExactly("a", "b", "c");
-                          assertThat(listA)
-                              .isNotNull()
-                              .hasSize(3);
-                          assertThat(listA).containsExactly("a", "b", "c");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test() {
+                                            List<String> listA = Arrays.asList("a", "b", "c");
+                                            assertThat(listA).containsExactly("a", "b", "c");
+                                            assertThat(listA)
+                                                .isNotNull()
+                                                .hasSize(3);
+                                            assertThat(listA).containsExactly("a", "b", "c");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -452,22 +452,22 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         void ignoreIfStatementPresentBetweenTwoAssertThat() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void test() {
-                          List<String> listA = Arrays.asList("a", "b", "c");
-                          assertThat(listA).isNotNull();
-                          int x=3;
-                          assertThat(listA).hasSize(x);
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test() {
+                                            List<String> listA = Arrays.asList("a", "b", "c");
+                                            assertThat(listA).isNotNull();
+                                            int x=3;
+                                            assertThat(listA).hasSize(x);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -475,21 +475,21 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         void ignoreIncorrectUseOfExtracting() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Node { Node parent; Node getParent() { return parent; } }
+                                    class Node { Node parent; Node getParent() { return parent; } }
 
-                  class MyTest {
-                      // Should not collapse these two, even if `extracting` is used incorrectly
-                      void b(Node node) {
-                          assertThat(node).extracting(Node::getParent);
-                          assertThat(node).isNotNull();
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        // Should not collapse these two, even if `extracting` is used incorrectly
+                                        void b(Node node) {
+                                            assertThat(node).extracting(Node::getParent);
+                                            assertThat(node).isNotNull();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

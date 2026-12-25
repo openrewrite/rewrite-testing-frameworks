@@ -32,151 +32,151 @@ class DecomposeConjunctionAssertionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new DecomposeConjunctionAssertion());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new DecomposeConjunctionAssertion());
     }
 
     @DocumentExample
     @Test
     void decomposeConjunction() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(String name, int count) {
-                      assertThat(name != null && count > 0).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(String name, int count) {
+                                        assertThat(name != null && count > 0).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(String name, int count) {
-                      assertThat(name != null).isTrue();
-                      assertThat(count > 0).isTrue();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(String name, int count) {
+                                        assertThat(name != null).isTrue();
+                                        assertThat(count > 0).isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void threeConjuncts() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a && b && c).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a && b && c).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a).isTrue();
-                      assertThat(b).isTrue();
-                      assertThat(c).isTrue();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a).isTrue();
+                                        assertThat(b).isTrue();
+                                        assertThat(c).isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nestedAndParenthesizedConjuncts() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a && (b && c)).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a && (b && c)).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a).isTrue();
-                      assertThat(b).isTrue();
-                      assertThat(c).isTrue();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a).isTrue();
+                                        assertThat(b).isTrue();
+                                        assertThat(c).isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void disjunctConjunctStaysGrouped() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a && (b || c)).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a && (b || c)).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(boolean a, boolean b, boolean c) {
-                      assertThat(a).isTrue();
-                      assertThat(b || c).isTrue();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(boolean a, boolean b, boolean c) {
+                                        assertThat(a).isTrue();
+                                        assertThat(b || c).isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fullyQualifiedAssertThat() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  void foo(boolean a, boolean b) {
-                      Assertions.assertThat(a && b).isTrue();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    void foo(boolean a, boolean b) {
+                                        Assertions.assertThat(a && b).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  void foo(boolean a, boolean b) {
-                      Assertions.assertThat(a).isTrue();
-                      Assertions.assertThat(b).isTrue();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(boolean a, boolean b) {
+                                        Assertions.assertThat(a).isTrue();
+                                        Assertions.assertThat(b).isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -186,54 +186,54 @@ class DecomposeConjunctionAssertionTest implements RewriteTest {
         @Test
         void doesNotDecomposeIsFalse() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(boolean a, boolean b) {
-                          assertThat(a && b).isFalse();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(boolean a, boolean b) {
+                                            assertThat(a && b).isFalse();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotDecomposeWithDescription() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(boolean a, boolean b) {
-                          assertThat(a && b).as("both hold").isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(boolean a, boolean b) {
+                                            assertThat(a && b).as("both hold").isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotChangePlainAssertion() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(boolean a) {
-                          assertThat(a).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(boolean a) {
+                                            assertThat(a).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

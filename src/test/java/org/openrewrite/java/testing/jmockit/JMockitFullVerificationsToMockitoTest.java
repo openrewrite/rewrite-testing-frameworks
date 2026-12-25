@@ -37,59 +37,59 @@ class JMockitFullVerificationsToMockitoTest implements RewriteTest {
     void whenMultipleMocks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.FullVerifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.FullVerifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  @Mocked
-                  String str;
+                                    @Mocked
+                                    String str;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      str.notify();
-                      new FullVerifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          times = 2;
-                          str.notify();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        str.notify();
+                                        new FullVerifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            times = 2;
+                                            str.notify();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  @Mock
-                  String str;
+                                    @Mock
+                                    String str;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      str.notify();
-                      verify(myObject, times(2)).wait(anyLong(), anyInt());
-                      verify(str).notify();
-                      verifyNoMoreInteractions(myObject, str);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        str.notify();
+                                        verify(myObject, times(2)).wait(anyLong(), anyInt());
+                                        verify(str).notify();
+                                        verifyNoMoreInteractions(myObject, str);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -97,48 +97,48 @@ class JMockitFullVerificationsToMockitoTest implements RewriteTest {
     void whenOtherStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.FullVerifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.FullVerifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new FullVerifications() {{
-                          myObject.wait(anyLong, anyInt);
-                      }};
-                      System.out.println("bla");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new FullVerifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                        }};
+                                        System.out.println("bla");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject).wait(anyLong(), anyInt());
-                      verifyNoMoreInteractions(myObject);
-                      System.out.println("bla");
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        verifyNoMoreInteractions(myObject);
+                                        System.out.println("bla");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -146,49 +146,49 @@ class JMockitFullVerificationsToMockitoTest implements RewriteTest {
     void whenTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.FullVerifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.FullVerifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      new FullVerifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          times = 2;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        new FullVerifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            times = 2;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      verify(myObject, times(2)).wait(anyLong(), anyInt());
-                      verifyNoMoreInteractions(myObject);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        verify(myObject, times(2)).wait(anyLong(), anyInt());
+                                        verifyNoMoreInteractions(myObject);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -196,50 +196,50 @@ class JMockitFullVerificationsToMockitoTest implements RewriteTest {
     void whenMultipleInvocationsSameMock() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.FullVerifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.FullVerifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait();
-                      new FullVerifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          myObject.wait();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait();
+                                        new FullVerifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            myObject.wait();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait();
-                      verify(myObject).wait(anyLong(), anyInt());
-                      verify(myObject).wait();
-                      verifyNoMoreInteractions(myObject);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait();
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        verify(myObject).wait();
+                                        verifyNoMoreInteractions(myObject);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

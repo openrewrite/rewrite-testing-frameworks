@@ -31,7 +31,7 @@ class MatchersOfMatchersTest {
     private static JavaType.GenericTypeVariable wildcardBoundedByItself() {
         JavaType.GenericTypeVariable wildcard = new JavaType.GenericTypeVariable(null, "?", COVARIANT, null);
         JavaType.Parameterized enumOfWildcard = new JavaType.Parameterized(null,
-          JavaType.ShallowClass.build("java.lang.Enum"), singletonList(wildcard));
+                JavaType.ShallowClass.build("java.lang.Enum"), singletonList(wildcard));
         return wildcard.unsafeSet("?", COVARIANT, singletonList(enumOfWildcard));
     }
 
@@ -46,7 +46,7 @@ class MatchersOfMatchersTest {
     @Test
     void matcherOfATypeThatRefersToItselfBecomesAConsumer() {
         JavaType.Parameterized matcher = new JavaType.Parameterized(null,
-          JavaType.ShallowClass.build("org.hamcrest.Matcher"), singletonList(wildcardBoundedByItself()));
+                JavaType.ShallowClass.build("org.hamcrest.Matcher"), singletonList(wildcardBoundedByItself()));
 
         JavaType consumer = MatchersOfMatchers.consumerOf(matcher);
 

@@ -30,9 +30,9 @@ class LifecycleNonPrivateTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new LifecycleNonPrivate());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new LifecycleNonPrivate());
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
@@ -40,30 +40,30 @@ class LifecycleNonPrivateTest implements RewriteTest {
     void beforeEachPrivate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class MyTest {
-                  @BeforeEach
-                  private void beforeEach() {
-                  }
-                  private void unaffected() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                                class MyTest {
+                                    @BeforeEach
+                                    private void beforeEach() {
+                                    }
+                                    private void unaffected() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class MyTest {
-                  @BeforeEach
-                  void beforeEach() {
-                  }
-                  private void unaffected() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @BeforeEach
+                                    void beforeEach() {
+                                    }
+                                    private void unaffected() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,30 +72,30 @@ class LifecycleNonPrivateTest implements RewriteTest {
     void afterAllPrivate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterAll;
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterAll;
 
-              class MyTest {
-                  @AfterAll
-                  private static void afterAll() {
-                  }
-                  private void unaffected() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterAll;
+                                class MyTest {
+                                    @AfterAll
+                                    private static void afterAll() {
+                                    }
+                                    private void unaffected() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterAll;
 
-              class MyTest {
-                  @AfterAll
-                  static void afterAll() {
-                  }
-                  private void unaffected() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @AfterAll
+                                    static void afterAll() {
+                                    }
+                                    private void unaffected() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -104,23 +104,23 @@ class LifecycleNonPrivateTest implements RewriteTest {
     void beforeEachAfterAllUnchanged() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterAll;
-              import org.junit.jupiter.api.BeforeEach;
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterAll;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class MyTest {
-                  @BeforeEach
-                  void beforeEach() {
-                  }
-                  @AfterAll
-                  static void afterAll() {
-                  }
-                  private void unaffected() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @BeforeEach
+                                    void beforeEach() {
+                                    }
+                                    @AfterAll
+                                    static void afterAll() {
+                                    }
+                                    private void unaffected() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

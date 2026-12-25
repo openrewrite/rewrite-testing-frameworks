@@ -29,8 +29,8 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertLiteralBooleanRemovedRecipe());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertLiteralBooleanRemovedRecipe());
     }
 
     @DocumentExample
@@ -38,27 +38,27 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
     void assertWithStaticImports() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class Test {
-                  void test() {
-                      assertFalse(false, "message");
-                      assertTrue(true, "message");
-                      assertFalse(false);
-                      assertTrue(true);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertFalse(false, "message");
+                                        assertTrue(true, "message");
+                                        assertFalse(false);
+                                        assertTrue(true);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -66,26 +66,26 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
     void assertWithAssertionsImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              class Test {
-                  void test() {
-                      Assertions.assertFalse(false, "message");
-                      Assertions.assertTrue(true, "message");
-                      Assertions.assertFalse(false);
-                      Assertions.assertTrue(true);
-                  }
-              }
-              """,
-            """
-              class Test {
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        Assertions.assertFalse(false, "message");
+                                        Assertions.assertTrue(true, "message");
+                                        Assertions.assertFalse(false);
+                                        Assertions.assertTrue(true);
+                                    }
+                                }
+                                """,
+                        """
+                                class Test {
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -93,19 +93,19 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
     void noChangeWhenNotLiteral() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class Test {
-                  void test(boolean a, Object b) {
-                      assertTrue(a, "message");
-                      assertFalse(b.equals("foo"), "message");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(boolean a, Object b) {
+                                        assertTrue(a, "message");
+                                        assertFalse(b.equals("foo"), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -27,145 +27,145 @@ class RemoveBrowserWebDriverContainerCapabilitiesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new RemoveBrowserWebDriverContainerCapabilities())
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.openqa.selenium;
-                public interface Capabilities {}
-                """,
-              """
-                package org.openqa.selenium.chrome;
-                public class ChromeOptions implements org.openqa.selenium.Capabilities {}
-                """,
-              """
-                package org.openqa.selenium.remote;
-                public class DesiredCapabilities implements org.openqa.selenium.Capabilities {}
-                """,
-              """
-                package org.testcontainers.containers;
-                import org.openqa.selenium.Capabilities;
-                import org.openqa.selenium.remote.DesiredCapabilities;
-                public class BrowserWebDriverContainer<SELF extends BrowserWebDriverContainer<SELF>> {
-                    public BrowserWebDriverContainer() {}
-                    public BrowserWebDriverContainer(String dockerImageName) {}
-                    public SELF withCapabilities(Capabilities capabilities) { return null; }
-                    public SELF withDesiredCapabilities(DesiredCapabilities capabilities) { return null; }
-                    public SELF withAccessToHost(boolean value) { return null; }
-                }
-                """
-            ));
+                .recipe(new RemoveBrowserWebDriverContainerCapabilities())
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.openqa.selenium;
+                                        public interface Capabilities {}
+                                        """,
+                                """
+                                        package org.openqa.selenium.chrome;
+                                        public class ChromeOptions implements org.openqa.selenium.Capabilities {}
+                                        """,
+                                """
+                                        package org.openqa.selenium.remote;
+                                        public class DesiredCapabilities implements org.openqa.selenium.Capabilities {}
+                                        """,
+                                """
+                                        package org.testcontainers.containers;
+                                        import org.openqa.selenium.Capabilities;
+                                        import org.openqa.selenium.remote.DesiredCapabilities;
+                                        public class BrowserWebDriverContainer<SELF extends BrowserWebDriverContainer<SELF>> {
+                                            public BrowserWebDriverContainer() {}
+                                            public BrowserWebDriverContainer(String dockerImageName) {}
+                                            public SELF withCapabilities(Capabilities capabilities) { return null; }
+                                            public SELF withDesiredCapabilities(DesiredCapabilities capabilities) { return null; }
+                                            public SELF withAccessToHost(boolean value) { return null; }
+                                        }
+                                        """
+                        ));
     }
 
     @DocumentExample
     @Test
     void removeLastInChain() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.openqa.selenium.chrome.ChromeOptions;
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                //language=java
+                java(
+                        """
+                                import org.openqa.selenium.chrome.ChromeOptions;
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
-                          .withAccessToHost(true)
-                          .withCapabilities(new ChromeOptions());
-              }
-              """,
-            """
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                                class SeleniumTest {
+                                    static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
+                                            .withAccessToHost(true)
+                                            .withCapabilities(new ChromeOptions());
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
-                          .withAccessToHost(true);
-              }
-              """
-          )
+                                class SeleniumTest {
+                                    static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
+                                            .withAccessToHost(true);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void testcontainers2Migration() {
         rewriteRun(
-          spec -> spec.recipeFromResource("/META-INF/rewrite/testcontainers.yml",
-            "org.openrewrite.java.testing.testcontainers.Testcontainers2Migration"),
-          //language=java
-          java(
-            """
-              import org.openqa.selenium.chrome.ChromeOptions;
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                spec -> spec.recipeFromResource("/META-INF/rewrite/testcontainers.yml",
+                        "org.openrewrite.java.testing.testcontainers.Testcontainers2Migration"),
+                //language=java
+                java(
+                        """
+                                import org.openqa.selenium.chrome.ChromeOptions;
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
-                          .withAccessToHost(true)
-                          .withCapabilities(new ChromeOptions());
-              }
-              """,
-            """
-              import org.testcontainers.selenium.BrowserWebDriverContainer;
+                                class SeleniumTest {
+                                    static BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
+                                            .withAccessToHost(true)
+                                            .withCapabilities(new ChromeOptions());
+                                }
+                                """,
+                        """
+                                import org.testcontainers.selenium.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  static BrowserWebDriverContainer chrome = new BrowserWebDriverContainer("selenium/standalone-chrome:4.8.3")
-                          .withAccessToHost(true);
-              }
-              """
-          )
+                                class SeleniumTest {
+                                    static BrowserWebDriverContainer chrome = new BrowserWebDriverContainer("selenium/standalone-chrome:4.8.3")
+                                            .withAccessToHost(true);
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeInMiddleOfChain() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.openqa.selenium.remote.DesiredCapabilities;
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                //language=java
+                java(
+                        """
+                                import org.openqa.selenium.remote.DesiredCapabilities;
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  void start(DesiredCapabilities capabilities) {
-                      BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
-                              .withDesiredCapabilities(capabilities)
-                              .withAccessToHost(true);
-                  }
-              }
-              """,
-            """
-              import org.openqa.selenium.remote.DesiredCapabilities;
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                                class SeleniumTest {
+                                    void start(DesiredCapabilities capabilities) {
+                                        BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
+                                                .withDesiredCapabilities(capabilities)
+                                                .withAccessToHost(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.openqa.selenium.remote.DesiredCapabilities;
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  void start(DesiredCapabilities capabilities) {
-                      BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
-                              .withAccessToHost(true);
-                  }
-              }
-              """
-          )
+                                class SeleniumTest {
+                                    void start(DesiredCapabilities capabilities) {
+                                        BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>("selenium/standalone-chrome:4.8.3")
+                                                .withAccessToHost(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepWithoutImage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.openqa.selenium.chrome.ChromeOptions;
-              import org.testcontainers.containers.BrowserWebDriverContainer;
+                //language=java
+                java(
+                        """
+                                import org.openqa.selenium.chrome.ChromeOptions;
+                                import org.testcontainers.containers.BrowserWebDriverContainer;
 
-              class SeleniumTest {
-                  BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>()
-                          .withCapabilities(new ChromeOptions());
+                                class SeleniumTest {
+                                    BrowserWebDriverContainer<?> chrome = new BrowserWebDriverContainer<>()
+                                            .withCapabilities(new ChromeOptions());
 
-                  void configure(BrowserWebDriverContainer<?> container) {
-                      container.withCapabilities(new ChromeOptions());
-                  }
-              }
-              """
-          )
+                                    void configure(BrowserWebDriverContainer<?> container) {
+                                        container.withCapabilities(new ChromeOptions());
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

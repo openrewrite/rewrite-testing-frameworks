@@ -116,23 +116,23 @@ public class AssertToAssertions extends Recipe {
                         (i, arg) -> arg.withElement(arg.getElement().withPrefix(prefixes.get(i))).withAfter(Space.EMPTY));
                 if (!afters.get(afters.size() - 1).getComments().isEmpty()) {
                     newArgs.add(first
-                        .withElement(first.getElement()
-                            .withPrefix(afters.get(afters.size() - 1)
-                                .withComments(ListUtils.mapLast(
-                                    afters.get(afters.size() - 1).getComments(),
-                                    c -> c.withSuffix(first.getElement().getPrefix().getWhitespace()))
-                                )
+                            .withElement(first.getElement()
+                                    .withPrefix(afters.get(afters.size() - 1)
+                                            .withComments(ListUtils.mapLast(
+                                                    afters.get(afters.size() - 1).getComments(),
+                                                    c -> c.withSuffix(first.getElement().getPrefix().getWhitespace()))
+                                            )
+                                    )
                             )
-                        )
-                        .withAfter(first.getAfter()
-                            .withWhitespace(afters.get(afters.size() - 1).getComments().get(afters.get(afters.size() - 1).getComments().size() -1).getSuffix())
-                        )
+                            .withAfter(first.getAfter()
+                                    .withWhitespace(afters.get(afters.size() - 1).getComments().get(afters.get(afters.size() - 1).getComments().size() - 1).getSuffix())
+                            )
                     );
                 } else {
                     newArgs.add(
-                        first
-                            .withElement(first.getElement().withPrefix(prefixes.get(prefixes.size() - 1)))
-                            .withAfter(first.getAfter().withWhitespace(afters.get(afters.size() - 1).getWhitespace()))
+                            first
+                                    .withElement(first.getElement().withPrefix(prefixes.get(prefixes.size() - 1)))
+                                    .withAfter(first.getAfter().withWhitespace(afters.get(afters.size() - 1).getWhitespace()))
                     );
                 }
 

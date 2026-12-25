@@ -28,72 +28,72 @@ class TestNgAssertEqualsDeepToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertEqualsDeepToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertEqualsDeepToAssertThat());
     }
 
     @DocumentExample
     @Test
     void assertEqualsDeep() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.testng.Assert.assertEqualsDeep;
+                                import static org.testng.Assert.assertEqualsDeep;
 
-              class Test {
-                  void test(Map<String, Object> actual, Map<String, Object> expected) {
-                      assertEqualsDeep(actual, expected);
-                      assertEqualsDeep(actual, expected, "foo");
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                class Test {
+                                    void test(Map<String, Object> actual, Map<String, Object> expected) {
+                                        assertEqualsDeep(actual, expected);
+                                        assertEqualsDeep(actual, expected, "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Map<String, Object> actual, Map<String, Object> expected) {
-                      assertThat(actual).usingRecursiveComparison().isEqualTo(expected);
-                      assertThat(actual).as("foo").usingRecursiveComparison().isEqualTo(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Map<String, Object> actual, Map<String, Object> expected) {
+                                        assertThat(actual).usingRecursiveComparison().isEqualTo(expected);
+                                        assertThat(actual).as("foo").usingRecursiveComparison().isEqualTo(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertNotEqualsDeep() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Set;
+                //language=java
+                java(
+                        """
+                                import java.util.Set;
 
-              import static org.testng.Assert.assertNotEqualsDeep;
+                                import static org.testng.Assert.assertNotEqualsDeep;
 
-              class Test {
-                  void test(Set<Object> actual, Set<Object> expected) {
-                      assertNotEqualsDeep(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    void test(Set<Object> actual, Set<Object> expected) {
+                                        assertNotEqualsDeep(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Set<Object> actual, Set<Object> expected) {
-                      assertThat(actual).usingRecursiveComparison().isNotEqualTo(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Set<Object> actual, Set<Object> expected) {
+                                        assertThat(actual).usingRecursiveComparison().isNotEqualTo(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

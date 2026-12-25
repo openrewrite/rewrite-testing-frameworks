@@ -159,9 +159,9 @@ public class ReplaceRemovedConstructors extends Recipe {
     @SuppressWarnings("unchecked")
     private static TreeVisitor<?, ExecutionContext>[] usesAnyReplacedConstructor() {
         List<TreeVisitor<?, ExecutionContext>> preconditions = Stream.of(
-                        REPLACEMENTS.stream().map(Replacement::getMatcher),
-                        ADMIN_CLIENT_FOLDS.stream().map(Replacement::getMatcher),
-                        Stream.of(WIRE_MOCK_FROM_ADMIN, REQUEST_PATTERN_EVERYTHING))
+                REPLACEMENTS.stream().map(Replacement::getMatcher),
+                ADMIN_CLIENT_FOLDS.stream().map(Replacement::getMatcher),
+                Stream.of(WIRE_MOCK_FROM_ADMIN, REQUEST_PATTERN_EVERYTHING))
                 .flatMap(matchers -> matchers)
                 .map(matcher -> (TreeVisitor<?, ExecutionContext>) new UsesMethod<ExecutionContext>(matcher))
                 .collect(toCollection(ArrayList::new));

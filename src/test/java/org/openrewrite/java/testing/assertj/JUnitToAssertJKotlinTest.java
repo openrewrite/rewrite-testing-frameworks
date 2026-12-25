@@ -30,18 +30,18 @@ class JUnitToAssertJKotlinTest implements RewriteTest {
 
     static Stream<Recipe> recipes() {
         return Stream.of(
-          new JUnitAssertArrayEqualsToAssertThat(),
-          new JUnitAssertEqualsToAssertThat(),
-          new JUnitAssertFalseToAssertThat(),
-          new JUnitAssertInstanceOfToAssertThat(),
-          new JUnitAssertNotEqualsToAssertThat(),
-          new JUnitAssertNotNullToAssertThat(),
-          new JUnitAssertNullToAssertThat(),
-          new JUnitAssertSameToAssertThat(),
-          new JUnitAssertThrowsToAssertExceptionType(),
-          new JUnitAssertTrueToAssertThat(),
-          new JUnitFailToAssertJFail(),
-          new JUnitTryFailToAssertThatThrownBy()
+                new JUnitAssertArrayEqualsToAssertThat(),
+                new JUnitAssertEqualsToAssertThat(),
+                new JUnitAssertFalseToAssertThat(),
+                new JUnitAssertInstanceOfToAssertThat(),
+                new JUnitAssertNotEqualsToAssertThat(),
+                new JUnitAssertNotNullToAssertThat(),
+                new JUnitAssertNullToAssertThat(),
+                new JUnitAssertSameToAssertThat(),
+                new JUnitAssertThrowsToAssertExceptionType(),
+                new JUnitAssertTrueToAssertThat(),
+                new JUnitFailToAssertJFail(),
+                new JUnitTryFailToAssertThatThrownBy()
         );
     }
 
@@ -49,48 +49,48 @@ class JUnitToAssertJKotlinTest implements RewriteTest {
     @ParameterizedTest
     void kotlinUnchanged(Recipe recipe) {
         rewriteRun(
-          spec -> spec.recipe(recipe)
-            .parser(KotlinParser.builder()
-              .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Assertions.*
-              import org.junit.jupiter.api.Test
+                spec -> spec.recipe(recipe)
+                        .parser(KotlinParser.builder()
+                                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Assertions.*
+                                import org.junit.jupiter.api.Test
 
-              class KotlinTest {
-                  private val list = listOf("a")
-                  private val arr = arrayOf("a")
+                                class KotlinTest {
+                                    private val list = listOf("a")
+                                    private val arr = arrayOf("a")
 
-                  @Test
-                  fun `junit assertions stay as they are`() {
-                      val x: String? = "a"
-                      assertArrayEquals(arrayOf("a"), arr)
-                      assertArrayEquals(arrayOf("a"), arr, "msg")
-                      assertEquals("a", x)
-                      assertEquals("a", x, "msg")
-                      assertFalse(list.isEmpty())
-                      assertFalse(list.isEmpty(), "msg")
-                      assertInstanceOf(String::class.java, x)
-                      assertNotEquals("b", x)
-                      assertNotEquals("b", x, "msg")
-                      assertNotNull(x)
-                      assertNotNull(x, "msg")
-                      assertNull(null)
-                      assertSame(x, x)
-                      assertSame(x, x, "msg")
-                      assertThrows(IllegalStateException::class.java) { error("x") }
-                      assertTrue(list.isNotEmpty())
-                      assertTrue(list.isNotEmpty(), "msg")
-                      try {
-                          error("x")
-                          fail("boom")
-                      } catch (e: IllegalStateException) {
-                      }
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    fun `junit assertions stay as they are`() {
+                                        val x: String? = "a"
+                                        assertArrayEquals(arrayOf("a"), arr)
+                                        assertArrayEquals(arrayOf("a"), arr, "msg")
+                                        assertEquals("a", x)
+                                        assertEquals("a", x, "msg")
+                                        assertFalse(list.isEmpty())
+                                        assertFalse(list.isEmpty(), "msg")
+                                        assertInstanceOf(String::class.java, x)
+                                        assertNotEquals("b", x)
+                                        assertNotEquals("b", x, "msg")
+                                        assertNotNull(x)
+                                        assertNotNull(x, "msg")
+                                        assertNull(null)
+                                        assertSame(x, x)
+                                        assertSame(x, x, "msg")
+                                        assertThrows(IllegalStateException::class.java) { error("x") }
+                                        assertTrue(list.isNotEmpty())
+                                        assertTrue(list.isNotEmpty(), "msg")
+                                        try {
+                                            error("x")
+                                            fail("boom")
+                                        } catch (e: IllegalStateException) {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

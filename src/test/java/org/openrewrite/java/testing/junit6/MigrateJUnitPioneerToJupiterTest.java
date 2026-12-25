@@ -29,183 +29,183 @@ class MigrateJUnitPioneerToJupiterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-6", "junit-pioneer-2"))
-          .recipeFromResources("org.openrewrite.java.testing.junit6.MigrateJUnitPioneerToJupiter");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api-6", "junit-pioneer-2"))
+                .recipeFromResources("org.openrewrite.java.testing.junit6.MigrateJUnitPioneerToJupiter");
     }
 
     @DocumentExample
     @Test
     void migrateDefaultLocaleAndDefaultTimeZone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junitpioneer.jupiter.DefaultLocale;
-              import org.junitpioneer.jupiter.DefaultTimeZone;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junitpioneer.jupiter.DefaultLocale;
+                                import org.junitpioneer.jupiter.DefaultTimeZone;
 
-              class MyTest {
-                  @Test
-                  @DefaultLocale("en-US")
-                  @DefaultTimeZone("UTC")
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.util.DefaultLocale;
-              import org.junit.jupiter.api.util.DefaultTimeZone;
+                                class MyTest {
+                                    @Test
+                                    @DefaultLocale("en-US")
+                                    @DefaultTimeZone("UTC")
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.util.DefaultLocale;
+                                import org.junit.jupiter.api.util.DefaultTimeZone;
 
-              class MyTest {
-                  @Test
-                  @DefaultLocale("en-US")
-                  @DefaultTimeZone("UTC")
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    @DefaultLocale("en-US")
+                                    @DefaultTimeZone("UTC")
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateSystemPropertyAnnotations() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junitpioneer.jupiter.ClearSystemProperty;
-              import org.junitpioneer.jupiter.RestoreSystemProperties;
-              import org.junitpioneer.jupiter.SetSystemProperty;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junitpioneer.jupiter.ClearSystemProperty;
+                                import org.junitpioneer.jupiter.RestoreSystemProperties;
+                                import org.junitpioneer.jupiter.SetSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @SetSystemProperty(key = "foo", value = "bar")
-                  @ClearSystemProperty(key = "baz")
-                  @RestoreSystemProperties
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.util.ClearSystemProperty;
-              import org.junit.jupiter.api.util.RestoreSystemProperties;
-              import org.junit.jupiter.api.util.SetSystemProperty;
+                                class MyTest {
+                                    @Test
+                                    @SetSystemProperty(key = "foo", value = "bar")
+                                    @ClearSystemProperty(key = "baz")
+                                    @RestoreSystemProperties
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.util.ClearSystemProperty;
+                                import org.junit.jupiter.api.util.RestoreSystemProperties;
+                                import org.junit.jupiter.api.util.SetSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @SetSystemProperty(key = "foo", value = "bar")
-                  @ClearSystemProperty(key = "baz")
-                  @RestoreSystemProperties
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    @SetSystemProperty(key = "foo", value = "bar")
+                                    @ClearSystemProperty(key = "baz")
+                                    @RestoreSystemProperties
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateReadsAndWritesSystemProperty() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junitpioneer.jupiter.ReadsSystemProperty;
-              import org.junitpioneer.jupiter.WritesSystemProperty;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junitpioneer.jupiter.ReadsSystemProperty;
+                                import org.junitpioneer.jupiter.WritesSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @ReadsSystemProperty
-                  void reads() {
-                  }
+                                class MyTest {
+                                    @Test
+                                    @ReadsSystemProperty
+                                    void reads() {
+                                    }
 
-                  @Test
-                  @WritesSystemProperty
-                  void writes() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.util.ReadsSystemProperty;
-              import org.junit.jupiter.api.util.WritesSystemProperty;
+                                    @Test
+                                    @WritesSystemProperty
+                                    void writes() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.util.ReadsSystemProperty;
+                                import org.junit.jupiter.api.util.WritesSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @ReadsSystemProperty
-                  void reads() {
-                  }
+                                class MyTest {
+                                    @Test
+                                    @ReadsSystemProperty
+                                    void reads() {
+                                    }
 
-                  @Test
-                  @WritesSystemProperty
-                  void writes() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    @WritesSystemProperty
+                                    void writes() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateRepeatedSystemPropertyAnnotations() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junitpioneer.jupiter.SetSystemProperty;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junitpioneer.jupiter.SetSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @SetSystemProperty.SetSystemProperties({
-                      @SetSystemProperty(key = "a", value = "1"),
-                      @SetSystemProperty(key = "b", value = "2")
-                  })
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.util.SetSystemProperty;
+                                class MyTest {
+                                    @Test
+                                    @SetSystemProperty.SetSystemProperties({
+                                        @SetSystemProperty(key = "a", value = "1"),
+                                        @SetSystemProperty(key = "b", value = "2")
+                                    })
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.util.SetSystemProperty;
 
-              class MyTest {
-                  @Test
-                  @SetSystemProperty.SetSystemProperties({
-                      @SetSystemProperty(key = "a", value = "1"),
-                      @SetSystemProperty(key = "b", value = "2")
-                  })
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    @SetSystemProperty.SetSystemProperties({
+                                        @SetSystemProperty(key = "a", value = "1"),
+                                        @SetSystemProperty(key = "b", value = "2")
+                                    })
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leaveOtherPioneerAnnotationsAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junitpioneer.jupiter.RetryingTest;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junitpioneer.jupiter.RetryingTest;
 
-              class MyTest {
-                  @RetryingTest(3)
-                  void flaky() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @RetryingTest(3)
+                                    void flaky() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -136,12 +136,12 @@ class TemporaryFolderToTempDirVisitor extends JavaVisitor<ExecutionContext> {
             name = CREATE_TEMP_DIRECTORY + i;
         }
         J.ClassDeclaration withHelper = JavaTemplate.builder("private static File " + name + "() {\n" +
-                        "    try {\n" +
-                        "        return Files.createTempDirectory(\"junit\").toFile();\n" +
-                        "    } catch (IOException e) {\n" +
-                        "        throw new UncheckedIOException(e);\n" +
-                        "    }\n" +
-                        "}")
+                "    try {\n" +
+                "        return Files.createTempDirectory(\"junit\").toFile();\n" +
+                "    } catch (IOException e) {\n" +
+                "        throw new UncheckedIOException(e);\n" +
+                "    }\n" +
+                "}")
                 .contextSensitive()
                 .imports("java.io.File", "java.io.IOException", "java.io.UncheckedIOException", "java.nio.file.Files")
                 .build()
@@ -388,10 +388,10 @@ class TranslateNewFolderOrFileMethodInvocation extends JavaVisitor<ExecutionCont
 @RequiredArgsConstructor
 enum FileOrFolder {
     FILE("newFile", "private static File newFile(File parent, String child) throws IOException {\n" +
-            "    File result = new File(parent, child);\n" +
-            "    result.createNewFile();\n" +
-            "    return result;\n" +
-            "}"),
+        "    File result = new File(parent, child);\n" +
+        "    result.createNewFile();\n" +
+        "    return result;\n" +
+        "}"),
     FOLDER("newFolder", "private static File newFolder(File root, String... subDirs) throws IOException {\n" +
             "    String subFolder = String.join(\"/\", subDirs);\n" +
             "    File result = new File(root, subFolder);\n" +

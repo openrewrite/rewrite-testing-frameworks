@@ -47,9 +47,9 @@ public class GradleUseJunitJupiter extends Recipe {
     String displayName = "Gradle `Test` use JUnit Jupiter";
 
     String description = "By default Gradle's `Test` tasks use JUnit 4. " +
-                "Gradle `Test` tasks must be configured with `useJUnitPlatform()` to run JUnit Jupiter tests. " +
-                "This recipe adds the `useJUnitPlatform()` method call to the configuration of all `Test` tasks in `build.gradle` and `build.gradle.kts` files, " +
-                "or to the `test` task alone when the build also uses TestNG or configures JUnit 4 options.";
+            "Gradle `Test` tasks must be configured with `useJUnitPlatform()` to run JUnit Jupiter tests. " +
+            "This recipe adds the `useJUnitPlatform()` method call to the configuration of all `Test` tasks in `build.gradle` and `build.gradle.kts` files, " +
+            "or to the `test` task alone when the build also uses TestNG or configures JUnit 4 options.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

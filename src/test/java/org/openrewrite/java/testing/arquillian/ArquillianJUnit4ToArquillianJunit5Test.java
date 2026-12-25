@@ -29,39 +29,39 @@ class ArquillianJUnit4ToArquillianJunit5Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource(
-          "/META-INF/rewrite/arquillian.yml",
-          "org.openrewrite.java.testing.arquillian.ArquillianJUnit4ToArquillianJUnit5");
+                "/META-INF/rewrite/arquillian.yml",
+                "org.openrewrite.java.testing.arquillian.ArquillianJUnit4ToArquillianJUnit5");
     }
 
     @DocumentExample
     @Test
     void convert() {
         rewriteRun(
-          mavenProject("project",
-            pomXml(
-              //language=xml
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.openrewrite</groupId>
-                    <artifactId>arquillian</artifactId>
-                    <version>1.0-SNAPSHOT</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.jboss.arquillian.junit</groupId>
-                            <artifactId>arquillian-junit-container</artifactId>
-                            <version>1.7.0.Final</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> assertThat(pom)
-                .doesNotContain("<version>1.7.")
-                .contains("<version>1.1")
-                .actual())
-            )
-          )
+                mavenProject("project",
+                        pomXml(
+                                //language=xml
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.openrewrite</groupId>
+                                            <artifactId>arquillian</artifactId>
+                                            <version>1.0-SNAPSHOT</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.jboss.arquillian.junit</groupId>
+                                                    <artifactId>arquillian-junit-container</artifactId>
+                                                    <version>1.7.0.Final</version>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> assertThat(pom)
+                                        .doesNotContain("<version>1.7.")
+                                        .contains("<version>1.1")
+                                        .actual())
+                        )
+                )
         );
     }
 }

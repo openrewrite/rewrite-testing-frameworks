@@ -75,7 +75,7 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             Expression ofExpression = arguments.get(arguments.size() - 1);
             Expression actual = arguments.get(arguments.size() - 2);
             if (!ALL_OF_MATCHER.matches(ofExpression) ||
-                !TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) || !evaluatesAgain(actual)) {
+                    !TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) || !evaluatesAgain(actual)) {
                 return statement;
             }
             List<Expression> matchers = ((J.MethodInvocation) ofExpression).getArguments();
@@ -111,7 +111,7 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             if (expression instanceof J.MethodInvocation) {
                 J.MethodInvocation m = (J.MethodInvocation) expression;
                 return m.getArguments().stream().allMatch(J.Empty.class::isInstance) &&
-                       m.getSimpleName().matches("(get|is|has)[A-Z].*") && evaluatesAgain(m.getSelect());
+                        m.getSimpleName().matches("(get|is|has)[A-Z].*") && evaluatesAgain(m.getSelect());
             }
             return false;
         }
@@ -123,7 +123,7 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
             Expression ofExpression = arguments.get(arguments.size() - 1);
             boolean allOfMatcherMatches = ALL_OF_MATCHER.matches(ofExpression);
             if (!ASSERT_THAT_MATCHER.matches(mi) || !(ANY_OF_MATCHER.matches(ofExpression) || allOfMatcherMatches) ||
-                !HamcrestMatcherUtils.isTyped(mi)) {
+                    !HamcrestMatcherUtils.isTyped(mi)) {
                 return mi;
             }
 
@@ -194,7 +194,7 @@ public class HamcrestOfMatchersToAssertJ extends Recipe {
          */
         private @Nullable String witness(Expression actual) {
             if (!TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) &&
-                !TypeUtils.isAssignableTo("java.util.Iterator", actual.getType())) {
+                    !TypeUtils.isAssignableTo("java.util.Iterator", actual.getType())) {
                 return null;
             }
             return HamcrestRemainingMatchersToAssertJ.typeName(actual.getType());

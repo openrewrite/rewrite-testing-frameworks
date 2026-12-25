@@ -120,12 +120,12 @@ public class TestRuleToTestInfo extends Recipe {
             J.MethodDeclaration beforeMethod = getCursor().pollMessage("before-method");
             if (varDecls != null) {
                 String testMethodStatement = "Optional<Method> testMethod = testInfo.getTestMethod();\n" +
-                                             "if (testMethod.isPresent()) {\n" +
-                                             "    this.#{} = testMethod.get().getName();\n" +
-                                             "}";
+                        "if (testMethod.isPresent()) {\n" +
+                        "    this.#{} = testMethod.get().getName();\n" +
+                        "}";
                 if (beforeMethod == null) {
                     String t = "@BeforeEach\n" +
-                               "public void setup(TestInfo testInfo) {" + testMethodStatement + "}";
+                            "public void setup(TestInfo testInfo) {" + testMethodStatement + "}";
                     cd = JavaTemplate.builder(t)
                             .contextSensitive()
                             .javaParser(JavaParser.fromJavaVersion()
@@ -164,7 +164,7 @@ public class TestRuleToTestInfo extends Recipe {
             public J.FieldAccess visitFieldAccess(J.FieldAccess fieldAccess, Integer p) {
                 J.FieldAccess fa = super.visitFieldAccess(fieldAccess, p);
                 if ((fa.getType() == null || fa.getType() instanceof JavaType.Unknown) && fieldName.equals(fa.getSimpleName()) &&
-                    fa.getTarget() instanceof J.Identifier && "this".equals(((J.Identifier) fa.getTarget()).getSimpleName())) {
+                        fa.getTarget() instanceof J.Identifier && "this".equals(((J.Identifier) fa.getTarget()).getSimpleName())) {
                     return fa.withName(fa.getName().withType(fieldType.getType()).withFieldType(fieldType))
                             .withType(fieldType.getType());
                 }
@@ -181,8 +181,8 @@ public class TestRuleToTestInfo extends Recipe {
         private final String testMethodStatement;
 
         private JavaParser.Builder<?, ?> javaParser(ExecutionContext ctx) {
-                return JavaParser.fromJavaVersion()
-                        .classpathFromResources(ctx, "junit-jupiter-api-5");
+            return JavaParser.fromJavaVersion()
+                    .classpathFromResources(ctx, "junit-jupiter-api-5");
         }
 
         @Override
@@ -194,7 +194,7 @@ public class TestRuleToTestInfo extends Recipe {
                 List<Statement> params = md.getParameters();
                 for (Statement param : params) {
                     if (param instanceof J.VariableDeclarations &&
-                        TypeUtils.isOfClassType(((J.VariableDeclarations) param).getType(), "org.junit.jupiter.api.TestInfo")) {
+                            TypeUtils.isOfClassType(((J.VariableDeclarations) param).getType(), "org.junit.jupiter.api.TestInfo")) {
                         existing = (J.VariableDeclarations) param;
                     }
                 }

@@ -28,9 +28,9 @@ class AddMissingTestBeforeAfterAnnotationsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5"))
-          .recipe(new AddMissingTestBeforeAfterAnnotations());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5"))
+                .recipe(new AddMissingTestBeforeAfterAnnotations());
     }
 
     @DocumentExample
@@ -38,60 +38,60 @@ class AddMissingTestBeforeAfterAnnotationsTest implements RewriteTest {
     void addMissingTestBeforeAfterAnnotationsIfOldFound() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.After;
-              import org.junit.Before;
-              import org.junit.Test;
+                java(
+                        """
+                                import org.junit.After;
+                                import org.junit.Before;
+                                import org.junit.Test;
 
-              public class AbstractTest {
-                  @Before
-                  public void before() {
-                  }
+                                public class AbstractTest {
+                                    @Before
+                                    public void before() {
+                                    }
 
-                  @After
-                  public void after() {
-                  }
+                                    @After
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              public class A extends AbstractTest {
-                  public void before() {
-                  }
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class A extends AbstractTest {
+                                    public void before() {
+                                    }
 
-                  public void after() {
-                  }
+                                    public void after() {
+                                    }
 
-                  public void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              public class A extends AbstractTest {
-                  @BeforeEach
-                  public void before() {
-                  }
+                                public class A extends AbstractTest {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                  @AfterEach
-                  public void after() {
-                  }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,60 +99,60 @@ class AddMissingTestBeforeAfterAnnotationsTest implements RewriteTest {
     void addMissingTestBeforeAfterAnnotationsIfNewFound() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              public class AbstractTest {
-                  @BeforeEach
-                  public void before() {
-                  }
+                                public class AbstractTest {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                  @AfterEach
-                  public void after() {
-                  }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              public class A extends AbstractTest {
-                  public void before() {
-                  }
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class A extends AbstractTest {
+                                    public void before() {
+                                    }
 
-                  public void after() {
-                  }
+                                    public void after() {
+                                    }
 
-                  public void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              public class A extends AbstractTest {
-                  @BeforeEach
-                  public void before() {
-                  }
+                                public class A extends AbstractTest {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                  @AfterEach
-                  public void after() {
-                  }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -160,94 +160,94 @@ class AddMissingTestBeforeAfterAnnotationsTest implements RewriteTest {
     void addMissingTestBeforeAfterAnnotationsIfExtended() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              public class AbstractTest {
-                  @BeforeEach
-                  public void before() {
-                  }
+                                public class AbstractTest {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                  @AfterEach
-                  public void after() {
-                  }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              public class A extends AbstractTest {
-                  public void before() {
-                  }
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class A extends AbstractTest {
+                                    public void before() {
+                                    }
 
-                  public void after() {
-                  }
+                                    public void after() {
+                                    }
 
-                  public void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              public class A extends AbstractTest {
-                  @BeforeEach
-                  public void before() {
-                  }
+                                public class A extends AbstractTest {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                  @AfterEach
-                  public void after() {
-                  }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          ),
-          java(
-                """
-                  public class B extends A {
-                      public void before() {
-                      }
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class B extends A {
+                                    public void before() {
+                                    }
 
-                      public void after() {
-                      }
+                                    public void after() {
+                                    }
 
-                      public void test() {
-                      }
-                  }
-                  """,
-                """
-                  import org.junit.jupiter.api.AfterEach;
-                  import org.junit.jupiter.api.BeforeEach;
-                  import org.junit.jupiter.api.Test;
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-                  public class B extends A {
-                      @BeforeEach
-                      public void before() {
-                      }
+                                public class B extends A {
+                                    @BeforeEach
+                                    public void before() {
+                                    }
 
-                      @AfterEach
-                      public void after() {
-                      }
+                                    @AfterEach
+                                    public void after() {
+                                    }
 
-                      @Test
-                      public void test() {
-                      }
-                  }
-                  """
-              )
-            );
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                )
+        );
     }
 
 }

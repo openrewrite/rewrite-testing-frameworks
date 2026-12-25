@@ -31,38 +31,38 @@ class RunnerToExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "mockito-all-1.10"))
-          .recipe(new RunnerToExtension(
-              List.of("org.mockito.runners.MockitoJUnitRunner"),
-              "org.mockito.junit.jupiter.MockitoExtension"
-            )
-          );
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "mockito-all-1.10"))
+                .recipe(new RunnerToExtension(
+                        List.of("org.mockito.runners.MockitoJUnitRunner"),
+                        "org.mockito.junit.jupiter.MockitoExtension"
+                )
+                );
     }
 
     @DocumentExample
     @Test
     void mockito() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.runners.MockitoJUnitRunner;
+                //language=java
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.runners.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.class)
-              public class MyTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                @RunWith(MockitoJUnitRunner.class)
+                                public class MyTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
+                                }
+                                """
+                )
         );
     }
 }

@@ -37,9 +37,9 @@ public class AddJupiterDependencies extends ScanningRecipe<AddJupiterDependencie
     String displayName = "Add JUnit Jupiter dependencies";
 
     String description = "Adds JUnit Jupiter dependencies to a Maven or Gradle project. " +
-               "JUnit Jupiter can be added either with the artifact `junit-jupiter`, or both of `junit-jupiter-api` and `junit-jupiter-engine`. " +
-               "This adds `junit-jupiter` dependency unless `junit-jupiter-api` or `junit-jupiter-engine` are already present. " +
-               "Maven projects running dependency analysis receive explicit API, engine and, when used, parameterized-test dependencies.";
+            "JUnit Jupiter can be added either with the artifact `junit-jupiter`, or both of `junit-jupiter-api` and `junit-jupiter-engine`. " +
+            "This adds `junit-jupiter` dependency unless `junit-jupiter-api` or `junit-jupiter-engine` are already present. " +
+            "Maven projects running dependency analysis receive explicit API, engine and, when used, parameterized-test dependencies.";
 
     @Override
     public Accumulator getInitialValue(ExecutionContext ctx) {
@@ -102,7 +102,7 @@ public class AddJupiterDependencies extends ScanningRecipe<AddJupiterDependencie
     }
 
     private static AddDependency explicitJupiterDependency(String artifactId, String onlyIfUsing, String version,
-                                                            @Nullable String scope) {
+            @Nullable String scope) {
         return new AddDependency("org.junit.jupiter", artifactId, version, null,
                 onlyIfUsing, null, null, null, null, scope,
                 null, null, null, false);

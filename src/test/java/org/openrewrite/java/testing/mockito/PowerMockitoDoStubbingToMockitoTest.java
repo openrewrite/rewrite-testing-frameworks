@@ -29,16 +29,16 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "mockito-core-3.12",
-              "junit-jupiter-api-5",
-              "powermock-core-1",
-              "powermock-api-mockito-1",
-              "powermock-api-support-1",
-              "powermock-reflect-1"
-            ))
-          .recipe(new PowerMockitoDoStubbingToMockito());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "mockito-core-3.12",
+                                "junit-jupiter-api-5",
+                                "powermock-core-1",
+                                "powermock-api-mockito-1",
+                                "powermock-api-support-1",
+                                "powermock-reflect-1"
+                        ))
+                .recipe(new PowerMockitoDoStubbingToMockito());
     }
 
     @DocumentExample
@@ -46,40 +46,40 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doNothingWithStringMethodName() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(calendarSpy, "clear");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(calendarSpy, "clear");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(calendarSpy).clear();
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(calendarSpy).clear();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -87,40 +87,40 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doReturnWithStringMethodName() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doReturn("gregorian").when(calendarSpy, "getCalendarType");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doReturn("gregorian").when(calendarSpy, "getCalendarType");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doReturn("gregorian").when(calendarSpy).getCalendarType();
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doReturn("gregorian").when(calendarSpy).getCalendarType();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -128,41 +128,41 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void addsCommentForPrivateMethodStubbing() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(calendarSpy, "updateTime");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(calendarSpy, "updateTime");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      // PowerMock private method stubbing is not supported by Mockito. Refactor the private method to package-private or extract to a collaborator.
-                      PowerMockito.doNothing().when(calendarSpy, "updateTime");
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        // PowerMock private method stubbing is not supported by Mockito. Refactor the private method to package-private or extract to a collaborator.
+                                        PowerMockito.doNothing().when(calendarSpy, "updateTime");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -170,37 +170,37 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void addsCommentWhenPrivateOverloadsAreAmbiguous() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Service {
-                  private void helper(String s) {}
-                  private void helper(Integer i) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                java(
+                        """
+                                class Service {
+                                    private void helper(String s) {}
+                                    private void helper(Integer i) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void setUp() throws Exception {
-                      Service s = PowerMockito.spy(new Service());
-                      PowerMockito.doNothing().when(s, "helper", "a");
-                  }
-              }
-              """,
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    void setUp() throws Exception {
+                                        Service s = PowerMockito.spy(new Service());
+                                        PowerMockito.doNothing().when(s, "helper", "a");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void setUp() throws Exception {
-                      Service s = PowerMockito.spy(new Service());
-                      // PowerMock private method stubbing is not supported by Mockito. Refactor the private method to package-private or extract to a collaborator.
-                      PowerMockito.doNothing().when(s, "helper", "a");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void setUp() throws Exception {
+                                        Service s = PowerMockito.spy(new Service());
+                                        // PowerMock private method stubbing is not supported by Mockito. Refactor the private method to package-private or extract to a collaborator.
+                                        PowerMockito.doNothing().when(s, "helper", "a");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -208,40 +208,40 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doStubbingWithStringMethodNameAndArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(calendarSpy, "set", 2026, 0, 1);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(calendarSpy, "set", 2026, 0, 1);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
+                                class MyTest {
 
-                  private Calendar calendarSpy;
+                                    private Calendar calendarSpy;
 
-                  @BeforeEach
-                  void setUp() throws Exception {
-                      calendarSpy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(calendarSpy).set(2026, 0, 1);
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    void setUp() throws Exception {
+                                        calendarSpy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(calendarSpy).set(2026, 0, 1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -249,32 +249,32 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void retargetsTheDoStubbingWhenNoMemberIsStubbedByName() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp() {
-                      Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(spy).clear();
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mockito;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                class MyTest {
+                                    void setUp() {
+                                        Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(spy).clear();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mockito;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp() {
-                      Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                      Mockito.doNothing().when(spy).clear();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void setUp() {
+                                        Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                                        Mockito.doNothing().when(spy).clear();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -282,34 +282,34 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void retargetsOnlyTheChainsThatStubNoMemberByName() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp() throws Exception {
-                      Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(spy, "updateTime");
-                      PowerMockito.doThrow(new IllegalStateException()).doNothing().when(spy).clear();
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mockito;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                class MyTest {
+                                    void setUp() throws Exception {
+                                        Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(spy, "updateTime");
+                                        PowerMockito.doThrow(new IllegalStateException()).doNothing().when(spy).clear();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mockito;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp() throws Exception {
-                      Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                      PowerMockito.doNothing().when(spy, "updateTime");
-                      Mockito.doThrow(new IllegalStateException()).doNothing().when(spy).clear();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void setUp() throws Exception {
+                                        Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                                        PowerMockito.doNothing().when(spy, "updateTime");
+                                        Mockito.doThrow(new IllegalStateException()).doNothing().when(spy).clear();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -318,47 +318,47 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doThrowOnStaticVoidCallBecomesDynamicWhen() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class GenerateUtil {
-                  static void generateContract(Object a, String b) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.powermock.api.mockito.PowerMockito;
+                java(
+                        """
+                                class GenerateUtil {
+                                    static void generateContract(Object a, String b) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.powermock.api.mockito.PowerMockito;
 
-              import static org.mockito.ArgumentMatchers.any;
-              import static org.mockito.ArgumentMatchers.anyString;
+                                import static org.mockito.ArgumentMatchers.any;
+                                import static org.mockito.ArgumentMatchers.anyString;
 
-              class MyTest {
-                  @Test
-                  void test() {
-                      PowerMockito.mockStatic(GenerateUtil.class);
-                      PowerMockito.doThrow(new RuntimeException()).when(GenerateUtil.class);
-                      // Powermockito limit: use argument matchers to specify method which would be mock
-                      GenerateUtil.generateContract(any(), anyString());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    @Test
+                                    void test() {
+                                        PowerMockito.mockStatic(GenerateUtil.class);
+                                        PowerMockito.doThrow(new RuntimeException()).when(GenerateUtil.class);
+                                        // Powermockito limit: use argument matchers to specify method which would be mock
+                                        GenerateUtil.generateContract(any(), anyString());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.powermock.api.mockito.PowerMockito;
 
-              import static org.mockito.ArgumentMatchers.any;
-              import static org.mockito.ArgumentMatchers.anyString;
+                                import static org.mockito.ArgumentMatchers.any;
+                                import static org.mockito.ArgumentMatchers.anyString;
 
-              class MyTest {
-                  @Test
-                  void test() {
-                      PowerMockito.mockStatic(GenerateUtil.class);
-                      PowerMockito.when(GenerateUtil.class, "generateContract", any(), anyString()).thenThrow(new RuntimeException());
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void test() {
+                                        PowerMockito.mockStatic(GenerateUtil.class);
+                                        PowerMockito.when(GenerateUtil.class, "generateContract", any(), anyString()).thenThrow(new RuntimeException());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -367,45 +367,45 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doNothingOnStaticVoidCallWithStaticImports() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Listener {
-                  static void fireOnChange(Object saveable, Object file) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                class Listener {
+                                    static void fireOnChange(Object saveable, Object file) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.mockito.Matchers.notNull;
-              import static org.powermock.api.mockito.PowerMockito.doNothing;
-              import static org.powermock.api.mockito.PowerMockito.mockStatic;
+                                import static org.mockito.Matchers.notNull;
+                                import static org.powermock.api.mockito.PowerMockito.doNothing;
+                                import static org.powermock.api.mockito.PowerMockito.mockStatic;
 
-              class MyTest {
-                  @Test
-                  void save() {
-                      mockStatic(Listener.class);
-                      doNothing().when(Listener.class); Listener.fireOnChange(notNull(), notNull());
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    @Test
+                                    void save() {
+                                        mockStatic(Listener.class);
+                                        doNothing().when(Listener.class); Listener.fireOnChange(notNull(), notNull());
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.powermock.api.mockito.PowerMockito;
 
-              import static org.mockito.Matchers.notNull;
-              import static org.powermock.api.mockito.PowerMockito.mockStatic;
+                                import static org.mockito.Matchers.notNull;
+                                import static org.powermock.api.mockito.PowerMockito.mockStatic;
 
-              class MyTest {
-                  @Test
-                  void save() {
-                      mockStatic(Listener.class);
-                      PowerMockito.when(Listener.class, "fireOnChange", notNull(), notNull()).thenAnswer(invocation -> null);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void save() {
+                                        mockStatic(Listener.class);
+                                        PowerMockito.when(Listener.class, "fireOnChange", notNull(), notNull()).thenAnswer(invocation -> null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -414,35 +414,35 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doReturnOnStaticCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Hudson {
-                  static Hudson getInstance() { return null; }
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                java(
+                        """
+                                class Hudson {
+                                    static Hudson getInstance() { return null; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void setUp(Hudson mocked) throws Exception {
-                      PowerMockito.mockStatic(Hudson.class);
-                      PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
-                  }
-              }
-              """,
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    void setUp(Hudson mocked) throws Exception {
+                                        PowerMockito.mockStatic(Hudson.class);
+                                        PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void setUp(Hudson mocked) throws Exception {
-                      PowerMockito.mockStatic(Hudson.class);
-                      PowerMockito.when(Hudson.class, "getInstance").thenReturn(mocked);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void setUp(Hudson mocked) throws Exception {
+                                        PowerMockito.mockStatic(Hudson.class);
+                                        PowerMockito.when(Hudson.class, "getInstance").thenReturn(mocked);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -451,35 +451,35 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void doReturnByNameOnStaticMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class WebApi {
-                  static String load(String format, int version, Object params) { return null; }
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                java(
+                        """
+                                class WebApi {
+                                    static String load(String format, int version, Object params) { return null; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void test(Object params) throws Exception {
-                      PowerMockito.spy(WebApi.class);
-                      PowerMockito.doReturn("test").when(WebApi.class, "load", "json", 2, params);
-                  }
-              }
-              """,
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    void test(Object params) throws Exception {
+                                        PowerMockito.spy(WebApi.class);
+                                        PowerMockito.doReturn("test").when(WebApi.class, "load", "json", 2, params);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void test(Object params) throws Exception {
-                      PowerMockito.spy(WebApi.class);
-                      PowerMockito.when(WebApi.class, "load", "json", 2, params).thenReturn("test");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Object params) throws Exception {
+                                        PowerMockito.spy(WebApi.class);
+                                        PowerMockito.when(WebApi.class, "load", "json", 2, params).thenReturn("test");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -488,39 +488,39 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void methodNameInConstant() {
         //language=java
         rewriteRun(
-          java(
-            """
-              public class WifiDevice {
-                  public java.util.List<String> scanAccessPoints() { return null; }
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.List;
+                java(
+                        """
+                                public class WifiDevice {
+                                    public java.util.List<String> scanAccessPoints() { return null; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.List;
 
-              class MyTest {
-                  private static final String METHOD_SCAN_ACCESS_POINTS = "scanAccessPoints";
+                                class MyTest {
+                                    private static final String METHOD_SCAN_ACCESS_POINTS = "scanAccessPoints";
 
-                  void test(WifiDevice wifiDevice, List<String> points) throws Exception {
-                      PowerMockito.doReturn(points).when(wifiDevice, METHOD_SCAN_ACCESS_POINTS);
-                  }
-              }
-              """,
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.List;
+                                    void test(WifiDevice wifiDevice, List<String> points) throws Exception {
+                                        PowerMockito.doReturn(points).when(wifiDevice, METHOD_SCAN_ACCESS_POINTS);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.List;
 
-              class MyTest {
-                  private static final String METHOD_SCAN_ACCESS_POINTS = "scanAccessPoints";
+                                class MyTest {
+                                    private static final String METHOD_SCAN_ACCESS_POINTS = "scanAccessPoints";
 
-                  void test(WifiDevice wifiDevice, List<String> points) throws Exception {
-                      PowerMockito.doReturn(points).when(wifiDevice).scanAccessPoints();
-                  }
-              }
-              """
-          )
+                                    void test(WifiDevice wifiDevice, List<String> points) throws Exception {
+                                        PowerMockito.doReturn(points).when(wifiDevice).scanAccessPoints();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -528,41 +528,41 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void methodOverriddenInSubclassIsOneTarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Base {
-                  public void sleep(int ms) {}
-              }
-              """
-          ),
-          java(
-            """
-              class Device extends Base {
-                  @Override
-                  public void sleep(int ms) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                java(
+                        """
+                                class Base {
+                                    public void sleep(int ms) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class Device extends Base {
+                                    @Override
+                                    public void sleep(int ms) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void test(Device device) throws Exception {
-                      PowerMockito.doNothing().when(device, "sleep", 10);
-                  }
-              }
-              """,
-            """
-              import org.powermock.api.mockito.PowerMockito;
+                                class MyTest {
+                                    void test(Device device) throws Exception {
+                                        PowerMockito.doNothing().when(device, "sleep", 10);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
 
-              class MyTest {
-                  void test(Device device) throws Exception {
-                      PowerMockito.doNothing().when(device).sleep(10);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Device device) throws Exception {
+                                        PowerMockito.doNothing().when(device).sleep(10);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -570,34 +570,34 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
     void retargetsTheChainsThatDoNotStubByNameInTheSameFile() {
         //language=java
         rewriteRun(
-          spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
-          java(
-            """
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
+                java(
+                        """
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp(Calendar spy, Calendar other) throws Exception {
-                      PowerMockito.doNothing().when(spy, "updateTime");
-                      PowerMockito.doNothing().when(other).clear();
-                      PowerMockito.doNothing().when(Calendar.class);
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mockito;
-              import org.powermock.api.mockito.PowerMockito;
-              import java.util.Calendar;
+                                class MyTest {
+                                    void setUp(Calendar spy, Calendar other) throws Exception {
+                                        PowerMockito.doNothing().when(spy, "updateTime");
+                                        PowerMockito.doNothing().when(other).clear();
+                                        PowerMockito.doNothing().when(Calendar.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mockito;
+                                import org.powermock.api.mockito.PowerMockito;
+                                import java.util.Calendar;
 
-              class MyTest {
-                  void setUp(Calendar spy, Calendar other) throws Exception {
-                      PowerMockito.doNothing().when(spy, "updateTime");
-                      Mockito.doNothing().when(other).clear();
-                      PowerMockito.doNothing().when(Calendar.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void setUp(Calendar spy, Calendar other) throws Exception {
+                                        PowerMockito.doNothing().when(spy, "updateTime");
+                                        Mockito.doNothing().when(other).clear();
+                                        PowerMockito.doNothing().when(Calendar.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -608,21 +608,21 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         void noChangeForStaticMethodStubbing() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
-                  import org.powermock.api.mockito.PowerMockito;
-                  import java.util.Calendar;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
+                                    import org.powermock.api.mockito.PowerMockito;
+                                    import java.util.Calendar;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Test
-                      void test() throws Exception {
-                          PowerMockito.doReturn(Calendar.getInstance()).when(Calendar.class, "getInstance");
-                      }
-                  }
-                  """
-              )
+                                        @Test
+                                        void test() throws Exception {
+                                            PowerMockito.doReturn(Calendar.getInstance()).when(Calendar.class, "getInstance");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -630,18 +630,18 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         void noChangeWhenTheMethodCanNotBeResolved() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.powermock.api.mockito.PowerMockito;
+                    java(
+                            """
+                                    import org.powermock.api.mockito.PowerMockito;
 
-                  class MyTest {
-                      void setUp() throws Exception {
-                          Object o = PowerMockito.spy(new Object());
-                          PowerMockito.doNothing().when(o, "doesNotExist", "a");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void setUp() throws Exception {
+                                            Object o = PowerMockito.spy(new Object());
+                                            PowerMockito.doNothing().when(o, "doesNotExist", "a");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -649,22 +649,22 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         void leavesTheDoStubbingTargetAloneWhenAMemberIsStubbedByName() {
             //language=java
             rewriteRun(
-              spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
-              java(
-                """
-                  import org.powermock.api.mockito.PowerMockito;
-                  import java.util.Calendar;
+                    spec -> spec.recipe(new PowerMockitoDoStubbingTargetToMockito()),
+                    java(
+                            """
+                                    import org.powermock.api.mockito.PowerMockito;
+                                    import java.util.Calendar;
 
-                  class MyTest {
-                      private static final String UPDATE_TIME = "updateTime";
+                                    class MyTest {
+                                        private static final String UPDATE_TIME = "updateTime";
 
-                      void setUp() throws Exception {
-                          Calendar spy = PowerMockito.spy(Calendar.getInstance());
-                          PowerMockito.doNothing().when(spy, UPDATE_TIME);
-                      }
-                  }
-                  """
-              )
+                                        void setUp() throws Exception {
+                                            Calendar spy = PowerMockito.spy(Calendar.getInstance());
+                                            PowerMockito.doNothing().when(spy, UPDATE_TIME);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -672,24 +672,24 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         void staticCallNotMockedInThisFileIsLeftAlone() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Hudson {
-                      static Hudson getInstance() { return null; }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.powermock.api.mockito.PowerMockito;
+                    java(
+                            """
+                                    class Hudson {
+                                        static Hudson getInstance() { return null; }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.powermock.api.mockito.PowerMockito;
 
-                  class MyTest {
-                      void setUp(Hudson mocked) throws Exception {
-                          PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void setUp(Hudson mocked) throws Exception {
+                                            PowerMockito.doReturn(mocked).when(Hudson.class); Hudson.getInstance();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -697,26 +697,26 @@ class PowerMockitoDoStubbingToMockitoTest implements RewriteTest {
         void packagePrivateMethodOfAnotherPackageIsLeftAlone() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  package other;
+                    java(
+                            """
+                                    package other;
 
-                  public class Device {
-                      void sleep(int ms) {}
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.powermock.api.mockito.PowerMockito;
+                                    public class Device {
+                                        void sleep(int ms) {}
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.powermock.api.mockito.PowerMockito;
 
-                  class MyTest {
-                      void test(other.Device device) throws Exception {
-                          PowerMockito.doNothing().when(device, "sleep", 10);
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test(other.Device device) throws Exception {
+                                            PowerMockito.doNothing().when(device, "sleep", 10);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

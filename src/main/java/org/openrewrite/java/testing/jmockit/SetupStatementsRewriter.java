@@ -112,7 +112,7 @@ class SetupStatementsRewriter {
         assert jmockitBlock.getBody() != null;
         List<Statement> blocks = jmockitBlock.getBody().getStatements();
         return TypeUtils.isAssignableTo("mockit.Expectations", jmockitBlock.getType()) ||
-               TypeUtils.isAssignableTo("mockit.Verifications", jmockitBlock.getType()) ?
+                TypeUtils.isAssignableTo("mockit.Verifications", jmockitBlock.getType()) ?
                 blocks : singletonList(blocks.get(0));
     }
 
@@ -136,7 +136,7 @@ class SetupStatementsRewriter {
                 for (J.VariableDeclarations.NamedVariable variable : ((J.VariableDeclarations) statement).getVariables()) {
                     declaredInBlock.add(variable.getSimpleName());
                     if (declaredInEarlierBlocks.contains(variable.getSimpleName()) ||
-                        atBlock.lookup(variable.getSimpleName()).filter(Scope.Binding::isLocal).isPresent()) {
+                            atBlock.lookup(variable.getSimpleName()).filter(Scope.Binding::isLocal).isPresent()) {
                         String newName = atBlock.freeName(variable.getSimpleName(), handedOut::contains);
                         handedOut.add(newName);
                         renamed = (J.NewClass) new RenameVariable<Integer>(variable, newName).visitNonNull(renamed, 0, bodyCursor);
@@ -157,7 +157,7 @@ class SetupStatementsRewriter {
         for (Statement block : expectationBlocks(jmockitBlock)) {
             List<Statement> setup = ListUtils.filter(((J.Block) block).getStatements(), setupStatements::contains);
             if (!setup.isEmpty() &&
-                !Scope.at(Scope.cursorTo(statement, ((J.Block) block).withStatements(setup))).canMoveBefore(statement)) {
+                    !Scope.at(Scope.cursorTo(statement, ((J.Block) block).withStatements(setup))).canMoveBefore(statement)) {
                 return false;
             }
         }
@@ -237,8 +237,8 @@ class SetupStatementsRewriter {
             return false;
         }
         if (identifier.getType() instanceof JavaType.Method &&
-            TypeUtils.isAssignableTo("mockit.Invocations",
-                ((JavaType.Method) identifier.getType()).getDeclaringType())) {
+                TypeUtils.isAssignableTo("mockit.Invocations",
+                        ((JavaType.Method) identifier.getType()).getDeclaringType())) {
             return false;
         }
         JavaType.Variable fieldType = identifier.getFieldType();
@@ -247,8 +247,8 @@ class SetupStatementsRewriter {
         }
         for (JavaType.FullyQualified annotationType : fieldType.getAnnotations()) {
             if (TypeUtils.isAssignableTo("mockit.Mocked", annotationType) ||
-                TypeUtils.isAssignableTo("mockit.Injectable", annotationType) ||
-                TypeUtils.isAssignableTo("mockit.Tested", annotationType)) {
+                    TypeUtils.isAssignableTo("mockit.Injectable", annotationType) ||
+                    TypeUtils.isAssignableTo("mockit.Tested", annotationType)) {
                 return false;
             }
         }

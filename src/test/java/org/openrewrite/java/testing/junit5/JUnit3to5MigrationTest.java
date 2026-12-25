@@ -30,12 +30,12 @@ class JUnit3to5MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "hamcrest-3",
-              "junit-jupiter-api-5"))
-          .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit4to5Migration");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "hamcrest-3",
+                                "junit-jupiter-api-5"))
+                .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit4to5Migration");
     }
 
     @DocumentExample
@@ -43,44 +43,44 @@ class JUnit3to5MigrationTest implements RewriteTest {
     void migratesTestCaseStraightToJupiter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import junit.framework.TestCase;
+                java(
+                        """
+                                import junit.framework.TestCase;
 
-              public class MathTest extends TestCase {
-                  protected long value;
+                                public class MathTest extends TestCase {
+                                    protected long value;
 
-                  @Override
-                  protected void setUp() {
-                      value = 2;
-                  }
+                                    @Override
+                                    protected void setUp() {
+                                        value = 2;
+                                    }
 
-                  public void testAdd() {
-                      assertEquals(4, value + 2);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
+                                    public void testAdd() {
+                                        assertEquals(4, value + 2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class MathTest {
-                  protected long value;
+                                public class MathTest {
+                                    protected long value;
 
-                  @BeforeEach
-                  public void setUp() {
-                      value = 2;
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        value = 2;
+                                    }
 
-                  @Test
-                  public void testAdd() {
-                      assertEquals(4, value + 2);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testAdd() {
+                                        assertEquals(4, value + 2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,39 +88,39 @@ class JUnit3to5MigrationTest implements RewriteTest {
     void subclassOfMigratedBaseStaticallyImportsAssertions() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import junit.framework.TestCase;
+                java(
+                        """
+                                import junit.framework.TestCase;
 
-              public abstract class BaseTest extends TestCase {
-              }
-              """,
-            """
-              public abstract class BaseTest {
-              }
-              """
-          ),
-          java(
-            """
-              public class ChildTest extends BaseTest {
-                  public void testAdd() {
-                      assertEquals(4, 2 + 2);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public abstract class BaseTest extends TestCase {
+                                }
+                                """,
+                        """
+                                public abstract class BaseTest {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                public class ChildTest extends BaseTest {
+                                    public void testAdd() {
+                                        assertEquals(4, 2 + 2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class ChildTest extends BaseTest {
-                  @Test
-                  public void testAdd() {
-                      assertEquals(4, 2 + 2);
-                  }
-              }
-              """
-          )
+                                public class ChildTest extends BaseTest {
+                                    @Test
+                                    public void testAdd() {
+                                        assertEquals(4, 2 + 2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -131,28 +131,28 @@ class JUnit3to5MigrationTest implements RewriteTest {
             // setName has no JUnit 4 equivalent, so the class is left alone rather than half-migrated
             //language=java
             rewriteRun(
-              java(
-                """
-                  import junit.framework.TestCase;
+                    java(
+                            """
+                                    import junit.framework.TestCase;
 
-                  public class NamedTest extends TestCase {
-                      public void testAdd() {
-                          setName("add");
-                          assertEquals(4, 2 + 2);
-                      }
-                  }
-                  """,
-                """
-                  import junit.framework.TestCase;
+                                    public class NamedTest extends TestCase {
+                                        public void testAdd() {
+                                            setName("add");
+                                            assertEquals(4, 2 + 2);
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import junit.framework.TestCase;
 
-                  /*~~(Not migrated from JUnit 3: calls TestCase.setName())~~>*/public class NamedTest extends TestCase {
-                      public void testAdd() {
-                          setName("add");
-                          assertEquals(4, 2 + 2);
-                      }
-                  }
-                  """
-              )
+                                    /*~~(Not migrated from JUnit 3: calls TestCase.setName())~~>*/public class NamedTest extends TestCase {
+                                        public void testAdd() {
+                                            setName("add");
+                                            assertEquals(4, 2 + 2);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

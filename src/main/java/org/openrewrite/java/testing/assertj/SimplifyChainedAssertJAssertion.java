@@ -129,7 +129,7 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
 
                 // `hasToString` takes a `String`, where the replaced assertion takes any `Object`
                 if ("hasToString".equals(dedicatedAssertion) &&
-                    !TypeUtils.isAssignableTo("java.lang.String", mi.getArguments().get(0).getType())) {
+                        !TypeUtils.isAssignableTo("java.lang.String", mi.getArguments().get(0).getType())) {
                     return mi;
                 }
 
@@ -149,7 +149,7 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     if (parameterized != null) {
                         for (JavaType typeParam : parameterized.getTypeParameters()) {
                             if (typeParam instanceof JavaType.GenericTypeVariable &&
-                                "?".equals(((JavaType.GenericTypeVariable) typeParam).getName())) {
+                                    "?".equals(((JavaType.GenericTypeVariable) typeParam).getName())) {
                                 return mi;
                             }
                         }
@@ -225,7 +225,7 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
 
                 // Special case for Paths.get() assertions
                 if ("java.nio.file.Path".equals(requiredType) && dedicatedAssertion.contains("Raw") &&
-                    TypeUtils.isAssignableTo("java.lang.String", assertThatArgument.getType())) {
+                        TypeUtils.isAssignableTo("java.lang.String", assertThatArgument.getType())) {
                     maybeAddImport("java.nio.file.Paths");
                     return "assertThat(#{any()}).%s(Paths.get(#{any()}))";
                 }

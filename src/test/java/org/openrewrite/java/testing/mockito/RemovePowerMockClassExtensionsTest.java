@@ -28,11 +28,11 @@ class RemovePowerMockClassExtensionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "powermock-core-1"
-            ))
-          .recipe(new RemovePowerMockClassExtensions());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "powermock-core-1"
+                        ))
+                .recipe(new RemovePowerMockClassExtensions());
     }
 
     @DocumentExample
@@ -40,22 +40,22 @@ class RemovePowerMockClassExtensionsTest implements RewriteTest {
     void extensionOfPowerMockTestCaseGetsRemoved() {
         //language=java
         rewriteRun(java(
-            """
-              package org.powermock.modules.testng;
+                """
+                        package org.powermock.modules.testng;
 
-              public class PowerMockTestCase {}
-              """
-          ),
-          java(
-            """
-              import org.powermock.modules.testng.PowerMockTestCase;
+                        public class PowerMockTestCase {}
+                        """
+        ),
+                java(
+                        """
+                                import org.powermock.modules.testng.PowerMockTestCase;
 
-              public class MyPowerMockTestCase extends PowerMockTestCase {}
-              """,
-            """
-              public class MyPowerMockTestCase {}
-              """
-          )
+                                public class MyPowerMockTestCase extends PowerMockTestCase {}
+                                """,
+                        """
+                                public class MyPowerMockTestCase {}
+                                """
+                )
         );
     }
 
@@ -63,63 +63,63 @@ class RemovePowerMockClassExtensionsTest implements RewriteTest {
     void extensionOfPowerMockConfigurationGetsRemoved() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.powermock.configuration;
+                java(
+                        """
+                                package org.powermock.configuration;
 
-              public class PowerMockConfiguration {}
-              """
-          ),
-          java(
-            """
-              import org.powermock.configuration.PowerMockConfiguration;
+                                public class PowerMockConfiguration {}
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.configuration.PowerMockConfiguration;
 
-              public class MyPowerMockConfiguration extends PowerMockConfiguration {}
-              """,
-            """
-              public class MyPowerMockConfiguration {}
-              """
-          ));
+                                public class MyPowerMockConfiguration extends PowerMockConfiguration {}
+                                """,
+                        """
+                                public class MyPowerMockConfiguration {}
+                                """
+                ));
     }
 
     @Test
     void subclassOfOwnBaseClassKeepsExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package org.powermock.modules.testng;
+                java(
+                        """
+                                package org.powermock.modules.testng;
 
-              public class PowerMockTestCase {}
-              """
-          ),
-          java(
-            """
-              import org.powermock.modules.testng.PowerMockTestCase;
+                                public class PowerMockTestCase {}
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.modules.testng.PowerMockTestCase;
 
-              abstract class MyBaseTest extends PowerMockTestCase {
-                  protected int helper() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              abstract class MyBaseTest {
-                  protected int helper() {
-                      return 1;
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class FooTest extends MyBaseTest {
-                  void test() {
-                      helper();
-                  }
-              }
-              """
-          )
+                                abstract class MyBaseTest extends PowerMockTestCase {
+                                    protected int helper() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                abstract class MyBaseTest {
+                                    protected int helper() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class FooTest extends MyBaseTest {
+                                    void test() {
+                                        helper();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

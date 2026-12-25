@@ -31,8 +31,8 @@ class CleanupAssertionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipeFromResources("org.openrewrite.java.testing.junit5.CleanupAssertions");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipeFromResources("org.openrewrite.java.testing.junit5.CleanupAssertions");
     }
 
     @DocumentExample
@@ -40,30 +40,30 @@ class CleanupAssertionsTest implements RewriteTest {
     void assertTrueComparisonNullToAssertNull() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertTrue("" == null);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertTrue("" == null);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertNull("");
-                  }
-              }
-              """
-          )
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertNull("");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -71,30 +71,30 @@ class CleanupAssertionsTest implements RewriteTest {
     void assertFalseNegatedEqualsToAssertEquals() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertFalse(!"".equals(""));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertFalse(!"".equals(""));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertEquals("", "");
-                  }
-              }
-              """
-          ));
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertEquals("", "");
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/1071")
@@ -102,30 +102,30 @@ class CleanupAssertionsTest implements RewriteTest {
     void assertFalseNegatedEqualsNullToAssertTrue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertFalse(!"".equals(null));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
-              import org.junit.jupiter.api.Test;
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertFalse(!"".equals(null));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-              class ExampleTest {
-                  @Test
-                  void test() {
-                      Assertions.assertTrue("".equals(null));
-                  }
-              }
-              """
-          )
+                                class ExampleTest {
+                                    @Test
+                                    void test() {
+                                        Assertions.assertTrue("".equals(null));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -134,23 +134,23 @@ class CleanupAssertionsTest implements RewriteTest {
     void assertNotEqualsNullRetained() {
         //language=java
         rewriteRun(
-          java(
-            """
-                    import org.junit.jupiter.api.Assertions;
-                    import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
+                                import org.junit.jupiter.api.Test;
 
-                    class A {
-                        class B {}
+                                class A {
+                                    class B {}
 
-                        @Test
-                        public void FlippedParams(){
-                            B myVariable = new B();
+                                    @Test
+                                    public void FlippedParams(){
+                                        B myVariable = new B();
 
-                            Assertions.assertNotEquals(myVariable, null);
-                        }
-                    }
-                    """
-          )
+                                        Assertions.assertNotEquals(myVariable, null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

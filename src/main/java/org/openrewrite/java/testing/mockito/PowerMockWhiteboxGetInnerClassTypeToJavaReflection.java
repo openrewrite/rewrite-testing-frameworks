@@ -52,8 +52,9 @@ public class PowerMockWhiteboxGetInnerClassTypeToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             String forName = "Class.forName(#{any(java.lang.Class)}.getName() + \"$\" + #{any(java.lang.String)});";
             if (sink.varName == null) {
                 return forName;

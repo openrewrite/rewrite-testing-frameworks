@@ -101,9 +101,9 @@ public class ReplaceSettersWithTransform extends Recipe {
     @SuppressWarnings("unchecked")
     private static TreeVisitor<?, ExecutionContext>[] usesAnySetter() {
         return Stream.concat(
-                        SETTER_MATCHERS.values().stream()
-                                .map(matcher -> (TreeVisitor<?, ExecutionContext>) new UsesMethod<ExecutionContext>(matcher)),
-                        Stream.of(new UsesType<ExecutionContext>(METADATA, false), new UsesType<ExecutionContext>(PARAMETERS, false)))
+                SETTER_MATCHERS.values().stream()
+                        .map(matcher -> (TreeVisitor<?, ExecutionContext>) new UsesMethod<ExecutionContext>(matcher)),
+                Stream.of(new UsesType<ExecutionContext>(METADATA, false), new UsesType<ExecutionContext>(PARAMETERS, false)))
                 .toArray(TreeVisitor[]::new);
     }
 
@@ -448,8 +448,8 @@ public class ReplaceSettersWithTransform extends Recipe {
                     }
 
                     private JavaType.Method methodType(JavaType.FullyQualified declaringType, String name,
-                                                       JavaType returnType, List<String> parameterNames,
-                                                       List<JavaType> parameterTypes) {
+                            JavaType returnType, List<String> parameterNames,
+                            List<JavaType> parameterTypes) {
                         return new JavaType.Method(null, Flag.Public.getBitMask(), declaringType, name, returnType,
                                 parameterNames, parameterTypes,
                                 emptyList(), emptyList(), emptyList(), emptyList());

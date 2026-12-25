@@ -31,10 +31,10 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-5", "junit-jupiter-params-5"))
-          .recipe(new KotlinTestMethodsShouldReturnUnit());
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api-5", "junit-jupiter-params-5"))
+                .recipe(new KotlinTestMethodsShouldReturnUnit());
     }
 
     @DocumentExample
@@ -42,36 +42,36 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void addUnitReturnTypeToSingleExprTestMethod() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() = run {
-                      doSomething()
-                  }
+                                class ATest {
+                                    @Test
+                                    fun myTest() = run {
+                                        doSomething()
+                                    }
 
-                  fun doSomething(): Int {
-                      return 5
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                    fun doSomething(): Int {
+                                        return 5
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): Unit = run {
-                      doSomething()
-                  }
+                                class ATest {
+                                    @Test
+                                    fun myTest(): Unit = run {
+                                        doSomething()
+                                    }
 
-                  fun doSomething(): Int {
-                      return 5
-                  }
-              }
-              """
-          )
+                                    fun doSomething(): Int {
+                                        return 5
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -79,29 +79,29 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void removeReturnTypeAndReturnExpression() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): String {
-                      println("test")
-                      return "done"
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest(): String {
+                                        println("test")
+                                        return "done"
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      println("test")
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        println("test")
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -109,32 +109,32 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void removeReturnTypeFromTestNGTestMethod() {
         //language=kotlin
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "testng-7")),
-          kotlin(
-            """
-              import org.testng.annotations.Test
+                spec -> spec.parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "testng-7")),
+                kotlin(
+                        """
+                                import org.testng.annotations.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): String {
-                      println("test")
-                      return "done"
-                  }
-              }
-              """,
-            """
-              import org.testng.annotations.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest(): String {
+                                        println("test")
+                                        return "done"
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testng.annotations.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      println("test")
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        println("test")
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -142,38 +142,38 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void removeReturnTypeAndPreserveReturnStatement() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): String {
-                      doSomething()
-                      return doSomething()
-                  }
+                                class ATest {
+                                    @Test
+                                    fun myTest(): String {
+                                        doSomething()
+                                        return doSomething()
+                                    }
 
-                  fun doSomething(): Int {
-                      return 5
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                    fun doSomething(): Int {
+                                        return 5
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      doSomething()
-                      doSomething()
-                  }
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        doSomething()
+                                        doSomething()
+                                    }
 
-                  fun doSomething(): Int {
-                      return 5
-                  }
-              }
-              """
-          )
+                                    fun doSomething(): Int {
+                                        return 5
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -181,36 +181,36 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void removeMultipleReturns() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): String {
-                      if (true) {
-                          return "true"
-                      } else {
-                          return "false"
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest(): String {
+                                        if (true) {
+                                            return "true"
+                                        } else {
+                                            return "false"
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      if (true) {
-                          return
-                      } else {
-                          return
-                      }
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        if (true) {
+                                            return
+                                        } else {
+                                            return
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -218,29 +218,29 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void preserveLabeledReturnInLambda() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() : Int {
-                      val value = run { return@run 42 }
-                      return value
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest() : Int {
+                                        val value = run { return@run 42 }
+                                        return value
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      val value = run { return@run 42 }
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        val value = run { return@run 42 }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -248,34 +248,34 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void preserveReturnInLocalFunction() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() : Int {
-                      fun helper(): Int {
-                          return 42
-                      }
-                      return helper()
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest() : Int {
+                                        fun helper(): Int {
+                                            return 42
+                                        }
+                                        return helper()
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      fun helper(): Int {
-                          return 42
-                      }
-                      helper()
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        fun helper(): Int {
+                                            return 42
+                                        }
+                                        helper()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -283,35 +283,35 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void keepEarlyReturnAsGuard() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest(): Int {
-                      if (System.getenv("SKIP") != null) {
-                          return 0
-                      }
-                      println("test")
-                      return 1
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                class ATest {
+                                    @Test
+                                    fun myTest(): Int {
+                                        if (System.getenv("SKIP") != null) {
+                                            return 0
+                                        }
+                                        println("test")
+                                        return 1
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      if (System.getenv("SKIP") != null) {
-                          return
-                      }
-                      println("test")
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        if (System.getenv("SKIP") != null) {
+                                            return
+                                        }
+                                        println("test")
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -319,47 +319,47 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void preserveReturnInAnonymousClass() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() : String {
-                      val r = Runnable() {
-                          override fun run() {
-                              println("running")
-                          }
+                                class ATest {
+                                    @Test
+                                    fun myTest() : String {
+                                        val r = Runnable() {
+                                            override fun run() {
+                                                println("running")
+                                            }
 
-                          fun getValue() : String {
-                              return "value"
-                          }
-                      }
-                      r.run()
-                      return "done"
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                            fun getValue() : String {
+                                                return "value"
+                                            }
+                                        }
+                                        r.run()
+                                        return "done"
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      val r = Runnable() {
-                          override fun run() {
-                              println("running")
-                          }
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        val r = Runnable() {
+                                            override fun run() {
+                                                println("running")
+                                            }
 
-                          fun getValue() : String {
-                              return "value"
-                          }
-                      }
-                      r.run()
-                  }
-              }
-              """
-          )
+                                            fun getValue() : String {
+                                                return "value"
+                                            }
+                                        }
+                                        r.run()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -367,47 +367,47 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
     void preserveReturnInObjectExpression() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.Test
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() : String {
-                      val r = object : Runnable() {
-                          override fun run() {
-                              println("running")
-                          }
+                                class ATest {
+                                    @Test
+                                    fun myTest() : String {
+                                        val r = object : Runnable() {
+                                            override fun run() {
+                                                println("running")
+                                            }
 
-                          fun getValue() : String {
-                              return "value"
-                          }
-                      }
-                      r.run()
-                      return "done"
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test
+                                            fun getValue() : String {
+                                                return "value"
+                                            }
+                                        }
+                                        r.run()
+                                        return "done"
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test
 
-              class ATest {
-                  @Test
-                  fun myTest() {
-                      val r = object : Runnable() {
-                          override fun run() {
-                              println("running")
-                          }
+                                class ATest {
+                                    @Test
+                                    fun myTest() {
+                                        val r = object : Runnable() {
+                                            override fun run() {
+                                                println("running")
+                                            }
 
-                          fun getValue() : String {
-                              return "value"
-                          }
-                      }
-                      r.run()
-                  }
-              }
-              """
-          )
+                                            fun getValue() : String {
+                                                return "value"
+                                            }
+                                        }
+                                        r.run()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -418,21 +418,21 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
         void doNotChangeNonLocalReturnFromInlineLambda() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class ATest {
-                      @Test
-                      fun myTest(): Int {
-                          listOf(1, 2).forEach {
-                              if (it == 2) return it
-                          }
-                          return 0
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        fun myTest(): Int {
+                                            listOf(1, 2).forEach {
+                                                if (it == 2) return it
+                                            }
+                                            return 0
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -440,25 +440,25 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
         void doNotChangeEarlyReturnWithSideEffects() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class ATest {
-                      @Test
-                      fun myTest(): Int {
-                          if (System.getenv("SKIP") != null) {
-                              return cleanUp()
-                          }
-                          return 1
-                      }
+                                    class ATest {
+                                        @Test
+                                        fun myTest(): Int {
+                                            if (System.getenv("SKIP") != null) {
+                                                return cleanUp()
+                                            }
+                                            return 1
+                                        }
 
-                      fun cleanUp(): Int {
-                          return 0
-                      }
-                  }
-                  """
-              )
+                                        fun cleanUp(): Int {
+                                            return 0
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -466,23 +466,23 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
         void doNotChangeTestInvokedAsHelper() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class ATest {
-                      @Test
-                      fun compute(): Int {
-                          return 42
-                      }
+                                    class ATest {
+                                        @Test
+                                        fun compute(): Int {
+                                            return 42
+                                        }
 
-                      @Test
-                      fun reuse() {
-                          println(compute())
-                      }
-                  }
-                  """
-              )
+                                        @Test
+                                        fun reuse() {
+                                            println(compute())
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -493,17 +493,17 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
             // so they must not be forced to `Unit`.
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.DynamicTest
-                  import org.junit.jupiter.api.TestFactory
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.DynamicTest
+                                    import org.junit.jupiter.api.TestFactory
 
-                  class ATest {
-                      @TestFactory
-                      fun myTestFactory() = listOf(DynamicTest.dynamicTest("test") {})
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @TestFactory
+                                        fun myTestFactory() = listOf(DynamicTest.dynamicTest("test") {})
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -511,18 +511,18 @@ class KotlinTestMethodsShouldReturnUnitTest implements RewriteTest {
         void doNotChangeAlreadyUnitTestMethods() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class ATest {
-                      @Test
-                      fun testMethod() {
-                          println("already unit")
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        fun testMethod() {
+                                            println("already unit")
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

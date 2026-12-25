@@ -32,14 +32,14 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "mockito-core-3.12",
-              "mockito-junit-jupiter-3.12",
-              "junit-4",
-              "hamcrest-3",
-              "junit-jupiter-api-5"))
-          .recipe(new MockitoJUnitToMockitoExtension());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "mockito-core-3.12",
+                                "mockito-junit-jupiter-3.12",
+                                "junit-4",
+                                "hamcrest-3",
+                                "junit-jupiter-api-5"))
+                .recipe(new MockitoJUnitToMockitoExtension());
     }
 
     @DocumentExample
@@ -47,61 +47,61 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void existingExtendWithRemovesSilentMockitoRuleAndAddsMockitoSettingsLenient() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().silent();
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().silent();
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -110,41 +110,41 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void leavesOtherRulesAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.junit.MockitoJUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.junit.MockitoJUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder();
 
-                  @Rule
-                  MockitoRule mockitoRule = MockitoJUnit.rule();
-              }
-              """,
-            """
-              import org.junit.Rule;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.rules.TemporaryFolder;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Rule
+                                    MockitoRule mockitoRule = MockitoJUnit.rule();
+                                }
+                                """,
+                        """
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder();
-              }
-              """
-          )
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder();
+                                }
+                                """
+                )
         );
     }
 
@@ -153,38 +153,38 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void leavesOtherAnnotationsAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.FixMethodOrder;
-              import org.junit.Rule;
-              import org.junit.runners.MethodSorters;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.junit.MockitoJUnit;
+                java(
+                        """
+                                import org.junit.FixMethodOrder;
+                                import org.junit.Rule;
+                                import org.junit.runners.MethodSorters;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.junit.MockitoJUnit;
 
-              @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-              class MyTest {
+                                @FixMethodOrder(MethodSorters.NAME_ASCENDING)
+                                class MyTest {
 
-                  @Rule
-                  MockitoRule mockitoRule = MockitoJUnit.rule();
-              }
-              """,
-            """
-              import org.junit.FixMethodOrder;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.runners.MethodSorters;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Rule
+                                    MockitoRule mockitoRule = MockitoJUnit.rule();
+                                }
+                                """,
+                        """
+                                import org.junit.FixMethodOrder;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.runners.MethodSorters;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-              @MockitoSettings(strictness = Strictness.WARN)
-              class MyTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                @FixMethodOrder(MethodSorters.NAME_ASCENDING)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class MyTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -193,52 +193,52 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void refactorMockitoRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
+                java(
+                        """
+                                import java.util.List;
 
-              import org.junit.Rule;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                                import org.junit.Rule;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  MockitoRule mockitoRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoRule mockitoRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  public void exampleTest() {
-                      mockitoRule.strictness(Strictness.LENIENT);
-                      list.add(100);
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    public void exampleTest() {
+                                        mockitoRule.strictness(Strictness.LENIENT);
+                                        list.add(100);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                class MyTest {
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  public void exampleTest() {
-                      list.add(100);
-                  }
-              }
-              """
-          )
+                                    public void exampleTest() {
+                                        list.add(100);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -247,52 +247,52 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void refactorMockitoTestRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
+                java(
+                        """
+                                import java.util.List;
 
-              import org.junit.Rule;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoTestRule;
-              import org.mockito.quality.Strictness;
+                                import org.junit.Rule;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoTestRule;
+                                import org.mockito.quality.Strictness;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  public void exampleTest() {
-                      mockitoTestRule.strictness(Strictness.LENIENT);
-                      list.add(100);
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                    public void exampleTest() {
+                                        mockitoTestRule.strictness(Strictness.LENIENT);
+                                        list.add(100);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                class MyTest {
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  public void exampleTest() {
-                      list.add(100);
-                  }
-              }
-              """
-          )
+                                    public void exampleTest() {
+                                        list.add(100);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -301,71 +301,71 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void onlyRefactorMockitoRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoTestRule;
-              import org.mockito.junit.VerificationCollector;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoTestRule;
+                                import org.mockito.junit.VerificationCollector;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
+                                    @Rule
+                                    VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
 
-                  @Rule
-                  MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                      verificationCollectorRule.collectAndReport();
-                  }
-              }
-              """,
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.VerificationCollector;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                        verificationCollectorRule.collectAndReport();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.VerificationCollector;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class MyTest {
 
-                  @Rule
-                  VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
+                                    @Rule
+                                    VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                      verificationCollectorRule.collectAndReport();
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                        verificationCollectorRule.collectAndReport();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -375,58 +375,58 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
         //language=java
         rewriteRun(
 
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.runner.RunWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoTestRule;
-              import org.mockito.runners.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.runner.RunWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoTestRule;
+                                import org.mockito.runners.MockitoJUnitRunner;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
+                                @RunWith(MockitoJUnitRunner.class)
+                                class MyTest {
 
-                  @Rule
-                  MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """,
-            """
-              import org.junit.runner.RunWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.runners.MockitoJUnitRunner;
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.runners.MockitoJUnitRunner;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
+                                @RunWith(MockitoJUnitRunner.class)
+                                class MyTest {
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -436,58 +436,58 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
         //language=java
         rewriteRun(
 
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.runner.RunWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import org.mockito.junit.MockitoTestRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.runner.RunWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoJUnitRunner;
+                                import org.mockito.junit.MockitoTestRule;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
+                                @RunWith(MockitoJUnitRunner.class)
+                                class MyTest {
 
-                  @Rule
-                  MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """,
-            """
-              import org.junit.runner.RunWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @RunWith(MockitoJUnitRunner.class)
-              class MyTest {
+                                @RunWith(MockitoJUnitRunner.class)
+                                class MyTest {
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -496,61 +496,61 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void leaveExtendWithAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoTestRule;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoTestRule;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
 
-                  @Rule
-                  MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
+                                    @Rule
+                                    MockitoTestRule mockitoTestRule = MockitoJUnit.rule();
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class MyTest {
 
-                  @Mock
-                  private List<Integer> list;
+                                    @Mock
+                                    private List<Integer> list;
 
-                  @Test
-                  public void exampleTest() {
-                      verify(list).add(100);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void exampleTest() {
+                                        verify(list).add(100);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -558,59 +558,59 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void existingExtendWithRemovesStrictStubsMockitoRuleWithoutMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -618,62 +618,62 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void existingExtendWithRemovesWarnMockitoRuleAndAddsMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.WARN);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.WARN);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -682,60 +682,60 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void silentRuleAddMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().silent();
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().silent();
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -744,61 +744,61 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void warnStrictnessRuleAddMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.WARN);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.WARN);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -807,62 +807,62 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void warnStrictnessRuleAddMockitoSettingsWithStaticImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
-              import static org.mockito.quality.Strictness.WARN;
+                                import static org.mockito.Mockito.when;
+                                import static org.mockito.quality.Strictness.WARN;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(WARN);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(WARN);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
-              import static org.mockito.quality.Strictness.WARN;
+                                import static org.mockito.Mockito.when;
+                                import static org.mockito.quality.Strictness.WARN;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -871,61 +871,61 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void lenientStrictnessRuleAddMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.LENIENT);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.LENIENT);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -934,58 +934,58 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void strictRuleDoNotAddMockitoSettings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(Strictness.STRICT_STUBS);
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                public class MyTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  public void testing() {
-                      when(mockList.add("one")).thenReturn(true); // this won't get called
-                      System.out.println("Hello world!");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                        when(mockList.add("one")).thenReturn(true); // this won't get called
+                                        System.out.println("Hello world!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -993,40 +993,40 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
     void fullyQualifiedStrictness() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.mockito.junit.MockitoJUnit;
-              import org.mockito.junit.MockitoRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.mockito.junit.MockitoJUnit;
+                                import org.mockito.junit.MockitoRule;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Rule
-                  public MockitoRule rule = MockitoJUnit.rule().strictness(org.mockito.quality.Strictness.LENIENT);
+                                    @Rule
+                                    public MockitoRule rule = MockitoJUnit.rule().strictness(org.mockito.quality.Strictness.LENIENT);
 
-                  @Test
-                  public void testing() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    public void testing() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              public class MyTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                public class MyTest {
 
-                  @Test
-                  public void testing() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testing() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -1036,23 +1036,23 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
         @Test
         void preservesUnannotatedDelegate() {
             rewriteRun(
-              java(
-                """
-                  import org.mockito.junit.MockitoRule;
+                    java(
+                            """
+                                    import org.mockito.junit.MockitoRule;
 
-                  class Adapter {
-                      private final MockitoRule delegate;
+                                    class Adapter {
+                                        private final MockitoRule delegate;
 
-                      Adapter(MockitoRule delegate) {
-                          this.delegate = delegate;
-                      }
+                                        Adapter(MockitoRule delegate) {
+                                            this.delegate = delegate;
+                                        }
 
-                      void configure() {
-                          delegate.silent();
-                      }
-                  }
-                  """
-              )
+                                        void configure() {
+                                            delegate.silent();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1061,30 +1061,30 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
         void unchangedMockitoCollectorRule() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import org.junit.Rule;
-                  import org.mockito.Mock;
-                  import org.mockito.junit.MockitoJUnit;
-                  import org.mockito.junit.VerificationCollector;
+                                    import org.junit.Rule;
+                                    import org.mockito.Mock;
+                                    import org.mockito.junit.MockitoJUnit;
+                                    import org.mockito.junit.VerificationCollector;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
+                                        @Rule
+                                        VerificationCollector verificationCollectorRule = MockitoJUnit.collector();
 
-                      @Mock
-                      private List<Integer> list;
+                                        @Mock
+                                        private List<Integer> list;
 
-                      public void exampleTest() {
-                          list.add(100);
-                          verificationCollectorRule.collectAndReport();
-                      }
-                  }
-                  """
-              )
+                                        public void exampleTest() {
+                                            list.add(100);
+                                            verificationCollectorRule.collectAndReport();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -1093,40 +1093,40 @@ class MockitoJUnitToMockitoExtensionTest implements RewriteTest {
         void unchangedMockitoCollectorDeclaredInMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import org.mockito.Mock;
-                  import org.mockito.exceptions.base.MockitoAssertionError;
-                  import org.mockito.junit.MockitoJUnit;
-                  import org.mockito.junit.VerificationCollector;
+                                    import org.mockito.Mock;
+                                    import org.mockito.exceptions.base.MockitoAssertionError;
+                                    import org.mockito.junit.MockitoJUnit;
+                                    import org.mockito.junit.VerificationCollector;
 
-                  import static org.junit.Assert.assertTrue;
-                  import static org.mockito.Mockito.mock;
-                  import static org.mockito.Mockito.verify;
+                                    import static org.junit.Assert.assertTrue;
+                                    import static org.mockito.Mockito.mock;
+                                    import static org.mockito.Mockito.verify;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      public void unsupported() {
-                          VerificationCollector collector = MockitoJUnit.collector().assertLazily();
+                                        public void unsupported() {
+                                            VerificationCollector collector = MockitoJUnit.collector().assertLazily();
 
-                          List<Object> mockList = mock(List.class);
-                          verify(mockList).add("one");
-                          verify(mockList).clear();
+                                            List<Object> mockList = mock(List.class);
+                                            verify(mockList).add("one");
+                                            verify(mockList).clear();
 
-                          try {
-                              collector.collectAndReport();
-                          } catch (MockitoAssertionError error) {
-                              assertTrue(error.getMessage()
-                                  .contains("1. Wanted but not invoked:"));
-                              assertTrue(error.getMessage()
-                                  .contains("2. Wanted but not invoked:"));
-                          }
-                      }
-                  }
-                  """
-              )
+                                            try {
+                                                collector.collectAndReport();
+                                            } catch (MockitoAssertionError error) {
+                                                assertTrue(error.getMessage()
+                                                    .contains("1. Wanted but not invoked:"));
+                                                assertTrue(error.getMessage()
+                                                    .contains("2. Wanted but not invoked:"));
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

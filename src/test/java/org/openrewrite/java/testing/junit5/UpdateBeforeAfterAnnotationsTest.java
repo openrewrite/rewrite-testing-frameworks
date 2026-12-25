@@ -34,11 +34,11 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new UpdateBeforeAfterAnnotations());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new UpdateBeforeAfterAnnotations());
     }
 
     @DocumentExample
@@ -46,49 +46,49 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void beforeToBeforeEach() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Before;
+                java(
+                        """
+                                import org.junit.Before;
 
-              class Test {
-                  @Before
-                  void before() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                                class Test {
+                                    @Before
+                                    void before() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  @BeforeEach
-                  void before() {
-                  }
-              }
-              """
-          ),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.Before
+                                class Test {
+                                    @BeforeEach
+                                    void before() {
+                                    }
+                                }
+                                """
+                ),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.Before
 
-              class Test {
+                                class Test {
 
-                  @Before
-                  fun before() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach
+                                    @Before
+                                    fun before() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach
 
-              class Test {
+                                class Test {
 
-                  @BeforeEach
-                  fun before() {
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    fun before() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -96,28 +96,28 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void afterToAfterEach() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.After;
+                java(
+                        """
+                                import org.junit.After;
 
-              class Test {
+                                class Test {
 
-                  @After
-                  void after() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
+                                    @After
+                                    void after() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
 
-              class Test {
+                                class Test {
 
-                  @AfterEach
-                  void after() {
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void after() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -125,28 +125,28 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void beforeClassToBeforeAll() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.BeforeClass;
+                java(
+                        """
+                                import org.junit.BeforeClass;
 
-              class Test {
+                                class Test {
 
-                  @BeforeClass
-                  void beforeClass() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeAll;
+                                    @BeforeClass
+                                    void beforeClass() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeAll;
 
-              class Test {
+                                class Test {
 
-                  @BeforeAll
-                  void beforeClass() {
-                  }
-              }
-              """
-          )
+                                    @BeforeAll
+                                    void beforeClass() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -154,26 +154,26 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void afterClassToAfterAll() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.AfterClass;
+                java(
+                        """
+                                import org.junit.AfterClass;
 
-              class Test {
-                  @AfterClass
-                  void afterClass() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterAll;
+                                class Test {
+                                    @AfterClass
+                                    void afterClass() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterAll;
 
-              class Test {
-                  @AfterAll
-                  void afterClass() {
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    @AfterAll
+                                    void afterClass() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -183,29 +183,29 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void convertsToPackageVisibility() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Before;
+                java(
+                        """
+                                import org.junit.Before;
 
-              class Test {
+                                class Test {
 
-                  @Before // comments
-                  public void before() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                                    @Before // comments
+                                    public void before() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
+                                class Test {
 
-                  // comments
-                  @BeforeEach
-                  void before() {
-                  }
-              }
-              """
-          )
+                                    // comments
+                                    @BeforeEach
+                                    void before() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -214,42 +214,42 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
     void removeJUnit4AnnotationWhenJupiterEquivalentAlreadyPresent() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api")),
-          java(
-            """
-              import org.junit.Before;
-              import org.junit.After;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.AfterEach;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api")),
+                java(
+                        """
+                                import org.junit.Before;
+                                import org.junit.After;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.AfterEach;
 
-              class TestBase {
-                  @Before
-                  @BeforeEach
-                  void setup() {
-                  }
+                                class TestBase {
+                                    @Before
+                                    @BeforeEach
+                                    void setup() {
+                                    }
 
-                  @After
-                  @AfterEach
-                  void tearDown() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.AfterEach;
+                                    @After
+                                    @AfterEach
+                                    void tearDown() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.AfterEach;
 
-              class TestBase {
-                  @BeforeEach
-                  void setup() {
-                  }
+                                class TestBase {
+                                    @BeforeEach
+                                    void setup() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() {
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -259,35 +259,35 @@ class UpdateBeforeAfterAnnotationsTest implements RewriteTest {
         //language=java
         rewriteRun(
 
-          java(
-            """
-              public class AbstractTest {
-                  abstract public void setup();
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Before;
+                java(
+                        """
+                                public class AbstractTest {
+                                    abstract public void setup();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.Before;
 
-              public class A extends AbstractTest {
+                                public class A extends AbstractTest {
 
-                  @Before
-                  public void setup() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                                    @Before
+                                    public void setup() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              public class A extends AbstractTest {
+                                public class A extends AbstractTest {
 
-                  @BeforeEach
-                  public void setup() {
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setup() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

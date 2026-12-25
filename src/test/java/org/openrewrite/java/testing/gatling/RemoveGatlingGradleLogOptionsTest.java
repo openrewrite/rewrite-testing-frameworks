@@ -33,84 +33,84 @@ class RemoveGatlingGradleLogOptionsTest implements RewriteTest {
     @Test
     void removeLogOptions() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.gatling.gradle' version '3.10.5.1'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.gatling.gradle' version '3.10.5.1'
+                                }
 
-              gatling {
-                  // WARNING: options below only work when logback config file isn't provided
-                  logLevel = 'WARN' // logback root level
-                  logHttp = 'NONE' // set to 'ALL' for all HTTP traffic
-                  enterprise {
-                      // Enterprise Cloud configuration
-                  }
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.gatling.gradle' version '3.10.5.1'
-              }
+                                gatling {
+                                    // WARNING: options below only work when logback config file isn't provided
+                                    logLevel = 'WARN' // logback root level
+                                    logHttp = 'NONE' // set to 'ALL' for all HTTP traffic
+                                    enterprise {
+                                        // Enterprise Cloud configuration
+                                    }
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.gatling.gradle' version '3.10.5.1'
+                                }
 
-              gatling {
-                  enterprise {
-                      // Enterprise Cloud configuration
-                  }
-              }
-              """
-          )
+                                gatling {
+                                    enterprise {
+                                        // Enterprise Cloud configuration
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeCommandSyntax() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-                  id 'io.gatling.gradle' version '3.10.5.1'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.gatling.gradle' version '3.10.5.1'
+                                }
 
-              gatling {
-                  includeMainOutput = false
-                  logLevel 'WARN' // root level
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-                  id 'io.gatling.gradle' version '3.10.5.1'
-              }
+                                gatling {
+                                    includeMainOutput = false
+                                    logLevel 'WARN' // root level
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                    id 'io.gatling.gradle' version '3.10.5.1'
+                                }
 
-              gatling {
-                  includeMainOutput = false
-              }
-              """
-          )
+                                gatling {
+                                    includeMainOutput = false
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leaveOtherBlocksAlone() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
 
-              ext {
-                  logLevel = 'WARN'
-              }
-              """
-          )
+                                ext {
+                                    logLevel = 'WARN'
+                                }
+                                """
+                )
         );
     }
 }

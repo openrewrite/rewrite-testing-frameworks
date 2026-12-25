@@ -32,158 +32,158 @@ class Testcontainers2LocalStackTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2LocalStack")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"));
+                .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2LocalStack")
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"));
     }
 
     @DocumentExample
     @Test
     void getEndpointOverrideToGetEndpoint() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              import java.net.URI;
+                                import java.net.URI;
 
-              class A {
-                  URI endpoint(LocalStackContainer localStackContainer) {
-                      return localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS);
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                                class A {
+                                    URI endpoint(LocalStackContainer localStackContainer) {
+                                        return localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              import java.net.URI;
+                                import java.net.URI;
 
-              class A {
-                  URI endpoint(LocalStackContainer localStackContainer) {
-                      return localStackContainer.getEndpoint();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    URI endpoint(LocalStackContainer localStackContainer) {
+                                        return localStackContainer.getEndpoint();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void getEndpointOverrideToGetEndpointKotlin() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer
 
-              class A {
-                  fun endpoint(localStackContainer: LocalStackContainer) =
-                      localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS)
-              }
-              """,
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer
+                                class A {
+                                    fun endpoint(localStackContainer: LocalStackContainer) =
+                                        localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS)
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer
 
-              class A {
-                  fun endpoint(localStackContainer: LocalStackContainer) =
-                      localStackContainer.getEndpoint()
-              }
-              """
-          )
+                                class A {
+                                    fun endpoint(localStackContainer: LocalStackContainer) =
+                                        localStackContainer.getEndpoint()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void servicesAndEndpointTogether() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              import java.net.URI;
+                                import java.net.URI;
 
-              class A {
-                  LocalStackContainer localstack = new LocalStackContainer()
-                          .withServices(LocalStackContainer.Service.SQS);
+                                class A {
+                                    LocalStackContainer localstack = new LocalStackContainer()
+                                            .withServices(LocalStackContainer.Service.SQS);
 
-                  URI endpoint() {
-                      return localstack.getEndpointOverride(LocalStackContainer.Service.SQS);
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                                    URI endpoint() {
+                                        return localstack.getEndpointOverride(LocalStackContainer.Service.SQS);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              import java.net.URI;
+                                import java.net.URI;
 
-              class A {
-                  LocalStackContainer localstack = new LocalStackContainer()
-                          .withServices("sqs");
+                                class A {
+                                    LocalStackContainer localstack = new LocalStackContainer()
+                                            .withServices("sqs");
 
-                  URI endpoint() {
-                      return localstack.getEndpoint();
-                  }
-              }
-              """
-          )
+                                    URI endpoint() {
+                                        return localstack.getEndpoint();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void nonTrivialServiceNames() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              class A {
-                  LocalStackContainer localstack = new LocalStackContainer()
-                          .withServices(LocalStackContainer.Service.API_GATEWAY,
-                                  LocalStackContainer.Service.DYNAMODB_STREAMS,
-                                  LocalStackContainer.Service.CLOUDWATCHLOGS);
-              }
-              """,
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer;
+                                class A {
+                                    LocalStackContainer localstack = new LocalStackContainer()
+                                            .withServices(LocalStackContainer.Service.API_GATEWAY,
+                                                    LocalStackContainer.Service.DYNAMODB_STREAMS,
+                                                    LocalStackContainer.Service.CLOUDWATCHLOGS);
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer;
 
-              class A {
-                  LocalStackContainer localstack = new LocalStackContainer()
-                          .withServices("apigateway",
-                                  "dynamodbstreams",
-                                  "logs");
-              }
-              """
-          )
+                                class A {
+                                    LocalStackContainer localstack = new LocalStackContainer()
+                                            .withServices("apigateway",
+                                                    "dynamodbstreams",
+                                                    "logs");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withServicesKotlin() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer
 
-              class A {
-                  val localstack: LocalStackContainer = LocalStackContainer()
-                      .withServices(LocalStackContainer.Service.SQS, LocalStackContainer.Service.S3)
-              }
-              """,
-            """
-              import org.testcontainers.containers.localstack.LocalStackContainer
+                                class A {
+                                    val localstack: LocalStackContainer = LocalStackContainer()
+                                        .withServices(LocalStackContainer.Service.SQS, LocalStackContainer.Service.S3)
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.localstack.LocalStackContainer
 
-              class A {
-                  val localstack: LocalStackContainer = LocalStackContainer()
-                      .withServices("sqs", "s3")
-              }
-              """
-          )
+                                class A {
+                                    val localstack: LocalStackContainer = LocalStackContainer()
+                                        .withServices("sqs", "s3")
+                                }
+                                """
+                )
         );
     }
 
@@ -196,60 +196,60 @@ class Testcontainers2LocalStackTest implements RewriteTest {
         @Override
         public void defaults(RecipeSpec spec) {
             spec
-              .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2Migration")
-              .parser(KotlinParser.builder()
-                .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"));
+                    .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2Migration")
+                    .parser(KotlinParser.builder()
+                            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-localstack", "testcontainers-2"));
         }
 
         @Test
         void awsConfig() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.testcontainers.containers.localstack.LocalStackContainer
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.testcontainers.containers.localstack.LocalStackContainer
 
-                  class AwsConfig {
-                      fun endpoint(localStackContainer: LocalStackContainer) =
-                          localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS)
-                  }
-                  """,
-                """
-                  import org.testcontainers.localstack.LocalStackContainer
+                                    class AwsConfig {
+                                        fun endpoint(localStackContainer: LocalStackContainer) =
+                                            localStackContainer.getEndpointOverride(LocalStackContainer.Service.SQS)
+                                    }
+                                    """,
+                            """
+                                    import org.testcontainers.localstack.LocalStackContainer
 
-                  class AwsConfig {
-                      fun endpoint(localStackContainer: LocalStackContainer) =
-                          localStackContainer.getEndpoint()
-                  }
-                  """
-              )
+                                    class AwsConfig {
+                                        fun endpoint(localStackContainer: LocalStackContainer) =
+                                            localStackContainer.getEndpoint()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void baseTestcontainersConfig() {
             rewriteRun(
-              //language=kotlin
-              kotlin(
-                """
-                  import org.testcontainers.containers.localstack.LocalStackContainer
-                  import org.testcontainers.utility.DockerImageName
+                    //language=kotlin
+                    kotlin(
+                            """
+                                    import org.testcontainers.containers.localstack.LocalStackContainer
+                                    import org.testcontainers.utility.DockerImageName
 
-                  class BaseTestcontainersConfig {
-                      val localStackContainer: LocalStackContainer = LocalStackContainer(DockerImageName.parse("localstack/localstack:3.4.0"))
-                          .withServices(LocalStackContainer.Service.SQS)
-                  }
-                  """,
-                """
-                  import org.testcontainers.localstack.LocalStackContainer
-                  import org.testcontainers.utility.DockerImageName
+                                    class BaseTestcontainersConfig {
+                                        val localStackContainer: LocalStackContainer = LocalStackContainer(DockerImageName.parse("localstack/localstack:3.4.0"))
+                                            .withServices(LocalStackContainer.Service.SQS)
+                                    }
+                                    """,
+                            """
+                                    import org.testcontainers.localstack.LocalStackContainer
+                                    import org.testcontainers.utility.DockerImageName
 
-                  class BaseTestcontainersConfig {
-                      val localStackContainer: LocalStackContainer = LocalStackContainer(DockerImageName.parse("localstack/localstack:3.4.0"))
-                          .withServices("sqs")
-                  }
-                  """
-              )
+                                    class BaseTestcontainersConfig {
+                                        val localStackContainer: LocalStackContainer = LocalStackContainer(DockerImageName.parse("localstack/localstack:3.4.0"))
+                                            .withServices("sqs")
+                                    }
+                                    """
+                    )
             );
         }
     }

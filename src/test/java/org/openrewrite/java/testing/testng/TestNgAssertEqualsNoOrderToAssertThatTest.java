@@ -28,99 +28,99 @@ class TestNgAssertEqualsNoOrderToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertEqualsNoOrderToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertEqualsNoOrderToAssertThat());
     }
 
     @DocumentExample
     @Test
     void arraysUseContainsExactlyInAnyOrder() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertEqualsNoOrder;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertEqualsNoOrder;
 
-              class Test {
-                  void test(Object[] actual, Object[] expected) {
-                      assertEqualsNoOrder(actual, expected);
-                      assertEqualsNoOrder(actual, expected, "foo");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Object[] actual, Object[] expected) {
+                                        assertEqualsNoOrder(actual, expected);
+                                        assertEqualsNoOrder(actual, expected, "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Object[] actual, Object[] expected) {
-                      assertThat(actual).containsExactlyInAnyOrder(expected);
-                      assertThat(actual).as("foo").containsExactlyInAnyOrder(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Object[] actual, Object[] expected) {
+                                        assertThat(actual).containsExactlyInAnyOrder(expected);
+                                        assertThat(actual).as("foo").containsExactlyInAnyOrder(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void collectionsUseElementsOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Collection;
+                //language=java
+                java(
+                        """
+                                import java.util.Collection;
 
-              import static org.testng.Assert.assertEqualsNoOrder;
+                                import static org.testng.Assert.assertEqualsNoOrder;
 
-              class Test {
-                  void test(Collection<String> actual, Collection<String> expected) {
-                      assertEqualsNoOrder(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Collection;
+                                class Test {
+                                    void test(Collection<String> actual, Collection<String> expected) {
+                                        assertEqualsNoOrder(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Collection;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Collection<String> actual, Collection<String> expected) {
-                      assertThat(actual).containsExactlyInAnyOrderElementsOf(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Collection<String> actual, Collection<String> expected) {
+                                        assertThat(actual).containsExactlyInAnyOrderElementsOf(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void iteratorsUseToIterable() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Iterator;
+                //language=java
+                java(
+                        """
+                                import java.util.Iterator;
 
-              import static org.testng.Assert.assertEqualsNoOrder;
+                                import static org.testng.Assert.assertEqualsNoOrder;
 
-              class Test {
-                  void test(Iterator<String> actual, Iterator<String> expected) {
-                      assertEqualsNoOrder(actual, expected);
-                  }
-              }
-              """,
-            """
-              import java.util.Iterator;
+                                class Test {
+                                    void test(Iterator<String> actual, Iterator<String> expected) {
+                                        assertEqualsNoOrder(actual, expected);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Iterator;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Iterator<String> actual, Iterator<String> expected) {
-                      assertThat(actual).toIterable().containsExactlyInAnyOrderElementsOf(() -> expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Iterator<String> actual, Iterator<String> expected) {
+                                        assertThat(actual).toIterable().containsExactlyInAnyOrderElementsOf(() -> expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

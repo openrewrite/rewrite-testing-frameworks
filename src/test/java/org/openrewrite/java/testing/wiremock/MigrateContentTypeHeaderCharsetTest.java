@@ -29,211 +29,211 @@ class MigrateContentTypeHeaderCharsetTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateContentTypeHeaderCharset())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
     }
 
     @DocumentExample
     @Test
     void assignmentKeepsTheUtf8Default() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.Charset;
+                                import java.nio.charset.Charset;
 
-              class Headers {
-                  Charset of(ContentTypeHeader header) {
-                      return header.charset();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                                class Headers {
+                                    Charset of(ContentTypeHeader header) {
+                                        return header.charset();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.Charset;
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.Charset;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  Charset of(ContentTypeHeader header) {
-                      return header.charset().orElse(StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class Headers {
+                                    Charset of(ContentTypeHeader header) {
+                                        return header.charset().orElse(StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void chainedCallAppliesToTheResolvedCharset() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              class Headers {
-                  String name(ContentTypeHeader header) {
-                      return header.charset().name();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                                class Headers {
+                                    String name(ContentTypeHeader header) {
+                                        return header.charset().name();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  String name(ContentTypeHeader header) {
-                      return header.charset().orElse(StandardCharsets.UTF_8).name();
-                  }
-              }
-              """
-          )
+                                class Headers {
+                                    String name(ContentTypeHeader header) {
+                                        return header.charset().orElse(StandardCharsets.UTF_8).name();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void usedAsAnArgument() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              class Headers {
-                  String decode(byte[] body, ContentTypeHeader header) {
-                      return new String(body, header.charset());
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                                class Headers {
+                                    String decode(byte[] body, ContentTypeHeader header) {
+                                        return new String(body, header.charset());
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  String decode(byte[] body, ContentTypeHeader header) {
-                      return new String(body, header.charset().orElse(StandardCharsets.UTF_8));
-                  }
-              }
-              """
-          )
+                                class Headers {
+                                    String decode(byte[] body, ContentTypeHeader header) {
+                                        return new String(body, header.charset().orElse(StandardCharsets.UTF_8));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void receiverCanBeAnyExpression() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeaders;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeaders;
 
-              import java.nio.charset.Charset;
+                                import java.nio.charset.Charset;
 
-              class Headers {
-                  Charset of(HttpHeaders headers) {
-                      return headers.getContentTypeHeader().charset();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeaders;
+                                class Headers {
+                                    Charset of(HttpHeaders headers) {
+                                        return headers.getContentTypeHeader().charset();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeaders;
 
-              import java.nio.charset.Charset;
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.Charset;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  Charset of(HttpHeaders headers) {
-                      return headers.getContentTypeHeader().charset().orElse(StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                class Headers {
+                                    Charset of(HttpHeaders headers) {
+                                        return headers.getContentTypeHeader().charset().orElse(StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void existingStandardCharsetsImportIsReused() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.Charset;
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.Charset;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  Charset fallback = StandardCharsets.ISO_8859_1;
+                                class Headers {
+                                    Charset fallback = StandardCharsets.ISO_8859_1;
 
-                  Charset of(ContentTypeHeader header) {
-                      return header.charset();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                                    Charset of(ContentTypeHeader header) {
+                                        return header.charset();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.nio.charset.Charset;
-              import java.nio.charset.StandardCharsets;
+                                import java.nio.charset.Charset;
+                                import java.nio.charset.StandardCharsets;
 
-              class Headers {
-                  Charset fallback = StandardCharsets.ISO_8859_1;
+                                class Headers {
+                                    Charset fallback = StandardCharsets.ISO_8859_1;
 
-                  Charset of(ContentTypeHeader header) {
-                      return header.charset().orElse(StandardCharsets.UTF_8);
-                  }
-              }
-              """
-          )
+                                    Charset of(ContentTypeHeader header) {
+                                        return header.charset().orElse(StandardCharsets.UTF_8);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void charsetOnAnUnrelatedTypeIsUntouched() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.nio.charset.Charset;
+                //language=java
+                java(
+                        """
+                                import java.nio.charset.Charset;
 
-              class Headers {
-                  static class Other {
-                      Charset charset() {
-                          return null;
-                      }
-                  }
+                                class Headers {
+                                    static class Other {
+                                        Charset charset() {
+                                            return null;
+                                        }
+                                    }
 
-                  Charset of(Other other) {
-                      return other.charset();
-                  }
-              }
-              """
-          )
+                                    Charset of(Other other) {
+                                        return other.charset();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void encodingPartIsUntouched() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.ContentTypeHeader;
 
-              import java.util.Optional;
+                                import java.util.Optional;
 
-              class Headers {
-                  Optional<String> of(ContentTypeHeader header) {
-                      return header.encodingPart();
-                  }
-              }
-              """
-          )
+                                class Headers {
+                                    Optional<String> of(ContentTypeHeader header) {
+                                        return header.encodingPart();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

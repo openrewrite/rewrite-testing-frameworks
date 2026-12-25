@@ -40,10 +40,12 @@ public class JUnitSoftAssertionsToSoftAssertionsExtension extends Recipe {
     private static final String JUNIT_SOFT_ASSERTIONS = "org.assertj.core.api.JUnitSoftAssertions";
     private static final String JUNIT_BDD_SOFT_ASSERTIONS = "org.assertj.core.api.JUnitBDDSoftAssertions";
 
-    private static final Map<String, String> RULE_TO_PROVIDER = new LinkedHashMap<String, String>() {{
-        put(JUNIT_SOFT_ASSERTIONS, "org.assertj.core.api.SoftAssertions");
-        put(JUNIT_BDD_SOFT_ASSERTIONS, "org.assertj.core.api.BDDSoftAssertions");
-    }};
+    private static final Map<String, String> RULE_TO_PROVIDER = new LinkedHashMap<String, String>() {
+        {
+            put(JUNIT_SOFT_ASSERTIONS, "org.assertj.core.api.SoftAssertions");
+            put(JUNIT_BDD_SOFT_ASSERTIONS, "org.assertj.core.api.BDDSoftAssertions");
+        }
+    };
 
     private static final String RULE = "org.junit.Rule";
     private static final String EXTEND_WITH = "org.junit.jupiter.api.extension.ExtendWith";

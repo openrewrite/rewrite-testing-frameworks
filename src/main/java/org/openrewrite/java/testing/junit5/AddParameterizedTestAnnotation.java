@@ -70,8 +70,8 @@ public class AddParameterizedTestAnnotation extends Recipe {
             J.MethodDeclaration m = super.visitMethodDeclaration(md, ctx);
 
             if (m.getLeadingAnnotations().stream().anyMatch(PARAM_TEST_MATCHER::matches) ||
-                m.getLeadingAnnotations().stream().anyMatch(TEST_TEMPLATE_MATCHER::matches) ||
-                m.getLeadingAnnotations().stream().noneMatch(ann -> ARGUMENTS_SOURCE_MATCHER.matches(ann) || SOURCE_ANNOTATIONS.stream().anyMatch(matcher -> matcher.matches(ann)))) {
+                    m.getLeadingAnnotations().stream().anyMatch(TEST_TEMPLATE_MATCHER::matches) ||
+                    m.getLeadingAnnotations().stream().noneMatch(ann -> ARGUMENTS_SOURCE_MATCHER.matches(ann) || SOURCE_ANNOTATIONS.stream().anyMatch(matcher -> matcher.matches(ann)))) {
                 return m;
             }
 

@@ -68,7 +68,7 @@ public class PowerMockRepositoryRemoveControlToCloseStaticMock extends Recipe {
                     }
                     maybeRemoveImport("org.powermock.core.MockRepository");
                     return JavaTemplate.builder(
-                                    "if (#{any(org.mockito.MockedStatic)} != null) {\n#{any(org.mockito.MockedStatic)}.closeOnDemand();\n}")
+                            "if (#{any(org.mockito.MockedStatic)} != null) {\n#{any(org.mockito.MockedStatic)}.closeOnDemand();\n}")
                             .contextSensitive()
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core-3.12"))
                             .build()
@@ -85,7 +85,7 @@ public class PowerMockRepositoryRemoveControlToCloseStaticMock extends Recipe {
                     for (J.VariableDeclarations.NamedVariable variable : ((J.VariableDeclarations) statement).getVariables()) {
                         JavaType.Parameterized type = TypeUtils.asParameterized(variable.getType());
                         if (type != null && TypeUtils.isOfClassType(type, MOCKED_STATIC) && type.getTypeParameters().size() == 1 &&
-                            TypeUtils.isOfType(type.getTypeParameters().get(0), mocked)) {
+                                TypeUtils.isOfType(type.getTypeParameters().get(0), mocked)) {
                             return variable.getName();
                         }
                     }

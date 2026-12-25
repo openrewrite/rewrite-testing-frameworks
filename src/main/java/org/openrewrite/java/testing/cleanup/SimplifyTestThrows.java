@@ -68,8 +68,8 @@ public class SimplifyTestThrows extends Recipe {
 
                         // reject invalid methods
                         if (TypeUtils.isOverride(m.getMethodType()) ||
-                            !hasJUnit5MethodAnnotation(m) ||
-                            throwsNothingOrExceptionOrThrowable(m.getThrows())) {
+                                !hasJUnit5MethodAnnotation(m) ||
+                                throwsNothingOrExceptionOrThrowable(m.getThrows())) {
                             return m;
                         }
 

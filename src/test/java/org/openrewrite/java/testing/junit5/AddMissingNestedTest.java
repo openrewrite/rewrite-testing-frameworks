@@ -35,11 +35,11 @@ class AddMissingNestedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddMissingNested())
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"));
     }
 
     @DocumentExample
@@ -47,32 +47,32 @@ class AddMissingNestedTest implements RewriteTest {
     void oneInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                public class RootTest {
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -80,58 +80,58 @@ class AddMissingNestedTest implements RewriteTest {
     void multipleInnerClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public class Inner2Test {
-                      @Test
-                      public void test() {
-                      }
+                                    public class Inner2Test {
+                                        @Test
+                                        public void test() {
+                                        }
 
-                      public class InnermostTest {
-                          @Test
-                          public void test() {
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                        public class InnermostTest {
+                                            @Test
+                                            public void test() {
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  @Nested
-                  public class Inner2Test {
-                      @Test
-                      public void test() {
-                      }
+                                    @Nested
+                                    public class Inner2Test {
+                                        @Test
+                                        public void test() {
+                                        }
 
-                      @Nested
-                      public class InnermostTest {
-                          @Test
-                          public void test() {
-                          }
-                      }
-                  }
-              }
-              """
-          )
+                                        @Nested
+                                        public class InnermostTest {
+                                            @Test
+                                            public void test() {
+                                            }
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -139,42 +139,42 @@ class AddMissingNestedTest implements RewriteTest {
     void doesNotAnnotationNonTestInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public static class Foo {
-                      public void bar() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                    public static class Foo {
+                                        public void bar() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public static class Foo {
-                      public void bar() {
-                      }
-                  }
-              }
-              """
-          )
+                                    public static class Foo {
+                                        public void bar() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -182,32 +182,32 @@ class AddMissingNestedTest implements RewriteTest {
     void removesStatic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  public static class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                public class RootTest {
+                                    public static class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -215,118 +215,118 @@ class AddMissingNestedTest implements RewriteTest {
     void doesNotRemoveStaticWithStaticMembersBeforeJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
+                version(
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class FieldTest {
-                        static Object state = new Object();
+                                        class RootTest {
+                                            static class FieldTest {
+                                                static Object state = new Object();
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    static class InitializerTest {
-                        static {
-                            System.out.println("initialize");
-                        }
+                                            static class InitializerTest {
+                                                static {
+                                                    System.out.println("initialize");
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    static class MethodTest {
-                        static void helper() {
-                        }
+                                            static class MethodTest {
+                                                static void helper() {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    static class MemberTypeTest {
-                        static class Helper {
-                        }
+                                            static class MemberTypeTest {
+                                                static class Helper {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    static class ImplicitlyStaticMemberTypeTest {
-                        interface Helper {
-                        }
+                                            static class ImplicitlyStaticMemberTypeTest {
+                                                interface Helper {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.Test;
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
-                    static class FieldTest {
-                        static Object state = new Object();
+                                        class RootTest {
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            static class FieldTest {
+                                                static Object state = new Object();
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
 
-                    static class InitializerTest {
-                        static {
-                            System.out.println("initialize");
-                        }
+                                            static class InitializerTest {
+                                                static {
+                                                    System.out.println("initialize");
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
 
-                    static class MethodTest {
-                        static void helper() {
-                        }
+                                            static class MethodTest {
+                                                static void helper() {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
 
-                    static class MemberTypeTest {
-                        static class Helper {
-                        }
+                                            static class MemberTypeTest {
+                                                static class Helper {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
 
-                    static class ImplicitlyStaticMemberTypeTest {
-                        interface Helper {
-                        }
+                                            static class ImplicitlyStaticMemberTypeTest {
+                                                interface Helper {
+                                                }
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 15)
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 15)
         );
     }
 
@@ -334,54 +334,54 @@ class AddMissingNestedTest implements RewriteTest {
     void doesNotRemoveStaticWithNonConstantFinalFieldBeforeJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
+                version(
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class BoxedTest {
-                        static final Integer BOXED = 1;
+                                        class RootTest {
+                                            static class BoxedTest {
+                                                static final Integer BOXED = 1;
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    static class ComputedTest {
-                        static final int COMPUTED = "abc".length();
+                                            static class ComputedTest {
+                                                static final int COMPUTED = "abc".length();
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.Test;
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
-                    static class BoxedTest {
-                        static final Integer BOXED = 1;
+                                        class RootTest {
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            static class BoxedTest {
+                                                static final Integer BOXED = 1;
 
-                        @Test
-                        void test() {
-                        }
-                    }
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
 
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
 
-                    static class ComputedTest {
-                        static final int COMPUTED = "abc".length();
+                                            static class ComputedTest {
+                                                static final int COMPUTED = "abc".length();
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 11)
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 11)
         );
     }
 
@@ -389,38 +389,38 @@ class AddMissingNestedTest implements RewriteTest {
     void removesStaticWithStaticMethodWithoutJavaVersion() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              class RootTest {
-                  static class InnerTest {
-                      static void helper() {
-                      }
+                                class RootTest {
+                                    static class InnerTest {
+                                        static void helper() {
+                                        }
 
-                      @Test
-                      void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                        @Test
+                                        void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              class RootTest {
-                  @Nested
-                  class InnerTest {
-                      static void helper() {
-                      }
+                                class RootTest {
+                                    @Nested
+                                    class InnerTest {
+                                        static void helper() {
+                                        }
 
-                      @Test
-                      void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                        @Test
+                                        void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -428,41 +428,41 @@ class AddMissingNestedTest implements RewriteTest {
     void removesStaticWithConstantVariablesBeforeJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
+                version(
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class InnerTest {
-                        static final int MAX = 1 + 1;
-                        static final int MIN = -(1 + 1);
-                        static final String NAME = "root";
+                                        class RootTest {
+                                            static class InnerTest {
+                                                static final int MAX = 1 + 1;
+                                                static final int MIN = -(1 + 1);
+                                                static final String NAME = "root";
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.Nested;
-                import org.junit.jupiter.api.Test;
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.Nested;
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    @Nested
-                    class InnerTest {
-                        static final int MAX = 1 + 1;
-                        static final int MIN = -(1 + 1);
-                        static final String NAME = "root";
+                                        class RootTest {
+                                            @Nested
+                                            class InnerTest {
+                                                static final int MAX = 1 + 1;
+                                                static final int MIN = -(1 + 1);
+                                                static final String NAME = "root";
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 11)
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 11)
         );
     }
 
@@ -470,43 +470,43 @@ class AddMissingNestedTest implements RewriteTest {
     void removesStaticWithInheritedStaticMembersBeforeJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
+                version(
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class Base {
-                        static void helper() {
-                        }
-                    }
+                                        class RootTest {
+                                            static class Base {
+                                                static void helper() {
+                                                }
+                                            }
 
-                    static class InnerTest extends Base {
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.Nested;
-                import org.junit.jupiter.api.Test;
+                                            static class InnerTest extends Base {
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.Nested;
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class Base {
-                        static void helper() {
-                        }
-                    }
+                                        class RootTest {
+                                            static class Base {
+                                                static void helper() {
+                                                }
+                                            }
 
-                    @Nested
-                    class InnerTest extends Base {
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 11)
+                                            @Nested
+                                            class InnerTest extends Base {
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 11)
         );
     }
 
@@ -514,37 +514,37 @@ class AddMissingNestedTest implements RewriteTest {
     void removesStaticWithStaticMemberFromJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.jupiter.api.Test;
+                version(
+                        java(
+                                """
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    static class InnerTest {
-                        static Object state = new Object();
+                                        class RootTest {
+                                            static class InnerTest {
+                                                static Object state = new Object();
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.Nested;
-                import org.junit.jupiter.api.Test;
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.Nested;
+                                        import org.junit.jupiter.api.Test;
 
-                class RootTest {
-                    @Nested
-                    class InnerTest {
-                        static Object state = new Object();
+                                        class RootTest {
+                                            @Nested
+                                            class InnerTest {
+                                                static Object state = new Object();
 
-                        @Test
-                        void test() {
-                        }
-                    }
-                }
-                """
-            ), 16)
+                                                @Test
+                                                void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 16)
         );
     }
 
@@ -555,23 +555,23 @@ class AddMissingNestedTest implements RewriteTest {
         void doesNotRepeatTheMarkerOnASecondRun() {
             //language=java
             rewriteRun(
-              version(
-                java(
-                  """
-                    import org.junit.jupiter.api.Test;
+                    version(
+                            java(
+                                    """
+                                            import org.junit.jupiter.api.Test;
 
-                    class RootTest {
-                        /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
-                        static class InnerTest {
-                            static Object state = new Object();
+                                            class RootTest {
+                                                /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                                static class InnerTest {
+                                                    static Object state = new Object();
 
-                            @Test
-                            void test() {
-                            }
-                        }
-                    }
-                    """
-                ), 11)
+                                                    @Test
+                                                    void test() {
+                                                    }
+                                                }
+                                            }
+                                            """
+                            ), 11)
             );
         }
 
@@ -579,25 +579,25 @@ class AddMissingNestedTest implements RewriteTest {
         void doesNotNestAnnotationType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                import static java.lang.annotation.RetentionPolicy.RUNTIME;
+                    java(
+                            """
+                                    import static java.lang.annotation.RetentionPolicy.RUNTIME;
 
-                import java.lang.annotation.Retention;
-                import org.junit.jupiter.api.Test;
+                                    import java.lang.annotation.Retention;
+                                    import org.junit.jupiter.api.Test;
 
-                public class SingleTest {
-                    @CustomTest
-                    public void test() {
-                    }
+                                    public class SingleTest {
+                                        @CustomTest
+                                        public void test() {
+                                        }
 
-                    @Retention(RUNTIME)
-                    @Test
-                    @interface CustomTest {
-                    }
-                }
-                """
-              )
+                                        @Retention(RUNTIME)
+                                        @Test
+                                        @interface CustomTest {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -606,19 +606,19 @@ class AddMissingNestedTest implements RewriteTest {
         void abstractInnerClass() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  public class RootTest {
-                      public abstract class InnerTest {
-                          @Test
-                          public void test() {
-                          }
-                      }
-                  }
-                  """
-              )
+                                    public class RootTest {
+                                        public abstract class InnerTest {
+                                            @Test
+                                            public void test() {
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -626,19 +626,19 @@ class AddMissingNestedTest implements RewriteTest {
         void doesNotAnnotateKotlinObject() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class RootTest {
-                      object InnerObject {
-                          @Test
-                          fun test() {
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class RootTest {
+                                        object InnerObject {
+                                            @Test
+                                            fun test() {
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -646,19 +646,19 @@ class AddMissingNestedTest implements RewriteTest {
         void doesNotAnnotateKotlinCompanionObject() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
 
-                  class RootTest {
-                      companion object {
-                          @Test
-                          fun test() {
-                          }
-                      }
-                  }
-                  """
-              )
+                                    class RootTest {
+                                        companion object {
+                                            @Test
+                                            fun test() {
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

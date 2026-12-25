@@ -30,9 +30,9 @@ class CategoryToTagTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new CategoryToTag());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new CategoryToTag());
     }
 
     @DocumentExample
@@ -40,36 +40,36 @@ class CategoryToTagTest implements RewriteTest {
     void categoriesHavingJAssignmentArguments() {
         //language=java
         rewriteRun(
-          java("public interface FastTests {}"),
-          java("public interface SlowTests {}"),
-          java(
-            """
-              import org.junit.experimental.categories.Category;
+                java("public interface FastTests {}"),
+                java("public interface SlowTests {}"),
+                java(
+                        """
+                                import org.junit.experimental.categories.Category;
 
-              @Category(value = SlowTests.class)
-              public class B {
+                                @Category(value = SlowTests.class)
+                                public class B {
 
-              }
-              @Category(value = {SlowTests.class, FastTests.class})
-              public class C {
+                                }
+                                @Category(value = {SlowTests.class, FastTests.class})
+                                public class C {
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Tag;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("SlowTests")
-              public class B {
+                                @Tag("SlowTests")
+                                public class B {
 
-              }
+                                }
 
-              @Tag("SlowTests")
-              @Tag("FastTests")
-              public class C {
+                                @Tag("SlowTests")
+                                @Tag("FastTests")
+                                public class C {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -77,27 +77,27 @@ class CategoryToTagTest implements RewriteTest {
     void multipleCategoriesToTags() {
         //language=java
         rewriteRun(
-          java("public interface FastTests {}"),
-          java("public interface SlowTests {}"),
-          java(
-            """
-              import org.junit.experimental.categories.Category;
+                java("public interface FastTests {}"),
+                java("public interface SlowTests {}"),
+                java(
+                        """
+                                import org.junit.experimental.categories.Category;
 
-              @Category({FastTests.class, SlowTests.class})
-              public class B {
+                                @Category({FastTests.class, SlowTests.class})
+                                public class B {
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Tag;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("FastTests")
-              @Tag("SlowTests")
-              public class B {
+                                @Tag("FastTests")
+                                @Tag("SlowTests")
+                                public class B {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -105,25 +105,25 @@ class CategoryToTagTest implements RewriteTest {
     void qualifiedCategory() {
         //language=java
         rewriteRun(
-          java("package foo; public interface FastTests {}"),
-          java(
-            """
-              import org.junit.experimental.categories.Category;
+                java("package foo; public interface FastTests {}"),
+                java(
+                        """
+                                import org.junit.experimental.categories.Category;
 
-              @Category(foo.FastTests.class)
-              public class B {
+                                @Category(foo.FastTests.class)
+                                public class B {
 
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Tag;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("FastTests")
-              public class B {
+                                @Tag("FastTests")
+                                public class B {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -131,44 +131,44 @@ class CategoryToTagTest implements RewriteTest {
     void changeCategoryToTagOnClassAndMethod() {
         //language=java
         rewriteRun(
-          java("public interface FastTests {}"),
-          java("public interface SlowTests {}"),
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.categories.Category;
+                java("public interface FastTests {}"),
+                java("public interface SlowTests {}"),
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.categories.Category;
 
-              @Category(SlowTests.class)
-              public class B {
+                                @Category(SlowTests.class)
+                                public class B {
 
-                  @Category(FastTests.class)
-                  @Test
-                  public void b() {
-                  }
+                                    @Category(FastTests.class)
+                                    @Test
+                                    public void b() {
+                                    }
 
-                  @Test
-                  public void d() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.Tag;
+                                    @Test
+                                    public void d() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("SlowTests")
-              public class B {
+                                @Tag("SlowTests")
+                                public class B {
 
-                  @Tag("FastTests")
-                  @Test
-                  public void b() {
-                  }
+                                    @Tag("FastTests")
+                                    @Test
+                                    public void b() {
+                                    }
 
-                  @Test
-                  public void d() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void d() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -176,35 +176,35 @@ class CategoryToTagTest implements RewriteTest {
     void maintainAnnotationPositionAmongOtherAnnotations() {
         //language=java
         rewriteRun(
-          java("public interface FastTests {}"),
-          java("public interface SlowTests {}"),
-          java(
-            """
-                            import org.junit.experimental.categories.Category;
+                java("public interface FastTests {}"),
+                java("public interface SlowTests {}"),
+                java(
+                        """
+                                              import org.junit.experimental.categories.Category;
 
-              import java.lang.annotation.Documented;
+                                import java.lang.annotation.Documented;
 
-              @Documented
-              @Category({FastTests.class, SlowTests.class})
-              @Deprecated
-              public class B {
+                                @Documented
+                                @Category({FastTests.class, SlowTests.class})
+                                @Deprecated
+                                public class B {
 
-              }
-              """,
-            """
-                            import org.junit.jupiter.api.Tag;
+                                }
+                                """,
+                        """
+                                              import org.junit.jupiter.api.Tag;
 
-              import java.lang.annotation.Documented;
+                                import java.lang.annotation.Documented;
 
-              @Documented
-              @Tag("FastTests")
-              @Tag("SlowTests")
-              @Deprecated
-              public class B {
+                                @Documented
+                                @Tag("FastTests")
+                                @Tag("SlowTests")
+                                @Deprecated
+                                public class B {
 
-              }
-              """
-          )
+                                }
+                                """
+                )
         );
     }
 
@@ -213,34 +213,34 @@ class CategoryToTagTest implements RewriteTest {
         //language=java
         rewriteRun(
 
-          java(
-            """
-              package a;
+                java(
+                        """
+                                package a;
 
-              public interface FastTests {}
-              """
-          ),
-          java(
-            """
-              package b;
+                                public interface FastTests {}
+                                """
+                ),
+                java(
+                        """
+                                package b;
 
-              import a.FastTests;
-              import org.junit.experimental.categories.Category;
+                                import a.FastTests;
+                                import org.junit.experimental.categories.Category;
 
-              @Category({FastTests.class})
-              public class B {
-              }
-              """,
-            """
-              package b;
+                                @Category({FastTests.class})
+                                public class B {
+                                }
+                                """,
+                        """
+                                package b;
 
-              import org.junit.jupiter.api.Tag;
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("FastTests")
-              public class B {
-              }
-              """
-          )
+                                @Tag("FastTests")
+                                public class B {
+                                }
+                                """
+                )
         );
     }
 
@@ -248,29 +248,29 @@ class CategoryToTagTest implements RewriteTest {
     @Test
     void fullyQualifiedClass() {
         rewriteRun(
-          java(
-            """
-              package a;
+                java(
+                        """
+                                package a;
 
-              public interface FastTests {}
-              """
-          ),
-          java(
-            """
-              import org.junit.experimental.categories.Category;
+                                public interface FastTests {}
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.experimental.categories.Category;
 
-              @Category(a.FastTests.class)
-              public class B {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Tag;
+                                @Category(a.FastTests.class)
+                                public class B {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Tag;
 
-              @Tag("FastTests")
-              public class B {
-              }
-              """
-          )
+                                @Tag("FastTests")
+                                public class B {
+                                }
+                                """
+                )
         );
     }
 
@@ -278,19 +278,19 @@ class CategoryToTagTest implements RewriteTest {
     void emptyCategoryIsRemoved() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.experimental.categories.Category;
+                java(
+                        """
+                                import org.junit.experimental.categories.Category;
 
-              @Category({})
-              public class B {
-              }
-              """,
-            """
-              public class B {
-              }
-              """
-          )
+                                @Category({})
+                                public class B {
+                                }
+                                """,
+                        """
+                                public class B {
+                                }
+                                """
+                )
         );
     }
 }

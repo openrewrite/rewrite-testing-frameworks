@@ -58,9 +58,9 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             }
             String name = fq.getFullyQualifiedName();
             if ((name.startsWith("junit.") && !name.startsWith("junit.framework.") && !JUNIT3_FRAMEWORK_TYPES_WITH_EQUIVALENT.contains(name) &&
-                 !TEST_RUNNERS.contains(name)) ||
-                "junit.framework.TestResult".equals(name) || "junit.framework.TestListener".equals(name) ||
-                "junit.framework.Protectable".equals(name) || "junit.framework.TestFailure".equals(name)) {
+                    !TEST_RUNNERS.contains(name)) ||
+                    "junit.framework.TestResult".equals(name) || "junit.framework.TestListener".equals(name) ||
+                    "junit.framework.Protectable".equals(name) || "junit.framework.TestFailure".equals(name)) {
                 fileReason = "uses " + name + ", which has no JUnit 4 equivalent";
                 break;
             }
@@ -148,7 +148,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             if (params.isEmpty()) {
                 hasNoArgConstructor = true;
             } else if (params.size() == 1 && params.get(0) instanceof J.VariableDeclarations &&
-                       TypeUtils.isString(((J.VariableDeclarations) params.get(0)).getType())) {
+                    TypeUtils.isString(((J.VariableDeclarations) params.get(0)).getType())) {
                 nameConstructor = ctor;
             } else {
                 plan.pin(info.fqn, "declares a constructor with parameters, which JUnit 4 cannot supply");
@@ -248,7 +248,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                     }
                 }
             } else if (testCase && !method.isConstructor() && !"setUp".equals(method.getSimpleName()) &&
-                       !"tearDown".equals(method.getSimpleName()) && !OBJECT_METHODS.contains(method.getSimpleName())) {
+                    !"tearDown".equals(method.getSimpleName()) && !OBJECT_METHODS.contains(method.getSimpleName())) {
                 for (JavaType.Method overridden = TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null);
                      overridden != null; overridden = TypeUtils.findOverriddenMethod(overridden).orElse(null)) {
                     if (JUnit3MigrationPlan.TEST_CASE.equals(overridden.getDeclaringType().getFullyQualifiedName())) {
@@ -276,7 +276,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                 boolean ownOrSuper = method.getSelect() == null || isThisOrSuper(method.getSelect());
                 // calls on some other object only need the type TestCase, which is still there
                 if (ownOrSuper && !("setUp".equals(type.getName()) || "tearDown".equals(type.getName()) || "getName".equals(type.getName()) ||
-                                    "<constructor>".equals(type.getName()))) {
+                        "<constructor>".equals(type.getName()))) {
                     plan.pin(enclosing, "calls TestCase." + type.getName() + "()");
                 }
             } else if ("suite".equals(type.getName()) && method.getArguments().stream().allMatch(J.Empty.class::isInstance)) {
@@ -296,7 +296,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             JavaType.FullyQualified parameter = TypeUtils.asFullyQualified(parameters.get(i));
             JavaType.FullyQualified argument = TypeUtils.asFullyQualified(args.get(i).getType());
             if (parameter != null && argument != null && parameter.getFullyQualifiedName().startsWith("junit.framework.") &&
-                !argument.getFullyQualifiedName().startsWith("junit.framework.")) {
+                    !argument.getFullyQualifiedName().startsWith("junit.framework.")) {
                 plan.passedAsJUnit3TypeFqns.add(argument.getFullyQualifiedName());
             }
         }
@@ -308,7 +308,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
      */
     static boolean isMainOfTestClasses(J.MethodInvocation run) {
         if (!"main".equals(run.getSimpleName()) || run.getArguments().size() != 1 ||
-            !(run.getArguments().get(0).unwrap() instanceof J.NewArray)) {
+                !(run.getArguments().get(0).unwrap() instanceof J.NewArray)) {
             return false;
         }
         J.NewArray array = (J.NewArray) run.getArguments().get(0).unwrap();
@@ -317,7 +317,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
         }
         for (Expression e : array.getInitializer()) {
             if (!(e instanceof J.Literal) || !(((J.Literal) e).getValue() instanceof String) ||
-                ((String) ((J.Literal) e).getValue()).startsWith("-")) {
+                    ((String) ((J.Literal) e).getValue()).startsWith("-")) {
                 return false;
             }
         }
@@ -337,7 +337,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             return true;
         }
         if (!"run".equals(run.getSimpleName()) || run.getArguments().size() != 1 ||
-            !(getCursor().getParentTreeCursor().getValue() instanceof J.Block)) {
+                !(getCursor().getParentTreeCursor().getValue() instanceof J.Block)) {
             return false;
         }
         Expression arg = run.getArguments().get(0).unwrap();
@@ -372,7 +372,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             }
             Object parent = getCursor().getParentTreeCursor().getValue();
             boolean directlyUsed = parent instanceof J.Block ||
-                                   parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getSelect() == newClass;
+                    parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getSelect() == newClass;
             if (!directlyUsed) {
                 plan.pin(fqn, "instances are used as junit.framework.Test");
             }

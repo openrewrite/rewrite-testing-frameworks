@@ -30,186 +30,186 @@ class RemoveDuplicateContentTypeHeaderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveDuplicateContentTypeHeader())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
     }
 
     @DocumentExample
     @Test
     void keepsOnlyTheLastValue() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                //language=java
+                java(
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response() {
-                      return aResponse()
-                              .withStatus(200)
-                              .withHeader("Content-Type", "text/plain", "application/json")
-                              .withBody("{}");
-                  }
-              }
-              """,
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                                class Stubs {
+                                    ResponseDefinitionBuilder response() {
+                                        return aResponse()
+                                                .withStatus(200)
+                                                .withHeader("Content-Type", "text/plain", "application/json")
+                                                .withBody("{}");
+                                    }
+                                }
+                                """,
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response() {
-                      return aResponse()
-                              .withStatus(200)
-                              .withHeader("Content-Type", "application/json")
-                              .withBody("{}");
-                  }
-              }
-              """
-          )
+                                class Stubs {
+                                    ResponseDefinitionBuilder response() {
+                                        return aResponse()
+                                                .withStatus(200)
+                                                .withHeader("Content-Type", "application/json")
+                                                .withBody("{}");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepsTheLastOfThreeValues() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                //language=java
+                java(
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response = aResponse()
-                          .withHeader("Content-Type", "text/plain", "text/html", "application/json");
-              }
-              """,
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                                class Stubs {
+                                    ResponseDefinitionBuilder response = aResponse()
+                                            .withHeader("Content-Type", "text/plain", "text/html", "application/json");
+                                }
+                                """,
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response = aResponse()
-                          .withHeader("Content-Type", "application/json");
-              }
-              """
-          )
+                                class Stubs {
+                                    ResponseDefinitionBuilder response = aResponse()
+                                            .withHeader("Content-Type", "application/json");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void headerNameIsMatchedCaseInsensitively() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                //language=java
+                java(
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response = aResponse()
-                          .withHeader("content-type", "text/plain", "application/json");
-              }
-              """,
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                                class Stubs {
+                                    ResponseDefinitionBuilder response = aResponse()
+                                            .withHeader("content-type", "text/plain", "application/json");
+                                }
+                                """,
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-              import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-              class Stubs {
-                  ResponseDefinitionBuilder response = aResponse()
-                          .withHeader("content-type", "application/json");
-              }
-              """
-          )
+                                class Stubs {
+                                    ResponseDefinitionBuilder response = aResponse()
+                                            .withHeader("content-type", "application/json");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void httpHeaderFactory() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeader;
 
-              class Stubs {
-                  HttpHeader contentType = HttpHeader.httpHeader("Content-Type", "text/plain", "application/json");
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeader;
+                                class Stubs {
+                                    HttpHeader contentType = HttpHeader.httpHeader("Content-Type", "text/plain", "application/json");
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeader;
 
-              class Stubs {
-                  HttpHeader contentType = HttpHeader.httpHeader("Content-Type", "application/json");
-              }
-              """
-          )
+                                class Stubs {
+                                    HttpHeader contentType = HttpHeader.httpHeader("Content-Type", "application/json");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void httpHeaderConstructor() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeader;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeader;
 
-              class Stubs {
-                  HttpHeader contentType = new HttpHeader("Content-Type", "text/plain", "application/json");
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.http.HttpHeader;
+                                class Stubs {
+                                    HttpHeader contentType = new HttpHeader("Content-Type", "text/plain", "application/json");
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.http.HttpHeader;
 
-              class Stubs {
-                  HttpHeader contentType = new HttpHeader("Content-Type", "application/json");
-              }
-              """
-          )
+                                class Stubs {
+                                    HttpHeader contentType = new HttpHeader("Content-Type", "application/json");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void appliesWithoutAnExplicitResponseDefinitionBuilderImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-              import static com.github.tomakehurst.wiremock.client.WireMock.get;
-              import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
-              import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+                //language=java
+                java(
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.get;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 
-              class Stubs {
-                  void stub() {
-                      stubFor(get(urlEqualTo("/user")).willReturn(aResponse()
-                              .withStatus(200)
-                              .withHeader("Content-Type", "text/plain", "application/json")));
-                  }
-              }
-              """,
-            """
-              import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
-              import static com.github.tomakehurst.wiremock.client.WireMock.get;
-              import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
-              import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+                                class Stubs {
+                                    void stub() {
+                                        stubFor(get(urlEqualTo("/user")).willReturn(aResponse()
+                                                .withStatus(200)
+                                                .withHeader("Content-Type", "text/plain", "application/json")));
+                                    }
+                                }
+                                """,
+                        """
+                                import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.get;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.stubFor;
+                                import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 
-              class Stubs {
-                  void stub() {
-                      stubFor(get(urlEqualTo("/user")).willReturn(aResponse()
-                              .withStatus(200)
-                              .withHeader("Content-Type", "application/json")));
-                  }
-              }
-              """
-          )
+                                class Stubs {
+                                    void stub() {
+                                        stubFor(get(urlEqualTo("/user")).willReturn(aResponse()
+                                                .withStatus(200)
+                                                .withHeader("Content-Type", "application/json")));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -218,79 +218,79 @@ class RemoveDuplicateContentTypeHeaderTest implements RewriteTest {
         @Test
         void singleValueIsUntouched() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                    //language=java
+                    java(
+                            """
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-                  import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                    import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-                  class Stubs {
-                      ResponseDefinitionBuilder response = aResponse()
-                              .withHeader("Content-Type", "application/json");
-                  }
-                  """
-              )
+                                    class Stubs {
+                                        ResponseDefinitionBuilder response = aResponse()
+                                                .withHeader("Content-Type", "application/json");
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void otherHeadersKeepEveryValue() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                    //language=java
+                    java(
+                            """
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-                  import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                    import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-                  class Stubs {
-                      ResponseDefinitionBuilder response = aResponse()
-                              .withHeader("Set-Cookie", "a=1", "b=2");
-                  }
-                  """
-              )
+                                    class Stubs {
+                                        ResponseDefinitionBuilder response = aResponse()
+                                                .withHeader("Set-Cookie", "a=1", "b=2");
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void valuesHeldInAnArrayCannotBeSplitApart() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
+                    //language=java
+                    java(
+                            """
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.aResponse;
 
-                  import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
+                                    import com.github.tomakehurst.wiremock.client.ResponseDefinitionBuilder;
 
-                  class Stubs {
-                      ResponseDefinitionBuilder response(String[] values) {
-                          return aResponse().withHeader("Content-Type", values);
-                      }
-                  }
-                  """
-              )
+                                    class Stubs {
+                                        ResponseDefinitionBuilder response(String[] values) {
+                                            return aResponse().withHeader("Content-Type", values);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void requestHeaderMatchersAreUntouched() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
-                  import static com.github.tomakehurst.wiremock.client.WireMock.get;
-                  import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
+                    //language=java
+                    java(
+                            """
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.equalTo;
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.get;
+                                    import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 
-                  import com.github.tomakehurst.wiremock.client.MappingBuilder;
+                                    import com.github.tomakehurst.wiremock.client.MappingBuilder;
 
-                  class Stubs {
-                      MappingBuilder mapping = get(urlEqualTo("/x"))
-                              .withHeader("Content-Type", equalTo("application/json"));
-                  }
-                  """
-              )
+                                    class Stubs {
+                                        MappingBuilder mapping = get(urlEqualTo("/x"))
+                                                .withHeader("Content-Type", equalTo("application/json"));
+                                    }
+                                    """
+                    )
             );
         }
     }

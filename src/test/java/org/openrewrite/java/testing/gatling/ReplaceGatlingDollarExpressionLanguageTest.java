@@ -34,181 +34,181 @@ class ReplaceGatlingDollarExpressionLanguageTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ReplaceGatlingDollarExpressionLanguage())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "gatling-core-3.9",
-              "gatling-core-java-3.9",
-              "gatling-http-3.9",
-              "gatling-http-java-3.9"))
-          .parser(ScalaParser.builder().classpathFromResource(new InMemoryExecutionContext(),
-            "gatling-core-3.9",
-            "gatling-http-3.9"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "gatling-core-3.9",
+                                "gatling-core-java-3.9",
+                                "gatling-http-3.9",
+                                "gatling-http-java-3.9"))
+                .parser(ScalaParser.builder().classpathFromResource(new InMemoryExecutionContext(),
+                        "gatling-core-3.9",
+                        "gatling-http-3.9"));
     }
 
     @DocumentExample
     @Test
     void scalaSimulation() {
         rewriteRun(
-          scala(
-            """
-              import io.gatling.core.Predef._
-              import io.gatling.http.Predef._
+                scala(
+                        """
+                                import io.gatling.core.Predef._
+                                import io.gatling.http.Predef._
 
-              class ComputerSimulation extends Simulation {
-                val scn = scenario("Computers")
-                  .exec(http("computer").get("/computers/${computerId}").check(jsonPath("$.name").is("${name}")))
-                  .exec(http("search").post("/search").body(StringBody(\"\"\"{"q": "${query.random()}"}\"\"\")))
-              }
-              """,
-            """
-              import io.gatling.core.Predef._
-              import io.gatling.http.Predef._
+                                class ComputerSimulation extends Simulation {
+                                  val scn = scenario("Computers")
+                                    .exec(http("computer").get("/computers/${computerId}").check(jsonPath("$.name").is("${name}")))
+                                    .exec(http("search").post("/search").body(StringBody(\"\"\"{"q": "${query.random()}"}\"\"\")))
+                                }
+                                """,
+                        """
+                                import io.gatling.core.Predef._
+                                import io.gatling.http.Predef._
 
-              class ComputerSimulation extends Simulation {
-                val scn = scenario("Computers")
-                  .exec(http("computer").get("/computers/#{computerId}").check(jsonPath("$.name").is("#{name}")))
-                  .exec(http("search").post("/search").body(StringBody(\"\"\"{"q": "#{query.random()}"}\"\"\")))
-              }
-              """
-          )
+                                class ComputerSimulation extends Simulation {
+                                  val scn = scenario("Computers")
+                                    .exec(http("computer").get("/computers/#{computerId}").check(jsonPath("$.name").is("#{name}")))
+                                    .exec(http("search").post("/search").body(StringBody(\"\"\"{"q": "#{query.random()}"}\"\"\")))
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void javaSimulation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.gatling.javaapi.core.*;
-              import io.gatling.javaapi.http.*;
+                //language=java
+                java(
+                        """
+                                import io.gatling.javaapi.core.*;
+                                import io.gatling.javaapi.http.*;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class ComputerSimulation extends Simulation {
-                  ScenarioBuilder scn = scenario("Computers")
-                    .exec(http("computer").get("/computers/${computerId}").check(jsonPath("$.name").is("${name}")))
-                    .exec(http("search").post("/search").body(StringBody(\"\"\"
-                      {"q": "${query}", "page": ${page}}
-                      \"\"\")));
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.*;
-              import io.gatling.javaapi.http.*;
+                                public class ComputerSimulation extends Simulation {
+                                    ScenarioBuilder scn = scenario("Computers")
+                                      .exec(http("computer").get("/computers/${computerId}").check(jsonPath("$.name").is("${name}")))
+                                      .exec(http("search").post("/search").body(StringBody(\"\"\"
+                                        {"q": "${query}", "page": ${page}}
+                                        \"\"\")));
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.*;
+                                import io.gatling.javaapi.http.*;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class ComputerSimulation extends Simulation {
-                  ScenarioBuilder scn = scenario("Computers")
-                    .exec(http("computer").get("/computers/#{computerId}").check(jsonPath("$.name").is("#{name}")))
-                    .exec(http("search").post("/search").body(StringBody(\"\"\"
-                      {"q": "#{query}", "page": #{page}}
-                      \"\"\")));
-              }
-              """
-          )
+                                public class ComputerSimulation extends Simulation {
+                                    ScenarioBuilder scn = scenario("Computers")
+                                      .exec(http("computer").get("/computers/#{computerId}").check(jsonPath("$.name").is("#{name}")))
+                                      .exec(http("search").post("/search").body(StringBody(\"\"\"
+                                        {"q": "#{query}", "page": #{page}}
+                                        \"\"\")));
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void stringsReachingGatlingThroughOtherCalls() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.gatling.javaapi.core.*;
+                //language=java
+                java(
+                        """
+                                import io.gatling.javaapi.core.*;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class HeaderSimulation extends Simulation {
-                  static final String PATH = "/computers/${id}";
+                                public class HeaderSimulation extends Simulation {
+                                    static final String PATH = "/computers/${id}";
 
-                  ScenarioBuilder scn = scenario("Headers")
-                    .exec(http("computer").get(PATH).headers(Map.of("X-Token", "${token}")));
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.*;
+                                    ScenarioBuilder scn = scenario("Headers")
+                                      .exec(http("computer").get(PATH).headers(Map.of("X-Token", "${token}")));
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.*;
 
-              import java.util.Map;
+                                import java.util.Map;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class HeaderSimulation extends Simulation {
-                  static final String PATH = "/computers/#{id}";
+                                public class HeaderSimulation extends Simulation {
+                                    static final String PATH = "/computers/#{id}";
 
-                  ScenarioBuilder scn = scenario("Headers")
-                    .exec(http("computer").get(PATH).headers(Map.of("X-Token", "#{token}")));
-              }
-              """
-          ),
-          scala(
-            """
-              import io.gatling.core.Predef._
-              import io.gatling.http.Predef._
+                                    ScenarioBuilder scn = scenario("Headers")
+                                      .exec(http("computer").get(PATH).headers(Map.of("X-Token", "#{token}")));
+                                }
+                                """
+                ),
+                scala(
+                        """
+                                import io.gatling.core.Predef._
+                                import io.gatling.http.Predef._
 
-              class HeaderSimulation extends Simulation {
-                val scn = scenario("Headers")
-                  .exec(http("computer").get("/").headers(Map("X-Token" -> "${token}")))
-              }
-              """,
-            """
-              import io.gatling.core.Predef._
-              import io.gatling.http.Predef._
+                                class HeaderSimulation extends Simulation {
+                                  val scn = scenario("Headers")
+                                    .exec(http("computer").get("/").headers(Map("X-Token" -> "${token}")))
+                                }
+                                """,
+                        """
+                                import io.gatling.core.Predef._
+                                import io.gatling.http.Predef._
 
-              class HeaderSimulation extends Simulation {
-                val scn = scenario("Headers")
-                  .exec(http("computer").get("/").headers(Map("X-Token" -> "#{token}")))
-              }
-              """
-          )
+                                class HeaderSimulation extends Simulation {
+                                  val scn = scenario("Headers")
+                                    .exec(http("computer").get("/").headers(Map("X-Token" -> "#{token}")))
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void kotlinSimulation() {
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-            "gatling-core-3.9",
-            "gatling-core-java-3.9",
-            "gatling-http-3.9",
-            "gatling-http-java-3.9")),
-          //language=kotlin
-          kotlin(
-            """
-              import io.gatling.javaapi.core.*
-              import io.gatling.javaapi.core.CoreDsl.*
-              import io.gatling.javaapi.http.HttpDsl.*
+                spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                        "gatling-core-3.9",
+                        "gatling-core-java-3.9",
+                        "gatling-http-3.9",
+                        "gatling-http-java-3.9")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import io.gatling.javaapi.core.*
+                                import io.gatling.javaapi.core.CoreDsl.*
+                                import io.gatling.javaapi.http.HttpDsl.*
 
-              class ComputerSimulation : Simulation() {
-                  val baseUrl = "https://example.com"
-                  val scn = scenario("Computers")
-                    .exec(http("computer").get("/computers/\\${computerId}"))
-                    .exec(http("home").get("$baseUrl/home"))
-                    .exec(http("about").get("${baseUrl}/about"))
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.*
-              import io.gatling.javaapi.core.CoreDsl.*
-              import io.gatling.javaapi.http.HttpDsl.*
+                                class ComputerSimulation : Simulation() {
+                                    val baseUrl = "https://example.com"
+                                    val scn = scenario("Computers")
+                                      .exec(http("computer").get("/computers/\\${computerId}"))
+                                      .exec(http("home").get("$baseUrl/home"))
+                                      .exec(http("about").get("${baseUrl}/about"))
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.*
+                                import io.gatling.javaapi.core.CoreDsl.*
+                                import io.gatling.javaapi.http.HttpDsl.*
 
-              class ComputerSimulation : Simulation() {
-                  val baseUrl = "https://example.com"
-                  val scn = scenario("Computers")
-                    .exec(http("computer").get("/computers/#{computerId}"))
-                    .exec(http("home").get("$baseUrl/home"))
-                    .exec(http("about").get("${baseUrl}/about"))
-              }
-              """
-          )
+                                class ComputerSimulation : Simulation() {
+                                    val baseUrl = "https://example.com"
+                                    val scn = scenario("Computers")
+                                      .exec(http("computer").get("/computers/#{computerId}"))
+                                      .exec(http("home").get("$baseUrl/home"))
+                                      .exec(http("about").get("${baseUrl}/about"))
+                                }
+                                """
+                )
         );
     }
 
@@ -217,63 +217,63 @@ class ReplaceGatlingDollarExpressionLanguageTest implements RewriteTest {
         @Test
         void scalaInterpolatedStringsAreLeftAlone() {
             rewriteRun(
-              scala(
-                """
-                  import io.gatling.core.Predef._
-                  import io.gatling.http.Predef._
+                    scala(
+                            """
+                                    import io.gatling.core.Predef._
+                                    import io.gatling.http.Predef._
 
-                  class InterpolatingSimulation extends Simulation {
-                    val baseUrl = "https://example.com"
-                    val scn = scenario("Interpolating").exec(http("home").get(s"${baseUrl}/home"))
-                  }
-                  """
-              )
+                                    class InterpolatingSimulation extends Simulation {
+                                      val baseUrl = "https://example.com"
+                                      val scn = scenario("Interpolating").exec(http("home").get(s"${baseUrl}/home"))
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepStringsOnlyPassedToOtherLibraries() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import io.gatling.javaapi.core.Simulation;
+                    //language=java
+                    java(
+                            """
+                                    import io.gatling.javaapi.core.Simulation;
 
-                  public class PropertySimulation extends Simulation {
-                      String baseUrl = System.getProperty("baseUrl", "${BASE_URL}");
-                  }
-                  """
-              ),
-              scala(
-                """
-                  import io.gatling.core.Predef._
+                                    public class PropertySimulation extends Simulation {
+                                        String baseUrl = System.getProperty("baseUrl", "${BASE_URL}");
+                                    }
+                                    """
+                    ),
+                    scala(
+                            """
+                                    import io.gatling.core.Predef._
 
-                  class PropertySimulation extends Simulation {
-                    val baseUrl = sys.props.getOrElse("baseUrl", "${BASE_URL}")
-                  }
-                  """
-              )
+                                    class PropertySimulation extends Simulation {
+                                      val baseUrl = sys.props.getOrElse("baseUrl", "${BASE_URL}")
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void ignoreSourcesNotUsingGatling() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Placeholders {
-                      String url = "${base.url}/home";
-                  }
-                  """
-              ),
-              scala(
-                """
-                  class Placeholders {
-                    val url = "${base.url}/home"
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Placeholders {
+                                        String url = "${base.url}/home";
+                                    }
+                                    """
+                    ),
+                    scala(
+                            """
+                                    class Placeholders {
+                                      val url = "${base.url}/home"
+                                    }
+                                    """
+                    )
             );
         }
     }

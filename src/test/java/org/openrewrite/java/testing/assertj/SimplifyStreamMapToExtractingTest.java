@@ -29,111 +29,111 @@ class SimplifyStreamMapToExtractingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3")
-            .dependsOn("""
-              record Row(String value) {
-                  String getValue() { return value; }
-              }
-              """))
-          .recipe(new SimplifyStreamMapToExtracting());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3")
+                        .dependsOn("""
+                                record Row(String value) {
+                                    String getValue() { return value; }
+                                }
+                                """))
+                .recipe(new SimplifyStreamMapToExtracting());
     }
 
     @DocumentExample
     @Test
     void streamMapWithMethodReference() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows.stream().map(Row::getValue)).contains("a");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows.stream().map(Row::getValue)).contains("a");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows).extracting(Row::getValue).contains("a");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows).extracting(Row::getValue).contains("a");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void streamMapWithLambda() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows.stream().map(r -> r.getValue())).contains("a");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows.stream().map(r -> r.getValue())).contains("a");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows).extracting(r -> r.getValue()).contains("a");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows).extracting(r -> r.getValue()).contains("a");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void withDifferentAssertions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows.stream().map(Row::getValue)).containsExactly("a", "b");
-                      assertThat(rows.stream().map(Row::getValue)).hasSize(2);
-                      assertThat(rows.stream().map(Row::getValue)).isEmpty();
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows.stream().map(Row::getValue)).containsExactly("a", "b");
+                                        assertThat(rows.stream().map(Row::getValue)).hasSize(2);
+                                        assertThat(rows.stream().map(Row::getValue)).isEmpty();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<Row> rows) {
-                      assertThat(rows).extracting(Row::getValue).containsExactly("a", "b");
-                      assertThat(rows).extracting(Row::getValue).hasSize(2);
-                      assertThat(rows).extracting(Row::getValue).isEmpty();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(List<Row> rows) {
+                                        assertThat(rows).extracting(Row::getValue).containsExactly("a", "b");
+                                        assertThat(rows).extracting(Row::getValue).hasSize(2);
+                                        assertThat(rows).extracting(Row::getValue).isEmpty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -143,60 +143,60 @@ class SimplifyStreamMapToExtractingTest implements RewriteTest {
         @Test
         void noChangeWithoutStreamMap() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod(List<String> list) {
-                          assertThat(list).contains("a");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod(List<String> list) {
+                                            assertThat(list).contains("a");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWithIntermediateOperations() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod(List<Row> rows) {
-                          assertThat(rows.stream().filter(r -> r.getValue() != null).map(Row::getValue)).contains("a");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod(List<Row> rows) {
+                                            assertThat(rows.stream().filter(r -> r.getValue() != null).map(Row::getValue)).contains("a");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeUnqualifiedCallInsideCollectionSubclass() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.ArrayList;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.ArrayList;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyList extends ArrayList<String> {
-                      void check() {
-                          assertThat(stream().map(String::length)).contains(1);
-                      }
-                  }
-                  """
-              )
+                                    class MyList extends ArrayList<String> {
+                                        void check() {
+                                            assertThat(stream().map(String::length)).contains(1);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -29,129 +29,129 @@ import static org.openrewrite.java.Assertions.java;
 
 class MockitoBestPracticesTest implements RewriteTest {
 
-        @Override
-        public void defaults(RecipeSpec spec) {
-            spec
-              .beforeRecipe(withToolingApi())
-              .parser(JavaParser.fromJavaVersion()
-                .classpathFromResources(new InMemoryExecutionContext(),
-                  "junit-jupiter-api",
-                  "mockito-core-3",
-                  "mockito-junit-jupiter"))
-              .recipeFromResources("org.openrewrite.java.testing.mockito.MockitoBestPractices");
-        }
+    @Override
+    public void defaults(RecipeSpec spec) {
+        spec
+                .beforeRecipe(withToolingApi())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api",
+                                "mockito-core-3",
+                                "mockito-junit-jupiter"))
+                .recipeFromResources("org.openrewrite.java.testing.mockito.MockitoBestPractices");
+    }
 
     @DocumentExample
     @Test
     void mockito5() {
         rewriteRun(
-          buildGradle(
-            //language=groovy
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
-                  testImplementation("org.mockito:mockito-core:3.12.4")
-                  testImplementation("org.mockito:mockito-junit-jupiter:3.12.4")
-              }
-              test {
-                 useJUnitPlatform()
-              }
-              """,
-            spec -> spec.after(buildGradleAfter -> assertThat(buildGradleAfter)
-              .containsPattern("testImplementation\\(\"org\\.mockito:[\\D]+:(?<version>5\\.\\d+\\.\\d+)\"")
-              .actual())),
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.Mockito;
-              import org.mockito.MockitoAnnotations;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import java.sql.Connection;
-              import java.util.List;
+                buildGradle(
+                        //language=groovy
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
+                                    testImplementation("org.mockito:mockito-core:3.12.4")
+                                    testImplementation("org.mockito:mockito-junit-jupiter:3.12.4")
+                                }
+                                test {
+                                   useJUnitPlatform()
+                                }
+                                """,
+                        spec -> spec.after(buildGradleAfter -> assertThat(buildGradleAfter)
+                                .containsPattern("testImplementation\\(\"org\\.mockito:[\\D]+:(?<version>5\\.\\d+\\.\\d+)\"")
+                                .actual())),
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.Mockito;
+                                import org.mockito.MockitoAnnotations;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import java.sql.Connection;
+                                import java.util.List;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Connection conn;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Connection conn;
 
-                  AutoCloseable mocks;
+                                    AutoCloseable mocks;
 
-                  @BeforeEach
-                  void beforeEach() {
-                    mocks = MockitoAnnotations.openMocks(this);
-                  }
+                                    @BeforeEach
+                                    void beforeEach() {
+                                      mocks = MockitoAnnotations.openMocks(this);
+                                    }
 
-                  @Test
-                  void test() {
-                      List<String> list = Mockito.mock(List.class);
-                  }
+                                    @Test
+                                    void test() {
+                                        List<String> list = Mockito.mock(List.class);
+                                    }
 
-                  @AfterEach
-                  void afterEach() {
-                      if (mocks != null) {
-                          mocks.close();
-                      }
-                  }
+                                    @AfterEach
+                                    void afterEach() {
+                                        if (mocks != null) {
+                                            mocks.close();
+                                        }
+                                    }
 
-                  @Nested
-                  class NestedClass {
-                      @Test
-                      void test() {
-                          List<String> list = Mockito.mock(List.class);
-                      }
+                                    @Nested
+                                    class NestedClass {
+                                        @Test
+                                        void test() {
+                                            List<String> list = Mockito.mock(List.class);
+                                        }
 
-                      @AfterEach
-                      void afterEach() {
-                          if (mocks != null) {
-                              mocks.close();
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import java.sql.Connection;
-              import java.util.List;
+                                        @AfterEach
+                                        void afterEach() {
+                                            if (mocks != null) {
+                                                mocks.close();
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import java.sql.Connection;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.mock;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Connection conn;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Connection conn;
 
-                  @Test
-                  void test() {
-                      List<String> list = mock(List.class);
-                  }
+                                    @Test
+                                    void test() {
+                                        List<String> list = mock(List.class);
+                                    }
 
-                  @Nested
-                  class NestedClass {
-                      @Test
-                      void test() {
-                          List<String> list = mock(List.class);
-                      }
-                  }
-              }
-              """
-          )
+                                    @Nested
+                                    class NestedClass {
+                                        @Test
+                                        void test() {
+                                            List<String> list = mock(List.class);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

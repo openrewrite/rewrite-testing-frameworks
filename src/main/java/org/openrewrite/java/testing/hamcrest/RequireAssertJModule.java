@@ -104,7 +104,7 @@ public class RequireAssertJModule extends ScanningRecipe<RequireAssertJModule.So
                         requiresHamcrest.group() + "\n" + requiresAssertJ :
                         requiresAssertJ;
                 return text.withText(text.getText().substring(0, requiresHamcrest.start()) + replacement +
-                                     text.getText().substring(requiresHamcrest.end()));
+                        text.getText().substring(requiresHamcrest.end()));
             }
         };
     }

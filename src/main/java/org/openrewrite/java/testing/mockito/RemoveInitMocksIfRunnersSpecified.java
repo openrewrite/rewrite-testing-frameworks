@@ -103,7 +103,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
             private void record(JavaType.@Nullable Variable variable, boolean declaration) {
                 JavaSourceFile source = getCursor().firstEnclosing(JavaSourceFile.class);
                 if (source != null && variable != null && variable.getOwner() instanceof JavaType.FullyQualified &&
-                    canReceiveHandle(variable.getType())) {
+                        canReceiveHandle(variable.getType())) {
                     fields.record(source.getId(), variable, declaration);
                 }
             }
@@ -113,7 +113,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
     private static boolean canReceiveHandle(@Nullable JavaType type) {
         // openMocks returns AutoCloseable: retain possible receivers, including Object and incomplete/generic types.
         return type == null || type instanceof JavaType.Unknown || type instanceof JavaType.GenericTypeVariable ||
-               TypeUtils.isAssignableTo(type, AUTO_CLOSEABLE);
+                TypeUtils.isAssignableTo(type, AUTO_CLOSEABLE);
     }
 
     @Override
@@ -141,8 +141,8 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                             public J.Assignment visitAssignment(J.Assignment assignment, List<JavaType.Variable> variables) {
                                 JavaType.Variable variable = referencedVariable(assignment.getVariable());
                                 if (variable != null && isMockitoOpenMocksCall(assignment.getAssignment(), getCursor()) &&
-                                    isSimpleHandle(assignment.getVariable()) && isBlockStatement(getCursor()) &&
-                                    variables.stream().noneMatch(it -> TypeUtils.isOfType(variable, it))) {
+                                        isSimpleHandle(assignment.getVariable()) && isBlockStatement(getCursor()) &&
+                                        variables.stream().noneMatch(it -> TypeUtils.isOfType(variable, it))) {
                                     variables.add(variable);
                                 }
                                 return super.visitAssignment(assignment, variables);
@@ -271,7 +271,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                     // Only resources were mock initializers and there is no catch/finally: the try is gone, keep its body
                                     J.Block body = t.getBody();
                                     if (!body.getEnd().getComments().isEmpty() ||
-                                        declaresNameUsedLater(body, statements.subList(i + 1, statements.size()))) {
+                                            declaresNameUsedLater(body, statements.subList(i + 1, statements.size()))) {
                                         return body.withPrefix(t.getPrefix());
                                     }
                                     List<Statement> inlined = ListUtils.map(body.getStatements(), s -> ShiftFormat.indent(s, getCursor(), -1));
@@ -355,7 +355,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                 J.Assignment a = super.visitAssignment(assignment, ctx);
                                 JavaType.Variable variable = referencedVariable(assignment.getVariable());
                                 if (variable != null && closeables.stream().anyMatch(it -> TypeUtils.isOfType(variable, it)) &&
-                                    isMockitoOpenMocksCall(assignment.getAssignment(), getCursor()) && isBlockStatement(getCursor())) {
+                                        isMockitoOpenMocksCall(assignment.getAssignment(), getCursor()) && isBlockStatement(getCursor())) {
                                     maybeRemoveImport("org.mockito.MockitoAnnotations");
                                     return null;
                                 }
@@ -367,12 +367,12 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                                 // Value-producing contexts and assignments are handled separately or conservatively retained.
                                 if ((isMockitoOpenMocksCall(mi, getCursor()) || isMockitoInitMocksCall(mi, getCursor())) &&
-                                    isBlockStatement(getCursor())) {
+                                        isBlockStatement(getCursor())) {
                                     return null;
                                 }
                                 JavaType.Variable variable = referencedVariable(mi.getSelect());
                                 if (CLOSEABLE_MATCHER.matches(mi) && variable != null &&
-                                    closeables.stream().anyMatch(it -> TypeUtils.isOfType(variable, it)) && isBlockStatement(getCursor())) {
+                                        closeables.stream().anyMatch(it -> TypeUtils.isOfType(variable, it)) && isBlockStatement(getCursor())) {
                                     return null;
                                 }
                                 return mi;
@@ -396,9 +396,9 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                 J.If i = super.visitIf(iff, ctx);
                                 i = i.withThenPart(collapseNeuteredTry(i.getThenPart()));
                                 if (i != iff &&
-                                    i.getThenPart() instanceof J.Block &&
-                                    ((J.Block) i.getThenPart()).getStatements().isEmpty() &&
-                                    i.getElsePart() == null) {
+                                        i.getThenPart() instanceof J.Block &&
+                                        ((J.Block) i.getThenPart()).getStatements().isEmpty() &&
+                                        i.getElsePart() == null) {
                                     return null;
                                 }
                                 return i;
@@ -434,23 +434,23 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
 
                     private boolean isMockitoOpenMocksCall(Expression expr, Cursor cursor) {
                         return expr instanceof J.MethodInvocation && OPEN_MOCKS_MATCHER.matches((J.MethodInvocation) expr) &&
-                               initializesManagedThis((J.MethodInvocation) expr, cursor);
+                                initializesManagedThis((J.MethodInvocation) expr, cursor);
                     }
 
                     private boolean isMockitoInitMocksCall(Expression expr, Cursor cursor) {
                         return expr instanceof J.MethodInvocation && INIT_MOCKS_MATCHER.matches((J.MethodInvocation) expr) &&
-                               initializesManagedThis((J.MethodInvocation) expr, cursor);
+                                initializesManagedThis((J.MethodInvocation) expr, cursor);
                     }
 
                     private boolean initializesManagedThis(J.MethodInvocation method, Cursor cursor) {
                         if (method.getArguments().size() != 1 || !(method.getArguments().get(0) instanceof J.Identifier) ||
-                            !"this".equals(((J.Identifier) method.getArguments().get(0)).getSimpleName())) {
+                                !"this".equals(((J.Identifier) method.getArguments().get(0)).getSimpleName())) {
                             return false;
                         }
                         Cursor owner = instanceOwner(cursor);
                         return owner != null && isManagedClass(owner) &&
-                               ((J.ClassDeclaration) owner.getValue()).getType() != null &&
-                               TypeUtils.isOfType(method.getArguments().get(0).getType(), ((J.ClassDeclaration) owner.getValue()).getType());
+                                ((J.ClassDeclaration) owner.getValue()).getType() != null &&
+                                TypeUtils.isOfType(method.getArguments().get(0).getType(), ((J.ClassDeclaration) owner.getValue()).getType());
                     }
 
                     private @Nullable Cursor instanceOwner(Cursor cursor) {
@@ -484,7 +484,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                         Cursor enclosing = body.getParentTreeCursor();
                         // Only genuine member @Nested chains inherit the enclosing Jupiter extension.
                         return enclosing.getValue() instanceof J.ClassDeclaration &&
-                               ((J.ClassDeclaration) enclosing.getValue()).getBody() == body.getValue() && hasMockitoExtension(enclosing);
+                                ((J.ClassDeclaration) enclosing.getValue()).getBody() == body.getValue() && hasMockitoExtension(enclosing);
                     }
 
                     private boolean isBlockStatement(Cursor cursor) {
@@ -493,8 +493,8 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
 
                     private boolean isSimpleHandle(Expression expression) {
                         return expression instanceof J.Identifier || expression instanceof J.FieldAccess &&
-                               ((J.FieldAccess) expression).getTarget() instanceof J.Identifier &&
-                               "this".equals(((J.Identifier) ((J.FieldAccess) expression).getTarget()).getSimpleName());
+                                ((J.FieldAccess) expression).getTarget() instanceof J.Identifier &&
+                                "this".equals(((J.Identifier) ((J.FieldAccess) expression).getTarget()).getSimpleName());
                     }
 
                     private JavaType.@Nullable Variable referencedVariable(@Nullable Expression expression) {
@@ -513,7 +513,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                 Cursor containing = reference.getParentTreeCursor();
                                 Object tree = containing.getValue();
                                 if (tree instanceof J.VariableDeclarations.NamedVariable &&
-                                    ((J.VariableDeclarations.NamedVariable) tree).getName() == identifier) {
+                                        ((J.VariableDeclarations.NamedVariable) tree).getName() == identifier) {
                                     if (((J.VariableDeclarations.NamedVariable) tree).getInitializer() != null) {
                                         unsafe.set(true);
                                     }
@@ -529,10 +529,10 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                                 if (owner == null || !isManagedClass(owner) || !isSimpleHandle(expression)) {
                                     unsafe.set(true);
                                 } else if (tree instanceof J.Assignment && ((J.Assignment) tree).getVariable() == expression &&
-                                           isBlockStatement(containing) && isMockitoOpenMocksCall(((J.Assignment) tree).getAssignment(), containing)) {
+                                        isBlockStatement(containing) && isMockitoOpenMocksCall(((J.Assignment) tree).getAssignment(), containing)) {
                                     // A removable initialization of this exact handle.
                                 } else if (tree instanceof J.MethodInvocation && ((J.MethodInvocation) tree).getSelect() == expression &&
-                                           CLOSEABLE_MATCHER.matches((J.MethodInvocation) tree) && isBlockStatement(containing)) {
+                                        CLOSEABLE_MATCHER.matches((J.MethodInvocation) tree) && isBlockStatement(containing)) {
                                     // Its standalone cleanup.
                                 } else if (isNullGuardedCleanup(reference, variable)) {
                                     // The existing empty-if cleanup removes this pure guard together with its only close call.
@@ -553,12 +553,12 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                         J.Binary binary = binaryCursor.getValue();
                         Expression other = binary.getLeft() == reference.getValue() ? binary.getRight() : binary.getLeft();
                         if (binary.getOperator() != J.Binary.Type.NotEqual || !(other instanceof J.Literal) ||
-                            ((J.Literal) other).getValue() != null) {
+                                ((J.Literal) other).getValue() != null) {
                             return false;
                         }
                         Cursor condition = binaryCursor.getParentTreeCursor();
                         if (!(condition.getValue() instanceof J.ControlParentheses) ||
-                            !(condition.getParentTreeCursor().getValue() instanceof J.If)) {
+                                !(condition.getParentTreeCursor().getValue() instanceof J.If)) {
                             return false;
                         }
                         J.If iff = condition.getParentTreeCursor().getValue();
@@ -571,7 +571,7 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
                         }
                         J.MethodInvocation close = (J.MethodInvocation) statements.get(0);
                         return CLOSEABLE_MATCHER.matches(close) && close.getSelect() != null &&
-                               isSimpleHandle(close.getSelect()) && TypeUtils.isOfType(variable, referencedVariable(close.getSelect()));
+                                isSimpleHandle(close.getSelect()) && TypeUtils.isOfType(variable, referencedVariable(close.getSelect()));
                     }
                 }
         );
@@ -610,9 +610,9 @@ public class RemoveInitMocksIfRunnersSpecified extends ScanningRecipe<RemoveInit
             // Retain inherited/binary handles whose declaration is outside this file, and fields observed by other inputs.
             List<JavaType.Variable> declaredHere = declarations.get(source);
             return declaredHere != null && declaredHere.stream().anyMatch(it -> TypeUtils.isOfType(variable, it)) &&
-                   importedFields.stream().noneMatch(it -> TypeUtils.isOfType(variable, it)) &&
-                   references.entrySet().stream().noneMatch(entry -> !entry.getKey().equals(source) &&
-                           entry.getValue().stream().anyMatch(it -> TypeUtils.isOfType(variable, it)));
+                    importedFields.stream().noneMatch(it -> TypeUtils.isOfType(variable, it)) &&
+                    references.entrySet().stream().noneMatch(entry -> !entry.getKey().equals(source) &&
+                            entry.getValue().stream().anyMatch(it -> TypeUtils.isOfType(variable, it)));
         }
     }
 }

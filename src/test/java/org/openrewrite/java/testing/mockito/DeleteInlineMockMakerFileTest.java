@@ -38,30 +38,30 @@ class DeleteInlineMockMakerFileTest implements RewriteTest {
     @Test
     void deleteInlineMockMakerFile() {
         rewriteRun(
-          text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
         );
     }
 
     @ParameterizedTest
     @ValueSource(strings = {
-      "mock-maker-inline",
-      "  mock-maker-inline  \r\n",
-      "# use inline\nmock-maker-inline\n",
-      "mock-maker-inline # trailing comment\n",
-      "\n\nmock-maker-inline\n\n",
-      "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker\n",
-      "mock-maker-inline\nmock-maker-subclass\n"
+            "mock-maker-inline",
+            "  mock-maker-inline  \r\n",
+            "# use inline\nmock-maker-inline\n",
+            "mock-maker-inline # trailing comment\n",
+            "\n\nmock-maker-inline\n\n",
+            "org.mockito.internal.creation.bytebuddy.InlineByteBuddyMockMaker\n",
+            "mock-maker-inline\nmock-maker-subclass\n"
     })
     void deleteWhenFirstEntryIsInline(String content) {
         rewriteRun(
-          text(content, null, spec -> spec.path(MOCK_MAKER_PATH))
+                text(content, null, spec -> spec.path(MOCK_MAKER_PATH))
         );
     }
 
     @Test
     void deleteFileInMainResources() {
         rewriteRun(
-          text("mock-maker-inline\n", null, spec -> spec.path("src/main/resources/mockito-extensions/org.mockito.plugins.MockMaker"))
+                text("mock-maker-inline\n", null, spec -> spec.path("src/main/resources/mockito-extensions/org.mockito.plugins.MockMaker"))
         );
     }
 
@@ -70,23 +70,23 @@ class DeleteInlineMockMakerFileTest implements RewriteTest {
 
         @ParameterizedTest
         @ValueSource(strings = {
-          "mock-maker-subclass\n",
-          "com.example.CustomMockMaker\n",
-          "mock-maker-subclass\nmock-maker-inline\n",
-          "# mock-maker-inline\n",
-          ""
+                "mock-maker-subclass\n",
+                "com.example.CustomMockMaker\n",
+                "mock-maker-subclass\nmock-maker-inline\n",
+                "# mock-maker-inline\n",
+                ""
         })
         void keepOtherContent(String content) {
             rewriteRun(
-              text(content, spec -> spec.path(MOCK_MAKER_PATH))
+                    text(content, spec -> spec.path(MOCK_MAKER_PATH))
             );
         }
 
         @Test
         void keepSimilarlyNamedFiles() {
             rewriteRun(
-              text("mock-maker-inline\n", spec -> spec.path("src/test/resources/mockito-extensions/org.mockito.plugins.StackTraceCleanerProvider")),
-              text("mock-maker-inline\n", spec -> spec.path("src/test/resources/other/org.mockito.plugins.MockMaker"))
+                    text("mock-maker-inline\n", spec -> spec.path("src/test/resources/mockito-extensions/org.mockito.plugins.StackTraceCleanerProvider")),
+                    text("mock-maker-inline\n", spec -> spec.path("src/test/resources/other/org.mockito.plugins.MockMaker"))
             );
         }
     }

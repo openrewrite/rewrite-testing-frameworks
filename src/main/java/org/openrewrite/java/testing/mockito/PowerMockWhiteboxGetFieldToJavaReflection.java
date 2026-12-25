@@ -54,7 +54,7 @@ public class PowerMockWhiteboxGetFieldToJavaReflection extends Recipe {
 
         @Override
         String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                             JavaType.@Nullable Method resolvedMethod) {
+                JavaType.@Nullable Method resolvedMethod) {
             String varName = resultLocalName(sink, mi.getArguments().get(1), scope, true);
             return "Field " + varName + " = #{any(java.lang.Class)}.getDeclaredField(#{any(java.lang.String)});\n" +
                     varName + ".setAccessible(true);";
@@ -67,14 +67,15 @@ public class PowerMockWhiteboxGetFieldToJavaReflection extends Recipe {
 
         /// The field of a call that is only used as the target of another, such as `getField(Type.class, "name").set(...)`
         @Override
-        @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
+        @Nullable
+        Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             if (lookupOwner(mi, null) == null) {
                 return null;
             }
             String varName = fieldVarName(mi.getArguments().get(1), scope);
             return new Hoisted(mi, varName,
                     "Field " + varName + " = #{any(java.lang.Class)}.getDeclaredField(#{any(java.lang.String)});\n" +
-                    varName + ".setAccessible(true);\n",
+                            varName + ".setAccessible(true);\n",
                     "#{any(java.lang.reflect.Field)}", mi.getArguments().size(), false);
         }
 

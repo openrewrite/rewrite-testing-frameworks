@@ -197,7 +197,7 @@ public class ExecutionListenerToDbRiderAnnotation extends Recipe {
         // By default, the TestExecutionListeners.MergeMode is REPLACE_DEFAULTS so if we remove the annotation, other defaults would kick in.
         private boolean canTestExecutionListenerBeRemoved() {
             if (listener == null && listeners != null && listeners.getInitializer() != null &&
-                listeners.getInitializer().stream().allMatch(listener -> isTypeReference(listener, DBRIDER_TEST_EXECUTION_LISTENER))) {
+                    listeners.getInitializer().stream().allMatch(listener -> isTypeReference(listener, DBRIDER_TEST_EXECUTION_LISTENER))) {
                 return getMigratedInheritListeners() == null && getMigratedMergeMode() != null;
             }
             return false;
@@ -243,10 +243,10 @@ public class ExecutionListenerToDbRiderAnnotation extends Recipe {
 
         private static boolean isTypeReference(Expression expression, String type) {
             return expression.getType() instanceof JavaType.Parameterized &&
-                   "java.lang.Class".equals(((JavaType.Parameterized) expression.getType()).getFullyQualifiedName()) &&
-                   ((JavaType.Parameterized) expression.getType()).getTypeParameters().size() == 1 &&
-                   ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0) instanceof JavaType.Class &&
-                   ((JavaType.Class) ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0)).getFullyQualifiedName().equals(type);
+                    "java.lang.Class".equals(((JavaType.Parameterized) expression.getType()).getFullyQualifiedName()) &&
+                    ((JavaType.Parameterized) expression.getType()).getTypeParameters().size() == 1 &&
+                    ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0) instanceof JavaType.Class &&
+                    ((JavaType.Class) ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0)).getFullyQualifiedName().equals(type);
         }
     }
 

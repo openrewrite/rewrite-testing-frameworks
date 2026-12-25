@@ -50,8 +50,8 @@ public class ReplaceGatlingDollarExpressionLanguage extends Recipe {
                 J.Literal l = super.visitLiteral(literal, ctx);
                 // The parts of Scala interpolated strings and Kotlin string templates are literals too, but without quotes
                 if (!(l.getValue() instanceof String) || l.getValueSource() == null ||
-                    !l.getValueSource().startsWith("\"") || !l.getValueSource().contains("${") ||
-                    onlyPassedToOtherLibraries(getCursor())) {
+                        !l.getValueSource().startsWith("\"") || !l.getValueSource().contains("${") ||
+                        onlyPassedToOtherLibraries(getCursor())) {
                     return l;
                 }
                 return l.withValue(replace((String) l.getValue()))

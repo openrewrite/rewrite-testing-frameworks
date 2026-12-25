@@ -28,9 +28,9 @@ class MigrateHamcrestToJUnitTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "hamcrest-3"))
-          .recipeFromResource("/META-INF/rewrite/hamcrest.yml", "org.openrewrite.java.testing.hamcrest.MigrateHamcrestToJUnit5");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "hamcrest-3"))
+                .recipeFromResource("/META-INF/rewrite/hamcrest.yml", "org.openrewrite.java.testing.hamcrest.MigrateHamcrestToJUnit5");
     }
 
     @DocumentExample
@@ -38,112 +38,112 @@ class MigrateHamcrestToJUnitTest implements RewriteTest {
     void equalToString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.is;
-              import static org.hamcrest.Matchers.not;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.is;
+                                import static org.hamcrest.Matchers.not;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      assertThat(str1, is(equalTo(str2)));
-                      assertThat(str1, is(not(equalTo(str2 + "!"))));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        assertThat(str1, is(equalTo(str2)));
+                                        assertThat(str1, is(not(equalTo(str2 + "!"))));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
+                                import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      assertEquals(str1, str2);
-                      assertNotEquals(str1, str2 + "!");
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        assertEquals(str1, str2);
+                                        assertNotEquals(str1, str2 + "!");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertWithLogicOp() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.MatcherAssert.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      int a = 7;
-                      int b = 29;
-                      assertThat("Not equal", a == b);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        int a = 7;
+                                        int b = 29;
+                                        assertThat("Not equal", a == b);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      int a = 7;
-                      int b = 29;
-                      assertTrue(a == b, "Not equal");
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        int a = 7;
+                                        int b = 29;
+                                        assertTrue(a == b, "Not equal");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertWithMethodCall() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.MatcherAssert.assertThat;
 
-              class ATest {
-                  @Test
-                  void testContains() {
-                      String string = "Hello world";
-                      assertThat("Does not contain", string.contains("llo wor"));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testContains() {
+                                        String string = "Hello world";
+                                        assertThat("Does not contain", string.contains("llo wor"));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testContains() {
-                      String string = "Hello world";
-                      assertTrue(string.contains("llo wor"), "Does not contain");
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testContains() {
+                                        String string = "Hello world";
+                                        assertTrue(string.contains("llo wor"), "Does not contain");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

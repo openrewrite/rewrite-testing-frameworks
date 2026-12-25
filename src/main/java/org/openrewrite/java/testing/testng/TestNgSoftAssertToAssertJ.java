@@ -89,7 +89,7 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
              * Handles single-subject predicates: {@code assertTrue/assertFalse/assertNull/assertNotNull(subject[, message])}.
              */
             private J.MethodInvocation unary(J.MethodInvocation method, ExecutionContext ctx, Expression select,
-                                             List<Expression> args, String terminal) {
+                    List<Expression> args, String terminal) {
                 Expression subject = args.get(0);
                 if (args.size() == 1) {
                     return apply(method, ctx, SELECT + "." + terminal, false, select, subject);
@@ -101,7 +101,7 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
              * Handles two-subject assertions without a delta overload: {@code assertSame/assertNotSame(actual, expected[, message])}.
              */
             private J.MethodInvocation binary(J.MethodInvocation method, ExecutionContext ctx, Expression select,
-                                              List<Expression> args, String terminal) {
+                    List<Expression> args, String terminal) {
                 Expression actual = args.get(0);
                 Expression expected = args.get(1);
                 if (args.size() == 2) {
@@ -115,7 +115,7 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
              * delta maps to {@code isCloseTo(..., within(...))}. Note TestNG passes {@code actual} first, {@code expected} second.
              */
             private J.MethodInvocation equals(J.MethodInvocation method, ExecutionContext ctx, Expression select,
-                                              List<Expression> args, String terminal, String closeToTerminal) {
+                    List<Expression> args, String terminal, String closeToTerminal) {
                 Expression actual = args.get(0);
                 Expression expected = args.get(1);
                 if (args.size() == 2) {
@@ -132,7 +132,7 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation apply(J.MethodInvocation method, ExecutionContext ctx, String template,
-                                             boolean usesWithin, Object... params) {
+                    boolean usesWithin, Object... params) {
                 JavaTemplate.Builder builder = JavaTemplate.builder(template)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"));
                 if (usesWithin) {

@@ -60,7 +60,7 @@ public class MigrateMethodOrdererAlphanumeric extends Recipe {
             public J.Identifier visitIdentifier(J.Identifier identifier, ExecutionContext ctx) {
                 J.Identifier id = super.visitIdentifier(identifier, ctx);
                 if ("Alphanumeric".equals(id.getSimpleName()) &&
-                    TypeUtils.isOfClassType(id.getType(), ALPHANUMERIC)) {
+                        TypeUtils.isOfClassType(id.getType(), ALPHANUMERIC)) {
                     return id.withSimpleName("MethodName").withType(METHOD_NAME);
                 }
                 return id;

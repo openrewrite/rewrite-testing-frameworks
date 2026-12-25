@@ -70,19 +70,19 @@ public class JMockitMockUpToMockito extends Recipe {
         public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
             // Handle @Before/@BeforeEach mockUp
             Set<J.MethodDeclaration> mds = TreeVisitor.collect(
-                            new JavaIsoVisitor<ExecutionContext>() {
-                                @Override
-                                public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration md, ExecutionContext ctx) {
-                                    if (isSetUpMethod(md)) {
-                                        return SearchResult.found(md);
-                                    }
-                                    return super.visitMethodDeclaration(md, ctx);
-                                }
-                            },
-                            classDecl,
-                            new HashSet<>()
-                    )
-                    .stream()
+                    new JavaIsoVisitor<ExecutionContext>() {
+                        @Override
+                        public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration md, ExecutionContext ctx) {
+                            if (isSetUpMethod(md)) {
+                                return SearchResult.found(md);
+                            }
+                            return super.visitMethodDeclaration(md, ctx);
+                        }
+                    },
+                    classDecl,
+                    new HashSet<>()
+            )
+            .stream()
                     .filter(J.MethodDeclaration.class::isInstance)
                     .map(J.MethodDeclaration.class::cast)
                     .collect(toSet());
@@ -213,7 +213,7 @@ public class JMockitMockUpToMockito extends Recipe {
                 if (!mockedPublicStaticMethods.isEmpty()) {
                     if (isBeforeTest) {
                         String tpl = getMockStaticDeclarationInBefore(className) +
-                                     getMockStaticMethods((JavaType.Class) mockType, className, mockName, mockedPublicStaticMethods);
+                                getMockStaticMethods((JavaType.Class) mockType, className, mockName, mockedPublicStaticMethods);
 
                         md = JavaTemplate.builder(tpl)
                                 .contextSensitive()
@@ -243,7 +243,7 @@ public class JMockitMockUpToMockito extends Recipe {
                 if (!mockedPublicMethods.isEmpty()) {
                     if (isBeforeTest) {
                         String tpl = getMockConstructionMethods(className, mockName, mockedPublicMethods) +
-                                     getMockConstructionDeclarationInBefore(className, mockName);
+                                getMockConstructionDeclarationInBefore(className, mockName);
 
                         md = JavaTemplate.builder(tpl)
                                 .contextSensitive()
@@ -273,11 +273,11 @@ public class JMockitMockUpToMockito extends Recipe {
 
             if (!varDeclarationInTry.isEmpty()) {
                 String tpl = String.join("", mockConstructionMethodInTry) +
-                             "try (" +
-                             String.join(";", varDeclarationInTry) +
-                             ") {" +
-                             String.join(";", mockStaticMethodInTry) +
-                             "}";
+                        "try (" +
+                        String.join(";", varDeclarationInTry) +
+                        ") {" +
+                        String.join(";", mockStaticMethodInTry) +
+                        "}";
 
                 J.MethodDeclaration residualMd = md.withBody(md.getBody().withStatements(residualStatements));
                 residualMd = JavaTemplate.builder(tpl)
@@ -384,21 +384,21 @@ public class JMockitMockUpToMockito extends Recipe {
 
         private String getCallRealMethod(JavaType.Method m) {
             return "(" +
-                   m.getParameterTypes()
-                           .stream()
-                           .map(this::getMatcher)
-                           .collect(joining(", ")) +
-                   ")).thenCallRealMethod();";
+                    m.getParameterTypes()
+                            .stream()
+                            .map(this::getMatcher)
+                            .collect(joining(", ")) +
+                    ")).thenCallRealMethod();";
         }
 
         private String getMockStaticDeclarationInBefore(String className) {
             return "#{any(" + MOCKITO_STATIC_IMPORT + ")}" +
-                   " = mockStatic(" + className + ".class);";
+                    " = mockStatic(" + className + ".class);";
         }
 
         private String getMockStaticDeclarationInTry(String className, String mockName) {
             return "MockedStatic " + MOCKITO_STATIC_PREFIX + mockName +
-                   " = mockStatic(" + className + ".class)";
+                    " = mockStatic(" + className + ".class)";
         }
 
         private String getMockStaticMethods(JavaType.Class clazz, String className, String mockName, Map<J.MethodDeclaration, JavaType.Method> mockedMethods) {
@@ -432,8 +432,8 @@ public class JMockitMockUpToMockito extends Recipe {
                     .filter(m -> m.getFlags().contains(Static))
                     .filter(m -> mockedMethods.values().stream().noneMatch(mocked -> TypeUtils.isOfType(mocked, m)))
                     .forEach(m -> tpl.append("mockStatic").append(mockName).append(".when(() -> ")
-                            .append(className).append(".").append(m.getName())
-                            .append(getCallRealMethod(m))
+                                    .append(className).append(".").append(m.getName())
+                                    .append(getCallRealMethod(m))
                     );
 
             return tpl.toString();
@@ -441,12 +441,12 @@ public class JMockitMockUpToMockito extends Recipe {
 
         private String getMockConstructionDeclarationInBefore(String className, String mockName) {
             return "#{any(" + MOCKITO_CONSTRUCTION_IMPORT + ")}" +
-                   " = mockConstructionWithAnswer(" + className + ".class, delegatesTo(" + MOCKITO_MOCK_PREFIX + mockName + "));";
+                    " = mockConstructionWithAnswer(" + className + ".class, delegatesTo(" + MOCKITO_MOCK_PREFIX + mockName + "));";
         }
 
         private String getMockConstructionDeclarationInTry(String className, String mockName) {
             return "MockedConstruction " + MOCKITO_CONSTRUCTION_PREFIX + mockName +
-                   " = mockConstructionWithAnswer(" + className + ".class, delegatesTo(" + MOCKITO_MOCK_PREFIX + mockName + "))";
+                    " = mockConstructionWithAnswer(" + className + ".class, delegatesTo(" + MOCKITO_MOCK_PREFIX + mockName + "))";
         }
 
         private String getMockConstructionMethods(String className, String mockName, Map<J.MethodDeclaration, JavaType.Method> mockedMethods) {
@@ -485,8 +485,8 @@ public class JMockitMockUpToMockito extends Recipe {
 
         private boolean isMockUpStatement(Tree tree) {
             return tree instanceof J.NewClass &&
-                   ((J.NewClass) tree).getClazz() != null &&
-                   TypeUtils.isOfClassType(((J.NewClass) tree).getClazz().getType(), JMOCKIT_MOCKUP_IMPORT);
+                    ((J.NewClass) tree).getClazz() != null &&
+                    TypeUtils.isOfClassType(((J.NewClass) tree).getClazz().getType(), JMOCKIT_MOCKUP_IMPORT);
         }
 
         private boolean isSetUpMethod(J.MethodDeclaration md) {

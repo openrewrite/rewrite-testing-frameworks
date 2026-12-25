@@ -29,9 +29,9 @@ class MockitoJunitRunnerSilentToExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "mockito-core-3.12"))
-          .recipe(new MockitoJUnitRunnerSilentToExtension());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "mockito-core-3.12"))
+                .recipe(new MockitoJUnitRunnerSilentToExtension());
     }
 
     @DocumentExample
@@ -39,27 +39,27 @@ class MockitoJunitRunnerSilentToExtensionTest implements RewriteTest {
     void migrateMockitoRunnerSilentToExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.Silent.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                @RunWith(MockitoJUnitRunner.Silent.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 }

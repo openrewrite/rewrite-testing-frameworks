@@ -52,7 +52,7 @@ class NameConstructorVisitor extends JUnit3MigrationVisitor {
             J.Block body = md.getBody();
             List<Statement> statements = ListUtils.map(body.getStatements(), (i, s) ->
                     i == 0 && s instanceof J.MethodInvocation && "super".equals(((J.MethodInvocation) s).getSimpleName()) &&
-                    ((J.MethodInvocation) s).getArguments().stream().allMatch(J.Empty.class::isInstance) ? null : s);
+                            ((J.MethodInvocation) s).getArguments().stream().allMatch(J.Empty.class::isInstance) ? null : s);
             md = md.withBody(body.withStatements(statements));
             // a constructor that throws stays, as a subclass constructor may need to declare what its superclass throws
             if (statements.isEmpty() && md.getThrows() == null && md.getParameters().stream().allMatch(J.Empty.class::isInstance)) {
@@ -85,7 +85,7 @@ class NameConstructorVisitor extends JUnit3MigrationVisitor {
         J.NewClass nc = super.visitNewClass(newClass, ctx);
         JavaType.FullyQualified created = TypeUtils.asFullyQualified(nc.getType());
         if (created != null && plan.dropsNameArgument(created.getFullyQualifiedName()) && nc.getArguments().size() == 1 &&
-            !(nc.getArguments().get(0) instanceof J.Empty)) {
+                !(nc.getArguments().get(0) instanceof J.Empty)) {
             return nc.withArguments(singletonList(new J.Empty(randomId(), Space.EMPTY, Markers.EMPTY)));
         }
         return nc;

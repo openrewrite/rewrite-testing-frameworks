@@ -128,7 +128,7 @@ public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
 
         @Override
         public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method,
-                                                          ExecutionContext ctx) {
+                ExecutionContext ctx) {
             J.MethodDeclaration m = super.visitMethodDeclaration(method, ctx);
 
             String simpleName = method.getSimpleName();

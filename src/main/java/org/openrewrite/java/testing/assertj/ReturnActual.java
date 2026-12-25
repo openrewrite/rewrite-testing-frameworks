@@ -95,8 +95,8 @@ public class ReturnActual extends Recipe {
                     J.MethodInvocation select = (J.MethodInvocation) current.getSelect();
                     if (ASSERT_THAT.matches(select)) {
                         return !(select.getArguments().get(0) instanceof MethodCall) &&
-                               !hasWildcardParameter(select) &&
-                               isTypeCompatible(select, mi);
+                                !hasWildcardParameter(select) &&
+                                isTypeCompatible(select, mi);
                     }
                     current = select;
                 }
@@ -118,7 +118,7 @@ public class ReturnActual extends Recipe {
                 }
                 for (JavaType typeParameter : parameterized.getTypeParameters()) {
                     if (typeParameter instanceof JavaType.GenericTypeVariable &&
-                        ((JavaType.GenericTypeVariable) typeParameter).getVariance() != JavaType.GenericTypeVariable.Variance.INVARIANT) {
+                            ((JavaType.GenericTypeVariable) typeParameter).getVariance() != JavaType.GenericTypeVariable.Variance.INVARIANT) {
                         return true;
                     }
                 }

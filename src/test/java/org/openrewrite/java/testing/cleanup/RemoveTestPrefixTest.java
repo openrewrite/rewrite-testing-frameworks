@@ -31,9 +31,9 @@ class RemoveTestPrefixTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5", "junit-jupiter-params-5"))
-          .recipe(new RemoveTestPrefix());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5", "junit-jupiter-params-5"))
+                .recipe(new RemoveTestPrefix());
     }
 
     @DocumentExample
@@ -41,72 +41,72 @@ class RemoveTestPrefixTest implements RewriteTest {
     void removeTestPrefixes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void testMethod() {
-                  }
+                                class ATest {
+                                    @Test
+                                    void testMethod() {
+                                    }
 
-                  @Test
-                  void test_snake_case() {
-                  }
+                                    @Test
+                                    void test_snake_case() {
+                                    }
 
-                  @Test
-                  void testRTFCharacters() {
-                  }
+                                    @Test
+                                    void testRTFCharacters() {
+                                    }
 
-                  @Nested
-                  class NestedTestClass {
-                      @Test
-                      void testAnotherTestMethod() {
-                      }
-                  }
+                                    @Nested
+                                    class NestedTestClass {
+                                        @Test
+                                        void testAnotherTestMethod() {
+                                        }
+                                    }
 
-                  @Nested
-                  class AnotherNestedTestClass {
-                      @Test
-                      void testYetAnotherTestMethod() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                    @Nested
+                                    class AnotherNestedTestClass {
+                                        @Test
+                                        void testYetAnotherTestMethod() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void method() {
-                  }
+                                class ATest {
+                                    @Test
+                                    void method() {
+                                    }
 
-                  @Test
-                  void snake_case() {
-                  }
+                                    @Test
+                                    void snake_case() {
+                                    }
 
-                  @Test
-                  void rtfCharacters() {
-                  }
+                                    @Test
+                                    void rtfCharacters() {
+                                    }
 
-                  @Nested
-                  class NestedTestClass {
-                      @Test
-                      void anotherTestMethod() {
-                      }
-                  }
+                                    @Nested
+                                    class NestedTestClass {
+                                        @Test
+                                        void anotherTestMethod() {
+                                        }
+                                    }
 
-                  @Nested
-                  class AnotherNestedTestClass {
-                      @Test
-                      void yetAnotherTestMethod() {
-                      }
-                  }
-              }
-              """
-          )
+                                    @Nested
+                                    class AnotherNestedTestClass {
+                                        @Test
+                                        void yetAnotherTestMethod() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,42 +115,42 @@ class RemoveTestPrefixTest implements RewriteTest {
     void renameImpliedMethodSource() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
-              import java.util.stream.Stream;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.params.provider.Arguments;
+                                import org.junit.jupiter.params.provider.MethodSource;
+                                import java.util.stream.Stream;
 
-              class ATest {
-                  @Test
-                  @MethodSource
-                  void testMyDoSomethingLogic(Arguments args) {
-                  }
+                                class ATest {
+                                    @Test
+                                    @MethodSource
+                                    void testMyDoSomethingLogic(Arguments args) {
+                                    }
 
-                  static Stream<Arguments> testMyDoSomethingLogic() {
-                      return Stream.empty();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
-              import java.util.stream.Stream;
+                                    static Stream<Arguments> testMyDoSomethingLogic() {
+                                        return Stream.empty();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.params.provider.Arguments;
+                                import org.junit.jupiter.params.provider.MethodSource;
+                                import java.util.stream.Stream;
 
-              class ATest {
-                  @Test
-                  @MethodSource
-                  void myDoSomethingLogic(Arguments args) {
-                  }
+                                class ATest {
+                                    @Test
+                                    @MethodSource
+                                    void myDoSomethingLogic(Arguments args) {
+                                    }
 
-                  static Stream<Arguments> myDoSomethingLogic() {
-                      return Stream.empty();
-                  }
-              }
-              """
-          )
+                                    static Stream<Arguments> myDoSomethingLogic() {
+                                        return Stream.empty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -159,32 +159,32 @@ class RemoveTestPrefixTest implements RewriteTest {
     void renameImpliedMethodSourceWithoutSourceMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.params.provider.Arguments;
+                                import org.junit.jupiter.params.provider.MethodSource;
 
-              class ATest {
-                  @Test
-                  @MethodSource
-                  void testMyDoSomethingLogic(Arguments args) {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.params.provider.Arguments;
-              import org.junit.jupiter.params.provider.MethodSource;
+                                class ATest {
+                                    @Test
+                                    @MethodSource
+                                    void testMyDoSomethingLogic(Arguments args) {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.params.provider.Arguments;
+                                import org.junit.jupiter.params.provider.MethodSource;
 
-              class ATest {
-                  @Test
-                  @MethodSource
-                  void myDoSomethingLogic(Arguments args) {
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    @MethodSource
+                                    void myDoSomethingLogic(Arguments args) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -192,31 +192,31 @@ class RemoveTestPrefixTest implements RewriteTest {
     @Test
     void removeOnQualifiedMethodDespiteConflict() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              class FooTest {
-                  @Test
-                  void testOf() {
-                    List.of();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                                class FooTest {
+                                    @Test
+                                    void testOf() {
+                                      List.of();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              class FooTest {
-                  @Test
-                  void of() {
-                    List.of();
-                  }
-              }
-              """
-          )
+                                class FooTest {
+                                    @Test
+                                    void of() {
+                                      List.of();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -224,35 +224,35 @@ class RemoveTestPrefixTest implements RewriteTest {
     @Test
     void removeTestPrefixWhenCalled() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                // language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class FooTest {
-                @Test
-                void bar() {
-                    testFoo();
-                }
+                                public class FooTest {
+                                  @Test
+                                  void bar() {
+                                      testFoo();
+                                  }
 
-                @Test
-                void testFoo() {}
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                  @Test
+                                  void testFoo() {}
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class FooTest {
-                @Test
-                void bar() {
-                    foo();
-                }
+                                public class FooTest {
+                                  @Test
+                                  void bar() {
+                                      foo();
+                                  }
 
-                @Test
-                void foo() {}
-              }
-              """
-          )
+                                  @Test
+                                  void foo() {}
+                                }
+                                """
+                )
         );
     }
 
@@ -263,17 +263,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreTooShortMethodName() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void test() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void test() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -282,22 +282,22 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreOverriddenMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  abstract class AbstractTest {
-                      public abstract void testMethod();
-                  }
+                                    abstract class AbstractTest {
+                                        public abstract void testMethod();
+                                    }
 
-                  class BTest extends AbstractTest {
-                      @Test
-                      @Override
-                      public void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                    class BTest extends AbstractTest {
+                                        @Test
+                                        @Override
+                                        public void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -305,17 +305,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreInvalidName() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void test1Method() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void test1Method() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -323,17 +323,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreKeyword() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void testSwitch() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void testSwitch() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -341,17 +341,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreNull() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void testNull() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void testNull() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -359,17 +359,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreUnderscoreOnly() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void test_() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void test_() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -377,14 +377,14 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreNotAnnotatedMethods() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class ATest {
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                    java(
+                            """
+                                    class ATest {
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -392,17 +392,17 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreToString() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void testToString() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void testToString() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -410,19 +410,19 @@ class RemoveTestPrefixTest implements RewriteTest {
         void renamedMethodExists() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void testMyDoSomethingLogic() {
-                      }
+                                    class ATest {
+                                        @Test
+                                        void testMyDoSomethingLogic() {
+                                        }
 
-                      void myDoSomethingLogic() {}
-                  }
-                  """
-              )
+                                        void myDoSomethingLogic() {}
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -431,29 +431,29 @@ class RemoveTestPrefixTest implements RewriteTest {
         void skipImpliedMethodSourceWhenSourceMethodConflicts() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
-                  import org.junit.jupiter.params.provider.Arguments;
-                  import org.junit.jupiter.params.provider.MethodSource;
-                  import java.util.stream.Stream;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
+                                    import org.junit.jupiter.params.provider.Arguments;
+                                    import org.junit.jupiter.params.provider.MethodSource;
+                                    import java.util.stream.Stream;
 
-                  class ATest {
-                      @Test
-                      @MethodSource
-                      void testMyDoSomethingLogic(Arguments args) {
-                      }
+                                    class ATest {
+                                        @Test
+                                        @MethodSource
+                                        void testMyDoSomethingLogic(Arguments args) {
+                                        }
 
-                      static Stream<Arguments> testMyDoSomethingLogic() {
-                          return Stream.empty();
-                      }
+                                        static Stream<Arguments> testMyDoSomethingLogic() {
+                                            return Stream.empty();
+                                        }
 
-                      static Stream<Arguments> myDoSomethingLogic() {
-                          return Stream.empty();
-                      }
-                  }
-                  """
-              )
+                                        static Stream<Arguments> myDoSomethingLogic() {
+                                            return Stream.empty();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -462,21 +462,21 @@ class RemoveTestPrefixTest implements RewriteTest {
         void ignoreTestingAsPrefix() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void testingEnvironment() {
-                      }
+                                    class ATest {
+                                        @Test
+                                        void testingEnvironment() {
+                                        }
 
-                      @Test
-                      void tests() {
-                      }
-                  }
-                  """
-              )
+                                        @Test
+                                        void tests() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -484,20 +484,20 @@ class RemoveTestPrefixTest implements RewriteTest {
         @Test
         void ignoreWhenStaticImportConflicts() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
-                  import static java.util.List.of;
+                    //language=java
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
+                                    import static java.util.List.of;
 
-                  class FooTest {
-                      @Test
-                      void testOf() {
-                        of();
-                      }
-                  }
-                  """
-              )
+                                    class FooTest {
+                                        @Test
+                                        void testOf() {
+                                          of();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -505,83 +505,83 @@ class RemoveTestPrefixTest implements RewriteTest {
         @Test
         void ignoreConflictingStaticImport() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static java.lang.String.valueOf;
+                    //language=java
+                    java(
+                            """
+                                    import static java.lang.String.valueOf;
 
-                  import org.junit.jupiter.api.Test;
+                                    import org.junit.jupiter.api.Test;
 
-                  class FooTest {
-                    @Test
-                    void testValueOf() {
-                    }
+                                    class FooTest {
+                                      @Test
+                                      void testValueOf() {
+                                      }
 
-                    @Test
-                    void foo() {
-                        // make sure the imported method is referenced
-                        valueOf(123);
-                    }
-                  }
-                  """
-              )
+                                      @Test
+                                      void foo() {
+                                          // make sure the imported method is referenced
+                                          valueOf(123);
+                                      }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void ignoreMethodOverriddenInAnotherFile() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    //language=java
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class BaseTest {
-                      @Test
-                      void testFoo() {
-                      }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                                    class BaseTest {
+                                        @Test
+                                        void testFoo() {
+                                        }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class SubTest extends BaseTest {
-                      @Override
-                      @Test
-                      void testFoo() {
-                      }
-                  }
-                  """
-              )
+                                    class SubTest extends BaseTest {
+                                        @Override
+                                        @Test
+                                        void testFoo() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepImpliedMethodSourceWhenTestRenameIsSkipped() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.junit.jupiter.params.ParameterizedTest;
-                  import org.junit.jupiter.params.provider.Arguments;
-                  import org.junit.jupiter.params.provider.MethodSource;
-                  import java.util.stream.Stream;
-                  import static java.util.List.of;
+                    //language=java
+                    java(
+                            """
+                                    import org.junit.jupiter.params.ParameterizedTest;
+                                    import org.junit.jupiter.params.provider.Arguments;
+                                    import org.junit.jupiter.params.provider.MethodSource;
+                                    import java.util.stream.Stream;
+                                    import static java.util.List.of;
 
-                  class FooTest {
-                      @ParameterizedTest
-                      @MethodSource
-                      void testOf(Arguments args) {
-                      }
+                                    class FooTest {
+                                        @ParameterizedTest
+                                        @MethodSource
+                                        void testOf(Arguments args) {
+                                        }
 
-                      static Stream<Arguments> testOf() {
-                          return Stream.of(Arguments.of(1));
-                      }
-                  }
-                  """
-              )
+                                        static Stream<Arguments> testOf() {
+                                            return Stream.of(Arguments.of(1));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

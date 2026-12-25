@@ -69,8 +69,9 @@ public class PowerMockWhiteboxInvokeConstructorToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             List<Expression> args = mi.getArguments();
             boolean explicit = INVOKE_CONSTRUCTOR_EXPLICIT.matches(mi);
             if (!explicit && hasArrayArg(args, 1)) {
@@ -220,7 +221,7 @@ public class PowerMockWhiteboxInvokeConstructorToJavaReflection extends Recipe {
         // first declared parameter (1 for invokeConstructor: class, params...). Prefers the resolved
         // constructor's declared parameter type, falls back to the argument's compile-time type.
         private @Nullable String getParamClassLiteral(List<Expression> args, int argIndex,
-                                                      JavaType.@Nullable Method resolvedMethod, int firstParamArgIndex) {
+                JavaType.@Nullable Method resolvedMethod, int firstParamArgIndex) {
             if (resolvedMethod != null) {
                 int paramIdx = argIndex - firstParamArgIndex;
                 List<JavaType> paramTypes = resolvedMethod.getParameterTypes();

@@ -32,16 +32,16 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "mockito-all-1.10",
-              "junit-4",
-              "hamcrest-3",
-              "junit-jupiter-api-5"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.junit5.JUnit4to5Migration"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "mockito-all-1.10",
+                                "junit-4",
+                                "hamcrest-3",
+                                "junit-jupiter-api-5"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.junit5.JUnit4to5Migration"));
     }
 
     /// Replace org.mockito.MockitoAnnotations.Mock with org.mockito.Mock
@@ -50,86 +50,86 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     void replaceMockAnnotation() {
         //language=java
         rewriteRun(
-          spec -> spec
-            .parser(JavaParser.fromJavaVersion()
-              .classpathFromResources(new InMemoryExecutionContext(),
-                "mockito-core-3",
-                "junit-4",
-                "hamcrest-3",
-                "junit-jupiter-api-5")),
-          java(
-            """
-              package org.openrewrite.java.testing.junit5;
+                spec -> spec
+                        .parser(JavaParser.fromJavaVersion()
+                                .classpathFromResources(new InMemoryExecutionContext(),
+                                        "mockito-core-3",
+                                        "junit-4",
+                                        "hamcrest-3",
+                                        "junit-jupiter-api-5")),
+                java(
+                        """
+                                package org.openrewrite.java.testing.junit5;
 
-              import org.junit.Before;
-              import org.junit.Test;
-              import org.mockito.Mock;
-              import org.mockito.MockitoAnnotations;
+                                import org.junit.Before;
+                                import org.junit.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.MockitoAnnotations;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              public class MockitoTests {
-                  @Mock
-                  List<String> mockedList;
+                                public class MockitoTests {
+                                    @Mock
+                                    List<String> mockedList;
 
-                  @Before
-                  public void initMocks() {
-                      MockitoAnnotations.initMocks(this);
-                  }
+                                    @Before
+                                    public void initMocks() {
+                                        MockitoAnnotations.initMocks(this);
+                                    }
 
-                  @Test
-                  public void usingAnnotationBasedMock() {
+                                    @Test
+                                    public void usingAnnotationBasedMock() {
 
-                      mockedList.add("one");
-                      mockedList.clear();
+                                        mockedList.add("one");
+                                        mockedList.clear();
 
-                      verify(mockedList).add("one");
-                      verify(mockedList).clear();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.java.testing.junit5;
+                                        verify(mockedList).add("one");
+                                        verify(mockedList).clear();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.java.testing.junit5;
 
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.mockito.Mock;
-              import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
+                                import org.mockito.Mock;
+                                import org.mockito.MockitoAnnotations;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              public class MockitoTests {
-                  private AutoCloseable mocks;
-                  @Mock
-                  List<String> mockedList;
+                                public class MockitoTests {
+                                    private AutoCloseable mocks;
+                                    @Mock
+                                    List<String> mockedList;
 
-                  @BeforeEach
-                  public void initMocks() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
+                                    @BeforeEach
+                                    public void initMocks() {
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                    }
 
-                  @Test
-                  public void usingAnnotationBasedMock() {
+                                    @Test
+                                    public void usingAnnotationBasedMock() {
 
-                      mockedList.add("one");
-                      mockedList.clear();
+                                        mockedList.add("one");
+                                        mockedList.clear();
 
-                      verify(mockedList).add("one");
-                      verify(mockedList).clear();
-                  }
+                                        verify(mockedList).add("one");
+                                        verify(mockedList).clear();
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -139,42 +139,42 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     void replacesAnyVararg() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package mockito.example;
+                java(
+                        """
+                                package mockito.example;
 
-              import static org.mockito.Matchers.anyVararg;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Matchers.anyVararg;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              public class MockitoVarargMatcherTest {
-                  public static class Foo {
-                      public boolean acceptsVarargs(String ... strings) { return true; }
-                  }
-                  public void usesVarargMatcher() {
-                      Foo mockFoo = mock(Foo.class);
-                      when(mockFoo.acceptsVarargs(anyVararg())).thenReturn(true);
-                  }
-              }
-              """,
-            """
-              package mockito.example;
+                                public class MockitoVarargMatcherTest {
+                                    public static class Foo {
+                                        public boolean acceptsVarargs(String ... strings) { return true; }
+                                    }
+                                    public void usesVarargMatcher() {
+                                        Foo mockFoo = mock(Foo.class);
+                                        when(mockFoo.acceptsVarargs(anyVararg())).thenReturn(true);
+                                    }
+                                }
+                                """,
+                        """
+                                package mockito.example;
 
-              import static org.mockito.ArgumentMatchers.any;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.ArgumentMatchers.any;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              public class MockitoVarargMatcherTest {
-                  public static class Foo {
-                      public boolean acceptsVarargs(String ... strings) { return true; }
-                  }
-                  public void usesVarargMatcher() {
-                      Foo mockFoo = mock(Foo.class);
-                      when(mockFoo.acceptsVarargs(any())).thenReturn(true);
-                  }
-              }
-              """
-          )
+                                public class MockitoVarargMatcherTest {
+                                    public static class Foo {
+                                        public boolean acceptsVarargs(String ... strings) { return true; }
+                                    }
+                                    public void usesVarargMatcher() {
+                                        Foo mockFoo = mock(Foo.class);
+                                        when(mockFoo.acceptsVarargs(any())).thenReturn(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -185,42 +185,42 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     void replacesGetArgumentAt() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package mockito.example;
+                java(
+                        """
+                                package mockito.example;
 
-              import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.Test;
 
-              import static org.mockito.Matchers.any;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Matchers.any;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              public class MockitoDoAnswer {
-                  @Test
-                  public void aTest() {
-                      String foo = mock(String.class);
-                      when(foo.concat(any())).then(invocation -> invocation.getArgumentAt(0, String.class));
-                  }
-              }
-              """,
-            """
-              package mockito.example;
+                                public class MockitoDoAnswer {
+                                    @Test
+                                    public void aTest() {
+                                        String foo = mock(String.class);
+                                        when(foo.concat(any())).then(invocation -> invocation.getArgumentAt(0, String.class));
+                                    }
+                                }
+                                """,
+                        """
+                                package mockito.example;
 
-              import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.Test;
 
-              import static org.mockito.ArgumentMatchers.any;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.ArgumentMatchers.any;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              public class MockitoDoAnswer {
-                  @Test
-                  public void aTest() {
-                      String foo = mock(String.class);
-                      when(foo.concat(any())).then(invocation -> invocation.getArgument(0, String.class));
-                  }
-              }
-              """
-          )
+                                public class MockitoDoAnswer {
+                                    @Test
+                                    public void aTest() {
+                                        String foo = mock(String.class);
+                                        when(foo.concat(any())).then(invocation -> invocation.getArgument(0, String.class));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -228,20 +228,20 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     void removesRunWithJunit4() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.junit.runners.JUnit4;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.junit.runners.JUnit4;
 
-              @RunWith(JUnit4.class)
-              public class Foo {
-              }
-              """,
-            """
-              public class Foo {
-              }
-              """
-          )
+                                @RunWith(JUnit4.class)
+                                public class Foo {
+                                }
+                                """,
+                        """
+                                public class Foo {
+                                }
+                                """
+                )
         );
     }
 
@@ -249,25 +249,25 @@ class JunitMockitoUpgradeIntegrationTest implements RewriteTest {
     void replacesMockitoJUnitRunner() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.runners.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.runners.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.class)
-              public class ExampleTest {}
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                @RunWith(MockitoJUnitRunner.class)
+                                public class ExampleTest {}
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = Strictness.WARN)
-              @ExtendWith(MockitoExtension.class)
-              public class ExampleTest {}
-              """
-          )
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExampleTest {}
+                                """
+                )
         );
     }
 }

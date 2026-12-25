@@ -31,123 +31,123 @@ class MigrateGatlingChoiceTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new MigrateGatlingChoice())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "gatling-core-3.9",
-              "gatling-core-java-3.9",
-              "gatling-http-3.9",
-              "gatling-http-java-3.9"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "gatling-core-3.9",
+                                "gatling-core-java-3.9",
+                                "gatling-http-3.9",
+                                "gatling-http-java-3.9"));
     }
 
     @DocumentExample
     @Test
     void withKeyAndWithWeight() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.gatling.javaapi.core.*;
+                //language=java
+                java(
+                        """
+                                import io.gatling.javaapi.core.*;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class SwitchSimulation extends Simulation {
-                  ScenarioBuilder scn = scenario("Switches")
-                    .doSwitch("#{page}").on(
-                      Choice.withKey("home", exec(http("home").get("/"))),
-                      Choice.withKey("about", exec(http("about").get("/about")))
-                    )
-                    .randomSwitch().on(
-                      Choice.withWeight(60.0, exec(http("search").get("/search"))),
-                      Choice.withWeight(40.0, exec(http("browse").get("/browse")))
-                    );
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.*;
+                                public class SwitchSimulation extends Simulation {
+                                    ScenarioBuilder scn = scenario("Switches")
+                                      .doSwitch("#{page}").on(
+                                        Choice.withKey("home", exec(http("home").get("/"))),
+                                        Choice.withKey("about", exec(http("about").get("/about")))
+                                      )
+                                      .randomSwitch().on(
+                                        Choice.withWeight(60.0, exec(http("search").get("/search"))),
+                                        Choice.withWeight(40.0, exec(http("browse").get("/browse")))
+                                      );
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.*;
 
-              import static io.gatling.javaapi.core.CoreDsl.*;
-              import static io.gatling.javaapi.http.HttpDsl.*;
+                                import static io.gatling.javaapi.core.CoreDsl.*;
+                                import static io.gatling.javaapi.http.HttpDsl.*;
 
-              public class SwitchSimulation extends Simulation {
-                  ScenarioBuilder scn = scenario("Switches")
-                    .doSwitch("#{page}").on(
-                      onCase("home").then(exec(http("home").get("/"))),
-                      onCase("about").then(exec(http("about").get("/about")))
-                    )
-                    .randomSwitch().on(
-                      percent(60.0).then(exec(http("search").get("/search"))),
-                      percent(40.0).then(exec(http("browse").get("/browse")))
-                    );
-              }
-              """
-          )
+                                public class SwitchSimulation extends Simulation {
+                                    ScenarioBuilder scn = scenario("Switches")
+                                      .doSwitch("#{page}").on(
+                                        onCase("home").then(exec(http("home").get("/"))),
+                                        onCase("about").then(exec(http("about").get("/about")))
+                                      )
+                                      .randomSwitch().on(
+                                        percent(60.0).then(exec(http("search").get("/search"))),
+                                        percent(40.0).then(exec(http("browse").get("/browse")))
+                                      );
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addsStaticImportWhereNotCoveredByWildcard() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.gatling.javaapi.core.ChainBuilder;
-              import io.gatling.javaapi.core.Choice;
+                //language=java
+                java(
+                        """
+                                import io.gatling.javaapi.core.ChainBuilder;
+                                import io.gatling.javaapi.core.Choice;
 
-              class Choices {
-                  Choice.WithKey home(ChainBuilder chain) {
-                      return Choice.withKey("home", chain);
-                  }
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.ChainBuilder;
-              import io.gatling.javaapi.core.Choice;
+                                class Choices {
+                                    Choice.WithKey home(ChainBuilder chain) {
+                                        return Choice.withKey("home", chain);
+                                    }
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.ChainBuilder;
+                                import io.gatling.javaapi.core.Choice;
 
-              import static io.gatling.javaapi.core.CoreDsl.onCase;
+                                import static io.gatling.javaapi.core.CoreDsl.onCase;
 
-              class Choices {
-                  Choice.WithKey home(ChainBuilder chain) {
-                      return onCase("home").then(chain);
-                  }
-              }
-              """
-          )
+                                class Choices {
+                                    Choice.WithKey home(ChainBuilder chain) {
+                                        return onCase("home").then(chain);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void kotlinSimulation() {
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-            "gatling-core-3.9",
-            "gatling-core-java-3.9",
-            "gatling-http-3.9",
-            "gatling-http-java-3.9")),
-          //language=kotlin
-          kotlin(
-            """
-              import io.gatling.javaapi.core.Choice
-              import io.gatling.javaapi.core.CoreDsl.exec
-              import io.gatling.javaapi.core.CoreDsl.pause
-              import io.gatling.javaapi.core.CoreDsl.scenario
-              import io.gatling.javaapi.core.Simulation
+                spec -> spec.parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                        "gatling-core-3.9",
+                        "gatling-core-java-3.9",
+                        "gatling-http-3.9",
+                        "gatling-http-java-3.9")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import io.gatling.javaapi.core.Choice
+                                import io.gatling.javaapi.core.CoreDsl.exec
+                                import io.gatling.javaapi.core.CoreDsl.pause
+                                import io.gatling.javaapi.core.CoreDsl.scenario
+                                import io.gatling.javaapi.core.Simulation
 
-              class SwitchSimulation : Simulation() {
-                  val scn = scenario("Switches")
-                    .doSwitch("#{page}").on(Choice.withKey("home", exec(pause(1))))
-              }
-              """,
-            """
-              import io.gatling.javaapi.core.CoreDsl.*
-              import io.gatling.javaapi.core.Simulation
+                                class SwitchSimulation : Simulation() {
+                                    val scn = scenario("Switches")
+                                      .doSwitch("#{page}").on(Choice.withKey("home", exec(pause(1))))
+                                }
+                                """,
+                        """
+                                import io.gatling.javaapi.core.CoreDsl.*
+                                import io.gatling.javaapi.core.Simulation
 
-              class SwitchSimulation : Simulation() {
-                  val scn = scenario("Switches")
-                    .doSwitch("#{page}").on(onCase("home").then(exec(pause(1))))
-              }
-              """
-          )
+                                class SwitchSimulation : Simulation() {
+                                    val scn = scenario("Switches")
+                                      .doSwitch("#{page}").on(onCase("home").then(exec(pause(1))))
+                                }
+                                """
+                )
         );
     }
 }

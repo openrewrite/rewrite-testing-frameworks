@@ -110,7 +110,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
      * migrated and must be left unchanged.
      */
     abstract @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                            JavaType.@Nullable Method resolvedMethod);
+            JavaType.@Nullable Method resolvedMethod);
 
     /**
      * The template arguments matching {@link #buildTemplate}'s placeholders.
@@ -431,7 +431,8 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
      * not support that or the declaring class of the member cannot be determined. The declaration then
      * only refers to class literals, so it can be moved in front of the enclosing statement.
      */
-    @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
+    @Nullable
+    Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
         return null;
     }
 
@@ -575,7 +576,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
                 }
                 J.MethodInvocation mi = super.visitMethodInvocation(method, found);
                 if (found.get() == null && matches(mi) &&
-                    (isOutsideLambdaAndAnonymousClass(getCursor()) || hoistsOutOfExpressionLambda(mi))) {
+                        (isOutsideLambdaAndAnonymousClass(getCursor()) || hoistsOutOfExpressionLambda(mi))) {
                     found.set(hoist(mi, blockCursor));
                 }
                 return mi;
@@ -588,7 +589,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
         for (Cursor c = cursor.getParentTreeCursor(); !(c.getValue() instanceof J.MethodDeclaration); c = c.getParentTreeCursor()) {
             Object value = c.getValue();
             if (value instanceof J.Lambda || value instanceof J.NewClass || value instanceof J.ClassDeclaration ||
-                value instanceof JavaSourceFile) {
+                    value instanceof JavaSourceFile) {
                 return false;
             }
         }
@@ -620,11 +621,11 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
         for (Cursor c = blockCursor.getParentTreeCursor(); ; c = c.getParentTreeCursor()) {
             Object value = c.getValue();
             if (value instanceof J.MethodDeclaration || value instanceof J.Lambda || value instanceof J.NewClass ||
-                value instanceof J.ClassDeclaration || value instanceof JavaSourceFile) {
+                    value instanceof J.ClassDeclaration || value instanceof JavaSourceFile) {
                 return false;
             }
             if (value instanceof J.Try && child instanceof J.Block &&
-                ((J.Try) value).getBody().getId().equals(((J.Block) child).getId())) {
+                    ((J.Try) value).getBody().getId().equals(((J.Block) child).getId())) {
                 for (J.Try.Catch aCatch : ((J.Try) value).getCatches()) {
                     if (catchesReflectiveExceptions(aCatch.getParameter().getTree().getType())) {
                         return true;
@@ -704,7 +705,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
     private @Nullable String declaredCastType(J.VariableDeclarations vd) {
         TypeTree typeExpression = vd.getTypeExpression();
         if (typeExpression != null && !(typeExpression instanceof J.Identifier && "var".equals(((J.Identifier) typeExpression).getSimpleName())) &&
-            vd.getVariables().get(0).getDimensionsAfterName().isEmpty() && vd.getVariables().get(0).getType() != null) {
+                vd.getVariables().get(0).getDimensionsAfterName().isEmpty() && vd.getVariables().get(0).getType() != null) {
             addCastImports(vd.getType());
             return typeExpression.withPrefix(Space.EMPTY).printTrimmed(getCursor());
         }
@@ -792,7 +793,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
      * when more than one field matches keeps the migration from guessing.
      */
     JavaType.@Nullable Variable uniqueFieldOfType(JavaType.@Nullable FullyQualified owner,
-                                                  JavaType.@Nullable FullyQualified fieldType) {
+            JavaType.@Nullable FullyQualified fieldType) {
         if (owner == null || fieldType == null) {
             return null;
         }
@@ -826,7 +827,8 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
      * The value of a String literal, or of a {@code static final} String constant initialized with a
      * literal in the same source file, as tests commonly name the fields and methods they reflect on.
      */
-    @Nullable String extractStringLiteral(Expression expr) {
+    @Nullable
+    String extractStringLiteral(Expression expr) {
         if (expr instanceof J.Literal) {
             Object value = ((J.Literal) expr).getValue();
             return value instanceof String ? (String) value : null;
@@ -855,9 +857,9 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
             stringConstants = new JavaIsoVisitor<List<J.VariableDeclarations.NamedVariable>>() {
                 @Override
                 public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable,
-                                                                          List<J.VariableDeclarations.NamedVariable> constants) {
+                        List<J.VariableDeclarations.NamedVariable> constants) {
                     if (variable.getInitializer() instanceof J.Literal &&
-                        ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
+                            ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
                         constants.add(variable);
                     }
                     return variable;
@@ -867,7 +869,8 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
         return stringConstants;
     }
 
-    @Nullable String getCastType(@Nullable JavaType type) {
+    @Nullable
+    String getCastType(@Nullable JavaType type) {
         if (type instanceof JavaType.FullyQualified) {
             return ((JavaType.FullyQualified) type).getClassName();
         }

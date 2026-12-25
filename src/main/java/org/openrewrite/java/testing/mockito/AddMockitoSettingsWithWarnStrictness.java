@@ -54,7 +54,7 @@ public class AddMockitoSettingsWithWarnStrictness extends Recipe {
                         J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
 
                         if (!FindAnnotations.find(cd.withBody(null), EXTEND_WITH_MOCKITO_EXTENSION).isEmpty() &&
-                            FindAnnotations.find(cd.withBody(null), MOCKITO_SETTINGS).isEmpty()) {
+                                FindAnnotations.find(cd.withBody(null), MOCKITO_SETTINGS).isEmpty()) {
                             maybeAddImport("org.mockito.junit.jupiter.MockitoSettings");
                             maybeAddImport("org.mockito.quality.Strictness");
                             return JavaTemplate.builder("@MockitoSettings(strictness = Strictness.WARN)")

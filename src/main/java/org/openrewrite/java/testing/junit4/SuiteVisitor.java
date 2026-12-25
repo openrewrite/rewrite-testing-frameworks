@@ -70,7 +70,7 @@ class SuiteVisitor extends JUnit3MigrationVisitor {
     @Override
     public J.@Nullable MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
         if (SuiteShape.isSuiteMethod(method) && plan.suiteMethodIds.contains(method.getId()) &&
-            plan.removesSuite(fqn(directlyDeclaringClass()))) {
+                plan.removesSuite(fqn(directlyDeclaringClass()))) {
             return null;
         }
         return super.visitMethodDeclaration(method, ctx);
@@ -101,7 +101,7 @@ class SuiteVisitor extends JUnit3MigrationVisitor {
         }
         return cd.withBody(cd.getBody().withStatements(ListUtils.map(cd.getBody().getStatements(), st -> {
             if (!(st instanceof J.ClassDeclaration) || !listed.contains(((J.ClassDeclaration) st).getSimpleName()) ||
-                ((J.ClassDeclaration) st).hasModifier(J.Modifier.Type.Public)) {
+                    ((J.ClassDeclaration) st).hasModifier(J.Modifier.Type.Public)) {
                 return st;
             }
             J.ClassDeclaration member = (J.ClassDeclaration) st;
@@ -178,7 +178,7 @@ class SuiteVisitor extends JUnit3MigrationVisitor {
                     return fa.withName(fa.getName().withType(member)).withType(member);
                 }
                 if ("class".equals(fa.getSimpleName()) && fa.getTarget() instanceof J.FieldAccess &&
-                    members.containsValue(fa.getTarget().getType())) {
+                        members.containsValue(fa.getTarget().getType())) {
                     JavaType.Parameterized classType = new JavaType.Parameterized(null,
                             JavaType.ShallowClass.build("java.lang.Class"), singletonList(fa.getTarget().getType()));
                     return fa.withName(fa.getName().withType(classType)).withType(classType);
@@ -190,12 +190,12 @@ class SuiteVisitor extends JUnit3MigrationVisitor {
 
     private static @Nullable String memberClassLiteral(J.ClassDeclaration outer, Expression literal) {
         if (!(literal instanceof J.FieldAccess) || ((J.FieldAccess) literal).getTarget() instanceof J.FieldAccess ||
-            outer.getType() == null) {
+                outer.getType() == null) {
             return null;
         }
         JavaType.FullyQualified target = TypeUtils.asFullyQualified(((J.FieldAccess) literal).getTarget().getType());
         if (target == null || target.getOwningClass() == null ||
-            !target.getOwningClass().getFullyQualifiedName().equals(outer.getType().getFullyQualifiedName())) {
+                !target.getOwningClass().getFullyQualifiedName().equals(outer.getType().getFullyQualifiedName())) {
             return null;
         }
         return outer.getSimpleName() + "." + target.getClassName().substring(target.getClassName().lastIndexOf('.') + 1) + ".class";
@@ -220,7 +220,7 @@ class SuiteVisitor extends JUnit3MigrationVisitor {
             @Override
             public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation m, Integer p) {
                 if (m.getSelect() instanceof J.Identifier && "super".equals(((J.Identifier) m.getSelect()).getSimpleName()) &&
-                    ("setUp".equals(m.getSimpleName()) || "tearDown".equals(m.getSimpleName()))) {
+                        ("setUp".equals(m.getSimpleName()) || "tearDown".equals(m.getSimpleName()))) {
                     return null;
                 }
                 return super.visitMethodInvocation(m, p);

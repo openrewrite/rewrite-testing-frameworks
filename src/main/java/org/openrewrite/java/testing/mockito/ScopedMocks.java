@@ -176,7 +176,7 @@ final class ScopedMocks {
         for (Cursor c = site.getParent(); c != null && !(c.getValue() instanceof J.MethodDeclaration); c = c.getParent()) {
             Object value = c.getValue();
             if (value instanceof J.ForLoop || value instanceof J.ForEachLoop ||
-                value instanceof J.WhileLoop || value instanceof J.DoWhileLoop) {
+                    value instanceof J.WhileLoop || value instanceof J.DoWhileLoop) {
                 return true;
             }
         }
@@ -205,7 +205,7 @@ final class ScopedMocks {
         String packageName = topLevel.getPackageName();
         JavaType.FullyQualified testClass = classDecl.getType();
         return packageName.isEmpty() || "java.lang".equals(packageName) ||
-               testClass != null && packageName.equals(testClass.getPackageName()) ? null : topLevel.getFullyQualifiedName();
+                testClass != null && packageName.equals(testClass.getPackageName()) ? null : topLevel.getFullyQualifiedName();
     }
 
     private static @Nullable String testNgGroups(J.MethodDeclaration method) {
@@ -213,8 +213,8 @@ final class ScopedMocks {
             if (TESTNG_TEST.matches(annotation) && annotation.getArguments() != null) {
                 for (Expression argument : annotation.getArguments()) {
                     if (argument instanceof J.Assignment &&
-                        ((J.Assignment) argument).getVariable() instanceof J.Identifier &&
-                        "groups".equals(((J.Identifier) ((J.Assignment) argument).getVariable()).getSimpleName())) {
+                            ((J.Assignment) argument).getVariable() instanceof J.Identifier &&
+                            "groups".equals(((J.Identifier) ((J.Assignment) argument).getVariable()).getSimpleName())) {
                         return "(" + argument.toString().trim() + ", alwaysRun = true)";
                     }
                 }
@@ -241,8 +241,8 @@ final class ScopedMocks {
         boolean guarded = !openedInSetUp && mayFindNull;
         String any = "#{any(" + mock.scopedMockType + ")}";
         return JavaTemplate.builder(guarded ?
-                        "if (" + any + " != null) {\n" + any + ".closeOnDemand();\n}" :
-                        any + ".closeOnDemand();")
+                "if (" + any + " != null) {\n" + any + ".closeOnDemand();\n}" :
+                any + ".closeOnDemand();")
                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core-3.12"))
                 .build()
                 .apply(site, replaced.getCoordinates().replace(),
@@ -297,7 +297,7 @@ final class ScopedMocks {
         for (ScopedMock mock : toDeclare) {
             String simpleName = mock.scopedMockType.substring(mock.scopedMockType.lastIndexOf('.') + 1);
             JavaTemplate.Builder template = JavaTemplate.builder("private " + (mock.isStatic ? "static " : "") +
-                                                                 simpleName + "<" + mock.className + "> " + mock.fieldName + ";")
+                    simpleName + "<" + mock.className + "> " + mock.fieldName + ";")
                     .contextSensitive()
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core-3.12"))
                     .imports(mock.scopedMockType);
@@ -318,7 +318,7 @@ final class ScopedMocks {
             J.VariableDeclarations declarations = (J.VariableDeclarations) statement;
             for (ScopedMock mock : mocks.values()) {
                 if (mock.field == null && declarations.getVariables().size() == 1 &&
-                    mock.fieldName.equals(declarations.getVariables().get(0).getSimpleName())) {
+                        mock.fieldName.equals(declarations.getVariables().get(0).getSimpleName())) {
                     declarations = withMockedType(declarations, mock.mockedType);
                     mock.field = declarations.getVariables().get(0).getName();
                 }
@@ -328,7 +328,7 @@ final class ScopedMocks {
     }
 
     J.ClassDeclaration closeAfterEachTest(JavaVisitor<ExecutionContext> visitor, J.ClassDeclaration cd,
-                                          String tearDownName, ExecutionContext ctx) {
+            String tearDownName, ExecutionContext ctx) {
         StringBuilder closing = new StringBuilder();
         List<J.Identifier> fields = new ArrayList<>();
         for (ScopedMock mock : mocks.values()) {
@@ -356,8 +356,8 @@ final class ScopedMocks {
     }
 
     private static J.ClassDeclaration appendToMethodAnnotatedWith(JavaVisitor<ExecutionContext> visitor, J.ClassDeclaration cd,
-                                                                  AnnotationMatcher matcher, String code, Object[] parameters,
-                                                                  ExecutionContext ctx) {
+            AnnotationMatcher matcher, String code, Object[] parameters,
+            ExecutionContext ctx) {
         Cursor bodyCursor = new Cursor(new Cursor(visitor.getCursor().getParentOrThrow(), cd), cd.getBody());
         List<Statement> statements = cd.getBody().getStatements();
         for (int i = 0; i < statements.size(); i++) {

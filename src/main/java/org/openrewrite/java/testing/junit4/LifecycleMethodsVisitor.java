@@ -82,13 +82,13 @@ class LifecycleMethodsVisitor extends JUnit3MigrationVisitor {
         }
         updateCursor(md);
         if (isNoArgVoid(md) && md.hasModifier(J.Modifier.Type.Static) && md.hasModifier(J.Modifier.Type.Public) &&
-            md.getSimpleName().startsWith("test") && !methodsCalledInFile.contains(md.getSimpleName())) {
+                md.getSimpleName().startsWith("test") && !methodsCalledInFile.contains(md.getSimpleName())) {
             // JUnit 3 ran static test methods, whereas JUnit 4 rejects them
             md = md.withModifiers(ListUtils.filter(md.getModifiers(), m -> m.getType() != J.Modifier.Type.Static));
         }
         if (isNoArgVoid(md) && !md.hasModifier(J.Modifier.Type.Static) && !md.hasModifier(J.Modifier.Type.Abstract)) {
             if (md.getSimpleName().startsWith("test") && md.hasModifier(J.Modifier.Type.Public) &&
-                !hasAnnotation(JUNIT4_TEST)) {
+                    !hasAnnotation(JUNIT4_TEST)) {
                 md = addAnnotation(md, "@Test", "org.junit.Test");
             } else if ("setUp".equals(md.getSimpleName()) && !hasAnnotation(JUNIT4_BEFORE)) {
                 md = makePublic(addAnnotation(md, "@Before", "org.junit.Before"));
@@ -98,7 +98,7 @@ class LifecycleMethodsVisitor extends JUnit3MigrationVisitor {
         }
         // JUnit 3 ignored @Test on a helper that is no test method, which JUnit 4 rejects
         if (md.getLeadingAnnotations().stream().anyMatch(JUNIT4_TEST::matches) &&
-            (!isNoArgVoid(md) || md.hasModifier(J.Modifier.Type.Static) && !md.getSimpleName().startsWith("test"))) {
+                (!isNoArgVoid(md) || md.hasModifier(J.Modifier.Type.Static) && !md.getSimpleName().startsWith("test"))) {
             md = (J.MethodDeclaration) new RemoveAnnotationVisitor(JUNIT4_TEST).visitNonNull(md, ctx, getCursor().getParentOrThrow());
         }
         // JUnit 3 ignored @BeforeClass on a method that ran for every test, and JUnit 4 demands that it is static
@@ -128,7 +128,7 @@ class LifecycleMethodsVisitor extends JUnit3MigrationVisitor {
 
     private static boolean isNoArgVoid(J.MethodDeclaration md) {
         return md.getParameters().stream().allMatch(J.Empty.class::isInstance) &&
-               md.getReturnTypeExpression() != null && md.getReturnTypeExpression().getType() == JavaType.Primitive.Void;
+                md.getReturnTypeExpression() != null && md.getReturnTypeExpression().getType() == JavaType.Primitive.Void;
     }
 
     /**

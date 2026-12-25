@@ -36,45 +36,45 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenNoTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, anyInt);
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -82,45 +82,45 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenNoTimesNoArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject).wait();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -129,54 +129,54 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenTimesNoArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait();
-                      myObject.wait();
-                      new Verifications() {{
-                          myObject.wait();
-                          times = 2;
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                    void test() {
+                                        myObject.wait();
+                                        myObject.wait();
+                                        new Verifications() {{
+                                            myObject.wait();
+                                            times = 2;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                import static org.mockito.Mockito.times;
+                                import static org.mockito.Mockito.verify;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait();
-                      myObject.wait();
-                      verify(myObject, times(2)).wait();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait();
+                                        myObject.wait();
+                                        verify(myObject, times(2)).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -184,68 +184,68 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenClassArgumentMatcher() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
+                java(
+                        """
+                                import java.util.List;
 
-              class MyObject {
-                  public String getSomeField(List<String> input) {
-                      return "X";
-                  }
-                  public String getSomeOtherField(Object input) {
-                      return "Y";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class MyObject {
+                                    public String getSomeField(List<String> input) {
+                                        return "X";
+                                    }
+                                    public String getSomeOtherField(Object input) {
+                                        return "Y";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import mockit.Mocked;
-              import mockit.Verifications;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                                import mockit.Mocked;
+                                import mockit.Verifications;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  MyObject myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    MyObject myObject;
 
-                  void test() {
-                      myObject.getSomeField(new ArrayList<>());
-                      myObject.getSomeOtherField(new Object());
-                      new Verifications() {{
-                          myObject.getSomeField((List<String>) any);
-                          myObject.getSomeOtherField((Object) any);
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
+                                    void test() {
+                                        myObject.getSomeField(new ArrayList<>());
+                                        myObject.getSomeOtherField(new Object());
+                                        new Verifications() {{
+                                            myObject.getSomeField((List<String>) any);
+                                            myObject.getSomeOtherField((Object) any);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  MyObject myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    MyObject myObject;
 
-                  void test() {
-                      myObject.getSomeField(new ArrayList<>());
-                      myObject.getSomeOtherField(new Object());
-                      verify(myObject).getSomeField(anyList());
-                      verify(myObject).getSomeOtherField(any(Object.class));
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.getSomeField(new ArrayList<>());
+                                        myObject.getSomeOtherField(new Object());
+                                        verify(myObject).getSomeField(anyList());
+                                        verify(myObject).getSomeOtherField(any(Object.class));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -254,51 +254,51 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMixedArgumentMatcher() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, 10);
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, 10);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject).wait(anyLong(), eq(10));
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject).wait(anyLong(), eq(10));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -306,54 +306,54 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenSetupStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      String a = "a";
-                      String s = "s";
-                      myObject.wait(1L);
-                      myObject.wait();
-                      new Verifications() {{
-                          myObject.wait(anyLong);
-                          myObject.wait();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        String a = "a";
+                                        String s = "s";
+                                        myObject.wait(1L);
+                                        myObject.wait();
+                                        new Verifications() {{
+                                            myObject.wait(anyLong);
+                                            myObject.wait();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.anyLong;
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.anyLong;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      String a = "a";
-                      String s = "s";
-                      myObject.wait(1L);
-                      myObject.wait();
-                      verify(myObject).wait(anyLong());
-                      verify(myObject).wait();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        String a = "a";
+                                        String s = "s";
+                                        myObject.wait(1L);
+                                        myObject.wait();
+                                        verify(myObject).wait(anyLong());
+                                        verify(myObject).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -361,48 +361,48 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenSetupStatements2() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      String a = "a";
-                      myObject.wait(1L);
-                      new Verifications() {{
-                          myObject.wait(anyLong);
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        String a = "a";
+                                        myObject.wait(1L);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.anyLong;
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.anyLong;
+                                import static org.mockito.Mockito.verify;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      String a = "a";
-                      myObject.wait(1L);
-                      verify(myObject).wait(anyLong());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        String a = "a";
+                                        myObject.wait(1L);
+                                        verify(myObject).wait(anyLong());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -410,50 +410,50 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          times = 3;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            times = 3;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      myObject.wait(10L, 10);
-                      verify(myObject, times(3)).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        myObject.wait(10L, 10);
+                                        verify(myObject, times(3)).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -461,46 +461,46 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMinTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          minTimes = 2;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            minTimes = 2;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject, atLeast(2)).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject, atLeast(2)).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -508,46 +508,46 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMaxTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          maxTimes = 5;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            maxTimes = 5;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject, atMost(5)).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject, atMost(5)).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -555,48 +555,48 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMinTimesMaxTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      new Verifications() {{
-                          myObject.wait(anyLong, anyInt);
-                          minTimes = 1;
-                          maxTimes = 3;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong, anyInt);
+                                            minTimes = 1;
+                                            maxTimes = 3;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(10L, 10);
-                      verify(myObject, atLeast(1)).wait(anyLong(), anyInt());
-                      verify(myObject, atMost(3)).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(10L, 10);
+                                        verify(myObject, atLeast(1)).wait(anyLong(), anyInt());
+                                        verify(myObject, atMost(3)).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -604,63 +604,63 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMultipleStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  @Mocked
-                  Object myOtherObject;
+                                    @Mocked
+                                    Object myOtherObject;
 
-                  void test() {
-                      myObject.hashCode();
-                      myOtherObject.wait();
-                      myObject.wait(10L, 10);
-                      myOtherObject.wait(10L);
-                      new Verifications() {{
-                          myObject.hashCode();
-                          myOtherObject.wait();
-                          myObject.wait(anyLong, anyInt);
-                          myOtherObject.wait(anyLong);
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.hashCode();
+                                        myOtherObject.wait();
+                                        myObject.wait(10L, 10);
+                                        myOtherObject.wait(10L);
+                                        new Verifications() {{
+                                            myObject.hashCode();
+                                            myOtherObject.wait();
+                                            myObject.wait(anyLong, anyInt);
+                                            myOtherObject.wait(anyLong);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  @Mock
-                  Object myOtherObject;
+                                    @Mock
+                                    Object myOtherObject;
 
-                  void test() {
-                      myObject.hashCode();
-                      myOtherObject.wait();
-                      myObject.wait(10L, 10);
-                      myOtherObject.wait(10L);
-                      verify(myObject).hashCode();
-                      verify(myOtherObject).wait();
-                      verify(myObject).wait(anyLong(), anyInt());
-                      verify(myOtherObject).wait(anyLong());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.hashCode();
+                                        myOtherObject.wait();
+                                        myObject.wait(10L, 10);
+                                        myOtherObject.wait(10L);
+                                        verify(myObject).hashCode();
+                                        verify(myOtherObject).wait();
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        verify(myOtherObject).wait(anyLong());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -668,56 +668,56 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMultipleVerificationsAndMultipleStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait();
-                      new Verifications() {{
-                          myObject.wait();
-                          myObject.wait(anyLong, anyInt);
-                      }};
-                      myObject.wait(1L);
-                      myObject.wait(2L);
-                      new Verifications() {{
-                          myObject.wait(anyLong);
-                          times = 2;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait();
+                                        new Verifications() {{
+                                            myObject.wait();
+                                            myObject.wait(anyLong, anyInt);
+                                        }};
+                                        myObject.wait(1L);
+                                        myObject.wait(2L);
+                                        new Verifications() {{
+                                            myObject.wait(anyLong);
+                                            times = 2;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait();
-                      verify(myObject).wait();
-                      verify(myObject).wait(anyLong(), anyInt());
-                      myObject.wait(1L);
-                      myObject.wait(2L);
-                      verify(myObject, times(2)).wait(anyLong());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait();
+                                        verify(myObject).wait();
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        myObject.wait(1L);
+                                        myObject.wait(2L);
+                                        verify(myObject, times(2)).wait(anyLong());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -725,52 +725,52 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenMultipleBlockInSingleVerification() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      new Verifications() {
-                          {
-                          myObject.wait();
-                          myObject.wait(anyLong, anyInt);
-                          }
-                          {
-                          myObject.wait(anyLong);
-                          times = 2;
-                          }
-                      };
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        new Verifications() {
+                                            {
+                                            myObject.wait();
+                                            myObject.wait(anyLong, anyInt);
+                                            }
+                                            {
+                                            myObject.wait(anyLong);
+                                            times = 2;
+                                            }
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      verify(myObject).wait();
-                      verify(myObject).wait(anyLong(), anyInt());
-                      verify(myObject, times(2)).wait(anyLong());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        verify(myObject).wait();
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        verify(myObject, times(2)).wait(anyLong());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -778,46 +778,46 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenUnsupportedType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Delegate;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Delegate;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(1L);
-                      new Delegate() {{
-                          myObject.wait();
-                      }};
-                  }
-              }
-              """,
-            """
-              import mockit.Delegate;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        myObject.wait(1L);
+                                        new Delegate() {{
+                                            myObject.wait();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import mockit.Delegate;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      myObject.wait(1L);
-                      new Delegate() {{
-                          myObject.wait();
-                      }};
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.wait(1L);
+                                        new Delegate() {{
+                                            myObject.wait();
+                                        }};
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -825,45 +825,45 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenWithRedundantThisModifier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Verifications;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Verifications;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object myObject;
 
-                  void test() {
-                      new Verifications() {{
-                          myObject.wait(this.anyLong, this.anyInt);
-                          myObject.wait(anyLong, this.anyInt);
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        new Verifications() {{
+                                            myObject.wait(this.anyLong, this.anyInt);
+                                            myObject.wait(anyLong, this.anyInt);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myObject;
 
-                  void test() {
-                      verify(myObject).wait(anyLong(), anyInt());
-                      verify(myObject).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                        verify(myObject).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -871,71 +871,71 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenArrayArgumentMatcher() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
+                java(
+                        """
+                                import java.util.List;
 
-              class MyObject {
-                  public String getSomeObject(Object input) {
-                      return "Z";
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                class MyObject {
+                                    public String getSomeObject(Object input) {
+                                        return "Z";
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import mockit.Mocked;
-              import mockit.Verifications;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                                import mockit.Mocked;
+                                import mockit.Verifications;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  MyObject myObject;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    MyObject myObject;
 
-                  void test() {
-                      myObject.getSomeObject(new byte[0]);
-                      myObject.getSomeObject(new int[0]);
-                      myObject.getSomeObject(new Exception[0]);
-                      new Verifications() {{
-                          myObject.getSomeObject((byte[]) any);
-                          myObject.getSomeObject((int[]) any);
-                          myObject.getSomeObject((Exception[]) any);
-                      }};
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                    void test() {
+                                        myObject.getSomeObject(new byte[0]);
+                                        myObject.getSomeObject(new int[0]);
+                                        myObject.getSomeObject(new Exception[0]);
+                                        new Verifications() {{
+                                            myObject.getSomeObject((byte[]) any);
+                                            myObject.getSomeObject((int[]) any);
+                                            myObject.getSomeObject((Exception[]) any);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.any;
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.any;
+                                import static org.mockito.Mockito.verify;
 
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  MyObject myObject;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    MyObject myObject;
 
-                  void test() {
-                      myObject.getSomeObject(new byte[0]);
-                      myObject.getSomeObject(new int[0]);
-                      myObject.getSomeObject(new Exception[0]);
-                      verify(myObject).getSomeObject(any(byte[].class));
-                      verify(myObject).getSomeObject(any(int[].class));
-                      verify(myObject).getSomeObject(any(Exception[].class));
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        myObject.getSomeObject(new byte[0]);
+                                        myObject.getSomeObject(new int[0]);
+                                        myObject.getSomeObject(new Exception[0]);
+                                        verify(myObject).getSomeObject(any(byte[].class));
+                                        verify(myObject).getSomeObject(any(int[].class));
+                                        verify(myObject).getSomeObject(any(Exception[].class));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -943,55 +943,55 @@ class JMockitVerificationsToMockitoTest implements RewriteTest {
     void whenTimesOneCustomClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Mocked;
-              import mockit.Verifications;
-              import mockit.Tested;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.Mocked;
+                                import mockit.Verifications;
+                                import mockit.Tested;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              class Class1 {
-                  public void method1() {
-                  }
-              }
+                                class Class1 {
+                                    public void method1() {
+                                    }
+                                }
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  private Class1 myObject1;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    private Class1 myObject1;
 
-                  void test() {
-                      new Verifications() {{
-                          myObject1.method1();
-                          times = 1;
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        new Verifications() {{
+                                            myObject1.method1();
+                                            times = 1;
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              class Class1 {
-                  public void method1() {
-                  }
-              }
+                                class Class1 {
+                                    public void method1() {
+                                    }
+                                }
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  private Class1 myObject1;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    private Class1 myObject1;
 
-                  void test() {
-                      verify(myObject1).method1();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        verify(myObject1).method1();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

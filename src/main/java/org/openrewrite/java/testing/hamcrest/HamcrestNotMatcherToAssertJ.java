@@ -99,10 +99,10 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
                     .map(a -> typeToIndicator(a.getType()))
                     .collect(joining(", "));
             JavaTemplate template = JavaTemplate.builder(String.format("assertThat(%s)%s.%s(%s)",
-                            mapOfObjects ? HamcrestMatcherUtils.MAP_OF_OBJECTS : typeToIndicator(actualArgument.getType()),
-                            reasonArgument != null ? ".as(#{any(String)})" : "",
-                            assertion,
-                            argumentsTemplate))
+                    mapOfObjects ? HamcrestMatcherUtils.MAP_OF_OBJECTS : typeToIndicator(actualArgument.getType()),
+                    reasonArgument != null ? ".as(#{any(String)})" : "",
+                    assertion,
+                    argumentsTemplate))
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                     .staticImports("org.assertj.core.api.Assertions.assertThat")
                     .build();

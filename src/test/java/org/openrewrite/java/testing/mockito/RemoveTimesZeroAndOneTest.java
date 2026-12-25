@@ -30,7 +30,7 @@ class RemoveTimesZeroAndOneTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5"))
-          .recipe(new RemoveTimesZeroAndOne());
+                .recipe(new RemoveTimesZeroAndOne());
     }
 
 
@@ -38,61 +38,61 @@ class RemoveTimesZeroAndOneTest implements RewriteTest {
     @Test
     void replaceTimesZero() {
         rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
+                //language=Java
+                java(
+                        """
+                                import static org.mockito.Mockito.times;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test(Object myObject) {
-                      myObject.wait();
-                      verify(myObject, times(0)).wait();
-                  }
-              }
-              """,
-            """
-              import static org.mockito.Mockito.never;
-              import static org.mockito.Mockito.verify;
+                                class MyTest {
+                                    void test(Object myObject) {
+                                        myObject.wait();
+                                        verify(myObject, times(0)).wait();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.Mockito.never;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test(Object myObject) {
-                      myObject.wait();
-                      verify(myObject, never()).wait();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Object myObject) {
+                                        myObject.wait();
+                                        verify(myObject, never()).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeTimesOne() {
         rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
+                //language=Java
+                java(
+                        """
+                                import static org.mockito.Mockito.times;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test(Object myObject) {
-                      myObject.wait();
-                      verify(myObject, times(1)).wait();
-                  }
-              }
-              """,
-            """
-              import static org.mockito.Mockito.verify;
+                                class MyTest {
+                                    void test(Object myObject) {
+                                        myObject.wait();
+                                        verify(myObject, times(1)).wait();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test(Object myObject) {
-                      myObject.wait();
-                      verify(myObject).wait();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Object myObject) {
+                                        myObject.wait();
+                                        verify(myObject).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,41 +100,41 @@ class RemoveTimesZeroAndOneTest implements RewriteTest {
     @Test
     void retainVerificationModeIdentifier() {
         rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
-              import org.mockito.verification.VerificationMode;
+                //language=Java
+                java(
+                        """
+                                import static org.mockito.Mockito.times;
+                                import static org.mockito.Mockito.verify;
+                                import org.mockito.verification.VerificationMode;
 
-              class MyTest {
-                  void test(Object myObject, VerificationMode verificationMode) {
-                      myObject.wait();
-                      verify(myObject, verificationMode).wait();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Object myObject, VerificationMode verificationMode) {
+                                        myObject.wait();
+                                        verify(myObject, verificationMode).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void retainTimesTwo() {
         rewriteRun(
-          //language=Java
-          java(
-            """
-              import static org.mockito.Mockito.times;
-              import static org.mockito.Mockito.verify;
+                //language=Java
+                java(
+                        """
+                                import static org.mockito.Mockito.times;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test(Object myObject) {
-                      myObject.wait();
-                      verify(myObject, times(2)).wait();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(Object myObject) {
+                                        myObject.wait();
+                                        verify(myObject, times(2)).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -67,7 +67,7 @@ public class JMockitAnnotatedArgumentToMockito extends Recipe {
                                 if (parameter instanceof J.VariableDeclarations) {
                                     J.VariableDeclarations variableDeclarations = (J.VariableDeclarations) parameter;
                                     if (!FindAnnotations.find(variableDeclarations, "mockit.Injectable").isEmpty() ||
-                                        !FindAnnotations.find(variableDeclarations, "mockit.Mocked").isEmpty() ) {
+                                            !FindAnnotations.find(variableDeclarations, "mockit.Mocked").isEmpty()) {
                                         mockedParameter.add(variableDeclarations);
                                         return null;
                                     }

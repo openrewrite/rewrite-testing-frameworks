@@ -29,9 +29,9 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12"))
-          .recipe(new ArgumentMatcherToLambda());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12"))
+                .recipe(new ArgumentMatcherToLambda());
     }
 
     @DocumentExample
@@ -39,27 +39,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsAnonymousMatcherToLambdaWithCastRemoval() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return ((String) argument).startsWith("prefix");
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return ((String) argument).startsWith("prefix");
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
+                                }
+                                """
+                )
         );
     }
 
@@ -67,27 +67,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsAnonymousMatcherToLambdaWithoutCast() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return true;
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return true;
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> true;
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> true;
+                                }
+                                """
+                )
         );
     }
 
@@ -95,27 +95,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToLambdaWhenParameterAlreadyTyped() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
-                      @Override
-                      public boolean matches(String argument) {
-                          return argument.startsWith("prefix");
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
+                                        @Override
+                                        public boolean matches(String argument) {
+                                            return argument.startsWith("prefix");
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
+                                }
+                                """
+                )
         );
     }
 
@@ -123,27 +123,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToLambdaWhenTypeParameterIsObject() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<Object> matcher = new ArgumentMatcher<Object>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return argument != null;
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<Object> matcher = new ArgumentMatcher<Object>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return argument != null;
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<Object> matcher = (ArgumentMatcher<Object>) argument -> argument != null;
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<Object> matcher = (ArgumentMatcher<Object>) argument -> argument != null;
+                                }
+                                """
+                )
         );
     }
 
@@ -151,47 +151,47 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToLambdaInsideArgThat() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
-              import static org.mockito.ArgumentMatchers.argThat;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.verify;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
+                                import static org.mockito.ArgumentMatchers.argThat;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  interface Service {
-                      void execute(String s);
-                  }
+                                class MyTest {
+                                    interface Service {
+                                        void execute(String s);
+                                    }
 
-                  void test() {
-                      Service service = mock(Service.class);
-                      verify(service).execute(argThat(new ArgumentMatcher<String>() {
-                          @Override
-                          public boolean matches(Object argument) {
-                              return ((String) argument).startsWith("prefix");
-                          }
-                      }));
-                  }
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
-              import static org.mockito.ArgumentMatchers.argThat;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.verify;
+                                    void test() {
+                                        Service service = mock(Service.class);
+                                        verify(service).execute(argThat(new ArgumentMatcher<String>() {
+                                            @Override
+                                            public boolean matches(Object argument) {
+                                                return ((String) argument).startsWith("prefix");
+                                            }
+                                        }));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
+                                import static org.mockito.ArgumentMatchers.argThat;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  interface Service {
-                      void execute(String s);
-                  }
+                                class MyTest {
+                                    interface Service {
+                                        void execute(String s);
+                                    }
 
-                  void test() {
-                      Service service = mock(Service.class);
-                      verify(service).execute(argThat((ArgumentMatcher<String>) argument -> argument.startsWith("prefix")));
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        Service service = mock(Service.class);
+                                        verify(service).execute(argThat((ArgumentMatcher<String>) argument -> argument.startsWith("prefix")));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -199,29 +199,29 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToLambdaWithNonStringType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import java.util.List;
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<List<String>> matcher = new ArgumentMatcher<List<String>>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return ((List<String>) argument).size() > 0;
-                      }
-                  };
-              }
-              """,
-            """
-              import java.util.List;
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<List<String>> matcher = new ArgumentMatcher<List<String>>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return ((List<String>) argument).size() > 0;
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<List<String>> matcher = (ArgumentMatcher<List<String>>) argument -> argument.size() > 0;
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<List<String>> matcher = (ArgumentMatcher<List<String>>) argument -> argument.size() > 0;
+                                }
+                                """
+                )
         );
     }
 
@@ -229,27 +229,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToLambdaWithDiamondOperator() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = new ArgumentMatcher<>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return ((String) argument).startsWith("prefix");
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = new ArgumentMatcher<>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return ((String) argument).startsWith("prefix");
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> argument.startsWith("prefix");
+                                }
+                                """
+                )
         );
     }
 
@@ -257,31 +257,31 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void convertsToBlockLambdaForMultipleStatements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          String s = (String) argument;
-                          return ((String) argument).length() > 0 && s.startsWith("prefix");
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = new ArgumentMatcher<String>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            String s = (String) argument;
+                                            return ((String) argument).length() > 0 && s.startsWith("prefix");
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> {
-                          String s = argument;
-                          return argument.length() > 0 && s.startsWith("prefix");
-                      };
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String> matcher = (ArgumentMatcher<String>) argument -> {
+                                            String s = argument;
+                                            return argument.length() > 0 && s.startsWith("prefix");
+                                        };
+                                }
+                                """
+                )
         );
     }
 
@@ -289,27 +289,27 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void keepsTypeArgumentOfArrayMatcherInCast() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String[]> matcher = new ArgumentMatcher<String[]>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return ((String[]) argument).length == 2;
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
+                                class MyTest {
+                                    ArgumentMatcher<String[]> matcher = new ArgumentMatcher<String[]>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return ((String[]) argument).length == 2;
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
 
-              class MyTest {
-                  ArgumentMatcher<String[]> matcher = (ArgumentMatcher<String[]>) argument -> argument.length == 2;
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<String[]> matcher = (ArgumentMatcher<String[]>) argument -> argument.length == 2;
+                                }
+                                """
+                )
         );
     }
 
@@ -317,29 +317,29 @@ class ArgumentMatcherToLambdaTest implements RewriteTest {
     void keepsNestedTypeArgumentInCast() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.mockito.ArgumentMatcher;
-              import java.util.List;
+                java(
+                        """
+                                import org.mockito.ArgumentMatcher;
+                                import java.util.List;
 
-              class MyTest {
-                  ArgumentMatcher<List<String>> matcher = new ArgumentMatcher<List<String>>() {
-                      @Override
-                      public boolean matches(Object argument) {
-                          return ((List<String>) argument).isEmpty();
-                      }
-                  };
-              }
-              """,
-            """
-              import org.mockito.ArgumentMatcher;
-              import java.util.List;
+                                class MyTest {
+                                    ArgumentMatcher<List<String>> matcher = new ArgumentMatcher<List<String>>() {
+                                        @Override
+                                        public boolean matches(Object argument) {
+                                            return ((List<String>) argument).isEmpty();
+                                        }
+                                    };
+                                }
+                                """,
+                        """
+                                import org.mockito.ArgumentMatcher;
+                                import java.util.List;
 
-              class MyTest {
-                  ArgumentMatcher<List<String>> matcher = (ArgumentMatcher<List<String>>) argument -> argument.isEmpty();
-              }
-              """
-          )
+                                class MyTest {
+                                    ArgumentMatcher<List<String>> matcher = (ArgumentMatcher<List<String>>) argument -> argument.isEmpty();
+                                }
+                                """
+                )
         );
     }
 }

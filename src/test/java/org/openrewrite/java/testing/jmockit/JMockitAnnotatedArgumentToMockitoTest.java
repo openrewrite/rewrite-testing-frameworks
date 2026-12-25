@@ -36,78 +36,78 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
     void mockedVariableTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Mocked;
+                java(
+                        """
+                                import mockit.Mocked;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Mocked
-                  Object mockedObject;
+                                class A {
+                                    @Mocked
+                                    Object mockedObject;
 
-                  void test(@Mocked Object o, @Mocked Object o2) {
-                      assertNotNull(o);
-                      assertNotNull(o2);
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mock;
+                                    void test(@Mocked Object o, @Mocked Object o2) {
+                                        assertNotNull(o);
+                                        assertNotNull(o2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mock;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-              import static org.mockito.Mockito.mock;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.mockito.Mockito.mock;
 
-              class A {
-                  @Mock
-                  Object mockedObject;
+                                class A {
+                                    @Mock
+                                    Object mockedObject;
 
-                  void test() {
-                      Object o = mock(Object.class);
-                      Object o2 = mock(Object.class);
-                      assertNotNull(o);
-                      assertNotNull(o2);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        Object o = mock(Object.class);
+                                        Object o2 = mock(Object.class);
+                                        assertNotNull(o);
+                                        assertNotNull(o2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mockedNoVariableTest() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import mockit.Mocked;
+                //language=java
+                java(
+                        """
+                                import mockit.Mocked;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Mocked
-                  Object mockedObject;
+                                class A {
+                                    @Mocked
+                                    Object mockedObject;
 
-                  void test() {
-                      assertNotNull(mockedObject);
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mock;
+                                    void test() {
+                                        assertNotNull(mockedObject);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mock;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Mock
-                  Object mockedObject;
+                                class A {
+                                    @Mock
+                                    Object mockedObject;
 
-                  void test() {
-                      assertNotNull(mockedObject);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        assertNotNull(mockedObject);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,78 +115,78 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
     void injectableVariableTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.Injectable;
+                java(
+                        """
+                                import mockit.Injectable;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Injectable
-                  Object mockedObject;
+                                class A {
+                                    @Injectable
+                                    Object mockedObject;
 
-                  void test(@Injectable Object o, @Injectable Object o2) {
-                      assertNotNull(o);
-                      assertNotNull(o2);
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mock;
+                                    void test(@Injectable Object o, @Injectable Object o2) {
+                                        assertNotNull(o);
+                                        assertNotNull(o2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mock;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-              import static org.mockito.Mockito.mock;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.mockito.Mockito.mock;
 
-              class A {
-                  @Mock
-                  Object mockedObject;
+                                class A {
+                                    @Mock
+                                    Object mockedObject;
 
-                  void test() {
-                      Object o = mock(Object.class);
-                      Object o2 = mock(Object.class);
-                      assertNotNull(o);
-                      assertNotNull(o2);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        Object o = mock(Object.class);
+                                        Object o2 = mock(Object.class);
+                                        assertNotNull(o);
+                                        assertNotNull(o2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void injectableNoVariableTest() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import mockit.Injectable;
+                //language=java
+                java(
+                        """
+                                import mockit.Injectable;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Injectable
-                  Object mockedObject;
+                                class A {
+                                    @Injectable
+                                    Object mockedObject;
 
-                  void test() {
-                      assertNotNull(mockedObject);
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mock;
+                                    void test() {
+                                        assertNotNull(mockedObject);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mock;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  @Mock
-                  Object mockedObject;
+                                class A {
+                                    @Mock
+                                    Object mockedObject;
 
-                  void test() {
-                      assertNotNull(mockedObject);
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        assertNotNull(mockedObject);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -194,35 +194,35 @@ class JMockitAnnotatedArgumentToMockitoTest implements RewriteTest {
     void mockedGenericArgument() {
         //language=java
         rewriteRun(
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().importReferencedTypes(false).build()),
-          java(
-            """
-              import mockit.Mocked;
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().importReferencedTypes(false).build()),
+                java(
+                        """
+                                import mockit.Mocked;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
 
-              class A {
-                  void test(@Mocked List<String> list) {
-                      assertNotNull(list);
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class A {
+                                    void test(@Mocked List<String> list) {
+                                        assertNotNull(list);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertNotNull;
-              import static org.mockito.Mockito.mock;
+                                import static org.junit.jupiter.api.Assertions.assertNotNull;
+                                import static org.mockito.Mockito.mock;
 
-              class A {
-                  void test() {
-                      List<String> list = mock(List.class);
-                      assertNotNull(list);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        List<String> list = mock(List.class);
+                                        assertNotNull(list);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

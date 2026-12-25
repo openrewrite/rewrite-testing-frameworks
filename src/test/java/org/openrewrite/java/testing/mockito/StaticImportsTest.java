@@ -31,165 +31,165 @@ class StaticImportsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5"))
-          .recipeFromResources("org.openrewrite.java.testing.mockito.StaticImports");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-5"))
+                .recipeFromResources("org.openrewrite.java.testing.mockito.StaticImports");
     }
 
     @DocumentExample
     @Test
     void useMockitoAndArgumentMatchersStaticImports() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.ArgumentMatchers;
-              import org.mockito.Mockito;
+                //language=java
+                java(
+                        """
+                                import org.mockito.ArgumentMatchers;
+                                import org.mockito.Mockito;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = Mockito.mock(List.class);
-                      Mockito.when(list.contains(ArgumentMatchers.anyString())).thenReturn(true);
-                      list.contains("a");
-                      Mockito.verify(list, Mockito.times(1)).contains(ArgumentMatchers.eq("a"));
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = Mockito.mock(List.class);
+                                        Mockito.when(list.contains(ArgumentMatchers.anyString())).thenReturn(true);
+                                        list.contains("a");
+                                        Mockito.verify(list, Mockito.times(1)).contains(ArgumentMatchers.eq("a"));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.mockito.ArgumentMatchers.anyString;
-              import static org.mockito.ArgumentMatchers.eq;
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.ArgumentMatchers.anyString;
+                                import static org.mockito.ArgumentMatchers.eq;
+                                import static org.mockito.Mockito.*;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = mock(List.class);
-                      when(list.contains(anyString())).thenReturn(true);
-                      list.contains("a");
-                      verify(list, times(1)).contains(eq("a"));
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = mock(List.class);
+                                        when(list.contains(anyString())).thenReturn(true);
+                                        list.contains("a");
+                                        verify(list, times(1)).contains(eq("a"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void useBddMockitoStaticImports() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.BDDMockito;
-              import org.mockito.Mockito;
+                //language=java
+                java(
+                        """
+                                import org.mockito.BDDMockito;
+                                import org.mockito.Mockito;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = Mockito.mock(List.class);
-                      BDDMockito.given(list.size()).willReturn(1);
-                      list.size();
-                      BDDMockito.then(list).should().size();
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = Mockito.mock(List.class);
+                                        BDDMockito.given(list.size()).willReturn(1);
+                                        list.size();
+                                        BDDMockito.then(list).should().size();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.mockito.BDDMockito.given;
-              import static org.mockito.BDDMockito.then;
-              import static org.mockito.Mockito.mock;
+                                import static org.mockito.BDDMockito.given;
+                                import static org.mockito.BDDMockito.then;
+                                import static org.mockito.Mockito.mock;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = mock(List.class);
-                      given(list.size()).willReturn(1);
-                      list.size();
-                      then(list).should().size();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = mock(List.class);
+                                        given(list.size()).willReturn(1);
+                                        list.size();
+                                        then(list).should().size();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotShadowLocalMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.Mockito;
+                //language=java
+                java(
+                        """
+                                import org.mockito.Mockito;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = Mockito.mock(List.class);
-                      Mockito.verify(list).clear();
-                  }
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = Mockito.mock(List.class);
+                                        Mockito.verify(list).clear();
+                                    }
 
-                  private <T> T mock(Class<T> clazz) {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mockito;
+                                    private <T> T mock(Class<T> clazz) {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mockito;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.verify;
+                                import static org.mockito.Mockito.verify;
 
-              class MyTest {
-                  void test() {
-                      List<String> list = Mockito.mock(List.class);
-                      verify(list).clear();
-                  }
+                                class MyTest {
+                                    void test() {
+                                        List<String> list = Mockito.mock(List.class);
+                                        verify(list).clear();
+                                    }
 
-                  private <T> T mock(Class<T> clazz) {
-                      return null;
-                  }
-              }
-              """
-          )
+                                    private <T> T mock(Class<T> clazz) {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void kotlinMockitoStaticImports() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.mockito.Mockito
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.mockito.Mockito
 
-              class MyTest {
-                  fun test() {
-                      val list = Mockito.mock(List::class.java)
-                      Mockito.`when`(list.size).thenReturn(1)
-                      Mockito.verify(list).size
-                  }
-              }
-              """,
-            """
-              import org.mockito.Mockito.*
+                                class MyTest {
+                                    fun test() {
+                                        val list = Mockito.mock(List::class.java)
+                                        Mockito.`when`(list.size).thenReturn(1)
+                                        Mockito.verify(list).size
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.Mockito.*
 
-              class MyTest {
-                  fun test() {
-                      val list = mock(List::class.java)
-                      `when`(list.size).thenReturn(1)
-                      verify(list).size
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    fun test() {
+                                        val list = mock(List::class.java)
+                                        `when`(list.size).thenReturn(1)
+                                        verify(list).size
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

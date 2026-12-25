@@ -68,8 +68,8 @@ public class RunnerToExtension extends Recipe {
                         .javaParser(JavaParser.fromJavaVersion()
                                 .classpathFromResources(ctx, "junit-jupiter-api-5")
                                 .dependsOn("package " + extensionType.getPackageName() + ";\n" +
-                                           "import org.junit.jupiter.api.extension.Extension;\n" +
-                                           "public class " + extensionType.getClassName() + " implements Extension {}"))
+                                        "import org.junit.jupiter.api.extension.Extension;\n" +
+                                        "public class " + extensionType.getClassName() + " implements Extension {}"))
                         .imports("org.junit.jupiter.api.extension.ExtendWith",
                                 "org.junit.jupiter.api.extension.Extension",
                                 extension)

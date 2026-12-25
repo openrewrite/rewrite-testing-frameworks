@@ -30,9 +30,9 @@ class EnclosedToNestedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit4to5Migration");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit4to5Migration");
     }
 
     @DocumentExample
@@ -40,135 +40,135 @@ class EnclosedToNestedTest implements RewriteTest {
     void oneInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(Enclosed.class)
-              public class RootTest {
-                  public static class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                @RunWith(Enclosed.class)
+                                public class RootTest {
+                                    public static class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesIndependentJupiterFixture() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              class Fixtures {
-                  static class Case {
-                      @Test
-                      void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                class Fixtures {
+                                    static class Case {
+                                        @Test
+                                        void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesIndependentJUnit4Fixture() {
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
+                java(
+                        """
+                                import org.junit.Test;
 
-              class Fixtures {
-                  public static class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class Fixtures {
+                                    public static class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              class Fixtures {
-                  public static class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                class Fixtures {
+                                    public static class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preservesIndependentFixtureAlongsideEnclosedSuite() {
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(Enclosed.class)
-              class Suite {
-                  public static class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              class Fixtures {
-                  public static class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                @RunWith(Enclosed.class)
+                                class Suite {
+                                    public static class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                class Fixtures {
+                                    public static class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              class Suite {
-                  @Nested
-                  public class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              class Fixtures {
-                  public static class Case {
-                      @Test
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                class Suite {
+                                    @Nested
+                                    public class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                class Fixtures {
+                                    public static class Case {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -176,61 +176,61 @@ class EnclosedToNestedTest implements RewriteTest {
     void multipleInnerClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(Enclosed.class)
-              public class RootTest {
-                  public static class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                @RunWith(Enclosed.class)
+                                public class RootTest {
+                                    public static class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public static class Inner2Test {
-                      @Test
-                      public void test() {
-                      }
+                                    public static class Inner2Test {
+                                        @Test
+                                        public void test() {
+                                        }
 
-                      public static class InnermostTest {
-                          @Test
-                          public void test() {
-                          }
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                        public static class InnermostTest {
+                                            @Test
+                                            public void test() {
+                                            }
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  @Nested
-                  public class Inner2Test {
-                      @Test
-                      public void test() {
-                      }
+                                    @Nested
+                                    public class Inner2Test {
+                                        @Test
+                                        public void test() {
+                                        }
 
-                      @Nested
-                      public class InnermostTest {
-                          @Test
-                          public void test() {
-                          }
-                      }
-                  }
-              }
-              """
-          )
+                                        @Nested
+                                        public class InnermostTest {
+                                            @Test
+                                            public void test() {
+                                            }
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -238,39 +238,39 @@ class EnclosedToNestedTest implements RewriteTest {
     void recognizesTestAnnotationWithArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(Enclosed.class)
-              public class RootTest {
-                  public static class InnerTest {
-                      @Test(timeout = 10)
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.Timeout;
+                                @RunWith(Enclosed.class)
+                                public class RootTest {
+                                    public static class InnerTest {
+                                        @Test(timeout = 10)
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      @Timeout(value = 10, unit = TimeUnit.MILLISECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        @Timeout(value = 10, unit = TimeUnit.MILLISECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -278,47 +278,47 @@ class EnclosedToNestedTest implements RewriteTest {
     void recognizesTestAnnotationWithTimeoutRuleAndArguments() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
 
-              @RunWith(Enclosed.class)
-              public class RootTest {
-                  public static class InnerTest {
+                                @RunWith(Enclosed.class)
+                                public class RootTest {
+                                    public static class InnerTest {
 
-                      @Rule
-                      public Timeout timeout = new Timeout(30);
+                                        @Rule
+                                        public Timeout timeout = new Timeout(30);
 
-                      @Test(timeout = 10)
-                      public void test() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.Timeout;
+                                        @Test(timeout = 10)
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              public class RootTest {
-                  @Nested
-                  @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
-                  public class InnerTest {
+                                public class RootTest {
+                                    @Nested
+                                    @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
+                                    public class InnerTest {
 
-                      @Test
-                      @Timeout(value = 10, unit = TimeUnit.MILLISECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
-                      public void test() {
-                      }
-                  }
-              }
-              """
-          )
+                                        @Test
+                                        @Timeout(value = 10, unit = TimeUnit.MILLISECONDS, threadMode = Timeout.ThreadMode.SEPARATE_THREAD)
+                                        public void test() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -326,45 +326,45 @@ class EnclosedToNestedTest implements RewriteTest {
     void marksInnerClassWithStaticMembersBeforeJava16() {
         //language=java
         rewriteRun(
-          version(
-            java(
-              """
-                import org.junit.BeforeClass;
-                import org.junit.Test;
-                import org.junit.experimental.runners.Enclosed;
-                import org.junit.runner.RunWith;
+                version(
+                        java(
+                                """
+                                        import org.junit.BeforeClass;
+                                        import org.junit.Test;
+                                        import org.junit.experimental.runners.Enclosed;
+                                        import org.junit.runner.RunWith;
 
-                @RunWith(Enclosed.class)
-                public class RootTest {
-                    public static class InnerTest {
-                        @BeforeClass
-                        public static void beforeAll() {
-                        }
+                                        @RunWith(Enclosed.class)
+                                        public class RootTest {
+                                            public static class InnerTest {
+                                                @BeforeClass
+                                                public static void beforeAll() {
+                                                }
 
-                        @Test
-                        public void test() {
-                        }
-                    }
-                }
-                """,
-              """
-                import org.junit.jupiter.api.BeforeAll;
-                import org.junit.jupiter.api.Test;
+                                                @Test
+                                                public void test() {
+                                                }
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import org.junit.jupiter.api.BeforeAll;
+                                        import org.junit.jupiter.api.Test;
 
-                public class RootTest {
-                    /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
-                    public static class InnerTest {
-                        @BeforeAll
-                        public static void beforeAll() {
-                        }
+                                        public class RootTest {
+                                            /* Not converted to `@Nested`: this class declares static members that may not be legal in an inner class before Java 16; tests in this class may not run and require manual migration */
+                                            public static class InnerTest {
+                                                @BeforeAll
+                                                public static void beforeAll() {
+                                                }
 
-                        @Test
-                        public void test() {
-                        }
-                    }
-                }
-                """
-            ), 11)
+                                                @Test
+                                                public void test() {
+                                                }
+                                            }
+                                        }
+                                        """
+                        ), 11)
         );
     }
 
@@ -372,45 +372,45 @@ class EnclosedToNestedTest implements RewriteTest {
     void doesNotAnnotateNonTestInnerClasses() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.experimental.runners.Enclosed;
-              import org.junit.runner.RunWith;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.experimental.runners.Enclosed;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(Enclosed.class)
-              public class RootTest {
-                  public static class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                @RunWith(Enclosed.class)
+                                public class RootTest {
+                                    public static class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public static class Foo {
-                      public void bar() {
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Nested;
-              import org.junit.jupiter.api.Test;
+                                    public static class Foo {
+                                        public void bar() {
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Nested;
+                                import org.junit.jupiter.api.Test;
 
-              public class RootTest {
-                  @Nested
-                  public class InnerTest {
-                      @Test
-                      public void test() {
-                      }
-                  }
+                                public class RootTest {
+                                    @Nested
+                                    public class InnerTest {
+                                        @Test
+                                        public void test() {
+                                        }
+                                    }
 
-                  public static class Foo {
-                      public void bar() {
-                      }
-                  }
-              }
-              """
-          )
+                                    public static class Foo {
+                                        public void bar() {
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

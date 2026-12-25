@@ -89,8 +89,8 @@ public class MigrateGatlingScalaDsl extends Recipe {
                 String newName = RENAMES.get(i.getSimpleName());
                 Object parent = getCursor().getParentTreeCursor().getValue();
                 if (newName == null || parent instanceof J.MethodDeclaration ||
-                    parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getName() == identifier ||
-                    !mayBeGatling(i.getFieldType() != null ? i.getFieldType() : i.getType())) {
+                        parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getName() == identifier ||
+                        !mayBeGatling(i.getFieldType() != null ? i.getFieldType() : i.getType())) {
                     return i;
                 }
                 return i.withSimpleName(newName).withFieldType(i.getFieldType() == null ? null : i.getFieldType().withName(newName));

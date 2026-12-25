@@ -102,14 +102,14 @@ public class MinimumJreConditions extends Recipe {
                     Optional<Annotated> annotated = ENABLED_JRE_MATCHER.get(annotationCursor);
                     if (annotated.isPresent()) {
                         enabledOnJre = annotated.map(a -> getDefaultAttribute(a).map(this::extractVersionsFromAnnotationArgument)
-                                        .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
+                                .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
                                 .orElse(null);
                         prefix = ann.getPrefix();
                     }
                     annotated = DISABLED_JRE_MATCHER.get(annotationCursor);
                     if (annotated.isPresent()) {
                         disabledOnJre = annotated.map(a -> getDefaultAttribute(a).map(this::extractVersionsFromAnnotationArgument)
-                                        .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
+                                .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
                                 .orElse(null);
                         prefix = ann.getPrefix();
                     }

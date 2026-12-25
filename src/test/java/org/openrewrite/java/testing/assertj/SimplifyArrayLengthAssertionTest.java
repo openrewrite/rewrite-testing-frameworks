@@ -31,149 +31,149 @@ class SimplifyArrayLengthAssertionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new SimplifyArrayLengthAssertion());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new SimplifyArrayLengthAssertion());
     }
 
     @DocumentExample
     @Test
     void hasSize() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(String[] array) {
-                      assertThat(array.length).isEqualTo(7);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void testMethod(String[] array) {
+                                        assertThat(array.length).isEqualTo(7);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(String[] array) {
-                      assertThat(array).hasSize(7);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(String[] array) {
+                                        assertThat(array).hasSize(7);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @CsvSource(delimiter = '|', value = {
-      "assertThat(x.length).isZero()                    | assertThat(x).isEmpty()",
-      "assertThat(x.length).isEqualTo(0)                | assertThat(x).isEmpty()",
-      "assertThat(x.length).isEqualTo(7)                | assertThat(x).hasSize(7)",
-      "assertThat(x.length).isEqualTo(y.length)         | assertThat(x).hasSameSizeAs(y)",
-      "assertThat(x.length).isLessThan(5)               | assertThat(x).hasSizeLessThan(5)",
-      "assertThat(x.length).isLessThanOrEqualTo(2)      | assertThat(x).hasSizeLessThanOrEqualTo(2)",
-      "assertThat(x.length).isGreaterThan(4)            | assertThat(x).hasSizeGreaterThan(4)",
-      "assertThat(x.length).isGreaterThanOrEqualTo(1)   | assertThat(x).hasSizeGreaterThanOrEqualTo(1)",
+            "assertThat(x.length).isZero()                    | assertThat(x).isEmpty()",
+            "assertThat(x.length).isEqualTo(0)                | assertThat(x).isEmpty()",
+            "assertThat(x.length).isEqualTo(7)                | assertThat(x).hasSize(7)",
+            "assertThat(x.length).isEqualTo(y.length)         | assertThat(x).hasSameSizeAs(y)",
+            "assertThat(x.length).isLessThan(5)               | assertThat(x).hasSizeLessThan(5)",
+            "assertThat(x.length).isLessThanOrEqualTo(2)      | assertThat(x).hasSizeLessThanOrEqualTo(2)",
+            "assertThat(x.length).isGreaterThan(4)            | assertThat(x).hasSizeGreaterThan(4)",
+            "assertThat(x.length).isGreaterThanOrEqualTo(1)   | assertThat(x).hasSizeGreaterThanOrEqualTo(1)",
     })
     @ParameterizedTest
     void simplifiesArrayLengthAssertions(String before, String after) {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(int[] x, int[] y) {
-                      %s;
-                  }
-              }
-              """.formatted(before),
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    void testMethod(int[] x, int[] y) {
+                                        %s;
+                                    }
+                                }
+                                """.formatted(before),
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(int[] x, int[] y) {
-                      %s;
-                  }
-              }
-              """.formatted(after)
-          )
+                                class MyTest {
+                                    void testMethod(int[] x, int[] y) {
+                                        %s;
+                                    }
+                                }
+                                """.formatted(after)
+                )
         );
     }
 
     @Test
     void fullyQualifiedAssertThat() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class MyTest {
-                  void testMethod(String[] array) {
-                      org.assertj.core.api.Assertions.assertThat(array.length).isEqualTo(7);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                class MyTest {
+                                    void testMethod(String[] array) {
+                                        org.assertj.core.api.Assertions.assertThat(array.length).isEqualTo(7);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(String[] array) {
-                      assertThat(array).hasSize(7);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(String[] array) {
+                                        assertThat(array).hasSize(7);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotChangeCollectionSize() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<String> list) {
-                      assertThat(list.size()).isEqualTo(7);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(List<String> list) {
+                                        assertThat(list.size()).isEqualTo(7);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void arrayOfClassDeclaredInTestFile() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  static class Item {}
+                                class MyTest {
+                                    static class Item {}
 
-                  void testMethod(Item[] items) {
-                      assertThat(items.length).isEqualTo(2);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                    void testMethod(Item[] items) {
+                                        assertThat(items.length).isEqualTo(2);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  static class Item {}
+                                class MyTest {
+                                    static class Item {}
 
-                  void testMethod(Item[] items) {
-                      assertThat(items).hasSize(2);
-                  }
-              }
-              """
-          )
+                                    void testMethod(Item[] items) {
+                                        assertThat(items).hasSize(2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -63,7 +63,7 @@ public class MockitoUtils {
 
         visitor.maybeAddImport(importToAdd);
         String tplStr = methodAnnotationToAdd + methodAnnotationParameters +
-          (isPublic ? " public" : "") + " void " + methodName + "() {}";
+                (isPublic ? " public" : "") + " void " + methodName + "() {}";
         return separateAddedMembers(classDecl, JavaTemplate.builder(tplStr)
                 .contextSensitive()
                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, additionalClasspathResource))
@@ -102,7 +102,7 @@ public class MockitoUtils {
         }
         for (JavaType thrown : method.getThrownExceptions()) {
             if (!TypeUtils.isAssignableTo("java.lang.RuntimeException", thrown) &&
-                !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
+                    !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
                 return true;
             }
         }

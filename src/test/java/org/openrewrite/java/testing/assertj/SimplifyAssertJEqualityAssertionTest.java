@@ -32,40 +32,40 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new SimplifyAssertJEqualityAssertion());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new SimplifyAssertJEqualityAssertion());
     }
 
     @DocumentExample
     @Test
     void dispatchesOnWhatTheComparisonActuallyCompares() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(Object x, Object y, long a, long b) {
-                      assertThat(x == null).isTrue();
-                      assertThat(a == b).isTrue();
-                      assertThat(x == y).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void test(Object x, Object y, long a, long b) {
+                                        assertThat(x == null).isTrue();
+                                        assertThat(a == b).isTrue();
+                                        assertThat(x == y).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(Object x, Object y, long a, long b) {
-                      assertThat(x).isNull();
-                      assertThat(a).isEqualTo(b);
-                      assertThat(x).isSameAs(y);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(Object x, Object y, long a, long b) {
+                                        assertThat(x).isNull();
+                                        assertThat(a).isEqualTo(b);
+                                        assertThat(x).isSameAs(y);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -77,122 +77,122 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void isFalseInvertsTheAssertion() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x, Object y, int a, int b) {
-                          assertThat(x == null).isFalse();
-                          assertThat(a == b).isFalse();
-                          assertThat(x == y).isFalse();
-                          assertThat(x != y).isFalse();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Object x, Object y, int a, int b) {
+                                            assertThat(x == null).isFalse();
+                                            assertThat(a == b).isFalse();
+                                            assertThat(x == y).isFalse();
+                                            assertThat(x != y).isFalse();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x, Object y, int a, int b) {
-                          assertThat(x).isNotNull();
-                          assertThat(a).isNotEqualTo(b);
-                          assertThat(x).isNotSameAs(y);
-                          assertThat(x).isSameAs(y);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Object x, Object y, int a, int b) {
+                                            assertThat(x).isNotNull();
+                                            assertThat(a).isNotEqualTo(b);
+                                            assertThat(x).isNotSameAs(y);
+                                            assertThat(x).isSameAs(y);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void parenthesesAndNegations() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x) {
-                          assertThat((x == null)).isTrue();
-                          assertThat(!(x == null)).isTrue();
-                          assertThat(!!(x == null)).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Object x) {
+                                            assertThat((x == null)).isTrue();
+                                            assertThat(!(x == null)).isTrue();
+                                            assertThat(!!(x == null)).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x) {
-                          assertThat(x).isNull();
-                          assertThat(x).isNotNull();
-                          assertThat(x).isNull();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Object x) {
+                                            assertThat(x).isNull();
+                                            assertThat(x).isNotNull();
+                                            assertThat(x).isNull();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void isEqualToBooleanLiteral() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x) {
-                          assertThat(x == null).isEqualTo(true);
-                          assertThat(x == null).isEqualTo(false);
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Object x) {
+                                            assertThat(x == null).isEqualTo(true);
+                                            assertThat(x == null).isEqualTo(false);
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x) {
-                          assertThat(x).isNull();
-                          assertThat(x).isNotNull();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Object x) {
+                                            assertThat(x).isNull();
+                                            assertThat(x).isNotNull();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void fullyQualifiedAssertThat() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import org.assertj.core.api.Assertions;
+                    //language=java
+                    java(
+                            """
+                                    import org.assertj.core.api.Assertions;
 
-                  class A {
-                      void test(Object x, Object y) {
-                          Assertions.assertThat(null == x).isTrue();
-                          Assertions.assertThat(x == y).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import org.assertj.core.api.Assertions;
+                                    class A {
+                                        void test(Object x, Object y) {
+                                            Assertions.assertThat(null == x).isTrue();
+                                            Assertions.assertThat(x == y).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import org.assertj.core.api.Assertions;
 
-                  class A {
-                      void test(Object x, Object y) {
-                          Assertions.assertThat(x).isNull();
-                          Assertions.assertThat(x).isSameAs(y);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Object x, Object y) {
+                                            Assertions.assertThat(x).isNull();
+                                            Assertions.assertThat(x).isSameAs(y);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -204,31 +204,31 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void nullOnEitherSide() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Object a) {
-                          assertThat(null == a).isTrue();
-                          assertThat(a == null).isTrue();
-                          assertThat(a != null).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void foo(Object a) {
+                                            assertThat(null == a).isTrue();
+                                            assertThat(a == null).isTrue();
+                                            assertThat(a != null).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Object a) {
-                          assertThat(a).isNull();
-                          assertThat(a).isNull();
-                          assertThat(a).isNotNull();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(Object a) {
+                                            assertThat(a).isNull();
+                                            assertThat(a).isNull();
+                                            assertThat(a).isNotNull();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -237,29 +237,29 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void boxedOperandComparedToNull() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Long a) {
-                          assertThat(a == null).isTrue();
-                          assertThat(null != a).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void foo(Long a) {
+                                            assertThat(a == null).isTrue();
+                                            assertThat(null != a).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Long a) {
-                          assertThat(a).isNull();
-                          assertThat(a).isNotNull();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(Long a) {
+                                            assertThat(a).isNull();
+                                            assertThat(a).isNotNull();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -273,64 +273,64 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void primitiveComparisonBecomesIsEqualTo() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(long a, int b, char c, short s, byte y, boolean p, boolean q) {
-                          assertThat(a == 0).isTrue();
-                          assertThat(a != b).isTrue();
-                          assertThat(b == c).isTrue();
-                          assertThat(s == y).isTrue();
-                          assertThat(p == q).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(long a, int b, char c, short s, byte y, boolean p, boolean q) {
+                                            assertThat(a == 0).isTrue();
+                                            assertThat(a != b).isTrue();
+                                            assertThat(b == c).isTrue();
+                                            assertThat(s == y).isTrue();
+                                            assertThat(p == q).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(long a, int b, char c, short s, byte y, boolean p, boolean q) {
-                          assertThat(a).isEqualTo(0);
-                          assertThat(a).isNotEqualTo(b);
-                          assertThat(b).isEqualTo(c);
-                          assertThat(s).isEqualTo(y);
-                          assertThat(p).isEqualTo(q);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(long a, int b, char c, short s, byte y, boolean p, boolean q) {
+                                            assertThat(a).isEqualTo(0);
+                                            assertThat(a).isNotEqualTo(b);
+                                            assertThat(b).isEqualTo(c);
+                                            assertThat(s).isEqualTo(y);
+                                            assertThat(p).isEqualTo(q);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void boxedComparedToPrimitiveUnboxesToAValueComparison() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Long x, long y) {
-                          assertThat(x == y).isTrue();
-                          assertThat(y != x).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Long x, long y) {
+                                            assertThat(x == y).isTrue();
+                                            assertThat(y != x).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Long x, long y) {
-                          assertThat(x).isEqualTo(y);
-                          assertThat(y).isNotEqualTo(x);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Long x, long y) {
+                                            assertThat(x).isEqualTo(y);
+                                            assertThat(y).isNotEqualTo(x);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -340,22 +340,22 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void operandThatDoesNotLineUpWithTheAssertedTypeIsLeftAlone() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(byte y, short s, char c, int i, long l, Integer boxed) {
-                          assertThat(y != 3).isTrue();
-                          assertThat(s != 5).isTrue();
-                          assertThat(c != i).isTrue();
-                          assertThat(i != l).isTrue();
-                          assertThat(l == boxed).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(byte y, short s, char c, int i, long l, Integer boxed) {
+                                            assertThat(y != 3).isTrue();
+                                            assertThat(s != 5).isTrue();
+                                            assertThat(c != i).isTrue();
+                                            assertThat(i != l).isTrue();
+                                            assertThat(l == boxed).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -366,60 +366,60 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void referenceComparisonBecomesIsSameAs() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x, Object y, String s) {
-                          assertThat(x == y).isTrue();
-                          assertThat(x != y).isTrue();
-                          assertThat(s == "a").isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Object x, Object y, String s) {
+                                            assertThat(x == y).isTrue();
+                                            assertThat(x != y).isTrue();
+                                            assertThat(s == "a").isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Object x, Object y, String s) {
-                          assertThat(x).isSameAs(y);
-                          assertThat(x).isNotSameAs(y);
-                          assertThat(s).isSameAs("a");
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Object x, Object y, String s) {
+                                            assertThat(x).isSameAs(y);
+                                            assertThat(x).isNotSameAs(y);
+                                            assertThat(s).isSameAs("a");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void boxedComparedToBoxedRemainsAReferenceComparison() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Long x, Long y) {
-                          assertThat(x == y).isTrue();
-                          assertThat(x != y).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class A {
+                                        void test(Long x, Long y) {
+                                            assertThat(x == y).isTrue();
+                                            assertThat(x != y).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(Long x, Long y) {
-                          assertThat(x).isSameAs(y);
-                          assertThat(x).isNotSameAs(y);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(Long x, Long y) {
+                                            assertThat(x).isSameAs(y);
+                                            assertThat(x).isNotSameAs(y);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -430,61 +430,61 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
         @Test
         void floatingPointComparisons() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(double a, double b, Double c, Float e, Float f) {
-                          assertThat(a == b).isTrue();
-                          assertThat(c != b).isTrue();
-                          assertThat(e == f).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(double a, double b, Double c, Float e, Float f) {
+                                            assertThat(a == b).isTrue();
+                                            assertThat(c != b).isTrue();
+                                            assertThat(e == f).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void unknownTypes() {
             rewriteRun(
-              // The input deliberately uses types that are not on the classpath.
-              spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false).methodDeclarations(false)),
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    // The input deliberately uses types that are not on the classpath.
+                    spec -> spec.typeValidationOptions(TypeValidation.all().identifiers(false).methodDeclarations(false)),
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void test(com.example.Unknown x, com.example.Unknown y, long z) {
-                          assertThat(x == y).isTrue();
-                          assertThat(x == z).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test(com.example.Unknown x, com.example.Unknown y, long z) {
+                                            assertThat(x == y).isTrue();
+                                            assertThat(x == z).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void plainBooleanAssertionAndOtherOperators() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(boolean condition, int a, int b) {
-                          assertThat(condition).isTrue();
-                          assertThat(a > b).isTrue();
-                          assertThat(a == b).isEqualTo(1);
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(boolean condition, int a, int b) {
+                                            assertThat(condition).isTrue();
+                                            assertThat(a > b).isTrue();
+                                            assertThat(a == b).isEqualTo(1);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

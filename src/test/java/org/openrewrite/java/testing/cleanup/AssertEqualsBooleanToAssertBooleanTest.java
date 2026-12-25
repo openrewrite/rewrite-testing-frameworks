@@ -30,8 +30,8 @@ class AssertEqualsBooleanToAssertBooleanTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertEqualsBooleanToAssertBoolean());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertEqualsBooleanToAssertBoolean());
     }
 
     @DocumentExample
@@ -40,36 +40,36 @@ class AssertEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void assertEqualsFalseToToAssertFalse() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      boolean b = false;
-                      assertEquals(false, b);
-                      assertEquals(false, a.equals(c));
-                      assertEquals(false, a.equals(c), "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        boolean b = false;
+                                        assertEquals(false, b);
+                                        assertEquals(false, a.equals(c));
+                                        assertEquals(false, a.equals(c), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      boolean b = false;
-                      assertFalse(b);
-                      assertFalse(a.equals(c));
-                      assertFalse(a.equals(c), "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        boolean b = false;
+                                        assertFalse(b);
+                                        assertFalse(a.equals(c));
+                                        assertFalse(a.equals(c), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -79,30 +79,30 @@ class AssertEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      Assertions.assertEquals(false, a.equals(c), "message");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        Assertions.assertEquals(false, a.equals(c), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      Assertions.assertFalse(a.equals(c), "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        Assertions.assertFalse(a.equals(c), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -110,17 +110,17 @@ class AssertEqualsBooleanToAssertBooleanTest implements RewriteTest {
     @Test
     void assertTrueWithNonBoolean() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
-              class Main {
-                void foo() {
-                  assertEquals(true, new Object());
-                }
-              }
-              """
-          )
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
+                                class Main {
+                                  void foo() {
+                                    assertEquals(true, new Object());
+                                  }
+                                }
+                                """
+                )
         );
     }
 }

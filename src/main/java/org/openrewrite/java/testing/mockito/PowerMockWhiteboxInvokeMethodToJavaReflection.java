@@ -77,7 +77,7 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
             }
             JavaType.Parameterized parameterized = TypeUtils.asParameterized(target.getType());
             if (parameterized != null && TypeUtils.isOfClassType(parameterized, "java.lang.Class") &&
-                parameterized.getTypeParameters().size() == 1) {
+                    parameterized.getTypeParameters().size() == 1) {
                 return TypeUtils.asFullyQualified(parameterized.getTypeParameters().get(0));
             }
             return null;
@@ -99,8 +99,9 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             List<Expression> args = mi.getArguments();
             String methodName = extractStringLiteral(args.get(1));
             if (methodName == null) {
@@ -141,7 +142,8 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
+        @Nullable
+        Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             JavaType.Method resolvedMethod = resolve(mi);
             JavaType.FullyQualified owner = lookupOwner(mi, resolvedMethod);
             if (resolvedMethod == null || owner == null) {

@@ -36,104 +36,104 @@ class SimplifyAssertJAssertionTest implements RewriteTest {
     @Test
     void convertsStringIsEqualToNull() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
-          // language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(String a) {
-                      assertThat(a).isEqualTo(null);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(String a) {
-                      assertThat(a).isNull();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
+                // language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(String a) {
+                                        assertThat(a).isEqualTo(null);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(String a) {
+                                        assertThat(a).isNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void primitiveBooleanIsFalse() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "boolean")),
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test() {
-                      assertThat(false).isEqualTo(false);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test() {
-                      assertThat(false).isFalse();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "boolean")),
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertThat(false).isEqualTo(false);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertThat(false).isFalse();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void objectBooleanIsFalse() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "java.lang.Boolean")),
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(Boolean arg) {
-                      assertThat(arg).isEqualTo(false);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(Boolean arg) {
-                      assertThat(arg).isFalse();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "java.lang.Boolean")),
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Boolean arg) {
+                                        assertThat(arg).isEqualTo(false);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Boolean arg) {
+                                        assertThat(arg).isFalse();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertsObjectIsEqualToNull() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
-          // language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(Object o) {
-                      assertThat(o).isEqualTo(null);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test(Object o) {
-                      assertThat(o).isNull();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
+                // language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Object o) {
+                                        assertThat(o).isEqualTo(null);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Object o) {
+                                        assertThat(o).isNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -141,34 +141,34 @@ class SimplifyAssertJAssertionTest implements RewriteTest {
     @Test
     void convertsIsEqualToEmptyString() {
         rewriteRun(
-          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "\"\"", "isEmpty", "java.lang.String")),
-          // language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test() {
-                      assertThat("test").isEqualTo("");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              class Test {
-                  void test() {
-                      assertThat("test").isEmpty();
-                  }
-              }
-              """
-          )
+                spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "\"\"", "isEmpty", "java.lang.String")),
+                // language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertThat("test").isEqualTo("");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertThat("test").isEmpty();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void instanceNameNamesLiteralAndType() {
         assertThat(new SimplifyAssertJAssertion("hasSize", "0", "isEmpty", "java.io.File").getInstanceName())
-          .isEqualTo("Simplify AssertJ assertions with literal arguments `hasSize(0)` on `File` to `isEmpty()`");
+                .isEqualTo("Simplify AssertJ assertions with literal arguments `hasSize(0)` on `File` to `isEmpty()`");
         assertThat(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object").getInstanceName())
-          .isEqualTo("Simplify AssertJ assertions with literal arguments `isEqualTo(null)` on `Object` to `isNull()`");
+                .isEqualTo("Simplify AssertJ assertions with literal arguments `isEqualTo(null)` on `Object` to `isNull()`");
     }
 }

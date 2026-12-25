@@ -31,13 +31,13 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-5",
-              "hamcrest-3",
-              "assertj-core-3",
-              "spring-test-6"))
-          .recipeFromResources("org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJ");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api-5",
+                                "hamcrest-3",
+                                "assertj-core-3",
+                                "spring-test-6"))
+                .recipeFromResources("org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJ");
     }
 
     @DocumentExample
@@ -45,64 +45,64 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void jsonPathMatchersOfAJHipsterResourceTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.MockMvc;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.MockMvc;
 
-              import static org.hamcrest.Matchers.containsInAnyOrder;
-              import static org.hamcrest.Matchers.hasItem;
-              import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.containsInAnyOrder;
+                                import static org.hamcrest.Matchers.hasItem;
+                                import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class UserResourceIT {
-                  private static final String DEFAULT_LOGIN = "johndoe";
-                  MockMvc restUserMockMvc;
+                                class UserResourceIT {
+                                    private static final String DEFAULT_LOGIN = "johndoe";
+                                    MockMvc restUserMockMvc;
 
-                  void getAllUsers(Long id) throws Exception {
-                      restUserMockMvc.perform(get("/api/users"))
-                          .andExpect(jsonPath("$.[*].id").value(hasItem(id.intValue())))
-                          .andExpect(jsonPath("$.[*].login").value(hasItem(DEFAULT_LOGIN)));
-                  }
+                                    void getAllUsers(Long id) throws Exception {
+                                        restUserMockMvc.perform(get("/api/users"))
+                                            .andExpect(jsonPath("$.[*].id").value(hasItem(id.intValue())))
+                                            .andExpect(jsonPath("$.[*].login").value(hasItem(DEFAULT_LOGIN)));
+                                    }
 
-                  void getAuthorities() throws Exception {
-                      restUserMockMvc.perform(get("/api/authorities"))
-                          .andExpect(jsonPath("$").value(containsInAnyOrder("ROLE_USER", "ROLE_ADMIN")));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.MockMvc;
+                                    void getAuthorities() throws Exception {
+                                        restUserMockMvc.perform(get("/api/authorities"))
+                                            .andExpect(jsonPath("$").value(containsInAnyOrder("ROLE_USER", "ROLE_ADMIN")));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.MockMvc;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 
-              class UserResourceIT {
-                  private static final String DEFAULT_LOGIN = "johndoe";
-                  MockMvc restUserMockMvc;
+                                class UserResourceIT {
+                                    private static final String DEFAULT_LOGIN = "johndoe";
+                                    MockMvc restUserMockMvc;
 
-                  void getAllUsers(Long id) throws Exception {
-                      restUserMockMvc.perform(get("/api/users"))
-                          .andExpect(HamcrestAdapters.jsonPath("$.[*].id", (List<Integer> value) -> assertThat(value).contains(id.intValue())))
-                          .andExpect(HamcrestAdapters.jsonPath("$.[*].login", (List<String> value) -> assertThat(value).contains(DEFAULT_LOGIN)));
-                  }
+                                    void getAllUsers(Long id) throws Exception {
+                                        restUserMockMvc.perform(get("/api/users"))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.[*].id", (List<Integer> value) -> assertThat(value).contains(id.intValue())))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.[*].login", (List<String> value) -> assertThat(value).contains(DEFAULT_LOGIN)));
+                                    }
 
-                  void getAuthorities() throws Exception {
-                      restUserMockMvc.perform(get("/api/authorities"))
-                          .andExpect(HamcrestAdapters.jsonPath("$", (List<String> value) -> assertThat(value).containsExactlyInAnyOrder("ROLE_USER", "ROLE_ADMIN")));
-                  }
-              }
-              """
-          ),
-          java(
-            null,
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
-              .contains("public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements)",
-                "import com.jayway.jsonpath.JsonPath;")
-              .doesNotContain("satisfying(", "header(", "content(")
-              .actual())
-          )
+                                    void getAuthorities() throws Exception {
+                                        restUserMockMvc.perform(get("/api/authorities"))
+                                            .andExpect(HamcrestAdapters.jsonPath("$", (List<String> value) -> assertThat(value).containsExactlyInAnyOrder("ROLE_USER", "ROLE_ADMIN")));
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        null,
+                        spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+                                .contains("public static <T> ResultMatcher jsonPath(String expression, Consumer<T> requirements)",
+                                        "import com.jayway.jsonpath.JsonPath;")
+                                .doesNotContain("satisfying(", "header(", "content(")
+                                .actual())
+                )
         );
     }
 
@@ -110,34 +110,34 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void equalityOfAJsonPathUsesMockMvcsOwnValue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.is;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.is;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(jsonPath("$.page.size", is(20)))
-                          .andExpect(jsonPath("$.name").value(equalTo("a")));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(jsonPath("$.page.size", is(20)))
+                                            .andExpect(jsonPath("$.name").value(equalTo("a")));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(jsonPath("$.page.size").value(20))
-                          .andExpect(jsonPath("$.name").value("a"));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(jsonPath("$.page.size").value(20))
+                                            .andExpect(jsonPath("$.name").value("a"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -145,49 +145,49 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void headersAndContent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.containsString;
-              import static org.hamcrest.Matchers.emptyString;
-              import static org.hamcrest.Matchers.not;
-              import static org.hamcrest.Matchers.nullValue;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+                                import static org.hamcrest.Matchers.containsString;
+                                import static org.hamcrest.Matchers.emptyString;
+                                import static org.hamcrest.Matchers.not;
+                                import static org.hamcrest.Matchers.nullValue;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(header().string("Authorization", not(nullValue())))
-                          .andExpect(header().string("Authorization", not(emptyString())))
-                          .andExpect(content().string(containsString("token")));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(header().string("Authorization", not(nullValue())))
+                                            .andExpect(header().string("Authorization", not(emptyString())))
+                                            .andExpect(content().string(containsString("token")));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(header().exists("Authorization"))
-                          .andExpect(HamcrestAdapters.header("Authorization", (String value) -> assertThat(value).isNotEmpty()))
-                          .andExpect(HamcrestAdapters.content((String value) -> assertThat(value).contains("token")));
-                  }
-              }
-              """
-          ),
-          java(
-            null,
-            spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
-              .contains("public static ResultMatcher header(String name, Requirements requirements)",
-                "public static ResultMatcher content(Requirements requirements)",
-                "void accept(String value) throws Exception;")
-              .doesNotContain("jsonPath(")
-              .actual())
-          )
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(header().exists("Authorization"))
+                                            .andExpect(HamcrestAdapters.header("Authorization", (String value) -> assertThat(value).isNotEmpty()))
+                                            .andExpect(HamcrestAdapters.content((String value) -> assertThat(value).contains("token")));
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        null,
+                        spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+                                .contains("public static ResultMatcher header(String name, Requirements requirements)",
+                                        "public static ResultMatcher content(Requirements requirements)",
+                                        "void accept(String value) throws Exception;")
+                                .doesNotContain("jsonPath(")
+                                .actual())
+                )
         );
     }
 
@@ -195,37 +195,37 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void jsonPathWithArgumentsAndSize() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.hasSize;
-              import static org.hamcrest.Matchers.startsWith;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.hasSize;
+                                import static org.hamcrest.Matchers.startsWith;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  void test(ResultActions result, int i) throws Exception {
-                      result.andExpect(jsonPath("$.content", hasSize(2)))
-                          .andExpect(jsonPath("$.content[%d].name", i).value(startsWith("a")));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                                class A {
+                                    void test(ResultActions result, int i) throws Exception {
+                                        result.andExpect(jsonPath("$.content", hasSize(2)))
+                                            .andExpect(jsonPath("$.content[%d].name", i).value(startsWith("a")));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(ResultActions result, int i) throws Exception {
-                      result.andExpect(HamcrestAdapters.jsonPath("$.content", (List<Object> value) -> assertThat(value).hasSize(2)))
-                          .andExpect(HamcrestAdapters.jsonPath(String.format("$.content[%d].name", i), (String value) -> assertThat(value).startsWith("a")));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+                                class A {
+                                    void test(ResultActions result, int i) throws Exception {
+                                        result.andExpect(HamcrestAdapters.jsonPath("$.content", (List<Object> value) -> assertThat(value).hasSize(2)))
+                                            .andExpect(HamcrestAdapters.jsonPath(String.format("$.content[%d].name", i), (String value) -> assertThat(value).startsWith("a")));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -234,52 +234,52 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
         // a matcher of the project's own stays in a Hamcrest assertion, which compiles next to AssertJ's
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.math.BigDecimal;
-              import org.hamcrest.Matcher;
-              import org.hamcrest.Matchers;
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import java.math.BigDecimal;
+                                import org.hamcrest.Matcher;
+                                import org.hamcrest.Matchers;
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.containsString;
-              import static org.hamcrest.Matchers.hasItem;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.containsString;
+                                import static org.hamcrest.Matchers.hasItem;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  static Matcher<Number> sameNumber(BigDecimal number) {
-                      return Matchers.any(Number.class);
-                  }
+                                class A {
+                                    static Matcher<Number> sameNumber(BigDecimal number) {
+                                        return Matchers.any(Number.class);
+                                    }
 
-                  void test(ResultActions result, String date, BigDecimal balance) throws Exception {
-                      result.andExpect(jsonPath("$.[*].tokenDate").value(hasItem(containsString(date))))
-                          .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(balance))));
-                  }
-              }
-              """,
-            """
-              import java.math.BigDecimal;
-              import java.util.List;
+                                    void test(ResultActions result, String date, BigDecimal balance) throws Exception {
+                                        result.andExpect(jsonPath("$.[*].tokenDate").value(hasItem(containsString(date))))
+                                            .andExpect(jsonPath("$.[*].balance").value(hasItem(sameNumber(balance))));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.math.BigDecimal;
+                                import java.util.List;
 
-              import org.hamcrest.Matcher;
-              import org.hamcrest.MatcherAssert;
-              import org.hamcrest.Matchers;
-              import org.springframework.test.web.servlet.ResultActions;
+                                import org.hamcrest.Matcher;
+                                import org.hamcrest.MatcherAssert;
+                                import org.hamcrest.Matchers;
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  static Matcher<Number> sameNumber(BigDecimal number) {
-                      return Matchers.any(Number.class);
-                  }
+                                class A {
+                                    static Matcher<Number> sameNumber(BigDecimal number) {
+                                        return Matchers.any(Number.class);
+                                    }
 
-                  void test(ResultActions result, String date, BigDecimal balance) throws Exception {
-                      result.andExpect(HamcrestAdapters.jsonPath("$.[*].tokenDate", (List<String> value) -> assertThat(value).anySatisfy(arg -> assertThat(arg).contains(date))))
-                          .andExpect(HamcrestAdapters.jsonPath("$.[*].balance", (List<Number> value) -> assertThat(value).anySatisfy(arg -> MatcherAssert.assertThat(arg, sameNumber(balance)))));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+                                    void test(ResultActions result, String date, BigDecimal balance) throws Exception {
+                                        result.andExpect(HamcrestAdapters.jsonPath("$.[*].tokenDate", (List<String> value) -> assertThat(value).anySatisfy(arg -> assertThat(arg).contains(date))))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.[*].balance", (List<Number> value) -> assertThat(value).anySatisfy(arg -> MatcherAssert.assertThat(arg, sameNumber(balance)))));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -287,42 +287,42 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void negatedAndCombinedMatchersOfAJsonPath() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.*;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.*;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(jsonPath("$.[*].name").value(not(hasItem("deleted"))))
-                          .andExpect(jsonPath("$.content", allOf(notNullValue(), hasSize(2))))
-                          .andExpect(jsonPath("$.labels", hasEntry("env", "prod")))
-                          .andExpect(jsonPath("$.count", greaterThan(0)));
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
-              import org.springframework.test.web.servlet.ResultActions;
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(jsonPath("$.[*].name").value(not(hasItem("deleted"))))
+                                            .andExpect(jsonPath("$.content", allOf(notNullValue(), hasSize(2))))
+                                            .andExpect(jsonPath("$.labels", hasEntry("env", "prod")))
+                                            .andExpect(jsonPath("$.count", greaterThan(0)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import java.util.List;
-              import java.util.Map;
+                                import java.util.List;
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(HamcrestAdapters.jsonPath("$.[*].name", (List<String> value) -> assertThat(value).doesNotContain("deleted")))
-                          .andExpect(HamcrestAdapters.jsonPath("$.content", (List<Object> value) -> Assertions.<List<Object>>assertThat(value).isNotNull().hasSize(2)))
-                          .andExpect(HamcrestAdapters.jsonPath("$.labels", (Map<String, String> value) -> assertThat(value).containsEntry("env", "prod")))
-                          .andExpect(HamcrestAdapters.jsonPath("$.count", (Integer value) -> assertThat(value).isGreaterThan(0)));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(HamcrestAdapters.jsonPath("$.[*].name", (List<String> value) -> assertThat(value).doesNotContain("deleted")))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.content", (List<Object> value) -> Assertions.<List<Object>>assertThat(value).isNotNull().hasSize(2)))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.labels", (Map<String, String> value) -> assertThat(value).containsEntry("env", "prod")))
+                                            .andExpect(HamcrestAdapters.jsonPath("$.count", (Integer value) -> assertThat(value).isGreaterThan(0)));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -330,37 +330,37 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void headerWithoutExistsInSpring4() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "hamcrest-3",
-              "assertj-core-3",
-              "spring-test-4")),
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "hamcrest-3",
+                                "assertj-core-3",
+                                "spring-test-4")),
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.notNullValue;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
+                                import static org.hamcrest.Matchers.notNullValue;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(header().string("Authorization", notNullValue()));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(header().string("Authorization", notNullValue()));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(ResultActions result) throws Exception {
-                      result.andExpect(HamcrestAdapters.header("Authorization", (String value) -> assertThat(value).isNotNull()));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+                                class A {
+                                    void test(ResultActions result) throws Exception {
+                                        result.andExpect(HamcrestAdapters.header("Authorization", (String value) -> assertThat(value).isNotNull()));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -368,40 +368,40 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void expectedValueThatMayThrow() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.equalToIgnoringCase;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+                                import static org.hamcrest.Matchers.equalToIgnoringCase;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
-              class A {
-                  String json(Object o) throws java.io.IOException {
-                      return o.toString();
-                  }
+                                class A {
+                                    String json(Object o) throws java.io.IOException {
+                                        return o.toString();
+                                    }
 
-                  void test(ResultActions result, Object user) throws Exception {
-                      result.andExpect(content().string(equalToIgnoringCase(json(user))));
-                  }
-              }
-              """,
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                                    void test(ResultActions result, Object user) throws Exception {
+                                        result.andExpect(content().string(equalToIgnoringCase(json(user))));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  String json(Object o) throws java.io.IOException {
-                      return o.toString();
-                  }
+                                class A {
+                                    String json(Object o) throws java.io.IOException {
+                                        return o.toString();
+                                    }
 
-                  void test(ResultActions result, Object user) throws Exception {
-                      result.andExpect(HamcrestAdapters.content((String value) -> assertThat(value).isEqualToIgnoringCase(json(user))));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
+                                    void test(ResultActions result, Object user) throws Exception {
+                                        result.andExpect(HamcrestAdapters.content((String value) -> assertThat(value).isEqualToIgnoringCase(json(user))));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -409,24 +409,24 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void jsonPathWhoseExpectedValueMayThrowStays() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.hamcrest.Matchers.hasItem;
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.hamcrest.Matchers.hasItem;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  String json(Object o) throws java.io.IOException {
-                      return o.toString();
-                  }
+                                class A {
+                                    String json(Object o) throws java.io.IOException {
+                                        return o.toString();
+                                    }
 
-                  void test(ResultActions result, Object user) throws Exception {
-                      result.andExpect(jsonPath("$.[*].user").value(hasItem(json(user))));
-                  }
-              }
-              """
-          )
+                                    void test(ResultActions result, Object user) throws Exception {
+                                        result.andExpect(jsonPath("$.[*].user").value(hasItem(json(user))));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -434,20 +434,20 @@ class HamcrestMockMvcToAssertJTest implements RewriteTest {
     void customMatcherStays() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.hamcrest.Matcher;
-              import org.springframework.test.web.servlet.ResultActions;
+                java(
+                        """
+                                import org.hamcrest.Matcher;
+                                import org.springframework.test.web.servlet.ResultActions;
 
-              import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+                                import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 
-              class A {
-                  void test(ResultActions result, Matcher<Object> custom) throws Exception {
-                      result.andExpect(jsonPath("$.name", custom));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(ResultActions result, Matcher<Object> custom) throws Exception {
+                                        result.andExpect(jsonPath("$.name", custom));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

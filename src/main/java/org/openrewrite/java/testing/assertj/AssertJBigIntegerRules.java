@@ -27,99 +27,99 @@ import static org.assertj.core.data.Offset.offset;
 import static org.assertj.core.data.Percentage.withPercentage;
 
 @RecipeDescriptor(
-      name = "Adopt AssertJ `BigInteger` assertions",
-      description = "Adopt AssertJ `BigInteger` assertions. Favor semantically explicit methods (e.g. " +
-            "`myBigInteger.isZero()` over `myBigInteger.isEqualTo(0)`)."
+        name = "Adopt AssertJ `BigInteger` assertions",
+        description = "Adopt AssertJ `BigInteger` assertions. Favor semantically explicit methods (e.g. " +
+                "`myBigInteger.isZero()` over `myBigInteger.isEqualTo(0)`)."
 )
 public class AssertJBigIntegerRules {
 
-  @RecipeDescriptor(
-        name = "Replace `isCloseTo` with `isEqualTo`",
-        description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractBigIntegerAssertIsEqualTo {
-    @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
-      return Refaster.anyOf(
-          bigIntegerAssert.isCloseTo(n, offset(BigInteger.ZERO)),
-          bigIntegerAssert.isCloseTo(n, withPercentage(0)));
+    @RecipeDescriptor(
+            name = "Replace `isCloseTo` with `isEqualTo`",
+            description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractBigIntegerAssertIsEqualTo {
+        @BeforeTemplate
+        AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+            return Refaster.anyOf(
+                    bigIntegerAssert.isCloseTo(n, offset(BigInteger.ZERO)),
+                    bigIntegerAssert.isCloseTo(n, withPercentage(0)));
+        }
+
+        @AfterTemplate
+        AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+            return bigIntegerAssert.isEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
-      return bigIntegerAssert.isEqualTo(n);
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isNotCloseTo` with `isNotEqualTo`",
+            description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractBigIntegerAssertIsNotEqualTo {
+        @BeforeTemplate
+        AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+            return Refaster.anyOf(
+                    bigIntegerAssert.isNotCloseTo(n, offset(BigInteger.ZERO)),
+                    bigIntegerAssert.isNotCloseTo(n, withPercentage(0)));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotCloseTo` with `isNotEqualTo`",
-        description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractBigIntegerAssertIsNotEqualTo {
-    @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
-      return Refaster.anyOf(
-          bigIntegerAssert.isNotCloseTo(n, offset(BigInteger.ZERO)),
-          bigIntegerAssert.isNotCloseTo(n, withPercentage(0)));
-    }
-
-    @AfterTemplate
-    AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
-      return bigIntegerAssert.isNotEqualTo(n);
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(0)` with `isZero()`",
-        description = "Replace `isEqualTo(0)` with `isZero()`."
-  )
-  static final class AbstractBigIntegerAssertIsZero {
-    @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return Refaster.anyOf(
-          bigIntegerAssert.isEqualTo(0),
-          bigIntegerAssert.isEqualTo(BigInteger.ZERO));
+        @AfterTemplate
+        AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+            return bigIntegerAssert.isNotEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return bigIntegerAssert.isZero();
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(0)` with `isZero()`",
+            description = "Replace `isEqualTo(0)` with `isZero()`."
+    )
+    static final class AbstractBigIntegerAssertIsZero {
+        @BeforeTemplate
+        AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return Refaster.anyOf(
+                    bigIntegerAssert.isEqualTo(0),
+                    bigIntegerAssert.isEqualTo(BigInteger.ZERO));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
-        description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
-  )
-  static final class AbstractBigIntegerAssertIsNotZero {
-    @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return Refaster.anyOf(
-          bigIntegerAssert.isNotEqualTo(0),
-          bigIntegerAssert.isNotEqualTo(BigInteger.ZERO));
-    }
-
-    @AfterTemplate
-    AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return bigIntegerAssert.isNotZero();
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(1)` with `isOne()`",
-        description = "Replace `isEqualTo(1)` with `isOne()`."
-  )
-  static final class AbstractBigIntegerAssertIsOne {
-    @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return Refaster.anyOf(
-          bigIntegerAssert.isEqualTo(1),
-          bigIntegerAssert.isEqualTo(BigInteger.ONE));
+        @AfterTemplate
+        AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return bigIntegerAssert.isZero();
+        }
     }
 
-    @AfterTemplate
-    AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
-      return bigIntegerAssert.isOne();
+    @RecipeDescriptor(
+            name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
+            description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
+    )
+    static final class AbstractBigIntegerAssertIsNotZero {
+        @BeforeTemplate
+        AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return Refaster.anyOf(
+                    bigIntegerAssert.isNotEqualTo(0),
+                    bigIntegerAssert.isNotEqualTo(BigInteger.ZERO));
+        }
+
+        @AfterTemplate
+        AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return bigIntegerAssert.isNotZero();
+        }
     }
-  }
+
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(1)` with `isOne()`",
+            description = "Replace `isEqualTo(1)` with `isOne()`."
+    )
+    static final class AbstractBigIntegerAssertIsOne {
+        @BeforeTemplate
+        AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return Refaster.anyOf(
+                    bigIntegerAssert.isEqualTo(1),
+                    bigIntegerAssert.isEqualTo(BigInteger.ONE));
+        }
+
+        @AfterTemplate
+        AbstractBigIntegerAssert<?> after(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+            return bigIntegerAssert.isOne();
+        }
+    }
 }

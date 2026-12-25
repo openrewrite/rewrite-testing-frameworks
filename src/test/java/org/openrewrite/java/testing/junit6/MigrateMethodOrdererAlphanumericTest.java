@@ -29,153 +29,153 @@ class MigrateMethodOrdererAlphanumericTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new MigrateMethodOrdererAlphanumeric());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new MigrateMethodOrdererAlphanumeric());
     }
 
     @DocumentExample
     @Test
     void migrateAlphanumericInTestMethodOrder() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.MethodOrderer;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.MethodOrderer;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(MethodOrderer.Alphanumeric.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(MethodOrderer.Alphanumeric.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(MethodOrderer.MethodName.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(MethodOrderer.MethodName.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateImportedAlphanumeric() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.MethodOrderer.Alphanumeric;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.MethodOrderer.Alphanumeric;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(Alphanumeric.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(Alphanumeric.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer.MethodName;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer.MethodName;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(MethodName.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(MethodName.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doNotChangeOtherOrderers() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.MethodOrderer;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.MethodOrderer;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateStaticImportedAlphanumeric() {
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.MethodOrderer.Alphanumeric;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import static org.junit.jupiter.api.MethodOrderer.Alphanumeric;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(Alphanumeric.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(Alphanumeric.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.MethodOrderer.MethodName;
-              import org.junit.jupiter.api.TestMethodOrder;
-              import org.junit.jupiter.api.Test;
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.MethodOrderer.MethodName;
+                                import org.junit.jupiter.api.TestMethodOrder;
+                                import org.junit.jupiter.api.Test;
 
-              @TestMethodOrder(MethodName.class)
-              class MyTest {
-                  @Test
-                  void test1() {
-                  }
+                                @TestMethodOrder(MethodName.class)
+                                class MyTest {
+                                    @Test
+                                    void test1() {
+                                    }
 
-                  @Test
-                  void test2() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void test2() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

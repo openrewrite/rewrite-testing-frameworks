@@ -31,12 +31,12 @@ class StaticImportsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.assertj.StaticImports"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.assertj.StaticImports"));
     }
 
     @DocumentExample
@@ -44,37 +44,37 @@ class StaticImportsTest implements RewriteTest {
     void useStaticImports() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import org.assertj.core.api.Assertions;
-              import static org.assertj.core.api.Fail.fail;
+                java(
+                        """
+                                import java.util.List;
+                                import org.assertj.core.api.Assertions;
+                                import static org.assertj.core.api.Fail.fail;
 
-              public class Test {
-                  List<String> exampleList;
-                  void method() {
-                      Assertions.assertThat(true).isTrue();
-                      Assertions.assertThat(exampleList).hasSize(0);
-                      fail("This is a failure");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                public class Test {
+                                    List<String> exampleList;
+                                    void method() {
+                                        Assertions.assertThat(true).isTrue();
+                                        Assertions.assertThat(exampleList).hasSize(0);
+                                        fail("This is a failure");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.assertj.core.api.Assertions.fail;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.fail;
 
-              public class Test {
-                  List<String> exampleList;
-                  void method() {
-                      assertThat(true).isTrue();
-                      assertThat(exampleList).hasSize(0);
-                      fail("This is a failure");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    List<String> exampleList;
+                                    void method() {
+                                        assertThat(true).isTrue();
+                                        assertThat(exampleList).hasSize(0);
+                                        fail("This is a failure");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

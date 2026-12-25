@@ -49,7 +49,7 @@ public class RemoveDuplicateTestTemplates extends Recipe {
             J.MethodDeclaration m = super.visitMethodDeclaration(md, ctx);
             // first check if @Test or @RepeatedTest is present, else return early
             if (m.getLeadingAnnotations().stream().anyMatch(TEST_ANNOTATION_MATCHER::matches) &&
-                m.getLeadingAnnotations().stream().anyMatch(REPEATED_TEST_ANNOTATION_MATCHER::matches)) {
+                    m.getLeadingAnnotations().stream().anyMatch(REPEATED_TEST_ANNOTATION_MATCHER::matches)) {
                 maybeRemoveImport("org.junit.jupiter.api.Test");
                 return (J.MethodDeclaration) new RemoveAnnotationVisitor(TEST_ANNOTATION_MATCHER).visit(m, ctx, getCursor().getParentTreeCursor());
             }

@@ -28,20 +28,20 @@ class RemovePowerMockRuleTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-                package org.powermock.modules.junit4.rule;
-                public class PowerMockRule implements org.junit.rules.MethodRule {
-                    public org.junit.runners.model.Statement apply(org.junit.runners.model.Statement base, org.junit.runners.model.FrameworkMethod method, Object target) {
-                        return base;
-                    }
-                }
-                """
-            )
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new RemovePowerMockRule());
+                .parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.powermock.modules.junit4.rule;
+                                        public class PowerMockRule implements org.junit.rules.MethodRule {
+                                            public org.junit.runners.model.Statement apply(org.junit.runners.model.Statement base, org.junit.runners.model.FrameworkMethod method, Object target) {
+                                                return base;
+                                            }
+                                        }
+                                        """
+                        )
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new RemovePowerMockRule());
     }
 
     @DocumentExample
@@ -49,32 +49,32 @@ class RemovePowerMockRuleTest implements RewriteTest {
     void removesPowerMockRuleField() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.powermock.modules.junit4.rule.PowerMockRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.powermock.modules.junit4.rule.PowerMockRule;
 
-              public class MyTest {
-                  @Rule
-                  public PowerMockRule rule = new PowerMockRule();
+                                public class MyTest {
+                                    @Rule
+                                    public PowerMockRule rule = new PowerMockRule();
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

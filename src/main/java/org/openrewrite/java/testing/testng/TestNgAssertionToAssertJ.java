@@ -122,7 +122,7 @@ public class TestNgAssertionToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation equals(J.MethodInvocation method, ExecutionContext ctx, List<Expression> args,
-                                              String terminal, String closeTo) {
+                    String terminal, String closeTo) {
                 Expression actual = args.get(0);
                 Expression expected = args.get(1);
                 if (args.size() == 2) {
@@ -139,7 +139,7 @@ public class TestNgAssertionToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation apply(J.MethodInvocation method, ExecutionContext ctx, String template,
-                                             boolean usesWithin, Object... params) {
+                    boolean usesWithin, Object... params) {
                 maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
                 JavaTemplate.Builder builder = JavaTemplate.builder(template)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"));

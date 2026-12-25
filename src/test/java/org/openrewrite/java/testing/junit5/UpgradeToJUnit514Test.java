@@ -26,131 +26,131 @@ class UpgradeToJUnit514Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.testing.junit5.UpgradeToJUnit514");
+                .recipeFromResources("org.openrewrite.java.testing.junit5.UpgradeToJUnit514");
     }
 
     @DocumentExample
     @Test
     void migrateOutputDirectoryProvider() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.platform.engine.reporting.OutputDirectoryProvider;
+                //language=java
+                java(
+                        """
+                                import org.junit.platform.engine.reporting.OutputDirectoryProvider;
 
-              public class TestClass {
-                  private OutputDirectoryProvider provider;
+                                public class TestClass {
+                                    private OutputDirectoryProvider provider;
 
-                  public void useProvider(OutputDirectoryProvider p) {
-                      this.provider = p;
-                  }
-              }
-              """,
-            """
-              import org.junit.platform.engine.OutputDirectoryCreator;
+                                    public void useProvider(OutputDirectoryProvider p) {
+                                        this.provider = p;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.platform.engine.OutputDirectoryCreator;
 
-              public class TestClass {
-                  private OutputDirectoryCreator provider;
+                                public class TestClass {
+                                    private OutputDirectoryCreator provider;
 
-                  public void useProvider(OutputDirectoryCreator p) {
-                      this.provider = p;
-                  }
-              }
-              """
-          )
+                                    public void useProvider(OutputDirectoryCreator p) {
+                                        this.provider = p;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migratePlatformResource() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.platform.commons.support.Resource;
+                //language=java
+                java(
+                        """
+                                import org.junit.platform.commons.support.Resource;
 
-              public class TestClass {
-                  private Resource resource;
+                                public class TestClass {
+                                    private Resource resource;
 
-                  public Resource getResource() {
-                      return resource;
-                  }
-              }
-              """,
-            """
-              import org.junit.platform.commons.io.Resource;
+                                    public Resource getResource() {
+                                        return resource;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.platform.commons.io.Resource;
 
-              public class TestClass {
-                  private Resource resource;
+                                public class TestClass {
+                                    private Resource resource;
 
-                  public Resource getResource() {
-                      return resource;
-                  }
-              }
-              """
-          )
+                                    public Resource getResource() {
+                                        return resource;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateJupiterMediaType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.extension.MediaType;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.MediaType;
 
-              public class TestClass {
-                  private MediaType mediaType = MediaType.APPLICATION_JSON;
+                                public class TestClass {
+                                    private MediaType mediaType = MediaType.APPLICATION_JSON;
 
-                  public void setMediaType(MediaType type) {
-                      this.mediaType = type;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MediaType;
+                                    public void setMediaType(MediaType type) {
+                                        this.mediaType = type;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MediaType;
 
-              public class TestClass {
-                  private MediaType mediaType = MediaType.APPLICATION_JSON;
+                                public class TestClass {
+                                    private MediaType mediaType = MediaType.APPLICATION_JSON;
 
-                  public void setMediaType(MediaType type) {
-                      this.mediaType = type;
-                  }
-              }
-              """
-          )
+                                    public void setMediaType(MediaType type) {
+                                        this.mediaType = type;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateParameterInfo() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.params.support.ParameterInfo;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.params.support.ParameterInfo;
 
-              public class TestClass {
-                  private ParameterInfo info;
+                                public class TestClass {
+                                    private ParameterInfo info;
 
-                  public ParameterInfo getInfo() {
-                      return info;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.params.ParameterInfo;
+                                    public ParameterInfo getInfo() {
+                                        return info;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.params.ParameterInfo;
 
-              public class TestClass {
-                  private ParameterInfo info;
+                                public class TestClass {
+                                    private ParameterInfo info;
 
-                  public ParameterInfo getInfo() {
-                      return info;
-                  }
-              }
-              """
-          )
+                                    public ParameterInfo getInfo() {
+                                        return info;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

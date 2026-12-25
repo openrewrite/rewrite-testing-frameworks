@@ -45,8 +45,8 @@ public class CleanupMockitoImports extends Recipe {
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return Preconditions.check(
                 Preconditions.and(
-                    new UsesType<>("org.mockito.*", false),
-                    Preconditions.not(new KotlinFileChecker<>())
+                        new UsesType<>("org.mockito.*", false),
+                        Preconditions.not(new KotlinFileChecker<>())
                 ),
                 new CleanupMockitoImportsVisitor());
     }
@@ -163,8 +163,8 @@ public class CleanupMockitoImports extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, List<String> qualifiedMethods) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, qualifiedMethods);
                 if (MOCKITO_METHOD_NAMES.contains(mi.getSimpleName()) &&
-                    mi.getSelect() != null &&
-                    TypeUtils.isAssignableTo("org.mockito.Mockito", mi.getSelect().getType())) {
+                        mi.getSelect() != null &&
+                        TypeUtils.isAssignableTo("org.mockito.Mockito", mi.getSelect().getType())) {
                     qualifiedMethods.add(mi.getSimpleName());
                 }
                 return mi;

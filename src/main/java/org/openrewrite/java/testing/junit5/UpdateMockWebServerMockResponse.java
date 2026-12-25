@@ -57,10 +57,10 @@ public class UpdateMockWebServerMockResponse extends Recipe {
                 }
                 JavaType.Method pinned = methodType.withParameterTypes(pinnedParameterTypes);
                 return mi.withArguments(ListUtils.map(mi.getArguments(), (i, arg) ->
-                                i < parameterTypes.size() &&
+                        i < parameterTypes.size() &&
                                 TypeUtils.isOfClassType(parameterTypes.get(i), OLD_MOCKRESPONSE_FQN) &&
                                 TypeUtils.isAssignableTo(OLD_MOCKRESPONSE_FQN, arg.getType()) ?
-                                        appendBuildInvocation(ctx, arg) : arg))
+                                appendBuildInvocation(ctx, arg) : arg))
                         .withMethodType(pinned)
                         .withName(mi.getName().withType(pinned));
             }
@@ -93,19 +93,21 @@ public class UpdateMockWebServerMockResponse extends Recipe {
         });
     }
 
-    private static final Map<String, String> REPLACEMENTS = new HashMap<String, String>() {{
-        put("setBody(*)", "body");
-        put("setBodyDelay(long, java.util.concurrent.TimeUnit)", "bodyDelay");
-        put("setChunkedBody(*, int)", "chunkedBody");
-        put("setHeaders(okhttp3.Headers)", "headers");
-        put("setHeadersDelay(long, java.util.concurrent.TimeUnit)", "headersDelay");
-        put("setResponseCode(int)", "code");
-        put("setStatus(java.lang.String)", "status");
-        put("setTrailers(okhttp3.Headers)", "trailers");
-        put("withPush(okhttp3.mockwebserver.PushPromise)", "addPush");
-        put("withSettings(okhttp3.internal.http2.Settings)", "settings");
-        put("withWebSocketUpgrade(okhttp3.WebSocketListener)", "webSocketUpgrade");
-    }};
+    private static final Map<String, String> REPLACEMENTS = new HashMap<String, String>() {
+        {
+            put("setBody(*)", "body");
+            put("setBodyDelay(long, java.util.concurrent.TimeUnit)", "bodyDelay");
+            put("setChunkedBody(*, int)", "chunkedBody");
+            put("setHeaders(okhttp3.Headers)", "headers");
+            put("setHeadersDelay(long, java.util.concurrent.TimeUnit)", "headersDelay");
+            put("setResponseCode(int)", "code");
+            put("setStatus(java.lang.String)", "status");
+            put("setTrailers(okhttp3.Headers)", "trailers");
+            put("withPush(okhttp3.mockwebserver.PushPromise)", "addPush");
+            put("withSettings(okhttp3.internal.http2.Settings)", "settings");
+            put("withWebSocketUpgrade(okhttp3.WebSocketListener)", "webSocketUpgrade");
+        }
+    };
 
     @Override
     public List<Recipe> getRecipeList() {

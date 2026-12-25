@@ -29,10 +29,10 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new AdoptAssertJDurationAssertions())
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"));
+                .recipe(new AdoptAssertJDurationAssertions())
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"));
     }
 
     @DocumentExample
@@ -40,32 +40,32 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void getSecondsToHasSeconds() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isEqualTo(1);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isEqualTo(1);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB)).hasSeconds(1);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB)).hasSeconds(1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,28 +73,28 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void fullyQualifiedAssertThat() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
+                java(
+                        """
+                                import java.time.Duration;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      org.assertj.core.api.Assertions.assertThat(duration.getSeconds()).isEqualTo(1);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
+                                class Foo {
+                                    void testMethod(Duration duration) {
+                                        org.assertj.core.api.Assertions.assertThat(duration.getSeconds()).isEqualTo(1);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      assertThat(duration).hasSeconds(1);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Duration duration) {
+                                        assertThat(duration).hasSeconds(1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -102,32 +102,32 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void isEqualToZeroToIsZero() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getNano()).isEqualTo(0);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getNano()).isEqualTo(0);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getNano()).isZero();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getNano()).isZero();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -135,34 +135,34 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void isEqualToVariable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      int zero = 0;
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isEqualTo(zero);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        int zero = 0;
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isEqualTo(zero);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      int zero = 0;
-                      assertThat(Duration.between(timestampA, timestampB)).hasSeconds(zero);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        int zero = 0;
+                                        assertThat(Duration.between(timestampA, timestampB)).hasSeconds(zero);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -170,32 +170,32 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void isGreaterThanZeroToIsPositive() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isGreaterThan(0);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isGreaterThan(0);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isPositive();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isPositive();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -203,32 +203,32 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void isLessThanZeroToIsNegative() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isLessThan(0);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isLessThan(0);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).isNegative();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).isNegative();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -236,32 +236,32 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void shouldRetainAsDescription() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds()).as("description").isEqualTo(1);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds()).as("description").isEqualTo(1);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB)).as("description").hasSeconds(1);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB)).as("description").hasSeconds(1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -269,34 +269,34 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void shouldRetainWhiteSpace() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                java(
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB).getSeconds())
-                        .isEqualTo(1);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
-              import java.time.temporal.Temporal;
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB).getSeconds())
+                                          .isEqualTo(1);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
+                                import java.time.temporal.Temporal;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Temporal timestampA, Temporal timestampB) {
-                      assertThat(Duration.between(timestampA, timestampB))
-                        .hasSeconds(1);
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Temporal timestampA, Temporal timestampB) {
+                                        assertThat(Duration.between(timestampA, timestampB))
+                                          .hasSeconds(1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -304,34 +304,34 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
     void isGreaterThanZeroOnDurationVariableToIsPositive() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.time.Duration;
+                java(
+                        """
+                                import java.time.Duration;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      assertThat(duration.getSeconds()).isGreaterThan(0);
-                      assertThat(duration.getSeconds()).isLessThan(0);
-                      assertThat(duration.getSeconds()).isEqualTo(0);
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
+                                class Foo {
+                                    void testMethod(Duration duration) {
+                                        assertThat(duration.getSeconds()).isGreaterThan(0);
+                                        assertThat(duration.getSeconds()).isLessThan(0);
+                                        assertThat(duration.getSeconds()).isEqualTo(0);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Foo {
-                  void testMethod(Duration duration) {
-                      assertThat(duration.getSeconds()).isPositive();
-                      assertThat(duration.getSeconds()).isNegative();
-                      assertThat(duration.getSeconds()).isZero();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void testMethod(Duration duration) {
+                                        assertThat(duration.getSeconds()).isPositive();
+                                        assertThat(duration.getSeconds()).isNegative();
+                                        assertThat(duration.getSeconds()).isZero();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -342,25 +342,25 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
         void keepDurationUnits() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.time.Duration;
+                    java(
+                            """
+                                    import java.time.Duration;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Foo {
-                      void testMethod(Duration time) {
-                          assertThat(time).hasNanos(6000000L);
-                          assertThat(time).hasMillis(5000);
-                          assertThat(time).hasSeconds(600);
-                          assertThat(time).hasMinutes(120);
-                          assertThat(time).hasHours(24 * 2);
-                          assertThat(time).hasMillis(0);
-                          assertThat(time).hasNanos(4_000_000_000_000L);
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void testMethod(Duration time) {
+                                            assertThat(time).hasNanos(6000000L);
+                                            assertThat(time).hasMillis(5000);
+                                            assertThat(time).hasSeconds(600);
+                                            assertThat(time).hasMinutes(120);
+                                            assertThat(time).hasHours(24 * 2);
+                                            assertThat(time).hasMillis(0);
+                                            assertThat(time).hasNanos(4_000_000_000_000L);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -368,21 +368,21 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
         void doNotConvertComparisonsToEquality() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.time.Duration;
+                    java(
+                            """
+                                    import java.time.Duration;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Foo {
-                      void testMethod(Duration duration) {
-                          assertThat(duration.getSeconds()).isGreaterThan(5);
-                          assertThat(duration.getSeconds()).isLessThan(5);
-                          assertThat(duration.getSeconds()).as("description").isGreaterThan(5);
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void testMethod(Duration duration) {
+                                            assertThat(duration.getSeconds()).isGreaterThan(5);
+                                            assertThat(duration.getSeconds()).isLessThan(5);
+                                            assertThat(duration.getSeconds()).as("description").isGreaterThan(5);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -390,19 +390,19 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
         void doNotConvertNanoOfSecondToHasNanos() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.time.Duration;
+                    java(
+                            """
+                                    import java.time.Duration;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Foo {
-                      void testMethod(Duration duration) {
-                          assertThat(duration.getNano()).isEqualTo(1);
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void testMethod(Duration duration) {
+                                            assertThat(duration.getNano()).isEqualTo(1);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -410,20 +410,20 @@ class AdoptAssertJDurationAssertionsTest implements RewriteTest {
         void shouldNotMatchUnrelatedToDurations() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Foo {
-                      void testMethod() {
-                          assertThat(bar()).isEqualTo(0);
-                      }
-                      int bar() {
-                          return 0;
-                      }
-                  }
-                  """
-              )
+                                    class Foo {
+                                        void testMethod() {
+                                            assertThat(bar()).isEqualTo(0);
+                                        }
+                                        int bar() {
+                                            return 0;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

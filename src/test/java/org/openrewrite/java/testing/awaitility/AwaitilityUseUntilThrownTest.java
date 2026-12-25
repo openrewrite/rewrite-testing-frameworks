@@ -32,180 +32,180 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "awaitility-4",
-            "assertj-core-3"))
-          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
-            "awaitility-4",
-            "assertj-core-3"))
-          .recipe(new AwaitilityUseUntilThrown());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "awaitility-4",
+                        "assertj-core-3"))
+                .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(),
+                        "awaitility-4",
+                        "assertj-core-3"))
+                .recipe(new AwaitilityUseUntilThrown());
     }
 
     @DocumentExample
     @Test
     void isInstanceOfToUntilThrown() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
-              import static org.awaitility.Awaitility.await;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
-                  }
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.awaitility.Awaitility.await;
+                                class A {
+                                    void test() {
+                                        await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilThrown(() -> run(), IllegalStateException.class);
-                  }
-                  void run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        await().untilThrown(() -> run(), IllegalStateException.class);
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isExactlyInstanceOfToUntilThrownExactly() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
-              import static org.awaitility.Awaitility.await;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isExactlyInstanceOf(IllegalStateException.class));
-                  }
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.awaitility.Awaitility.await;
+                                class A {
+                                    void test() {
+                                        await().untilAsserted(() -> assertThatThrownBy(() -> run()).isExactlyInstanceOf(IllegalStateException.class));
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilThrownExactly(() -> run(), IllegalStateException.class);
-                  }
-                  void run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        await().untilThrownExactly(() -> run(), IllegalStateException.class);
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertionsForClassTypes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
-              import static org.awaitility.Awaitility.await;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.AssertionsForClassTypes.assertThatThrownBy;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
-                  }
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.awaitility.Awaitility.await;
+                                class A {
+                                    void test() {
+                                        await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilThrown(() -> run(), IllegalStateException.class);
-                  }
-                  void run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        await().untilThrown(() -> run(), IllegalStateException.class);
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void qualifiedCallInBlockLambdas() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import static org.awaitility.Awaitility.await;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilAsserted(() -> {
-                          Assertions.assertThatThrownBy(() -> {
-                              run();
-                          }).isInstanceOf(IllegalStateException.class);
-                      });
-                  }
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.awaitility.Awaitility.await;
+                                class A {
+                                    void test() {
+                                        await().untilAsserted(() -> {
+                                            Assertions.assertThatThrownBy(() -> {
+                                                run();
+                                            }).isInstanceOf(IllegalStateException.class);
+                                        });
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().untilThrown(() -> {
-                          run();
-                      }, IllegalStateException.class);
-                  }
-                  void run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        await().untilThrown(() -> {
+                                            run();
+                                        }, IllegalStateException.class);
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void kotlinSource() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.assertj.core.api.Assertions.assertThatThrownBy
-              import org.awaitility.Awaitility.await
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.assertj.core.api.Assertions.assertThatThrownBy
+                                import org.awaitility.Awaitility.await
 
-              class A {
-                  fun test() {
-                      await().untilAsserted { assertThatThrownBy { run() }.isInstanceOf(IllegalStateException::class.java) }
-                  }
-                  fun run() {
-                  }
-              }
-              """,
-            """
-              import org.awaitility.Awaitility.await
+                                class A {
+                                    fun test() {
+                                        await().untilAsserted { assertThatThrownBy { run() }.isInstanceOf(IllegalStateException::class.java) }
+                                    }
+                                    fun run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.awaitility.Awaitility.await
 
-              class A {
-                  fun test() {
-                      await().untilThrown({ run() }, IllegalStateException::class.java)
-                  }
-                  fun run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    fun test() {
+                                        await().untilThrown({ run() }, IllegalStateException::class.java)
+                                    }
+                                    fun run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -214,42 +214,42 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
         @Test
         void leavesFurtherChainedAssertions() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThatThrownBy;
-                  import static org.awaitility.Awaitility.await;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                    import static org.awaitility.Awaitility.await;
 
-                  class A {
-                      void test() {
-                          await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom"));
-                      }
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test() {
+                                            await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom"));
+                                        }
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsAssertionDescription() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThatThrownBy;
-                  import static org.awaitility.Awaitility.await;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                    import static org.awaitility.Awaitility.await;
 
-                  class A {
-                      void test() {
-                          await().untilAsserted(() -> assertThatThrownBy(() -> run(), "while %s", "running").isInstanceOf(IllegalStateException.class));
-                      }
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void test() {
+                                            await().untilAsserted(() -> assertThatThrownBy(() -> run(), "while %s", "running").isInstanceOf(IllegalStateException.class));
+                                        }
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

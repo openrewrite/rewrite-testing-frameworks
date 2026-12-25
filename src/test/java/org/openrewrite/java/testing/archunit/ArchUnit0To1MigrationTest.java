@@ -33,8 +33,8 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "archunit-0.23.1"))
-          .recipeFromResource("/META-INF/rewrite/archunit.yml", "org.openrewrite.java.testing.archunit.ArchUnit0to1Migration");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "archunit-0.23.1"))
+                .recipeFromResource("/META-INF/rewrite/archunit.yml", "org.openrewrite.java.testing.archunit.ArchUnit0to1Migration");
     }
 
     @DocumentExample
@@ -42,78 +42,78 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetClassesInPackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaClass;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaClass;
 
-              public class ArchUnitTest {
-                  public Set<JavaClass> sample(JavaPackage javaPackage) {
-                      return javaPackage.getAllClasses();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaClass;
+                                public class ArchUnitTest {
+                                    public Set<JavaClass> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getAllClasses();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaClass;
 
-              public class ArchUnitTest {
-                  public Set<JavaClass> sample(JavaPackage javaPackage) {
-                      return javaPackage.getClassesInPackageTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<JavaClass> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getClassesInPackageTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldMigrateMavenDependency() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                    <dependency>
-                        <groupId>com.tngtech.archunit</groupId>
-                        <artifactId>archunit-junit5</artifactId>
-                        <version>0.23.1</version>
-                        <scope>test</scope>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              spec -> spec.after(pom -> {
-                  Matcher matcher = Pattern.compile("<version>(1\\..+)</version>").matcher(pom);
-                  matcher.find();
-                  String version = matcher.group(1);
-                  return """
-                    <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <groupId>com.example</groupId>
-                      <artifactId>demo</artifactId>
-                      <version>0.0.1-SNAPSHOT</version>
-                      <dependencies>
-                        <dependency>
-                            <groupId>com.tngtech.archunit</groupId>
-                            <artifactId>archunit-junit5</artifactId>
-                            <version>%s</version>
-                            <scope>test</scope>
-                        </dependency>
-                      </dependencies>
-                    </project>
-                    """.formatted(version);
-              })
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.example</groupId>
+                                          <artifactId>demo</artifactId>
+                                          <version>0.0.1-SNAPSHOT</version>
+                                          <dependencies>
+                                            <dependency>
+                                                <groupId>com.tngtech.archunit</groupId>
+                                                <artifactId>archunit-junit5</artifactId>
+                                                <version>0.23.1</version>
+                                                <scope>test</scope>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(pom -> {
+                                    Matcher matcher = Pattern.compile("<version>(1\\..+)</version>").matcher(pom);
+                                    matcher.find();
+                                    String version = matcher.group(1);
+                                    return """
+                                            <project>
+                                              <modelVersion>4.0.0</modelVersion>
+                                              <groupId>com.example</groupId>
+                                              <artifactId>demo</artifactId>
+                                              <version>0.0.1-SNAPSHOT</version>
+                                              <dependencies>
+                                                <dependency>
+                                                    <groupId>com.tngtech.archunit</groupId>
+                                                    <artifactId>archunit-junit5</artifactId>
+                                                    <version>%s</version>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                              </dependencies>
+                                            </project>
+                                            """.formatted(version);
+                                })
+                        )
+                )
         );
     }
 
@@ -121,30 +121,30 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetSubpackagesInTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaClass;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaClass;
 
-              public class ArchUnitTest {
-                  public Set<JavaClass> sample(JavaPackage javaPackage) {
-                      return javaPackage.getAllSubpackages();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaClass;
+                                public class ArchUnitTest {
+                                    public Set<JavaClass> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getAllSubpackages();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaClass;
 
-              public class ArchUnitTest {
-                  public Set<JavaClass> sample(JavaPackage javaPackage) {
-                      return javaPackage.getSubpackagesInTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<JavaClass> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getSubpackagesInTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -152,30 +152,30 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetClassDependenciesFromThisPackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.Dependency;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.Dependency;
 
-              public class ArchUnitTest {
-                  public Set<Dependency> sample(JavaPackage javaPackage) {
-                      return javaPackage.getClassDependenciesFromSelf();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.Dependency;
+                                public class ArchUnitTest {
+                                    public Set<Dependency> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getClassDependenciesFromSelf();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.Dependency;
 
-              public class ArchUnitTest {
-                  public Set<Dependency> sample(JavaPackage javaPackage) {
-                      return javaPackage.getClassDependenciesFromThisPackageTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<Dependency> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getClassDependenciesFromThisPackageTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -183,30 +183,30 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetClassDependenciesToThisPackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.Dependency;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.Dependency;
 
-              public class ArchUnitTest {
-                  public Set<Dependency> sample(JavaPackage javaPackage) {
-                      return javaPackage.getClassDependenciesToSelf();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.Dependency;
+                                public class ArchUnitTest {
+                                    public Set<Dependency> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getClassDependenciesToSelf();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.Dependency;
 
-              public class ArchUnitTest {
-                  public Set<Dependency> sample(JavaPackage javaPackage) {
-                      return javaPackage.getClassDependenciesToThisPackageTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<Dependency> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getClassDependenciesToThisPackageTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -214,30 +214,30 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetPackageDependenciesFromThisPackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaPackage;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaPackage;
 
-              public class ArchUnitTest {
-                  public Set<JavaPackage> sample(JavaPackage javaPackage) {
-                      return javaPackage.getPackageDependenciesFromSelf();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaPackage;
+                                public class ArchUnitTest {
+                                    public Set<JavaPackage> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getPackageDependenciesFromSelf();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaPackage;
 
-              public class ArchUnitTest {
-                  public Set<JavaPackage> sample(JavaPackage javaPackage) {
-                      return javaPackage.getPackageDependenciesFromThisPackageTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<JavaPackage> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getPackageDependenciesFromThisPackageTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -245,30 +245,30 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseGetPackageDependenciesToThisPackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaPackage;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaPackage;
 
-              public class ArchUnitTest {
-                  public Set<JavaPackage> sample(JavaPackage javaPackage) {
-                      return javaPackage.getPackageDependenciesToSelf();
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import java.util.Set;
-              import com.tngtech.archunit.core.domain.JavaPackage;
+                                public class ArchUnitTest {
+                                    public Set<JavaPackage> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getPackageDependenciesToSelf();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import java.util.Set;
+                                import com.tngtech.archunit.core.domain.JavaPackage;
 
-              public class ArchUnitTest {
-                  public Set<JavaPackage> sample(JavaPackage javaPackage) {
-                      return javaPackage.getPackageDependenciesToThisPackageTree();
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public Set<JavaPackage> sample(JavaPackage javaPackage) {
+                                        return javaPackage.getPackageDependenciesToThisPackageTree();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -276,28 +276,28 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUseTraversePackageTree() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import static com.tngtech.archunit.core.domain.JavaPackage.ClassVisitor;
+                java(
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import static com.tngtech.archunit.core.domain.JavaPackage.ClassVisitor;
 
-              public class ArchUnitTest {
-                  public void sample(JavaPackage javaPackage, ClassVisitor visitor) {
-                      javaPackage.accept(null, visitor);
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.core.domain.JavaPackage;
-              import static com.tngtech.archunit.core.domain.JavaPackage.ClassVisitor;
+                                public class ArchUnitTest {
+                                    public void sample(JavaPackage javaPackage, ClassVisitor visitor) {
+                                        javaPackage.accept(null, visitor);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.core.domain.JavaPackage;
+                                import static com.tngtech.archunit.core.domain.JavaPackage.ClassVisitor;
 
-              public class ArchUnitTest {
-                  public void sample(JavaPackage javaPackage, ClassVisitor visitor) {
-                      javaPackage.traversePackageTree(null, visitor);
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public void sample(JavaPackage javaPackage, ClassVisitor visitor) {
+                                        javaPackage.traversePackageTree(null, visitor);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -305,26 +305,26 @@ class ArchUnit0To1MigrationTest implements RewriteTest {
     void shouldUsePlantUmlRulesPackage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.tngtech.archunit.library.plantuml.PlantUmlArchCondition;
+                java(
+                        """
+                                import com.tngtech.archunit.library.plantuml.PlantUmlArchCondition;
 
-              public class ArchUnitTest {
-                  public void sample(PlantUmlArchCondition condition) {
-                      condition.ignoreDependencies("origin", "");
-                  }
-              }
-              """,
-            """
-              import com.tngtech.archunit.library.plantuml.rules.PlantUmlArchCondition;
+                                public class ArchUnitTest {
+                                    public void sample(PlantUmlArchCondition condition) {
+                                        condition.ignoreDependencies("origin", "");
+                                    }
+                                }
+                                """,
+                        """
+                                import com.tngtech.archunit.library.plantuml.rules.PlantUmlArchCondition;
 
-              public class ArchUnitTest {
-                  public void sample(PlantUmlArchCondition condition) {
-                      condition.ignoreDependencies("origin", "");
-                  }
-              }
-              """
-          )
+                                public class ArchUnitTest {
+                                    public void sample(PlantUmlArchCondition condition) {
+                                        condition.ignoreDependencies("origin", "");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

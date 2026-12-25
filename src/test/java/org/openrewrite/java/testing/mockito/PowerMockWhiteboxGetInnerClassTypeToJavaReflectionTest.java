@@ -28,13 +28,13 @@ class PowerMockWhiteboxGetInnerClassTypeToJavaReflectionTest implements RewriteT
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "powermock-core-1",
-              "powermock-reflect-1"
-            ))
-          .recipe(new PowerMockWhiteboxGetInnerClassTypeToJavaReflection());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "powermock-core-1",
+                                "powermock-reflect-1"
+                        ))
+                .recipe(new PowerMockWhiteboxGetInnerClassTypeToJavaReflection());
     }
 
     @DocumentExample
@@ -42,33 +42,33 @@ class PowerMockWhiteboxGetInnerClassTypeToJavaReflectionTest implements RewriteT
     void getsInnerClassByName() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class SuppressWithPlainTextCommentFilter {
-                  private static class Suppression {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class SuppressWithPlainTextCommentFilter {
+                                    private static class Suppression {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.reflect.Whitebox;
 
-              class SuppressWithPlainTextCommentFilterTest {
-                  void testEqualsAndHashCodeOfSuppressionClass() throws ClassNotFoundException {
-                      Class<?> suppressionClass = Whitebox.getInnerClassType(
-                              SuppressWithPlainTextCommentFilter.class, "Suppression");
-                  }
-              }
-              """,
-            """
-              class SuppressWithPlainTextCommentFilterTest {
-                  void testEqualsAndHashCodeOfSuppressionClass() throws ClassNotFoundException, Exception {
-                      Class<?> suppressionClass = Class.forName(SuppressWithPlainTextCommentFilter.class.getName() + "$" + "Suppression");
-                  }
-              }
-              """
-          )
+                                class SuppressWithPlainTextCommentFilterTest {
+                                    void testEqualsAndHashCodeOfSuppressionClass() throws ClassNotFoundException {
+                                        Class<?> suppressionClass = Whitebox.getInnerClassType(
+                                                SuppressWithPlainTextCommentFilter.class, "Suppression");
+                                    }
+                                }
+                                """,
+                        """
+                                class SuppressWithPlainTextCommentFilterTest {
+                                    void testEqualsAndHashCodeOfSuppressionClass() throws ClassNotFoundException, Exception {
+                                        Class<?> suppressionClass = Class.forName(SuppressWithPlainTextCommentFilter.class.getName() + "$" + "Suppression");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

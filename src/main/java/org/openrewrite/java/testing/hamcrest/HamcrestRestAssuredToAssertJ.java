@@ -129,7 +129,7 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
                     args.addAll(check.arguments);
                     args.add(check.matcher);
                     b = JavaTemplate.builder("MatcherAssert.assertThat(#{any(" + VALIDATABLE_RESPONSE + ")}.extract()." +
-                                             check.extraction + ", #{any(org.hamcrest.Matcher)});")
+                            check.extraction + ", #{any(org.hamcrest.Matcher)});")
                             .contextSensitive()
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "rest-assured-5", "hamcrest-3"))
                             .imports("org.hamcrest.MatcherAssert")
@@ -243,8 +243,8 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
          */
         private static boolean isCheck(J.MethodInvocation call) {
             return call.getMethodType() != null &&
-                   TypeUtils.isAssignableTo(VALIDATABLE, call.getMethodType().getDeclaringType()) &&
-                   TypeUtils.isAssignableTo(VALIDATABLE, call.getType());
+                    TypeUtils.isAssignableTo(VALIDATABLE, call.getMethodType().getDeclaringType()) &&
+                    TypeUtils.isAssignableTo(VALIDATABLE, call.getType());
         }
 
         /**
@@ -300,7 +300,7 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
             }
             for (Expression arg : args) {
                 if (TypeUtils.isAssignableTo("org.hamcrest.Matcher", arg.getType()) ||
-                    TypeUtils.isAssignableTo("io.restassured.matcher.ResponseAwareMatcher", arg.getType())) {
+                        TypeUtils.isAssignableTo("io.restassured.matcher.ResponseAwareMatcher", arg.getType())) {
                     return null;
                 }
             }
@@ -309,7 +309,7 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
 
         private static boolean isLibraryMatcher(Expression matcher) {
             return HamcrestRemainingMatchersToAssertJ.isHamcrestMatcher(matcher) &&
-                   !HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher);
+                    !HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher);
         }
 
         private static @Nullable JavaType matchedType(Expression matcher) {
@@ -353,8 +353,8 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
                 @Override
                 public J visitMethodInvocation(J.MethodInvocation method, List<J.MethodInvocation> found) {
                     if (BODY_PATH.matches(method) || BODY.matches(method) || STATUS_CODE.matches(method) ||
-                        STATUS_LINE.matches(method) || CONTENT_TYPE.matches(method) || HEADER.matches(method) ||
-                        COOKIE.matches(method)) {
+                            STATUS_LINE.matches(method) || CONTENT_TYPE.matches(method) || HEADER.matches(method) ||
+                            COOKIE.matches(method)) {
                         found.add(method);
                     }
                     return super.visitMethodInvocation(method, found);
@@ -369,8 +369,8 @@ public class HamcrestRestAssuredToAssertJ extends Recipe {
             Expression e = without(top);
             // `and()`, `assertThat()` and `using()` only connect checks, so none ends the chain
             while (e instanceof J.MethodInvocation && ((J.MethodInvocation) e).getSelect() != null &&
-                   CONNECTORS.contains(((J.MethodInvocation) e).getSimpleName()) &&
-                   ((J.MethodInvocation) e).getArguments().stream().allMatch(J.Empty.class::isInstance)) {
+                    CONNECTORS.contains(((J.MethodInvocation) e).getSimpleName()) &&
+                    ((J.MethodInvocation) e).getArguments().stream().allMatch(J.Empty.class::isInstance)) {
                 e = ((J.MethodInvocation) e).getSelect();
             }
             return e.withPrefix(prefix);

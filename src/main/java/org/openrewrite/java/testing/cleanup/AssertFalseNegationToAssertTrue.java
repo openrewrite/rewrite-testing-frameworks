@@ -76,7 +76,7 @@ public class AssertFalseNegationToAssertTrue extends Recipe {
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
                                 .build();
                     }
-                    return  t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
+                    return t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
             }

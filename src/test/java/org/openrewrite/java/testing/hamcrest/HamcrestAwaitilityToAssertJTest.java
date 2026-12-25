@@ -32,13 +32,13 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-5",
-              "hamcrest-3",
-              "assertj-core-3",
-              "awaitility-4"))
-          .recipeFromResources("org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJ");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api-5",
+                                "hamcrest-3",
+                                "assertj-core-3",
+                                "awaitility-4"))
+                .recipeFromResources("org.openrewrite.java.testing.hamcrest.MigrateHamcrestToAssertJ");
     }
 
     @DocumentExample
@@ -46,48 +46,48 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void waitsAssertTheValue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import java.util.List;
-              import java.util.concurrent.atomic.AtomicInteger;
+                java(
+                        """
+                                import java.io.File;
+                                import java.util.List;
+                                import java.util.concurrent.atomic.AtomicInteger;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.containsString;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.is;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.containsString;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.is;
 
-              class A {
-                  StringBuilder output = new StringBuilder();
+                                class A {
+                                    StringBuilder output = new StringBuilder();
 
-                  void test(List<String> events, File directory, AtomicInteger counter) {
-                      await().until(() -> events.size(), is(4));
-                      await().until(directory::exists, is(false));
-                      await().until(this.output::toString, containsString("started"));
-                      await().untilAtomic(counter, equalTo(1));
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.util.List;
-              import java.util.concurrent.atomic.AtomicInteger;
+                                    void test(List<String> events, File directory, AtomicInteger counter) {
+                                        await().until(() -> events.size(), is(4));
+                                        await().until(directory::exists, is(false));
+                                        await().until(this.output::toString, containsString("started"));
+                                        await().untilAtomic(counter, equalTo(1));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.util.List;
+                                import java.util.concurrent.atomic.AtomicInteger;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  StringBuilder output = new StringBuilder();
+                                class A {
+                                    StringBuilder output = new StringBuilder();
 
-                  void test(List<String> events, File directory, AtomicInteger counter) {
-                      await().untilAsserted(() -> assertThat(events.size()).isEqualTo(4));
-                      await().untilAsserted(() -> assertThat(directory.exists()).isEqualTo(false));
-                      await().untilAsserted(() -> assertThat(this.output.toString()).contains("started"));
-                      await().untilAsserted(() -> assertThat(counter.get()).isEqualTo(1));
-                  }
-              }
-              """
-          )
+                                    void test(List<String> events, File directory, AtomicInteger counter) {
+                                        await().untilAsserted(() -> assertThat(events.size()).isEqualTo(4));
+                                        await().untilAsserted(() -> assertThat(directory.exists()).isEqualTo(false));
+                                        await().untilAsserted(() -> assertThat(this.output.toString()).contains("started"));
+                                        await().untilAsserted(() -> assertThat(counter.get()).isEqualTo(1));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -95,54 +95,54 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void waitWhoseValueIsUsed() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import java.util.concurrent.Callable;
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.concurrent.Callable;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasSize;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasSize;
 
-              class A {
-                  interface Worker {
-                      boolean isRunning();
-                  }
+                                class A {
+                                    interface Worker {
+                                        boolean isRunning();
+                                    }
 
-                  void test(Callable<List<String>> events, List<Worker> workers) {
-                      List<String> received = await().until(events, hasSize(1));
-                      await().until(workers.get(0)::isRunning, equalTo(true));
-                      await().until(() -> {
-                          return received.size();
-                      }, equalTo(1));
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.concurrent.Callable;
+                                    void test(Callable<List<String>> events, List<Worker> workers) {
+                                        List<String> received = await().until(events, hasSize(1));
+                                        await().until(workers.get(0)::isRunning, equalTo(true));
+                                        await().until(() -> {
+                                            return received.size();
+                                        }, equalTo(1));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.concurrent.Callable;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  interface Worker {
-                      boolean isRunning();
-                  }
+                                class A {
+                                    interface Worker {
+                                        boolean isRunning();
+                                    }
 
-                  void test(Callable<List<String>> events, List<Worker> workers) {
-                      List<String> received = await().until(events, HamcrestAdapters.predicate((List<String> value) -> assertThat(value).hasSize(1)));
-                      await().until(workers.get(0)::isRunning, HamcrestAdapters.predicate((Boolean value) -> assertThat(value).isEqualTo(true)));
-                      await().until(() -> {
-                          return received.size();
-                      }, HamcrestAdapters.predicate((Integer value) -> assertThat(value).isEqualTo(1)));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
-            .contains("public static <T> Predicate<T> predicate(Consumer<? super T> requirements)")
-            .actual()))
+                                    void test(Callable<List<String>> events, List<Worker> workers) {
+                                        List<String> received = await().until(events, HamcrestAdapters.predicate((List<String> value) -> assertThat(value).hasSize(1)));
+                                        await().until(workers.get(0)::isRunning, HamcrestAdapters.predicate((Boolean value) -> assertThat(value).isEqualTo(true)));
+                                        await().until(() -> {
+                                            return received.size();
+                                        }, HamcrestAdapters.predicate((Integer value) -> assertThat(value).isEqualTo(1)));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("HamcrestAdapters.java").after(actual -> assertThat(actual)
+                        .contains("public static <T> Predicate<T> predicate(Consumer<? super T> requirements)")
+                        .actual()))
         );
     }
 
@@ -150,55 +150,55 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void valueOfATypeOfAnotherPackage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.example.model;
+                java(
+                        """
+                                package com.example.model;
 
-              public class Order {
-              }
-              """
-          ),
-          java(
-            """
-              package com.example.model;
+                                public class Order {
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package com.example.model;
 
-              public interface Orders {
-                  Order latest();
-              }
-              """
-          ),
-          java(
-            """
-              package com.example;
+                                public interface Orders {
+                                    Order latest();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package com.example;
 
-              import com.example.model.Orders;
+                                import com.example.model.Orders;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.notNullValue;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.notNullValue;
 
-              class A {
-                  Object test(Orders orders) {
-                      return await().until(orders::latest, notNullValue());
-                  }
-              }
-              """,
-            """
-              package com.example;
+                                class A {
+                                    Object test(Orders orders) {
+                                        return await().until(orders::latest, notNullValue());
+                                    }
+                                }
+                                """,
+                        """
+                                package com.example;
 
-              import com.example.model.Order;
-              import com.example.model.Orders;
+                                import com.example.model.Order;
+                                import com.example.model.Orders;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  Object test(Orders orders) {
-                      return await().until(orders::latest, HamcrestAdapters.predicate((Order value) -> assertThat(value).isNotNull()));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("com/example/HamcrestAdapters.java").after(actual -> actual))
+                                class A {
+                                    Object test(Orders orders) {
+                                        return await().until(orders::latest, HamcrestAdapters.predicate((Order value) -> assertThat(value).isNotNull()));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("com/example/HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -206,67 +206,67 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void chainOfCallsOnLinesOfTheirOwn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.example.model;
+                java(
+                        """
+                                package com.example.model;
 
-              public interface Sessions {
-                  class Session {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              package com.example;
+                                public interface Sessions {
+                                    class Session {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package com.example;
 
-              import com.example.model.Sessions;
+                                import com.example.model.Sessions;
 
-              import java.time.Duration;
-              import java.util.Collection;
-              import java.util.concurrent.Callable;
-              import java.util.concurrent.atomic.AtomicInteger;
+                                import java.time.Duration;
+                                import java.util.Collection;
+                                import java.util.concurrent.Callable;
+                                import java.util.concurrent.atomic.AtomicInteger;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.empty;
-              import static org.hamcrest.Matchers.equalTo;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.empty;
+                                import static org.hamcrest.Matchers.equalTo;
 
-              class A {
-                  void test(Callable<Collection<Sessions.Session>> sessions, AtomicInteger counter) {
-                      await()
-                          .atMost(Duration.ofSeconds(1))
-                          .until(sessions, empty());
-                      await()
-                          .atMost(Duration.ofSeconds(1))
-                          .untilAtomic(counter, equalTo(1));
-                  }
-              }
-              """,
-            """
-              package com.example;
+                                class A {
+                                    void test(Callable<Collection<Sessions.Session>> sessions, AtomicInteger counter) {
+                                        await()
+                                            .atMost(Duration.ofSeconds(1))
+                                            .until(sessions, empty());
+                                        await()
+                                            .atMost(Duration.ofSeconds(1))
+                                            .untilAtomic(counter, equalTo(1));
+                                    }
+                                }
+                                """,
+                        """
+                                package com.example;
 
-              import com.example.model.Sessions;
+                                import com.example.model.Sessions;
 
-              import java.time.Duration;
-              import java.util.Collection;
-              import java.util.concurrent.Callable;
-              import java.util.concurrent.atomic.AtomicInteger;
+                                import java.time.Duration;
+                                import java.util.Collection;
+                                import java.util.concurrent.Callable;
+                                import java.util.concurrent.atomic.AtomicInteger;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test(Callable<Collection<Sessions.Session>> sessions, AtomicInteger counter) {
-                      await()
-                          .atMost(Duration.ofSeconds(1))
-                          .untilAsserted(() -> assertThat(sessions.call()).isEmpty());
-                      await()
-                          .atMost(Duration.ofSeconds(1))
-                          .untilAsserted(() -> assertThat(counter.get()).isEqualTo(1));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(Callable<Collection<Sessions.Session>> sessions, AtomicInteger counter) {
+                                        await()
+                                            .atMost(Duration.ofSeconds(1))
+                                            .untilAsserted(() -> assertThat(sessions.call()).isEmpty());
+                                        await()
+                                            .atMost(Duration.ofSeconds(1))
+                                            .untilAsserted(() -> assertThat(counter.get()).isEqualTo(1));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -274,55 +274,55 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void valueOfANestedTypeOfAnotherPackage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package com.example.model;
+                java(
+                        """
+                                package com.example.model;
 
-              import java.util.Collection;
+                                import java.util.Collection;
 
-              public interface Sessions {
-                  class Session {
-                  }
+                                public interface Sessions {
+                                    class Session {
+                                    }
 
-                  Collection<Session> list();
-              }
-              """
-          ),
-          java(
-            """
-              package com.example;
+                                    Collection<Session> list();
+                                }
+                                """
+                ),
+                java(
+                        """
+                                package com.example;
 
-              import com.example.model.Sessions;
+                                import com.example.model.Sessions;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.empty;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.empty;
 
-              class A {
-                  Object test(Sessions sessions) {
-                      return await()
-                          .until(sessions::list, empty());
-                  }
-              }
-              """,
-            """
-              package com.example;
+                                class A {
+                                    Object test(Sessions sessions) {
+                                        return await()
+                                            .until(sessions::list, empty());
+                                    }
+                                }
+                                """,
+                        """
+                                package com.example;
 
-              import com.example.model.Sessions;
+                                import com.example.model.Sessions;
 
-              import java.util.Collection;
+                                import java.util.Collection;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  Object test(Sessions sessions) {
-                      return await()
-                          .until(sessions::list, HamcrestAdapters.predicate((Collection<Sessions.Session> value) -> assertThat(value).isEmpty()));
-                  }
-              }
-              """
-          ),
-          java(null, spec -> spec.path("com/example/HamcrestAdapters.java").after(actual -> actual))
+                                class A {
+                                    Object test(Sessions sessions) {
+                                        return await()
+                                            .until(sessions::list, HamcrestAdapters.predicate((Collection<Sessions.Session> value) -> assertThat(value).isEmpty()));
+                                    }
+                                }
+                                """
+                ),
+                java(null, spec -> spec.path("com/example/HamcrestAdapters.java").after(actual -> actual))
         );
     }
 
@@ -330,35 +330,35 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     void matcherOfTheProjectsOwnIsLeftAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.hamcrest.BaseMatcher;
-              import org.hamcrest.Description;
+                java(
+                        """
+                                import org.hamcrest.BaseMatcher;
+                                import org.hamcrest.Description;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.is;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.is;
 
-              class A {
-                  static class Empty extends BaseMatcher<Integer> {
-                      @Override
-                      public boolean matches(Object item) {
-                          return Integer.valueOf(0).equals(item);
-                      }
+                                class A {
+                                    static class Empty extends BaseMatcher<Integer> {
+                                        @Override
+                                        public boolean matches(Object item) {
+                                            return Integer.valueOf(0).equals(item);
+                                        }
 
-                      @Override
-                      public void describeTo(Description description) {
-                      }
-                  }
+                                        @Override
+                                        public void describeTo(Description description) {
+                                        }
+                                    }
 
-                  void test(List<String> events) {
-                      await().until(events::size, new Empty());
-                      await().until(events::size, is(new Empty()));
-                  }
-              }
-              """
-          )
+                                    void test(List<String> events) {
+                                        await().until(events::size, new Empty());
+                                        await().until(events::size, is(new Empty()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -367,65 +367,65 @@ class HamcrestAwaitilityToAssertJTest implements RewriteTest {
     @Test
     void awaitility2WaitsWithUntilOfARunnable() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "hamcrest-3", "assertj-core-3")
-            //language=java
-            .dependsOn(
-              """
-                package org.awaitility.core;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "hamcrest-3", "assertj-core-3")
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.awaitility.core;
 
-                import java.util.concurrent.Callable;
-                import org.hamcrest.Matcher;
+                                        import java.util.concurrent.Callable;
+                                        import org.hamcrest.Matcher;
 
-                public class ConditionFactory {
-                    public <T> T until(Callable<T> supplier, Matcher<? super T> matcher) { return null; }
-                    public void until(Runnable assertion) {}
-                    public void until(Callable<Boolean> condition) {}
-                }
-                """,
-              """
-                package org.awaitility;
+                                        public class ConditionFactory {
+                                            public <T> T until(Callable<T> supplier, Matcher<? super T> matcher) { return null; }
+                                            public void until(Runnable assertion) {}
+                                            public void until(Callable<Boolean> condition) {}
+                                        }
+                                        """,
+                                """
+                                        package org.awaitility;
 
-                import org.awaitility.core.ConditionFactory;
+                                        import org.awaitility.core.ConditionFactory;
 
-                public class Awaitility {
-                    public static ConditionFactory await() { return new ConditionFactory(); }
-                }
-                """
-            )),
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.concurrent.atomic.AtomicBoolean;
+                                        public class Awaitility {
+                                            public static ConditionFactory await() { return new ConditionFactory(); }
+                                        }
+                                        """
+                        )),
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.concurrent.atomic.AtomicBoolean;
 
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.hasSize;
-              import static org.hamcrest.Matchers.is;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.hasSize;
+                                import static org.hamcrest.Matchers.is;
 
-              class A {
-                  void test(AtomicBoolean done, List<String> events) {
-                      await().until(done::get, is(true));
-                      List<String> received = await().until(() -> events, hasSize(1));
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.concurrent.atomic.AtomicBoolean;
+                                class A {
+                                    void test(AtomicBoolean done, List<String> events) {
+                                        await().until(done::get, is(true));
+                                        List<String> received = await().until(() -> events, hasSize(1));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.concurrent.atomic.AtomicBoolean;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.awaitility.Awaitility.await;
-              import static org.hamcrest.Matchers.hasSize;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.awaitility.Awaitility.await;
+                                import static org.hamcrest.Matchers.hasSize;
 
-              class A {
-                  void test(AtomicBoolean done, List<String> events) {
-                      await().until(() -> assertThat(done.get()).isEqualTo(true));
-                      List<String> received = await().until(() -> events, hasSize(1));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(AtomicBoolean done, List<String> events) {
+                                        await().until(() -> assertThat(done.get()).isEqualTo(true));
+                                        List<String> received = await().until(() -> events, hasSize(1));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

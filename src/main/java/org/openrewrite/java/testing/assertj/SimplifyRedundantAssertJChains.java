@@ -111,48 +111,48 @@ public class SimplifyRedundantAssertJChains extends Recipe {
                         new UsesMethod<>(isPresentMatcher)
                 ),
                 new JavaIsoVisitor<ExecutionContext>() {
-            @Override
-            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                    @Override
+                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                        J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
 
-                // Check if the select is a method invocation
-                if (!(mi.getSelect() instanceof J.MethodInvocation)) {
-                    return mi;
-                }
+                        // Check if the select is a method invocation
+                        if (!(mi.getSelect() instanceof J.MethodInvocation)) {
+                            return mi;
+                        }
 
-                J.MethodInvocation select = (J.MethodInvocation) mi.getSelect();
+                        J.MethodInvocation select = (J.MethodInvocation) mi.getSelect();
 
-                // Check for isNotNull() followed by an assertion that implies non-null
-                if (isNotNullMatcher.matches(select)) {
-                    for (MethodMatcher matcher : nonNullImplyingMatchers) {
-                        if (matcher.matches(mi)) {
-                            // Remove the redundant isNotNull() by returning the method with the select's select
+                        // Check for isNotNull() followed by an assertion that implies non-null
+                        if (isNotNullMatcher.matches(select)) {
+                            for (MethodMatcher matcher : nonNullImplyingMatchers) {
+                                if (matcher.matches(mi)) {
+                                    // Remove the redundant isNotNull() by returning the method with the select's select
+                                    return mi.withSelect(select.getSelect());
+                                }
+                            }
+                        }
+
+                        // Check for isNotEmpty() followed by contains()
+                        if (isNotEmptyMatcher.matches(select) && impliesNotEmpty(mi)) {
+                            // Remove the redundant isNotEmpty()
                             return mi.withSelect(select.getSelect());
                         }
+
+                        // Check for isPresent() followed by contains() (for Optional)
+                        if (isPresentMatcher.matches(select) && containsMatcher.matches(mi)) {
+                            // Remove the redundant isPresent()
+                            return mi.withSelect(select.getSelect());
+                        }
+
+                        // Check for hasSize() followed by containsExactly() or similar
+                        if (hasSizeMatcher.matches(select) && exactSizeImplyingMatchers.matches(mi)) {
+                            // Remove the redundant hasSize()
+                            return mi.withSelect(select.getSelect());
+                        }
+
+                        return mi;
                     }
-                }
-
-                // Check for isNotEmpty() followed by contains()
-                if (isNotEmptyMatcher.matches(select) && impliesNotEmpty(mi)) {
-                    // Remove the redundant isNotEmpty()
-                    return mi.withSelect(select.getSelect());
-                }
-
-                // Check for isPresent() followed by contains() (for Optional)
-                if (isPresentMatcher.matches(select) && containsMatcher.matches(mi)) {
-                    // Remove the redundant isPresent()
-                    return mi.withSelect(select.getSelect());
-                }
-
-                // Check for hasSize() followed by containsExactly() or similar
-                if (hasSizeMatcher.matches(select) && exactSizeImplyingMatchers.matches(mi)) {
-                    // Remove the redundant hasSize()
-                    return mi.withSelect(select.getSelect());
-                }
-
-                return mi;
-            }
-        });
+                });
     }
 
     private static boolean impliesNotEmpty(J.MethodInvocation mi) {

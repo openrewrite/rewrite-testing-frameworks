@@ -181,7 +181,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
 
                     private boolean canBeMocked(JavaType.FullyQualified type) {
                         return !UnsupportedPowerMockUsage.mockitoRefusesToMockStatic(type) &&
-                               (type.getFlags().contains(Flag.Public) || isInSamePackage(type));
+                                (type.getFlags().contains(Flag.Public) || isInSamePackage(type));
                     }
 
                     private boolean isInSamePackage(JavaType.FullyQualified type) {
@@ -252,7 +252,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
             if (argument instanceof J.Assignment) {
                 J.Assignment assignment = (J.Assignment) argument;
                 if (!(assignment.getVariable() instanceof J.Identifier) ||
-                    !"value".equals(((J.Identifier) assignment.getVariable()).getSimpleName())) {
+                        !"value".equals(((J.Identifier) assignment.getVariable()).getSimpleName())) {
                     continue;
                 }
                 argument = assignment.getAssignment();
@@ -278,7 +278,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
 
     private static boolean isStaticMockStatement(J.MethodInvocation mi, Cursor cursor) {
         return (MOCK_STATIC.matches(mi) || MOCKITO_MOCK_STATIC.matches(mi) || SPY_CLASS.matches(mi)) &&
-               cursor.getParentTreeCursor().getValue() instanceof J.Block;
+                cursor.getParentTreeCursor().getValue() instanceof J.Block;
     }
 
     private static class StaticMockUsageVisitor extends JavaIsoVisitor<ExecutionContext> {
@@ -420,7 +420,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
         }
 
         private @Nullable Statement verifyStatic(J.MethodInvocation verifyStatic, J.MethodInvocation call,
-                                                 J.Block block, ExecutionContext ctx) {
+                J.Block block, ExecutionContext ctx) {
             JavaType.Method callType = call.getMethodType();
             if (callType == null || !callType.hasFlags(Flag.Static)) {
                 return null;
@@ -441,7 +441,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
             }
             Cursor blockCursor = new Cursor(getCursor().getParentOrThrow(), block);
             String verification = "#{any(org.mockito.MockedStatic)}.verify(" + staticCallAsVerification(call, blockCursor) +
-                                  (mode == null ? "" : ", #{any(org.mockito.verification.VerificationMode)}") + ");";
+                    (mode == null ? "" : ", #{any(org.mockito.verification.VerificationMode)}") + ");";
             J.MethodInvocation replaced = mockitoTemplate(verification, methodReferenceImport(call), ctx)
                     .apply(new Cursor(blockCursor, verifyStatic), verifyStatic.getCoordinates().replace(),
                             templateArguments(mock.field(), call, mode == null ? emptyList() : singletonList(mode)).toArray());
@@ -466,7 +466,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
             }
             J.MethodInvocation call = (J.MethodInvocation) mi.getArguments().get(0);
             if (MOCKITO_METHOD.matches(call) || call.getMethodType() == null || !call.getMethodType().hasFlags(Flag.Static) ||
-                MockitoUtils.throwsCheckedException(call.getMethodType())) {
+                    MockitoUtils.throwsCheckedException(call.getMethodType())) {
                 return mi;
             }
             ScopedMocks.ScopedMock mock = mocks.get(MOCKED_STATIC, call.getMethodType().getDeclaringType());
@@ -475,8 +475,8 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
             }
             List<Expression> rest = mi.getArguments().subList(1, mi.getArguments().size());
             String template = "#{any(org.mockito.MockedStatic)}." + mi.getSimpleName() + "(" +
-                              staticCallAsVerification(call, getCursor()) +
-                              rest.stream().map(r -> ", #{any()}").collect(joining()) + ")";
+                    staticCallAsVerification(call, getCursor()) +
+                    rest.stream().map(r -> ", #{any()}").collect(joining()) + ")";
             return mockitoTemplate(template, methodReferenceImport(call), ctx)
                     .apply(getCursor(), mi.getCoordinates().replace(), templateArguments(mock.field(), call, rest).toArray());
         }
@@ -495,7 +495,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
                 }
             }
             String template = "#{any(org.mockito.MockedStatic)}.when(() -> " + mock.className + "." + methodName + "(" +
-                              methodArguments.stream().map(r -> "#{any()}").collect(joining(", ")) + "))";
+                    methodArguments.stream().map(r -> "#{any()}").collect(joining(", ")) + "))";
             String mockedImport = mocks.importFor(mock.mockedType);
             if (mockedImport != null) {
                 namedTypes.add(mockedImport);
@@ -521,7 +521,7 @@ public class PowerMockitoMockStaticToMockito extends Recipe {
 
         private static boolean isMethodReference(J.MethodInvocation call) {
             return call.getArguments().stream().allMatch(J.Empty.class::isInstance) && call.getSelect() instanceof TypeTree &&
-                   call.getTypeParameters() == null;
+                    call.getTypeParameters() == null;
         }
 
         // The call is passed to the template rather than printed into it, so that it keeps its type attribution,

@@ -52,8 +52,8 @@ class PreconditionConcurrencyTest {
         // given
         ExecutionContext ctx = new InMemoryExecutionContext(Throwable::printStackTrace);
         List<SourceFile> sources = JavaParser.fromJavaVersion().build()
-          .parse(ctx, "class A {}", "class B {}", "class C {}", "class D {}")
-          .collect(toList());
+                .parse(ctx, "class A {}", "class B {}", "class C {}", "class D {}")
+                .collect(toList());
         ExecutorService executor = Executors.newFixedThreadPool(THREADS);
         CountDownLatch start = new CountDownLatch(1);
 

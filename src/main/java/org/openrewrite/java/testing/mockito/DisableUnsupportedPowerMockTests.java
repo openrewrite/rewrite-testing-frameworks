@@ -128,7 +128,7 @@ public class DisableUnsupportedPowerMockTests extends Recipe {
             private <T extends J> T disable(T target, Framework framework, ExecutionContext ctx) {
                 maybeAddImport(framework.disabledAnnotation);
                 return JavaTemplate.builder("@" + simpleName(framework.disabledAnnotation) +
-                                "(\"PowerMock test disabled by migration: rework it not to rely on private members\")")
+                        "(\"PowerMock test disabled by migration: rework it not to rely on private members\")")
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, framework.classpathResource))
                         .imports(framework.disabledAnnotation)
                         .build()

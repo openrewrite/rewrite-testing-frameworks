@@ -28,202 +28,202 @@ class EnvironmentVariablesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new EnvironmentVariables())
-          .parser(
-            JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "junit-jupiter-api-5",
-              "system-rules-1"));
+                .parser(
+                        JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "junit-jupiter-api-5",
+                                "system-rules-1"));
     }
 
     @DocumentExample
     @Test
     void supportedRule() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.contrib.java.lang.system.EnvironmentVariables;
-              import org.junit.Rule;
-              import org.junit.jupiter.api.Test;
+                // language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.contrib.java.lang.system.EnvironmentVariables;
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.Test;
 
-              public class RuleTest {
-                  @Rule
-                  public EnvironmentVariables environmentVariables = new EnvironmentVariables()
-                          .set("testSetInline", "valueSetInline").clear("testClearInline");
+                                public class RuleTest {
+                                    @Rule
+                                    public EnvironmentVariables environmentVariables = new EnvironmentVariables()
+                                            .set("testSetInline", "valueSetInline").clear("testClearInline");
 
-                  @BeforeEach
-                  public void setUp() {
-                      System.out.println("Setting up...");
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        System.out.println("Setting up...");
+                                    }
 
-                  @Test
-                  public void test() {
-                      environmentVariables.clear();
-                      environmentVariables.set("testSet", "valueSet").clear("testClear");
-                      environmentVariables.clear("clear1", "clear2").clear();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-              import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-              import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+                                    @Test
+                                    public void test() {
+                                        environmentVariables.clear();
+                                        environmentVariables.set("testSet", "valueSet").clear("testClear");
+                                        environmentVariables.clear("clear1", "clear2").clear();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+                                import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+                                import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-              @ExtendWith(SystemStubsExtension.class)
-              public class RuleTest {
-                  @SystemStub
-                  public EnvironmentVariables environmentVariables = new EnvironmentVariables()
-                          .set("testSetInline", "valueSetInline").remove("testClearInline");
+                                @ExtendWith(SystemStubsExtension.class)
+                                public class RuleTest {
+                                    @SystemStub
+                                    public EnvironmentVariables environmentVariables = new EnvironmentVariables()
+                                            .set("testSetInline", "valueSetInline").remove("testClearInline");
 
-                  @BeforeEach
-                  public void setUp() {
-                      System.out.println("Setting up...");
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        System.out.println("Setting up...");
+                                    }
 
-                  @Test
-                  public void test() {
-                      environmentVariables.set("testSet", "valueSet").remove("testClear");
-                      environmentVariables.remove("clear1").remove("clear2");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void test() {
+                                        environmentVariables.set("testSet", "valueSet").remove("testClear");
+                                        environmentVariables.remove("clear1").remove("clear2");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void supportedClassRule() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.jupiter.api.BeforeAll;
-              import org.junit.contrib.java.lang.system.EnvironmentVariables;
+                // language=java
+                java(
+                        """
+                                import org.junit.ClassRule;
+                                import org.junit.jupiter.api.BeforeAll;
+                                import org.junit.contrib.java.lang.system.EnvironmentVariables;
 
-              public class RuleTest {
-                  @ClassRule
-                  public static EnvironmentVariables environmentVariables = new EnvironmentVariables()
-                          .set("testSetInline", "valueSetInline").clear("clearInline");
+                                public class RuleTest {
+                                    @ClassRule
+                                    public static EnvironmentVariables environmentVariables = new EnvironmentVariables()
+                                            .set("testSetInline", "valueSetInline").clear("clearInline");
 
-                  @BeforeAll
-                  public static void setUp() {
-                      environmentVariables.set("testSet", "valueSet").clear("clear1", "clear2");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeAll;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
-              import uk.org.webcompere.systemstubs.jupiter.SystemStub;
-              import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
+                                    @BeforeAll
+                                    public static void setUp() {
+                                        environmentVariables.set("testSet", "valueSet").clear("clear1", "clear2");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeAll;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+                                import uk.org.webcompere.systemstubs.jupiter.SystemStub;
+                                import uk.org.webcompere.systemstubs.jupiter.SystemStubsExtension;
 
-              @ExtendWith(SystemStubsExtension.class)
-              public class RuleTest {
-                  @SystemStub
-                  public static EnvironmentVariables environmentVariables = new EnvironmentVariables()
-                          .set("testSetInline", "valueSetInline").remove("clearInline");
+                                @ExtendWith(SystemStubsExtension.class)
+                                public class RuleTest {
+                                    @SystemStub
+                                    public static EnvironmentVariables environmentVariables = new EnvironmentVariables()
+                                            .set("testSetInline", "valueSetInline").remove("clearInline");
 
-                  @BeforeAll
-                  public static void setUp() {
-                      environmentVariables.set("testSet", "valueSet").remove("clear1").remove("clear2");
-                  }
-              }
-              """
-          )
+                                    @BeforeAll
+                                    public static void setUp() {
+                                        environmentVariables.set("testSet", "valueSet").remove("clear1").remove("clear2");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void notAsRule() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.junit.contrib.java.lang.system.EnvironmentVariables;
+                // language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.contrib.java.lang.system.EnvironmentVariables;
 
-              public class RuleTest {
-                  public EnvironmentVariables environmentVariables = new EnvironmentVariables();
+                                public class RuleTest {
+                                    public EnvironmentVariables environmentVariables = new EnvironmentVariables();
 
-                  @BeforeEach
-                  public void setUp() {
-                      environmentVariables.set("testSet", "valueSet");
-                  }
-                  @AfterEach
-                  public void tearDown() {
-                      environmentVariables.clear("testSet");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
+                                    @BeforeEach
+                                    public void setUp() {
+                                        environmentVariables.set("testSet", "valueSet");
+                                    }
+                                    @AfterEach
+                                    public void tearDown() {
+                                        environmentVariables.clear("testSet");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import uk.org.webcompere.systemstubs.environment.EnvironmentVariables;
 
-              public class RuleTest {
-                  public EnvironmentVariables environmentVariables = new EnvironmentVariables();
+                                public class RuleTest {
+                                    public EnvironmentVariables environmentVariables = new EnvironmentVariables();
 
-                  @BeforeEach
-                  public void setUp() {
-                      environmentVariables.set("testSet", "valueSet");
-                  }
-                  @AfterEach
-                  public void tearDown() {
-                      environmentVariables.remove("testSet");
-                  }
-              }
-              """
-          )
+                                    @BeforeEach
+                                    public void setUp() {
+                                        environmentVariables.set("testSet", "valueSet");
+                                    }
+                                    @AfterEach
+                                    public void tearDown() {
+                                        environmentVariables.remove("testSet");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void dontTouchOtherRules() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.contrib.java.lang.system.SystemOutRule;
+                // language=java
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.contrib.java.lang.system.SystemOutRule;
 
-              public class RuleTest {
-                  @Rule
-                  public SystemOutRule systemOutRule = new SystemOutRule().mute().enableLog();
-              }
-              """
-          )
+                                public class RuleTest {
+                                    @Rule
+                                    public SystemOutRule systemOutRule = new SystemOutRule().mute().enableLog();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leavesClassAloneWhenClearReceivesAnArray() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import org.junit.contrib.java.lang.system.EnvironmentVariables;
-              import org.junit.Rule;
-              import org.junit.jupiter.api.Test;
+                // language=java
+                java(
+                        """
+                                import org.junit.contrib.java.lang.system.EnvironmentVariables;
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.Test;
 
-              public class ArrayClearTest {
-                  @Rule
-                  public final EnvironmentVariables environmentVariables = new EnvironmentVariables();
+                                public class ArrayClearTest {
+                                    @Rule
+                                    public final EnvironmentVariables environmentVariables = new EnvironmentVariables();
 
-                  @Test
-                  void test() {
-                      String[] names = {"clear1", "clear2"};
-                      environmentVariables.clear(names);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void test() {
+                                        String[] names = {"clear1", "clear2"};
+                                        environmentVariables.clear(names);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

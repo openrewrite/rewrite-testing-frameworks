@@ -31,8 +31,8 @@ class AssertEqualsIntegralDeltaToAssertEqualsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertEqualsIntegralDeltaToAssertEquals());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertEqualsIntegralDeltaToAssertEquals());
     }
 
     @DocumentExample
@@ -40,132 +40,132 @@ class AssertEqualsIntegralDeltaToAssertEqualsTest implements RewriteTest {
     @Test
     void removeIntDelta() {
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2, 0);
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1, 2, 0);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1, 2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeLongDeltaWithDoublePrecision() {
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  long getValue() { return 1L; }
-                  void test() {
-                      assertEquals(1L, getValue(), 0.0);
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    long getValue() { return 1L; }
+                                    void test() {
+                                        assertEquals(1L, getValue(), 0.0);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  long getValue() { return 1L; }
-                  void test() {
-                      assertEquals(1L, getValue());
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    long getValue() { return 1L; }
+                                    void test() {
+                                        assertEquals(1L, getValue());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeDeltaWithMessage() {
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2, 0, "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1, 2, 0, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1, 2, "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1, 2, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeDeltaWithSupplierMessage() {
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1L, 2L, 0.0, () -> "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1L, 2L, 0.0, () -> "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      assertEquals(1L, 2L, () -> "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        assertEquals(1L, 2L, () -> "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void qualifiedAssertEquals() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      Assertions.assertEquals(1, 2, 0);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        Assertions.assertEquals(1, 2, 0);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      Assertions.assertEquals(1, 2);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        Assertions.assertEquals(1, 2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -175,102 +175,102 @@ class AssertEqualsIntegralDeltaToAssertEqualsTest implements RewriteTest {
         @Test
         void noChangeForFloatingPoint() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  public class Test {
-                      void test() {
-                          assertEquals(1.0, 2.0, 0.1);
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            assertEquals(1.0, 2.0, 0.1);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForNonZeroDelta() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  class Test {
-                      void test(long elapsed) {
-                          assertEquals(100, elapsed, 50);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(long elapsed) {
+                                            assertEquals(100, elapsed, 50);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForNonZeroDeltaWithMessage() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  class Test {
-                      void test(long elapsed) {
-                          assertEquals(100L, elapsed, 0.5, "elapsed");
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(long elapsed) {
+                                            assertEquals(100L, elapsed, 0.5, "elapsed");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForDeltaVariable() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  class Test {
-                      void test(long elapsed, double tolerance) {
-                          assertEquals(100, elapsed, tolerance);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(long elapsed, double tolerance) {
+                                            assertEquals(100, elapsed, tolerance);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForMessageArg() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  public class Test {
-                      void test() {
-                          assertEquals(1, 2, "expected to be equal");
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            assertEquals(1, 2, "expected to be equal");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeForTwoArgs() {
             rewriteRun(
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertEquals;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertEquals;
 
-                  public class Test {
-                      void test() {
-                          assertEquals(1, 2);
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            assertEquals(1, 2);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

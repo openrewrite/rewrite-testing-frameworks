@@ -84,10 +84,10 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         boolean nested = parent.firstEnclosing(J.ClassDeclaration.class) != null;
         // a class nested in another without being static can't declare a static method before Java 16
         boolean statically = !nested || cd.hasModifier(J.Modifier.Type.Static) ||
-                             cd.getKind() != J.ClassDeclaration.Kind.Type.Class;
+                cd.getKind() != J.ClassDeclaration.Kind.Type.Class;
         maybeAddImport(CONSUMER);
         return JavaTemplate.builder(
-                        "/**\n" +
+                "/**\n" +
                         " * Whether the value satisfies the requirements, as {@code matches(..)} of a matcher answered of any\n" +
                         " * value.\n" +
                         " */\n" +
@@ -111,7 +111,7 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
     private static boolean declaresHelper(J.ClassDeclaration cd) {
         for (Statement s : cd.getBody().getStatements()) {
             if (s instanceof J.MethodDeclaration && HELPER.equals(((J.MethodDeclaration) s).getSimpleName()) &&
-                ((J.MethodDeclaration) s).getParameters().size() == 2) {
+                    ((J.MethodDeclaration) s).getParameters().size() == 2) {
                 return true;
             }
         }
@@ -165,8 +165,8 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
     @Override
     public J visitMemberReference(J.MemberReference memberRef, ExecutionContext ctx) {
         boolean matches = "matches".equals(memberRef.getReference().getSimpleName()) &&
-                          memberRef.getMethodType() != null && isOfHamcrest(memberRef.getMethodType().getDeclaringType()) &&
-                          isVariableOfAMatcher(memberRef.getContaining()) && inScope(getCursor());
+                memberRef.getMethodType() != null && isOfHamcrest(memberRef.getMethodType().getDeclaringType()) &&
+                isVariableOfAMatcher(memberRef.getContaining()) && inScope(getCursor());
         J.MemberReference mr = (J.MemberReference) super.visitMemberReference(memberRef, ctx);
         if (!matches) {
             return mr;
@@ -190,7 +190,7 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
      */
     private static boolean isMatchesOfAVariable(J.MethodInvocation mi) {
         if (!"matches".equals(mi.getSimpleName()) || mi.getArguments().size() != 1 || mi.getMethodType() == null ||
-            !isOfHamcrest(mi.getMethodType().getDeclaringType())) {
+                !isOfHamcrest(mi.getMethodType().getDeclaringType())) {
             return false;
         }
         Expression select = mi.getSelect();
@@ -202,7 +202,7 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         if (select instanceof J.MethodInvocation) {
             JavaType.Method type = ((J.MethodInvocation) select).getMethodType();
             return type != null && !isOfHamcrest(type.getDeclaringType()) && !declaresMatcher(type) &&
-                   TypeUtils.isAssignableTo(MATCHER, select.getType());
+                    TypeUtils.isAssignableTo(MATCHER, select.getType());
         }
         return isVariableOfAMatcher(select);
     }
@@ -217,8 +217,8 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         }
         for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
             if (declared.getName().equals(type.getName()) &&
-                declared.getParameterTypes().size() == type.getParameterTypes().size() &&
-                declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
+                    declared.getParameterTypes().size() == type.getParameterTypes().size() &&
+                    declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
                 return false;
             }
         }
@@ -228,11 +228,11 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
     static boolean isVariableOfAMatcher(@Nullable Expression e) {
         Expression select = e;
         if (select instanceof J.FieldAccess && ((J.FieldAccess) select).getTarget() instanceof J.Identifier &&
-            "this".equals(((J.Identifier) ((J.FieldAccess) select).getTarget()).getSimpleName())) {
+                "this".equals(((J.Identifier) ((J.FieldAccess) select).getTarget()).getSimpleName())) {
             select = ((J.FieldAccess) select).getName();
         }
         return select instanceof J.Identifier && ((J.Identifier) select).getFieldType() != null &&
-               TypeUtils.isAssignableTo(MATCHER, select.getType());
+                TypeUtils.isAssignableTo(MATCHER, select.getType());
     }
 
     /**
@@ -311,11 +311,11 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         }
         // a variable that this has made a requirement already, or that it makes one
         Expression variable = e instanceof J.FieldAccess && ((J.FieldAccess) e).getTarget() instanceof J.Identifier &&
-                              "this".equals(((J.Identifier) ((J.FieldAccess) e).getTarget()).getSimpleName()) ?
+                "this".equals(((J.Identifier) ((J.FieldAccess) e).getTarget()).getSimpleName()) ?
                 ((J.FieldAccess) e).getName() : e;
         return variable instanceof J.Identifier && ((J.Identifier) variable).getFieldType() != null &&
-               TypeUtils.isAssignableTo(CONSUMER, variable.getType()) ||
-               isVariableOfAMatcher(e) && inScope(getCursor());
+                TypeUtils.isAssignableTo(CONSUMER, variable.getType()) ||
+                isVariableOfAMatcher(e) && inScope(getCursor());
     }
 
     private boolean calleeConverts(JavaType.Method type) {
@@ -344,7 +344,7 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         }
         J body;
         if (m instanceof J.MethodInvocation && "anything".equals(((J.MethodInvocation) m).getSimpleName()) &&
-            ((J.MethodInvocation) m).getArguments().stream().allMatch(a -> a instanceof J.Empty)) {
+                ((J.MethodInvocation) m).getArguments().stream().allMatch(a -> a instanceof J.Empty)) {
             body = new J.Block(Tree.randomId(), Space.SINGLE_SPACE, Markers.EMPTY, JRightPadded.build(false), emptyList(), Space.EMPTY);
         } else {
             JavaType.FullyQualified matcherAssert = JavaType.ShallowClass.build(MATCHER_ASSERT);
@@ -377,7 +377,7 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         }
         for (J.Import anImport : cu.getImports()) {
             if (anImport.isStatic() && MATCHER_ASSERT.equals(anImport.getTypeName()) &&
-                ("assertThat".equals(anImport.getQualid().getSimpleName()) || "*".equals(anImport.getQualid().getSimpleName()))) {
+                    ("assertThat".equals(anImport.getQualid().getSimpleName()) || "*".equals(anImport.getQualid().getSimpleName()))) {
                 return true;
             }
         }
@@ -436,13 +436,13 @@ final class MatchersOfMatchers extends JavaVisitor<ExecutionContext> {
         for (Cursor c = cursor; c != null; c = c.getParent()) {
             Object value = c.getValue();
             if (value instanceof J.ClassDeclaration && ((J.ClassDeclaration) value).getType() != null &&
-                converts.test(((J.ClassDeclaration) value).getType().getFullyQualifiedName())) {
+                    converts.test(((J.ClassDeclaration) value).getType().getFullyQualifiedName())) {
                 return true;
             }
             if (value instanceof J.MethodDeclaration) {
                 JavaType.Method type = ((J.MethodDeclaration) value).getMethodType();
                 if (type != null && TypeUtils.isAssignableTo(MATCHER, type.getReturnType()) &&
-                    converts.test(HamcrestOwnMatchersToAssertJ.key(type))) {
+                        converts.test(HamcrestOwnMatchersToAssertJ.key(type))) {
                     return true;
                 }
             }

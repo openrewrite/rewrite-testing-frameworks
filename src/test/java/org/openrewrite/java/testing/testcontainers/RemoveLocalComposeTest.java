@@ -28,96 +28,96 @@ class RemoveLocalComposeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new RemoveLocalCompose())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "junit-4"));
+                .recipe(new RemoveLocalCompose())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "junit-4"));
     }
 
     @DocumentExample
     @Test
     void removeFromChain() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.DockerComposeContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.DockerComposeContainer;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class A {
-                  void start() {
-                      DockerComposeContainer environment = new DockerComposeContainer(new File("docker-compose.yml"))
-                              .withLocalCompose(true)
-                              .withTailChildContainers(true);
-                      environment.start();
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.containers.DockerComposeContainer;
+                                class A {
+                                    void start() {
+                                        DockerComposeContainer environment = new DockerComposeContainer(new File("docker-compose.yml"))
+                                                .withLocalCompose(true)
+                                                .withTailChildContainers(true);
+                                        environment.start();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.DockerComposeContainer;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class A {
-                  void start() {
-                      DockerComposeContainer environment = new DockerComposeContainer(new File("docker-compose.yml"))
-                              .withTailChildContainers(true);
-                      environment.start();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void start() {
+                                        DockerComposeContainer environment = new DockerComposeContainer(new File("docker-compose.yml"))
+                                                .withTailChildContainers(true);
+                                        environment.start();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeStatementOnComposeContainer() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.ComposeContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.ComposeContainer;
 
-              class A {
-                  void start(ComposeContainer environment) {
-                      environment.withLocalCompose(true);
-                      environment.start();
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.containers.ComposeContainer;
+                                class A {
+                                    void start(ComposeContainer environment) {
+                                        environment.withLocalCompose(true);
+                                        environment.start();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.ComposeContainer;
 
-              class A {
-                  void start(ComposeContainer environment) {
-                      environment.start();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void start(ComposeContainer environment) {
+                                        environment.start();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepLocalComposeFalse() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.DockerComposeContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.DockerComposeContainer;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class A {
-                  void start(boolean local) {
-                      DockerComposeContainer containerized = new DockerComposeContainer(new File("docker-compose.yml"))
-                              .withLocalCompose(false);
-                      DockerComposeContainer configured = new DockerComposeContainer(new File("docker-compose.yml"))
-                              .withLocalCompose(local);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void start(boolean local) {
+                                        DockerComposeContainer containerized = new DockerComposeContainer(new File("docker-compose.yml"))
+                                                .withLocalCompose(false);
+                                        DockerComposeContainer configured = new DockerComposeContainer(new File("docker-compose.yml"))
+                                                .withLocalCompose(local);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

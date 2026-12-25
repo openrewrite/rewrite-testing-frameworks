@@ -28,148 +28,148 @@ class ConvertToRawTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2ContainerClasses")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "nginx"));
+                .recipeFromResources("org.openrewrite.java.testing.testcontainers.Testcontainers2ContainerClasses")
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "nginx"));
     }
 
     @DocumentExample
     @Test
     void variableDeclaration() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  NginxContainer<?> container = new NginxContainer<>();
-              }
-              """,
-            """
-              import org.testcontainers.nginx.NginxContainer;
+                                class Foo {
+                                    NginxContainer<?> container = new NginxContainer<>();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.nginx.NginxContainer;
 
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """
-          )
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void variableDeclarationWithModifier() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  private static final NginxContainer<?> container = new NginxContainer<>();
-              }
-              """,
-            """
-              import org.testcontainers.nginx.NginxContainer;
+                                class Foo {
+                                    private static final NginxContainer<?> container = new NginxContainer<>();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.nginx.NginxContainer;
 
-              class Foo {
-                  private static final NginxContainer container = new NginxContainer();
-              }
-              """
-          )
+                                class Foo {
+                                    private static final NginxContainer container = new NginxContainer();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void methodReturnType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  NginxContainer<?> createContainer() {
-                      return new NginxContainer<>();
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.nginx.NginxContainer;
+                                class Foo {
+                                    NginxContainer<?> createContainer() {
+                                        return new NginxContainer<>();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.nginx.NginxContainer;
 
-              class Foo {
-                  NginxContainer createContainer() {
-                      return new NginxContainer();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    NginxContainer createContainer() {
+                                        return new NginxContainer();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void newClassExpression() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  void test() {
-                      var container = new NginxContainer<>();
-                  }
-              }
-              """,
-            """
-              import org.testcontainers.nginx.NginxContainer;
+                                class Foo {
+                                    void test() {
+                                        var container = new NginxContainer<>();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testcontainers.nginx.NginxContainer;
 
-              class Foo {
-                  void test() {
-                      var container = new NginxContainer();
-                  }
-              }
-              """
-          )
+                                class Foo {
+                                    void test() {
+                                        var container = new NginxContainer();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void onlyChangeImportWhenAlreadyRaw() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """,
-            """
-              import org.testcontainers.nginx.NginxContainer;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.nginx.NginxContainer;
 
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """
-          )
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeWhenDifferentType() {
         rewriteRun(
-          spec -> spec.recipe(new ConvertToRawType("org.testcontainers.containers.MySQLContainer")),
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
-              class Foo {
-                  NginxContainer<?> container = new NginxContainer<>();
-              }
-              """
-          )
+                spec -> spec.recipe(new ConvertToRawType("org.testcontainers.containers.MySQLContainer")),
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                class Foo {
+                                    NginxContainer<?> container = new NginxContainer<>();
+                                }
+                                """
+                )
         );
     }
 }

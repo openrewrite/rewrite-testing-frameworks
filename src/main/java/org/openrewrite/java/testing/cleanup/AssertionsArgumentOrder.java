@@ -165,9 +165,9 @@ public class AssertionsArgumentOrder extends Recipe {
             }
             // `isAssignableTo` allows boxing, which can leave the swapped call ambiguous
             return !(expectedParameter instanceof JavaType.Primitive) &&
-                   !(actualParameter instanceof JavaType.Primitive) &&
-                   TypeUtils.isAssignableTo(expectedParameter, mi.getArguments().get(actualIndex).getType()) &&
-                   TypeUtils.isAssignableTo(actualParameter, mi.getArguments().get(expectedIndex).getType());
+                    !(actualParameter instanceof JavaType.Primitive) &&
+                    TypeUtils.isAssignableTo(expectedParameter, mi.getArguments().get(actualIndex).getType()) &&
+                    TypeUtils.isAssignableTo(actualParameter, mi.getArguments().get(expectedIndex).getType());
         }
 
         private boolean isEqualityAssertion(J.MethodInvocation mi) {

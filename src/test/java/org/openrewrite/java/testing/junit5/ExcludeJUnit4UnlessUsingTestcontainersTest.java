@@ -30,100 +30,100 @@ class ExcludeJUnit4UnlessUsingTestcontainersTest implements RewriteTest {
     @Test
     void retainGuavaTestlibRuntimeDependency() {
         rewriteRun(
-          // EqualsTester calls junit.framework.Assert and AssertionFailedError even from Jupiter tests.
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>test</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.google.guava</groupId>
-                          <artifactId>guava-testlib</artifactId>
-                          <version>33.6.0-jre</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                // EqualsTester calls junit.framework.Assert and AssertionFailedError even from Jupiter tests.
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>test</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.google.guava</groupId>
+                                            <artifactId>guava-testlib</artifactId>
+                                            <version>33.6.0-jre</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void retainSystemRulesDependency() {
         rewriteRun(
-          // System Rules' rules extend JUnit 4's ExternalResource; it reaches junit:junit through the junit-dep relocation.
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>test</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.github.stefanbirkner</groupId>
-                          <artifactId>system-rules</artifactId>
-                          <version>1.19.0</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                // System Rules' rules extend JUnit 4's ExternalResource; it reaches junit:junit through the junit-dep relocation.
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>test</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.github.stefanbirkner</groupId>
+                                            <artifactId>system-rules</artifactId>
+                                            <version>1.19.0</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void retainJupiterMigrationSupportDependency() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>test</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.junit.jupiter</groupId>
-                          <artifactId>junit-jupiter-migrationsupport</artifactId>
-                          <version>5.14.1</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>test</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.junit.jupiter</groupId>
+                                            <artifactId>junit-jupiter-migrationsupport</artifactId>
+                                            <version>5.14.1</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void retainVintageEngineKeptForJUnit3Tests() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>test</artifactId>
-                  <version>1.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.junit.vintage</groupId>
-                          <artifactId>junit-vintage-engine</artifactId>
-                          <version>5.14.1</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>test</artifactId>
+                                    <version>1.0</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.junit.vintage</groupId>
+                                            <artifactId>junit-vintage-engine</artifactId>
+                                            <version>5.14.1</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

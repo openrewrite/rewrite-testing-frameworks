@@ -29,87 +29,87 @@ class HamcrestIsMatcherToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-5",
-              "hamcrest-3",
-              "assertj-core-3"))
-          .recipe(new HamcrestIsMatcherToAssertJ());
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5",
+                        "hamcrest-3",
+                        "assertj-core-3"))
+                .recipe(new HamcrestIsMatcherToAssertJ());
     }
 
     @DocumentExample
     @Test
     void isMatcher() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      assertThat(str1, is(str2));
-                  }
-              }
-              """,
-              """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        assertThat(str1, is(str2));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      assertThat(str1).isEqualTo(str2);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        assertThat(str1).isEqualTo(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isMatcherWithReason() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      // Foo
-                      assertThat("Reason", str1, is(str2));
-                  }
-              }
-              """,
-              """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        // Foo
+                                        assertThat("Reason", str1, is(str2));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      // Foo
-                      assertThat(str1).as("Reason").isEqualTo(str2);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        // Foo
+                                        assertThat(str1).as("Reason").isEqualTo(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -117,61 +117,61 @@ class HamcrestIsMatcherToAssertJTest implements RewriteTest {
     @Test
     void isMatcherWithMatcher() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
-              import static org.hamcrest.Matchers.equalTo;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
+                                import static org.hamcrest.Matchers.equalTo;
 
-              class ATest {
-                  @Test
-                  void test() {
-                      String str1 = "Hello world!";
-                      String str2 = "Hello world!";
-                      assertThat(str1, is(equalTo(str2)));
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void test() {
+                                        String str1 = "Hello world!";
+                                        String str2 = "Hello world!";
+                                        assertThat(str1, is(equalTo(str2)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isObjectArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String[] str1 = new String[]{"Hello world!"};
-                      String[] str2 = new String[]{"Hello world!"};
-                      assertThat(str1, is(str2));
-                  }
-              }
-              """,
-              """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String[] str1 = new String[]{"Hello world!"};
+                                        String[] str2 = new String[]{"Hello world!"};
+                                        assertThat(str1, is(str2));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String[] str1 = new String[]{"Hello world!"};
-                      String[] str2 = new String[]{"Hello world!"};
-                      assertThat(str1).containsExactly(str2);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String[] str1 = new String[]{"Hello world!"};
+                                        String[] str2 = new String[]{"Hello world!"};
+                                        assertThat(str1).containsExactly(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -179,68 +179,68 @@ class HamcrestIsMatcherToAssertJTest implements RewriteTest {
     void isArrayOfOtherElements() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.stream.Stream;
+                java(
+                        """
+                                import java.util.stream.Stream;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class A {
-                  void test(String[] actual) {
-                      assertThat(actual, is(Stream.of("a").toArray()));
-                  }
-              }
-              """,
-            """
-              import java.util.stream.Stream;
+                                class A {
+                                    void test(String[] actual) {
+                                        assertThat(actual, is(Stream.of("a").toArray()));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.stream.Stream;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(String[] actual) {
-                      assertThat(actual).isEqualTo(Stream.of("a").toArray());
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(String[] actual) {
+                                        assertThat(actual).isEqualTo(Stream.of("a").toArray());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isPrimitiveArray() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      int[] str1 = new int[]{1};
-                      int[] str2 = new int[]{1};
-                      assertThat(str1, is(str2));
-                  }
-              }
-              """,
-              """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        int[] str1 = new int[]{1};
+                                        int[] str2 = new int[]{1};
+                                        assertThat(str1, is(str2));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      int[] str1 = new int[]{1};
-                      int[] str2 = new int[]{1};
-                      assertThat(str1).containsExactly(str2);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        int[] str1 = new int[]{1};
+                                        int[] str2 = new int[]{1};
+                                        assertThat(str1).containsExactly(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -248,43 +248,43 @@ class HamcrestIsMatcherToAssertJTest implements RewriteTest {
     @Test
     void isMatcherWithOtherMethodCallWithArrayArg() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.Arrays;
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.is;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.Arrays;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String[] arr = new String[]{"a"};
-                      String[] copy = Arrays.copyOf(arr, 5);
-                      String str1 = "Hello";
-                      String str2 = "Hello";
-                      assertThat(str1, is(str2));
-                  }
-              }
-              """,
-              """
-              import org.junit.jupiter.api.Test;
-              import java.util.Arrays;
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String[] arr = new String[]{"a"};
+                                        String[] copy = Arrays.copyOf(arr, 5);
+                                        String str1 = "Hello";
+                                        String str2 = "Hello";
+                                        assertThat(str1, is(str2));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.Arrays;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void testEquals() {
-                      String[] arr = new String[]{"a"};
-                      String[] copy = Arrays.copyOf(arr, 5);
-                      String str1 = "Hello";
-                      String str2 = "Hello";
-                      assertThat(str1).isEqualTo(str2);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void testEquals() {
+                                        String[] arr = new String[]{"a"};
+                                        String[] copy = Arrays.copyOf(arr, 5);
+                                        String str1 = "Hello";
+                                        String str2 = "Hello";
+                                        assertThat(str1).isEqualTo(str2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

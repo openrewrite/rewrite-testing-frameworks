@@ -79,7 +79,7 @@ abstract class JUnit3MigrationVisitor extends JavaIsoVisitor<ExecutionContext> {
         J.Block b = super.visitBlock(block, ctx);
         // a first member that is removed leaves its successor with a prefix that is meant for a later member
         if (!block.getStatements().isEmpty() && !b.getStatements().isEmpty() &&
-            b.getStatements().get(0).getId() != block.getStatements().get(0).getId()) {
+                b.getStatements().get(0).getId() != block.getStatements().get(0).getId()) {
             Space original = block.getStatements().get(0).getPrefix();
             b = b.withStatements(ListUtils.mapFirst(b.getStatements(), st -> st.withPrefix(original)));
         }

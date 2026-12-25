@@ -30,9 +30,9 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new JUnitAssertTrueToAssertThat());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new JUnitAssertTrueToAssertThat());
     }
 
 
@@ -41,38 +41,38 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void singleStaticMethodNoMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertTrue(notification() != null && notification() > 0);
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertTrue(notification() != null && notification() > 0);
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).isTrue();
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).isTrue();
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -80,38 +80,38 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void singleStaticMethodWithMessageString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.*;
+                                import static org.junit.jupiter.api.Assertions.*;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertTrue(notification() != null && notification() > 0, "The notification should be positive");
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertTrue(notification() != null && notification() > 0, "The notification should be positive");
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -119,38 +119,38 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void singleStaticMethodWithMessageSupplier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.*;
+                                import static org.junit.jupiter.api.Assertions.*;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -158,40 +158,40 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void inlineReference() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0);
-                      org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, "The notification should be positive");
-                      org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0);
+                                        org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, "The notification should be positive");
+                                        org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).isTrue();
-                      assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
-                      assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).isTrue();
+                                        assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
+                                        assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -199,43 +199,43 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void mixedReferences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.*;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.assertj.core.api.Assertions.*;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertTrue(notification() != null && notification() > 0);
-                      org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, "The notification should be positive");
-                      assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertTrue(notification() != null && notification() > 0);
+                                        org.junit.jupiter.api.Assertions.assertTrue(notification() != null && notification() > 0, "The notification should be positive");
+                                        assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.*;
+                                import static org.assertj.core.api.Assertions.*;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).isTrue();
-                      assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
-                      assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).isTrue();
+                                        assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
+                                        assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -243,51 +243,51 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
     void leaveBooleanSuppliersAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertTrue(notification() != null && notification() > 0);
-                      assertTrue(notification() != null && notification() > 0, "The notification should be positive");
-                      assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
-                      assertTrue(() -> notification() != null && notification() > 0);
-                      assertTrue(() -> notification() != null && notification() > 0, "The notification should be positive");
-                      assertTrue(() -> notification() != null && notification() > 0, () -> "The notification should be positive");
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertTrue(notification() != null && notification() > 0);
+                                        assertTrue(notification() != null && notification() > 0, "The notification should be positive");
+                                        assertTrue(notification() != null && notification() > 0, () -> "The notification should be positive");
+                                        assertTrue(() -> notification() != null && notification() > 0);
+                                        assertTrue(() -> notification() != null && notification() > 0, "The notification should be positive");
+                                        assertTrue(() -> notification() != null && notification() > 0, () -> "The notification should be positive");
 
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification() != null && notification() > 0).isTrue();
-                      assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
-                      assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
-                      assertTrue(() -> notification() != null && notification() > 0);
-                      assertTrue(() -> notification() != null && notification() > 0, "The notification should be positive");
-                      assertTrue(() -> notification() != null && notification() > 0, () -> "The notification should be positive");
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification() != null && notification() > 0).isTrue();
+                                        assertThat(notification() != null && notification() > 0).as("The notification should be positive").isTrue();
+                                        assertThat(notification() != null && notification() > 0).as(() -> "The notification should be positive").isTrue();
+                                        assertTrue(() -> notification() != null && notification() > 0);
+                                        assertTrue(() -> notification() != null && notification() > 0, "The notification should be positive");
+                                        assertTrue(() -> notification() != null && notification() > 0, () -> "The notification should be positive");
 
-                  }
-                  private Integer notification() {
-                      return 1;
-                  }
-              }
-              """
-          )
+                                    }
+                                    private Integer notification() {
+                                        return 1;
+                                    }
+                                }
+                                """
+                )
         );
     }
 

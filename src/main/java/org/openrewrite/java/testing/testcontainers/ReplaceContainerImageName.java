@@ -45,8 +45,8 @@ public class ReplaceContainerImageName extends Recipe {
 
     @Option(displayName = "New image",
             description = "The new Docker image to use. When a tag is included (e.g. `apache/kafka-native:4.0.2`), " +
-                          "the entire image string is replaced. When no tag is included (e.g. `clickhouse/clickhouse-server`), " +
-                          "only the image name prefix is replaced and the original tag is preserved.",
+                    "the entire image string is replaced. When no tag is included (e.g. `clickhouse/clickhouse-server`), " +
+                    "only the image name prefix is replaced and the original tag is preserved.",
             example = "apache/kafka-native:4.0.2")
     String newImage;
 

@@ -32,10 +32,10 @@ class AnyToNullableTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12")
-            .logCompilationWarningsAndErrors(true))
-          .recipeFromResources("org.openrewrite.java.testing.mockito.AnyToNullable");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12")
+                        .logCompilationWarningsAndErrors(true))
+                .recipeFromResources("org.openrewrite.java.testing.mockito.AnyToNullable");
     }
 
     @DocumentExample
@@ -43,63 +43,63 @@ class AnyToNullableTest implements RewriteTest {
     void replaceAnyClassWithNullableClass() {
         //language=java
         rewriteRun(
-          mavenProject("foo",
-            //language=xml
-            pomXml(
-                  """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>foo</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.mockito</groupId>
-                          <artifactId>mockito-all</artifactId>
-                          <version>1.10.19</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-            ),
-            //language=java
-            java(
-                  """
-              class Example {
-                  String greet(Object obj) {
-                      return "Hello " + obj;
-                  }
-              }
-              """
-            ),
-            //language=java
-            java(
-              """
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
-                import static org.mockito.Mockito.any;
+                mavenProject("foo",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>foo</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-all</artifactId>
+                                                    <version>1.10.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        class Example {
+                                            String greet(Object obj) {
+                                                return "Hello " + obj;
+                                            }
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
+                                        import static org.mockito.Mockito.any;
 
-                class MyTest {
-                     void test() {
-                        Example example = mock(Example.class);
-                        when(example.greet(any(Object.class))).thenReturn("Hello world");
-                     }
-                }
-                """,
-              """
-                import static org.mockito.ArgumentMatchers.nullable;
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
+                                        class MyTest {
+                                             void test() {
+                                                Example example = mock(Example.class);
+                                                when(example.greet(any(Object.class))).thenReturn("Hello world");
+                                             }
+                                        }
+                                        """,
+                                """
+                                        import static org.mockito.ArgumentMatchers.nullable;
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
 
-                class MyTest {
-                     void test() {
-                        Example example = mock(Example.class);
-                        when(example.greet(nullable(Object.class))).thenReturn("Hello world");
-                     }
-                }
-                """
-            )
-          )
+                                        class MyTest {
+                                             void test() {
+                                                Example example = mock(Example.class);
+                                                when(example.greet(nullable(Object.class))).thenReturn("Hello world");
+                                             }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -107,64 +107,64 @@ class AnyToNullableTest implements RewriteTest {
     void shouldNotRemoveAnyImportWhenUntypedAnyIsStillUsed() {
         //language=java
         rewriteRun(
-          mavenProject("foo",
-            //language=xml
-            pomXml(
-                  """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>foo</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.mockito</groupId>
-                          <artifactId>mockito-all</artifactId>
-                          <version>1.10.19</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-            ),
-            //language=java
-            java(
-                  """
-              class Example {
-                  String greet(Object obj, Object obj2) {
-                      return "Hello " + obj + obj2;
-                  }
-              }
-              """
-            ),
-            //language=java
-            java(
-              """
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
-                import static org.mockito.Mockito.any;
+                mavenProject("foo",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>foo</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-all</artifactId>
+                                                    <version>1.10.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        class Example {
+                                            String greet(Object obj, Object obj2) {
+                                                return "Hello " + obj + obj2;
+                                            }
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
+                                        import static org.mockito.Mockito.any;
 
-                class MyTest {
-                     void test() {
-                        Example example = mock(Example.class);
-                        when(example.greet(any(Object.class), any())).thenReturn("Hello world");
-                     }
-                }
-                """,
-              """
-                import static org.mockito.ArgumentMatchers.any;
-                import static org.mockito.ArgumentMatchers.nullable;
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
+                                        class MyTest {
+                                             void test() {
+                                                Example example = mock(Example.class);
+                                                when(example.greet(any(Object.class), any())).thenReturn("Hello world");
+                                             }
+                                        }
+                                        """,
+                                """
+                                        import static org.mockito.ArgumentMatchers.any;
+                                        import static org.mockito.ArgumentMatchers.nullable;
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
 
-                class MyTest {
-                     void test() {
-                        Example example = mock(Example.class);
-                        when(example.greet(nullable(Object.class), any())).thenReturn("Hello world");
-                     }
-                }
-                """
-            )
-          )
+                                        class MyTest {
+                                             void test() {
+                                                Example example = mock(Example.class);
+                                                when(example.greet(nullable(Object.class), any())).thenReturn("Hello world");
+                                             }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
@@ -172,201 +172,201 @@ class AnyToNullableTest implements RewriteTest {
     void doesNotTouchIfMockitoTwoPlus() {
         //language=java
         rewriteRun(
-          mavenProject("foo",
-            //language=xml
-            pomXml(
-                  """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>foo</artifactId>
-                  <version>1.0.0</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.mockito</groupId>
-                          <artifactId>mockito-core</artifactId>
-                          <version>3.12.0</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-            ),
-            //language=java
-            java(
-                  """
-              class Example {
-                  String greet(Object obj) {
-                      return "Hello " + obj;
-                  }
-              }
-              """
-            ),
-            //language=java
-            java(
-              """
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
-                import static org.mockito.Mockito.any;
+                mavenProject("foo",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>foo</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-core</artifactId>
+                                                    <version>3.12.0</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        class Example {
+                                            String greet(Object obj) {
+                                                return "Hello " + obj;
+                                            }
+                                        }
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
+                                        import static org.mockito.Mockito.any;
 
-                class MyTest {
-                     void test() {
-                        Example example = mock(Example.class);
-                        when(example.greet(any(Object.class))).thenReturn("Hello world");
-                     }
-                }
-                """
-            )
-          )
+                                        class MyTest {
+                                             void test() {
+                                                Example example = mock(Example.class);
+                                                when(example.greet(any(Object.class))).thenReturn("Hello world");
+                                             }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 
     @Test
     void onlyChangesModulesDeclaringMockitoAll() {
         rewriteRun(
-          mavenProject("legacy",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>legacy</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.mockito</groupId>
-                            <artifactId>mockito-all</artifactId>
-                            <version>1.10.19</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import static org.mockito.Mockito.any;
-                  import static org.mockito.Mockito.mock;
-                  import static org.mockito.Mockito.when;
+                mavenProject("legacy",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>legacy</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-all</artifactId>
+                                                    <version>1.10.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcTestJava(
+                                //language=java
+                                java(
+                                        """
+                                                import static org.mockito.Mockito.any;
+                                                import static org.mockito.Mockito.mock;
+                                                import static org.mockito.Mockito.when;
 
-                  class LegacyTest {
-                      void test() {
-                          Comparable<Object> comparable = mock(Comparable.class);
-                          when(comparable.compareTo(any(Object.class))).thenReturn(0);
-                      }
-                  }
-                  """,
-                """
-                  import static org.mockito.ArgumentMatchers.nullable;
-                  import static org.mockito.Mockito.mock;
-                  import static org.mockito.Mockito.when;
+                                                class LegacyTest {
+                                                    void test() {
+                                                        Comparable<Object> comparable = mock(Comparable.class);
+                                                        when(comparable.compareTo(any(Object.class))).thenReturn(0);
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import static org.mockito.ArgumentMatchers.nullable;
+                                                import static org.mockito.Mockito.mock;
+                                                import static org.mockito.Mockito.when;
 
-                  class LegacyTest {
-                      void test() {
-                          Comparable<Object> comparable = mock(Comparable.class);
-                          when(comparable.compareTo(nullable(Object.class))).thenReturn(0);
-                      }
-                  }
-                  """
-              )
-            )
-          ),
-          mavenProject("modern",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>modern</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.mockito</groupId>
-                            <artifactId>mockito-core</artifactId>
-                            <version>3.12.4</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import static org.mockito.Mockito.any;
-                  import static org.mockito.Mockito.mock;
-                  import static org.mockito.Mockito.when;
+                                                class LegacyTest {
+                                                    void test() {
+                                                        Comparable<Object> comparable = mock(Comparable.class);
+                                                        when(comparable.compareTo(nullable(Object.class))).thenReturn(0);
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                ),
+                mavenProject("modern",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>modern</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-core</artifactId>
+                                                    <version>3.12.4</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        srcTestJava(
+                                //language=java
+                                java(
+                                        """
+                                                import static org.mockito.Mockito.any;
+                                                import static org.mockito.Mockito.mock;
+                                                import static org.mockito.Mockito.when;
 
-                  class ModernTest {
-                      void test() {
-                          Comparable<Object> comparable = mock(Comparable.class);
-                          when(comparable.compareTo(any(Object.class))).thenReturn(0);
-                      }
-                  }
-                  """
-              )
-            )
-          )
+                                                class ModernTest {
+                                                    void test() {
+                                                        Comparable<Object> comparable = mock(Comparable.class);
+                                                        when(comparable.compareTo(any(Object.class))).thenReturn(0);
+                                                    }
+                                                }
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void replaceMatchersCalls() {
         rewriteRun(
-          mavenProject("foo",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>foo</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.mockito</groupId>
-                            <artifactId>mockito-all</artifactId>
-                            <version>1.10.19</version>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """
-            ),
-            //language=java
-            java(
-              """
-                import java.util.Map;
+                mavenProject("foo",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>foo</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.mockito</groupId>
+                                                    <artifactId>mockito-all</artifactId>
+                                                    <version>1.10.19</version>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """
+                        ),
+                        //language=java
+                        java(
+                                """
+                                        import java.util.Map;
 
-                import static org.mockito.Matchers.any;
-                import static org.mockito.Matchers.anyString;
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
+                                        import static org.mockito.Matchers.any;
+                                        import static org.mockito.Matchers.anyString;
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
 
-                class MyTest {
-                    void test() {
-                        Map<Object, String> map = mock(Map.class);
-                        when(map.put(any(Object.class), anyString())).thenReturn("value");
-                    }
-                }
-                """,
-              """
-                import java.util.Map;
+                                        class MyTest {
+                                            void test() {
+                                                Map<Object, String> map = mock(Map.class);
+                                                when(map.put(any(Object.class), anyString())).thenReturn("value");
+                                            }
+                                        }
+                                        """,
+                                """
+                                        import java.util.Map;
 
-                import static org.mockito.ArgumentMatchers.nullable;
-                import static org.mockito.Mockito.mock;
-                import static org.mockito.Mockito.when;
+                                        import static org.mockito.ArgumentMatchers.nullable;
+                                        import static org.mockito.Mockito.mock;
+                                        import static org.mockito.Mockito.when;
 
-                class MyTest {
-                    void test() {
-                        Map<Object, String> map = mock(Map.class);
-                        when(map.put(nullable(Object.class), nullable(String.class))).thenReturn("value");
-                    }
-                }
-                """
-            )
-          )
+                                        class MyTest {
+                                            void test() {
+                                                Map<Object, String> map = mock(Map.class);
+                                                when(map.put(nullable(Object.class), nullable(String.class))).thenReturn("value");
+                                            }
+                                        }
+                                        """
+                        )
+                )
         );
     }
 }

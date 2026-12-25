@@ -29,42 +29,42 @@ class ReplaceArquillianInSequenceAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "arquillian-junit-core-1"))
-          .recipe(new ReplaceArquillianInSequenceAnnotation());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "arquillian-junit-core-1"))
+                .recipe(new ReplaceArquillianInSequenceAnnotation());
     }
 
     @DocumentExample
     @Test
     void replaceInSequenceAnnotation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jboss.arquillian.junit.InSequence;
+                //language=java
+                java(
+                        """
+                                import org.jboss.arquillian.junit.InSequence;
 
-              class A {
-                  @InSequence(2)
-                  void second() {}
+                                class A {
+                                    @InSequence(2)
+                                    void second() {}
 
-                  @InSequence(1)
-                  void first() {}
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer;
-              import org.junit.jupiter.api.Order;
-              import org.junit.jupiter.api.TestMethodOrder;
+                                    @InSequence(1)
+                                    void first() {}
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer;
+                                import org.junit.jupiter.api.Order;
+                                import org.junit.jupiter.api.TestMethodOrder;
 
-              @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-              class A {
-                  @Order(2)
-                  void second() {}
+                                @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+                                class A {
+                                    @Order(2)
+                                    void second() {}
 
-                  @Order(1)
-                  void first() {}
-              }
-              """
-          )
+                                    @Order(1)
+                                    void first() {}
+                                }
+                                """
+                )
         );
     }
 }

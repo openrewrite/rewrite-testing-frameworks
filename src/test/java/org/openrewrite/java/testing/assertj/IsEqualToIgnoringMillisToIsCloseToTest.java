@@ -27,31 +27,31 @@ class IsEqualToIgnoringMillisToIsCloseToTest implements RewriteTest {
     @Test
     void replaceDeprecation() {
         rewriteRun(spec -> spec.recipe(new IsEqualToIgnoringMillisToIsCloseToRecipe()),
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import java.util.Date;
+                                import java.util.Date;
 
-              class A {
-                  public void foo(Date date1, Date date2) {
-                      Assertions.assertThat(date1).isEqualToIgnoringMillis(date2);
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void foo(Date date1, Date date2) {
+                                        Assertions.assertThat(date1).isEqualToIgnoringMillis(date2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import java.util.Date;
+                                import java.util.Date;
 
-              class A {
-                  public void foo(Date date1, Date date2) {
-                      Assertions.assertThat(date1).isCloseTo(date2, 1000L);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void foo(Date date1, Date date2) {
+                                        Assertions.assertThat(date1).isCloseTo(date2, 1000L);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

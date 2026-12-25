@@ -32,28 +32,28 @@ class UseXMLUnitLegacyTest implements RewriteTest {
     @Test
     void shouldMigrateMavenDependency() {
         rewriteRun(
-          mavenProject("project",
-            //language=xml
-            pomXml(
-              """
-                <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>demo</artifactId>
-                  <version>0.0.1-SNAPSHOT</version>
-                  <dependencies>
-                    <dependency>
-                      <groupId>xmlunit</groupId>
-                      <artifactId>xmlunit</artifactId>
-                      <version>1.6</version>
-                    </dependency>
-                  </dependencies>
-                </project>
-                """,
-              spec -> spec.after(after ->
-                assertThat(after).containsPattern("<version>(2.+)</version>").actual())
-            )
-          )
+                mavenProject("project",
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                          <modelVersion>4.0.0</modelVersion>
+                                          <groupId>com.example</groupId>
+                                          <artifactId>demo</artifactId>
+                                          <version>0.0.1-SNAPSHOT</version>
+                                          <dependencies>
+                                            <dependency>
+                                              <groupId>xmlunit</groupId>
+                                              <artifactId>xmlunit</artifactId>
+                                              <version>1.6</version>
+                                            </dependency>
+                                          </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(after ->
+                                        assertThat(after).containsPattern("<version>(2.+)</version>").actual())
+                        )
+                )
         );
     }
 }
