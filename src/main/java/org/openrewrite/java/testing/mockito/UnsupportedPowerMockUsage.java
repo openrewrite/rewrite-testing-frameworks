@@ -159,7 +159,7 @@ final class UnsupportedPowerMockUsage {
             JavaType.FullyQualified mocked = classLiteral(argument);
             if (mocked != null && MOCKITO_REFUSES_TO_MOCK_STATIC.contains(mocked.getFullyQualifiedName())) {
                 return "`mockStatic(" + mocked.getClassName() + ".class)` cannot be migrated, as Mockito does not " +
-                       "mock the static methods of `" + mocked.getClassName() + "`";
+                        "mock the static methods of `" + mocked.getClassName() + "`";
             }
         }
         return null;
@@ -174,11 +174,11 @@ final class UnsupportedPowerMockUsage {
         }
         JavaType.FullyQualified receiver = TypeUtils.asFullyQualified(mi.getSelect().getType());
         if (receiver == null || !staticallyMocked.contains(receiver.getFullyQualifiedName()) ||
-            staticallyMocked.contains(type.getDeclaringType().getFullyQualifiedName())) {
+                staticallyMocked.contains(type.getDeclaringType().getFullyQualifiedName())) {
             return null;
         }
         return "Static mocking of `" + receiver.getClassName() + "." + mi.getSimpleName() + "()` cannot be migrated, as " +
-               "`Mockito.mockStatic` does not intercept static methods inherited from `" + type.getDeclaringType().getClassName() + "`";
+                "`Mockito.mockStatic` does not intercept static methods inherited from `" + type.getDeclaringType().getClassName() + "`";
     }
 
     private static void findRemainingUsage(JavaSourceFile original, JavaSourceFile migrated, Map<UUID, String> unsupported) {
@@ -258,7 +258,7 @@ final class UnsupportedPowerMockUsage {
             public J.Identifier visitIdentifier(J.Identifier identifier, Map<UUID, String> p) {
                 JavaType.FullyQualified type = TypeUtils.asFullyQualified(identifier.getType());
                 if (isPowerMock(type) && !(getCursor().getParentTreeCursor().getValue() instanceof J.VariableDeclarations.NamedVariable) &&
-                    !(getCursor().getParentTreeCursor().getValue() instanceof J.NewClass)) {
+                        !(getCursor().getParentTreeCursor().getValue() instanceof J.NewClass)) {
                     report("`" + type.getClassName() + "`", p);
                 }
                 return identifier;
@@ -282,7 +282,7 @@ final class UnsupportedPowerMockUsage {
 
     private static boolean startsPowerMockChain(J.MethodInvocation mi) {
         return (mi.getMethodType() != null && isPowerMock(mi.getMethodType().getDeclaringType())) ||
-               powerMockOverloadRetargetedToMockito(mi) != null;
+                powerMockOverloadRetargetedToMockito(mi) != null;
     }
 
     private static boolean isPowerMock(JavaType.@Nullable FullyQualified type) {

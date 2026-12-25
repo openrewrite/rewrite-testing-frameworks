@@ -30,9 +30,9 @@ class ReturnActualTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new ReturnActual());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new ReturnActual());
     }
 
     @DocumentExample
@@ -40,27 +40,27 @@ class ReturnActualTest implements RewriteTest {
     void singleAssertionAndReturn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String s) {
-                      assertThat(s).isNotNull();
-                      return s;
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    String test(String s) {
+                                        assertThat(s).isNotNull();
+                                        return s;
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String s) {
-                      return assertThat(s).isNotNull().actual();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    String test(String s) {
+                                        return assertThat(s).isNotNull().actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -68,29 +68,29 @@ class ReturnActualTest implements RewriteTest {
     void chainedAssertionsAndReturn() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String list) {
-                      assertThat(list).isNotNull().hasSize(3);
-                      return list;
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    String test(String list) {
+                                        assertThat(list).isNotNull().hasSize(3);
+                                        return list;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String list) {
-                      return assertThat(list).isNotNull().hasSize(3).actual();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    String test(String list) {
+                                        return assertThat(list).isNotNull().hasSize(3).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -98,27 +98,27 @@ class ReturnActualTest implements RewriteTest {
     void stringTypeWithIsEqualTo() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String s) {
-                      assertThat(s).isEqualTo("hello");
-                      return s;
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    String test(String s) {
+                                        assertThat(s).isEqualTo("hello");
+                                        return s;
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  String test(String s) {
-                      return assertThat(s).isEqualTo("hello").actual();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    String test(String s) {
+                                        return assertThat(s).isEqualTo("hello").actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -126,31 +126,31 @@ class ReturnActualTest implements RewriteTest {
     void lambdaBlockToExpression() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.function.UnaryOperator;
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import java.util.function.UnaryOperator;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  UnaryOperator<String> test() {
-                      return s -> {
-                          assertThat(s).isNotNull();
-                          return s;
-                      };
-                  }
-              }
-              """,
-            """
-              import java.util.function.UnaryOperator;
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class MyTest {
+                                    UnaryOperator<String> test() {
+                                        return s -> {
+                                            assertThat(s).isNotNull();
+                                            return s;
+                                        };
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.function.UnaryOperator;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  UnaryOperator<String> test() {
-                      return s -> assertThat(s).isNotNull().actual();
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    UnaryOperator<String> test() {
+                                        return s -> assertThat(s).isNotNull().actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -161,28 +161,28 @@ class ReturnActualTest implements RewriteTest {
         void noChangeForCollectionsWhoseActualIsWildcard() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Collection;
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.Collection;
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      List<String> list(List<String> list) {
-                          assertThat(list).isNotNull();
-                          return list;
-                      }
-                      Collection<String> collection(Collection<String> collection) {
-                          assertThat(collection).isNotNull();
-                          return collection;
-                      }
-                      Iterable<String> iterable(Iterable<String> iterable) {
-                          assertThat(iterable).isNotNull();
-                          return iterable;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        List<String> list(List<String> list) {
+                                            assertThat(list).isNotNull();
+                                            return list;
+                                        }
+                                        Collection<String> collection(Collection<String> collection) {
+                                            assertThat(collection).isNotNull();
+                                            return collection;
+                                        }
+                                        Iterable<String> iterable(Iterable<String> iterable) {
+                                            assertThat(iterable).isNotNull();
+                                            return iterable;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -190,19 +190,19 @@ class ReturnActualTest implements RewriteTest {
         void noChangeWhenDifferentVariable() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      List<String> test(List<String> list, List<String> other) {
-                          assertThat(list).isNotNull();
-                          return other;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        List<String> test(List<String> list, List<String> other) {
+                                            assertThat(list).isNotNull();
+                                            return other;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -210,20 +210,20 @@ class ReturnActualTest implements RewriteTest {
         void noChangeWhenStatementBetween() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      List<String> test(List<String> list) {
-                          assertThat(list).isNotNull();
-                          System.out.println("something");
-                          return list;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        List<String> test(List<String> list) {
+                                            assertThat(list).isNotNull();
+                                            System.out.println("something");
+                                            return list;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -231,22 +231,22 @@ class ReturnActualTest implements RewriteTest {
         void noChangeWhenAssertThatArgumentIsMethodCall() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import java.util.ArrayList;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.ArrayList;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      List<String> getList() { return new ArrayList<>(); }
-                      List<String> test() {
-                          List<String> list = getList();
-                          assertThat(getList()).isNotNull();
-                          return list;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        List<String> getList() { return new ArrayList<>(); }
+                                        List<String> test() {
+                                            List<String> list = getList();
+                                            assertThat(getList()).isNotNull();
+                                            return list;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -254,20 +254,20 @@ class ReturnActualTest implements RewriteTest {
         void noChangeWhenChainChangesType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Node { Node parent; Node getParent() { return parent; } }
+                                    class Node { Node parent; Node getParent() { return parent; } }
 
-                  class MyTest {
-                      Node test(Node node) {
-                          assertThat(node).extracting(Node::getParent).isNotNull();
-                          return node;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        Node test(Node node) {
+                                            assertThat(node).extracting(Node::getParent).isNotNull();
+                                            return node;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -275,19 +275,19 @@ class ReturnActualTest implements RewriteTest {
         void noChangeWhenVoidReturn() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.List;
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    java(
+                            """
+                                    import java.util.List;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void test(List<String> list) {
-                          assertThat(list).isNotNull();
-                          return;
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test(List<String> list) {
+                                            assertThat(list).isNotNull();
+                                            return;
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -29,92 +29,92 @@ class ExplicitContainerImageTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-          .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "nginx"));
+                .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "nginx"));
     }
 
     @DocumentExample
     @Test
     void explicitContainerImage() {
         rewriteRun(
-          spec -> spec
-            .recipe(new ExplicitContainerImage("org.testcontainers.containers.NginxContainer", "nginx:1.9.4", null)),
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """,
-            """
-              import org.testcontainers.containers.NginxContainer;
-              class Foo {
-                  NginxContainer container = new NginxContainer("nginx:1.9.4");
-              }
-              """
-          )
+                spec -> spec
+                        .recipe(new ExplicitContainerImage("org.testcontainers.containers.NginxContainer", "nginx:1.9.4", null)),
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer("nginx:1.9.4");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void explicitContainerImageParsed() {
         rewriteRun(
-          spec -> spec
-            .recipe(new ExplicitContainerImage("org.testcontainers.containers.NginxContainer", "nginx:1.9.4", true)),
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
+                spec -> spec
+                        .recipe(new ExplicitContainerImage("org.testcontainers.containers.NginxContainer", "nginx:1.9.4", true)),
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
 
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """,
-            """
-              import org.testcontainers.containers.NginxContainer;
-              import org.testcontainers.utility.DockerImageName;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class Foo {
-                  NginxContainer container = new NginxContainer(DockerImageName.parse("nginx:1.9.4"));
-              }
-              """
-          )
+                                class Foo {
+                                    NginxContainer container = new NginxContainer(DockerImageName.parse("nginx:1.9.4"));
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void explicitContainerImages() {
         rewriteRun(
-          spec -> spec.recipeFromResource(
-            "/META-INF/rewrite/testcontainers.yml",
-            "org.openrewrite.java.testing.testcontainers.ExplicitContainerImages"),
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.NginxContainer;
-              class Foo {
-                  NginxContainer container = new NginxContainer();
-              }
-              """,
-            """
-              import org.testcontainers.containers.NginxContainer;
-              class Foo {
-                  NginxContainer container = new NginxContainer("nginx:1.9.4");
-              }
-              """
-          )
+                spec -> spec.recipeFromResource(
+                        "/META-INF/rewrite/testcontainers.yml",
+                        "org.openrewrite.java.testing.testcontainers.ExplicitContainerImages"),
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer();
+                                }
+                                """,
+                        """
+                                import org.testcontainers.containers.NginxContainer;
+                                class Foo {
+                                    NginxContainer container = new NginxContainer("nginx:1.9.4");
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void instanceNameNamesImageAndContainer() {
         assertThat(new ExplicitContainerImage("org.testcontainers.containers.PostgreSQLContainer", "postgres:9.6.12", null).getInstanceName())
-          .isEqualTo("Add image argument to container constructor `postgres:9.6.12` for `PostgreSQLContainer`");
+                .isEqualTo("Add image argument to container constructor `postgres:9.6.12` for `PostgreSQLContainer`");
     }
 
     @Test
     void instanceNameWithoutOptions() {
         assertThat(new ExplicitContainerImage(null, null, null).getInstanceName())
-          .isEqualTo("Add image argument to container constructor");
+                .isEqualTo("Add image argument to container constructor");
     }
 }

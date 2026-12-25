@@ -28,13 +28,13 @@ class PowerMockRunnerDelegateToRunWithTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "powermock-module-junit4",
-              "powermock-module-junit4-common"))
-          .recipe(new PowerMockRunnerDelegateToRunWith());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "powermock-module-junit4",
+                                "powermock-module-junit4-common"))
+                .recipe(new PowerMockRunnerDelegateToRunWith());
     }
 
     @DocumentExample
@@ -42,63 +42,63 @@ class PowerMockRunnerDelegateToRunWithTest implements RewriteTest {
     void replacesDelegateWithRunWith() {
         //language=java
         rewriteRun(
-          // Stub for PowerMockRunnerDelegate
-          java(
-            """
-              package org.powermock.modules.junit4;
+                // Stub for PowerMockRunnerDelegate
+                java(
+                        """
+                                package org.powermock.modules.junit4;
 
-              import java.lang.annotation.*;
+                                import java.lang.annotation.*;
 
-              @Retention(RetentionPolicy.RUNTIME)
-              @Target(ElementType.TYPE)
-              public @interface PowerMockRunnerDelegate {
-                  Class<?> value();
-              }
-              """
-          ),
-          // Stub for a delegate runner
-          java(
-            """
-              package org.springframework.test.context.junit4;
+                                @Retention(RetentionPolicy.RUNTIME)
+                                @Target(ElementType.TYPE)
+                                public @interface PowerMockRunnerDelegate {
+                                    Class<?> value();
+                                }
+                                """
+                ),
+                // Stub for a delegate runner
+                java(
+                        """
+                                package org.springframework.test.context.junit4;
 
-              public class SpringJUnit4ClassRunner extends org.junit.runner.Runner {
-                  public SpringJUnit4ClassRunner(Class<?> clazz) {}
-                  @Override public org.junit.runner.Description getDescription() { return null; }
-                  @Override public void run(org.junit.runner.notification.RunNotifier notifier) {}
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.powermock.modules.junit4.PowerMockRunner;
-              import org.powermock.modules.junit4.PowerMockRunnerDelegate;
-              import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+                                public class SpringJUnit4ClassRunner extends org.junit.runner.Runner {
+                                    public SpringJUnit4ClassRunner(Class<?> clazz) {}
+                                    @Override public org.junit.runner.Description getDescription() { return null; }
+                                    @Override public void run(org.junit.runner.notification.RunNotifier notifier) {}
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.powermock.modules.junit4.PowerMockRunner;
+                                import org.powermock.modules.junit4.PowerMockRunnerDelegate;
+                                import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-              @RunWith(PowerMockRunner.class)
-              @PowerMockRunnerDelegate(SpringJUnit4ClassRunner.class)
-              public class MyTest {
+                                @RunWith(PowerMockRunner.class)
+                                @PowerMockRunnerDelegate(SpringJUnit4ClassRunner.class)
+                                public class MyTest {
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.springframework.test.context.junit4.SpringJUnit4ClassRunner;
 
-              @RunWith(SpringJUnit4ClassRunner.class)
-              public class MyTest {
+                                @RunWith(SpringJUnit4ClassRunner.class)
+                                public class MyTest {
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -106,47 +106,47 @@ class PowerMockRunnerDelegateToRunWithTest implements RewriteTest {
     void replacesRunWithPowerMockRunnerWithMockitoJUnitRunnerWhenMockAnnotationsPresent() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "mockito-core-3",
-              "powermock-module-junit4",
-              "powermock-module-junit4-common")),
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.powermock.modules.junit4.PowerMockRunner;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "mockito-core-3",
+                                "powermock-module-junit4",
+                                "powermock-module-junit4-common")),
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.mockito.Mock;
+                                import org.powermock.modules.junit4.PowerMockRunner;
 
-              @RunWith(PowerMockRunner.class)
-              public class MyTest {
-                  @Mock
-                  Object myMock;
+                                @RunWith(PowerMockRunner.class)
+                                public class MyTest {
+                                    @Mock
+                                    Object myMock;
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.MockitoJUnitRunner;
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.Silent.class)
-              public class MyTest {
-                  @Mock
-                  Object myMock;
+                                @RunWith(MockitoJUnitRunner.Silent.class)
+                                public class MyTest {
+                                    @Mock
+                                    Object myMock;
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -154,31 +154,31 @@ class PowerMockRunnerDelegateToRunWithTest implements RewriteTest {
     void removesRunWithPowerMockRunnerWithoutDelegate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
-              import org.powermock.modules.junit4.PowerMockRunner;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
+                                import org.powermock.modules.junit4.PowerMockRunner;
 
-              @RunWith(PowerMockRunner.class)
-              public class MyTest {
+                                @RunWith(PowerMockRunner.class)
+                                public class MyTest {
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
 
-              public class MyTest {
+                                public class MyTest {
 
-                  @Test
-                  public void testSomething() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testSomething() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

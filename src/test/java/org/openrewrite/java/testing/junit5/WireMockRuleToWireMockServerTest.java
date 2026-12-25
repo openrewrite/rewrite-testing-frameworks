@@ -30,11 +30,11 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "wiremock-jre8-2.35"))
-          .recipe(new WireMockRuleToWireMockServer());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "wiremock-jre8-2.35"))
+                .recipe(new WireMockRuleToWireMockServer());
     }
 
     @DocumentExample
@@ -42,56 +42,56 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void stoppedRuleBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+                                import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(options().dynamicPort());
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(options().dynamicPort());
 
-                  void outage() {
-                      int port = wm.port();
-                      wm.stop();
-                      if (!wm.isRunning()) {
-                          wm.start();
-                      }
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    void outage() {
+                                        int port = wm.port();
+                                        wm.stop();
+                                        if (!wm.isRunning()) {
+                                            wm.start();
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+                                import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
-              class Test {
-                  public WireMockServer wm = new WireMockServer(options().dynamicPort());
+                                class Test {
+                                    public WireMockServer wm = new WireMockServer(options().dynamicPort());
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  void outage() {
-                      int port = wm.port();
-                      wm.stop();
-                      if (!wm.isRunning()) {
-                          wm.start();
-                      }
-                  }
-              }
-              """
-          )
+                                    void outage() {
+                                        int port = wm.port();
+                                        wm.stop();
+                                        if (!wm.isRunning()) {
+                                            wm.start();
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,21 +99,21 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleWithoutServerMethodsUnchanged() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
 
-                  String baseUrl() {
-                      return "http://localhost:" + wm.port();
-                  }
-              }
-              """
-          )
+                                    String baseUrl() {
+                                        return "http://localhost:" + wm.port();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -121,65 +121,65 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void startAndStopInExistingLifecycleMethods() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "junit-jupiter-api-5",
-              "wiremock-jre8-2.35")),
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "junit-jupiter-api-5",
+                                "wiremock-jre8-2.35")),
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
-                  String baseUrl;
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
+                                    String baseUrl;
 
-                  @BeforeEach
-                  void setUp() {
-                      baseUrl = "http://localhost:" + wm.port();
-                  }
+                                    @BeforeEach
+                                    void setUp() {
+                                        baseUrl = "http://localhost:" + wm.port();
+                                    }
 
-                  @AfterEach
-                  void tearDown() {
-                      baseUrl = null;
-                  }
+                                    @AfterEach
+                                    void tearDown() {
+                                        baseUrl = null;
+                                    }
 
-                  void outage() {
-                      wm.shutdown();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    void outage() {
+                                        wm.shutdown();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  public WireMockServer wm = new WireMockServer(8089);
-                  String baseUrl;
+                                class Test {
+                                    public WireMockServer wm = new WireMockServer(8089);
+                                    String baseUrl;
 
-                  @BeforeEach
-                  void setUp() {
-                      wm.start();
-                      baseUrl = "http://localhost:" + wm.port();
-                  }
+                                    @BeforeEach
+                                    void setUp() {
+                                        wm.start();
+                                        baseUrl = "http://localhost:" + wm.port();
+                                    }
 
-                  @AfterEach
-                  void tearDown() {
-                      baseUrl = null;
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void tearDown() {
+                                        baseUrl = null;
+                                        wm.stop();
+                                    }
 
-                  void outage() {
-                      wm.shutdown();
-                  }
-              }
-              """
-          )
+                                    void outage() {
+                                        wm.shutdown();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -187,44 +187,44 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void classRuleBecomesStaticServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.ClassRule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.ClassRule;
 
-              class Test {
-                  @ClassRule
-                  public static WireMockRule wm = new WireMockRule(8089, 8443);
+                                class Test {
+                                    @ClassRule
+                                    public static WireMockRule wm = new WireMockRule(8089, 8443);
 
-                  void outage() {
-                      wm.stop();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterAll;
-              import org.junit.jupiter.api.BeforeAll;
+                                    void outage() {
+                                        wm.stop();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterAll;
+                                import org.junit.jupiter.api.BeforeAll;
 
-              class Test {
-                  public static WireMockServer wm = new WireMockServer(8089, 8443);
+                                class Test {
+                                    public static WireMockServer wm = new WireMockServer(8089, 8443);
 
-                  @BeforeAll
-                  static void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeAll
+                                    static void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterAll
-                  static void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterAll
+                                    static void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  void outage() {
-                      wm.stop();
-                  }
-              }
-              """
-          )
+                                    void outage() {
+                                        wm.stop();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -232,58 +232,58 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleUsedAsServerBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
 
-              class Client {
-                  Client(WireMockServer server) {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                                class Client {
+                                    Client(WireMockServer server) {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+                                import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(options().dynamicPort(), false);
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(options().dynamicPort(), false);
 
-                  Client client() {
-                      return new Client(wm);
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    Client client() {
+                                        return new Client(wm);
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+                                import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
 
-              class Test {
-                  public WireMockServer wm = new WireMockServer(options().dynamicPort());
+                                class Test {
+                                    public WireMockServer wm = new WireMockServer(options().dynamicPort());
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  Client client() {
-                      return new Client(wm);
-                  }
-              }
-              """
-          )
+                                    Client client() {
+                                        return new Client(wm);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -291,45 +291,45 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleStoppedInSubclassBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              abstract class AbstractWireMockTest {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                abstract class AbstractWireMockTest {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              abstract class AbstractWireMockTest {
-                  public WireMockServer wm = new WireMockServer(8089);
+                                abstract class AbstractWireMockTest {
+                                    public WireMockServer wm = new WireMockServer(8089);
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              class OutageTest extends AbstractWireMockTest {
-                  void outage() {
-                      wm.stop();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                class OutageTest extends AbstractWireMockTest {
+                                    void outage() {
+                                        wm.stop();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -337,52 +337,52 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleAssignedInConstructorBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm;
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm;
 
-                  Test() {
-                      wm = new WireMockRule(8089);
-                  }
+                                    Test() {
+                                        wm = new WireMockRule(8089);
+                                    }
 
-                  void outage() {
-                      wm.stop();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    void outage() {
+                                        wm.stop();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  public WireMockServer wm;
+                                class Test {
+                                    public WireMockServer wm;
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  Test() {
-                      wm = new WireMockServer(8089);
-                  }
+                                    Test() {
+                                        wm = new WireMockServer(8089);
+                                    }
 
-                  void outage() {
-                      wm.stop();
-                  }
-              }
-              """
-          )
+                                    void outage() {
+                                        wm.stop();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -390,45 +390,45 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleReturnedAsServerBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
 
-                  WireMockServer server() {
-                      return wm;
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    WireMockServer server() {
+                                        return wm;
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  public WireMockServer wm = new WireMockServer(8089);
+                                class Test {
+                                    public WireMockServer wm = new WireMockServer(8089);
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  WireMockServer server() {
-                      return wm;
-                  }
-              }
-              """
-          )
+                                    WireMockServer server() {
+                                        return wm;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -436,44 +436,44 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleStoppedThroughMethodReferenceBecomesServer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
 
-                  Runnable outage() {
-                      return wm::stop;
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    Runnable outage() {
+                                        return wm::stop;
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Test {
-                  public WireMockServer wm = new WireMockServer(8089);
+                                class Test {
+                                    public WireMockServer wm = new WireMockServer(8089);
 
-                  @BeforeEach
-                  void startWireMock() {
-                      wm.start();
-                  }
+                                    @BeforeEach
+                                    void startWireMock() {
+                                        wm.start();
+                                    }
 
-                  @AfterEach
-                  void stopWireMock() {
-                      wm.stop();
-                  }
+                                    @AfterEach
+                                    void stopWireMock() {
+                                        wm.stop();
+                                    }
 
-                  Runnable outage() {
-                      return wm::stop;
-                  }
-              }
-              """
-          )
+                                    Runnable outage() {
+                                        return wm::stop;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -481,27 +481,27 @@ class WireMockRuleToWireMockServerTest implements RewriteTest {
     void ruleReturnedFromLambdaUnchanged() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import com.github.tomakehurst.wiremock.WireMockServer;
-              import com.github.tomakehurst.wiremock.junit.WireMockRule;
-              import org.junit.Rule;
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.WireMockServer;
+                                import com.github.tomakehurst.wiremock.junit.WireMockRule;
+                                import org.junit.Rule;
 
-              import java.util.function.Supplier;
+                                import java.util.function.Supplier;
 
-              class Test {
-                  @Rule
-                  public WireMockRule wm = new WireMockRule(8089);
+                                class Test {
+                                    @Rule
+                                    public WireMockRule wm = new WireMockRule(8089);
 
-                  WireMockServer server() {
-                      Supplier<WireMockRule> rule = () -> {
-                          return wm;
-                      };
-                      return null;
-                  }
-              }
-              """
-          )
+                                    WireMockServer server() {
+                                        Supplier<WireMockRule> rule = () -> {
+                                            return wm;
+                                        };
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

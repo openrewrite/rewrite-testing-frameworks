@@ -32,12 +32,12 @@ class JUnit5BestPracticesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.junit5.JUnit5BestPractices"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.junit5.JUnit5BestPractices"));
     }
 
     @DocumentExample
@@ -45,26 +45,26 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeBeforeToBeforeEach() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Before;
+                java(
+                        """
+                                import org.junit.Before;
 
-              public class Example {
-                  @Before
-                  public void initialize() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeEach;
+                                public class Example {
+                                    @Before
+                                    public void initialize() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class Example {
-                  @BeforeEach
-                  void initialize() {
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    @BeforeEach
+                                    void initialize() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,26 +72,26 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeAfterToAfterEach() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.After;
+                java(
+                        """
+                                import org.junit.After;
 
-              public class Example {
-                  @After
-                  public void initialize() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
+                                public class Example {
+                                    @After
+                                    public void initialize() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
 
-              class Example {
-                  @AfterEach
-                  void initialize() {
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    @AfterEach
+                                    void initialize() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -99,26 +99,26 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeBeforeClassToBeforeAll() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.BeforeClass;
+                java(
+                        """
+                                import org.junit.BeforeClass;
 
-              public class Example {
-                  @BeforeClass
-                  public static void initialize() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.BeforeAll;
+                                public class Example {
+                                    @BeforeClass
+                                    public static void initialize() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.BeforeAll;
 
-              class Example {
-                  @BeforeAll
-                  static void initialize() {
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    @BeforeAll
+                                    static void initialize() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -126,26 +126,26 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeAfterClassToAfterAll() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.AfterClass;
+                java(
+                        """
+                                import org.junit.AfterClass;
 
-              public class Example {
-                  @AfterClass
-                  public static void initialize() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterAll;
+                                public class Example {
+                                    @AfterClass
+                                    public static void initialize() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterAll;
 
-              class Example {
-                  @AfterAll
-                  static void initialize() {
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    @AfterAll
+                                    static void initialize() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -153,40 +153,40 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeIgnoreToDisabled() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Ignore;
-              import org.junit.Test;
+                java(
+                        """
+                                import org.junit.Ignore;
+                                import org.junit.Test;
 
-              public class Example {
-                  @Ignore
-                  @Test
-                  public void something() {
-                  }
+                                public class Example {
+                                    @Ignore
+                                    @Test
+                                    public void something() {
+                                    }
 
-                  @Ignore("not ready yet")
-                  @Test
-                  public void somethingElse() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Disabled;
-              import org.junit.jupiter.api.Test;
+                                    @Ignore("not ready yet")
+                                    @Test
+                                    public void somethingElse() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Disabled;
+                                import org.junit.jupiter.api.Test;
 
-              class Example {
-                  @Disabled
-                  @Test
-                  void something() {
-                  }
+                                class Example {
+                                    @Disabled
+                                    @Test
+                                    void something() {
+                                    }
 
-                  @Disabled("not ready yet")
-                  @Test
-                  void somethingElse() {
-                  }
-              }
-              """
-          )
+                                    @Disabled("not ready yet")
+                                    @Test
+                                    void somethingElse() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -194,95 +194,95 @@ class JUnit5BestPracticesTest implements RewriteTest {
     void changeThrowingRunnableToExecutable() {
         //language=java
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api")),
-          java(
-            """
-              import java.io.IOException;
-              import org.junit.function.ThrowingRunnable;
-              import org.junit.jupiter.api.Test;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api")),
+                java(
+                        """
+                                import java.io.IOException;
+                                import org.junit.function.ThrowingRunnable;
+                                import org.junit.jupiter.api.Test;
 
-              public class Example {
-                  @Test
-                  public void testExpectedIOException() {
-                      ThrowingRunnable runnable = () -> throwsIOException("Simply throw an IOException");
-                  }
+                                public class Example {
+                                    @Test
+                                    public void testExpectedIOException() {
+                                        ThrowingRunnable runnable = () -> throwsIOException("Simply throw an IOException");
+                                    }
 
-                  void throwsIOException(String message) throws IOException {
-                      throw new IOException(message);
-                  }
-              }
-              """,
-            """
-              import java.io.IOException;
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.function.Executable;
+                                    void throwsIOException(String message) throws IOException {
+                                        throw new IOException(message);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.IOException;
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.function.Executable;
 
-              class Example {
-                  @Test
-                  void expectedIOException() {
-                      Executable runnable = () -> throwsIOException("Simply throw an IOException");
-                  }
+                                class Example {
+                                    @Test
+                                    void expectedIOException() {
+                                        Executable runnable = () -> throwsIOException("Simply throw an IOException");
+                                    }
 
-                  void throwsIOException(String message) throws IOException {
-                      throw new IOException(message);
-                  }
-              }
-              """
-          )
+                                    void throwsIOException(String message) throws IOException {
+                                        throw new IOException(message);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepsMigrationSupportAddedForExternalResourceRule() {
         rewriteRun(
-          mavenProject("example",
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.Test;
-                  import org.junit.rules.ExternalResource;
+                mavenProject("example",
+                        srcTestJava(
+                                //language=java
+                                java(
+                                        """
+                                                import org.junit.Rule;
+                                                import org.junit.Test;
+                                                import org.junit.rules.ExternalResource;
 
-                  public class MyTest {
-                      @Rule
-                      public ExternalResource resource = new ExternalResource() {
-                      };
+                                                public class MyTest {
+                                                    @Rule
+                                                    public ExternalResource resource = new ExternalResource() {
+                                                    };
 
-                      @Test
-                      public void someTest() {
-                      }
-                  }
-                  """,
-                spec -> spec.after(actual -> assertThat(actual)
-                  .contains("@ExtendWith(ExternalResourceSupport.class)")
-                  .actual())
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>com.example</groupId>
-                    <artifactId>example</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>junit</groupId>
-                            <artifactId>junit</artifactId>
-                            <version>4.13.2</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual -> assertThat(actual)
-                .contains("<artifactId>junit-jupiter-migrationsupport</artifactId>")
-                .actual())
-            )
-          )
+                                                    @Test
+                                                    public void someTest() {
+                                                    }
+                                                }
+                                                """,
+                                        spec -> spec.after(actual -> assertThat(actual)
+                                                .contains("@ExtendWith(ExternalResourceSupport.class)")
+                                                .actual())
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>example</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>junit</groupId>
+                                                    <artifactId>junit</artifactId>
+                                                    <version>4.13.2</version>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> assertThat(actual)
+                                        .contains("<artifactId>junit-jupiter-migrationsupport</artifactId>")
+                                        .actual())
+                        )
+                )
         );
     }
 }

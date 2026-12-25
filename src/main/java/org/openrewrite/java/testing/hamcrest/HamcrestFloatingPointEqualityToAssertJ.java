@@ -70,7 +70,7 @@ public class HamcrestFloatingPointEqualityToAssertJ extends Recipe {
                 maybeRemoveImport("org.hamcrest.MatcherAssert");
                 maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
                 String code = "assertThat(#{any()})" + (reason == null ? "" : ".as(#{any(String)})") +
-                              (negated ? ".isNotNaN()" : ".isNaN()");
+                        (negated ? ".isNotNaN()" : ".isNaN()");
                 return JavaTemplate.builder(code)
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .staticImports("org.assertj.core.api.Assertions.assertThat")
@@ -97,7 +97,7 @@ public class HamcrestFloatingPointEqualityToAssertJ extends Recipe {
         Expression expected = matcher.getArguments().get(0);
         JavaType type = expected.getType();
         if (expected instanceof J.Literal ||
-            (type != JavaType.Primitive.Double && type != JavaType.Primitive.Float)) {
+                (type != JavaType.Primitive.Double && type != JavaType.Primitive.Float)) {
             return assertThat;
         }
         String boxed = type == JavaType.Primitive.Double ? "Double" : "Float";
@@ -128,7 +128,7 @@ public class HamcrestFloatingPointEqualityToAssertJ extends Recipe {
 
     private static boolean isFloatingPoint(@Nullable JavaType type) {
         return type == JavaType.Primitive.Double || type == JavaType.Primitive.Float ||
-               TypeUtils.isOfClassType(type, "java.lang.Double") || TypeUtils.isOfClassType(type, "java.lang.Float");
+                TypeUtils.isOfClassType(type, "java.lang.Double") || TypeUtils.isOfClassType(type, "java.lang.Float");
     }
 
     /**
@@ -160,8 +160,8 @@ public class HamcrestFloatingPointEqualityToAssertJ extends Recipe {
     private static boolean isNaN(Expression expression) {
         JavaType.Variable field = fieldType(expression);
         return field != null && "NaN".equals(field.getName()) &&
-               (TypeUtils.isOfClassType(field.getOwner(), "java.lang.Float") ||
-                TypeUtils.isOfClassType(field.getOwner(), "java.lang.Double"));
+                (TypeUtils.isOfClassType(field.getOwner(), "java.lang.Float") ||
+                        TypeUtils.isOfClassType(field.getOwner(), "java.lang.Double"));
     }
 
     private static JavaType.@Nullable Variable fieldType(Expression expression) {

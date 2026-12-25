@@ -129,7 +129,7 @@ public class HamcrestRestAssuredExpectToThen extends Recipe {
         final J.MethodInvocation send;
 
         private Expectations(@Nullable Expression request, J.MethodInvocation start, List<J.MethodInvocation> checks,
-                             J.@Nullable MethodInvocation when, J.MethodInvocation send) {
+                J.@Nullable MethodInvocation when, J.MethodInvocation send) {
             this.request = request;
             this.start = start;
             this.checks = checks;
@@ -139,13 +139,13 @@ public class HamcrestRestAssuredExpectToThen extends Recipe {
 
         static @Nullable Expectations of(J.MethodInvocation send) {
             if (!REQUESTS.contains(send.getSimpleName()) || send.getSelect() == null ||
-                !TypeUtils.isAssignableTo("io.restassured.response.Response", send.getType())) {
+                    !TypeUtils.isAssignableTo("io.restassured.response.Response", send.getType())) {
                 return null;
             }
             Expression current = send.getSelect();
             J.MethodInvocation when = null;
             if (current instanceof J.MethodInvocation && "when".equals(((J.MethodInvocation) current).getSimpleName()) &&
-                isOf(((J.MethodInvocation) current).getSelect(), RESPONSE_SPECIFICATION)) {
+                    isOf(((J.MethodInvocation) current).getSelect(), RESPONSE_SPECIFICATION)) {
                 when = (J.MethodInvocation) current;
                 current = when.getSelect();
             }
@@ -183,7 +183,7 @@ public class HamcrestRestAssuredExpectToThen extends Recipe {
         private static boolean isStart(J.MethodInvocation call) {
             JavaType.Method type = call.getMethodType();
             if (type == null || !STARTS.contains(call.getSimpleName()) ||
-                !TypeUtils.isOfClassType(type.getReturnType(), RESPONSE_SPECIFICATION)) {
+                    !TypeUtils.isOfClassType(type.getReturnType(), RESPONSE_SPECIFICATION)) {
                 return false;
             }
             if (TypeUtils.isOfClassType(type.getDeclaringType(), "io.restassured.RestAssured")) {
@@ -200,7 +200,7 @@ public class HamcrestRestAssuredExpectToThen extends Recipe {
             for (J.MethodInvocation check : checks) {
                 for (Expression arg : check.getArguments()) {
                     if (HamcrestRemainingMatchersToAssertJ.isHamcrestMatcher(arg) &&
-                        !HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(arg)) {
+                            !HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(arg)) {
                         return true;
                     }
                 }

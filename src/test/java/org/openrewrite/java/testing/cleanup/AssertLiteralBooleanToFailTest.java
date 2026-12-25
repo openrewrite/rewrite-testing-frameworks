@@ -29,8 +29,8 @@ class AssertLiteralBooleanToFailTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertLiteralBooleanToFailRecipes());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertLiteralBooleanToFailRecipes());
     }
 
     @DocumentExample
@@ -39,29 +39,29 @@ class AssertLiteralBooleanToFailTest implements RewriteTest {
     void assertWithStaticImportsWithMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      assertFalse(true, "message");
-                      assertTrue(false, "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.fail;
+                                public class Test {
+                                    void test() {
+                                        assertFalse(true, "message");
+                                        assertTrue(false, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class Test {
-                  void test() {
-                      fail("message");
-                      fail("message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        fail("message");
+                                        fail("message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -69,29 +69,29 @@ class AssertLiteralBooleanToFailTest implements RewriteTest {
     void assertWithStaticImportsNoMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      assertFalse(true);
-                      assertTrue(false);
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.fail;
+                                public class Test {
+                                    void test() {
+                                        assertFalse(true);
+                                        assertTrue(false);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class Test {
-                  void test() {
-                      fail();
-                      fail();
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        fail();
+                                        fail();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,28 +100,28 @@ class AssertLiteralBooleanToFailTest implements RewriteTest {
     void assertWithAssertionsImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      Assertions.assertFalse(true, "message");
-                      Assertions.assertTrue(false, "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.fail;
+                                public class Test {
+                                    void test() {
+                                        Assertions.assertFalse(true, "message");
+                                        Assertions.assertTrue(false, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.fail;
 
-              public class Test {
-                  void test() {
-                      fail("message");
-                      fail("message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        fail("message");
+                                        fail("message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -129,19 +129,19 @@ class AssertLiteralBooleanToFailTest implements RewriteTest {
     void noChangeWhenNotLiteral() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test(boolean a, Object b) {
-                      assertTrue(a, "message");
-                      assertFalse(b.equals("foo"), "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test(boolean a, Object b) {
+                                        assertTrue(a, "message");
+                                        assertFalse(b.equals("foo"), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

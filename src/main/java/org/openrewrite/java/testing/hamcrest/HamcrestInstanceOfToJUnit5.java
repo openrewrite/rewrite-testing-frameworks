@@ -72,7 +72,7 @@ public class HamcrestInstanceOfToJUnit5 extends Recipe {
                     Expression matcherExpression = hamcrestMatcher;
                     boolean logicalContext = true;
                     while (matcherExpression instanceof J.MethodInvocation &&
-                           RemoveNotMatcherVisitor.NOT_MATCHER.matches((J.MethodInvocation) matcherExpression)) {
+                            RemoveNotMatcherVisitor.NOT_MATCHER.matches((J.MethodInvocation) matcherExpression)) {
                         J.MethodInvocation notMatcher = (J.MethodInvocation) matcherExpression;
                         if (notMatcher.getArguments().size() != 1) {
                             return super.visitMethodInvocation(mi, ctx);

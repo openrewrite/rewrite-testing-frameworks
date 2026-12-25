@@ -84,7 +84,7 @@ public class SystemPropertyRulesToPioneer extends ScanningRecipe<Map<String, Set
                         J.VariableDeclarations field = (J.VariableDeclarations) statement;
                         List<PioneerAnnotation> fieldAnnotations = pioneerAnnotations(field, pkg);
                         if (fieldAnnotations != null && isOnlyDeclared(field, sourceFile) &&
-                            !mayBeUsedElsewhere(field, getCursor(), usages)) {
+                                !mayBeUsedElsewhere(field, getCursor(), usages)) {
                             annotationsByField.put(field, fieldAnnotations);
                             annotations.addAll(fieldAnnotations);
                         }
@@ -126,7 +126,7 @@ public class SystemPropertyRulesToPioneer extends ScanningRecipe<Map<String, Set
                 // @RestoreSystemProperties shares its simple name with the System Rules import being removed
                 for (J.Annotation annotation : cd.getLeadingAnnotations()) {
                     if (annotation.getAnnotationType() instanceof J.FieldAccess &&
-                        TypeUtils.isOfClassType(annotation.getType(), pkg + ".RestoreSystemProperties")) {
+                            TypeUtils.isOfClassType(annotation.getType(), pkg + ".RestoreSystemProperties")) {
                         doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(annotation));
                     }
                 }
@@ -238,8 +238,8 @@ public class SystemPropertyRulesToPioneer extends ScanningRecipe<Map<String, Set
         if (annotation.getArguments() != null) {
             for (Expression argument : annotation.getArguments()) {
                 if (argument instanceof J.Assignment &&
-                    "key".equals(((J.Assignment) argument).getVariable().toString()) &&
-                    ((J.Assignment) argument).getAssignment() instanceof J.Literal) {
+                        "key".equals(((J.Assignment) argument).getVariable().toString()) &&
+                        ((J.Assignment) argument).getAssignment() instanceof J.Literal) {
                     return ((J.Literal) ((J.Assignment) argument).getAssignment()).getValue();
                 }
             }
@@ -253,7 +253,7 @@ public class SystemPropertyRulesToPioneer extends ScanningRecipe<Map<String, Set
 
     private static boolean hasType(J.Annotation annotation, String simpleName) {
         return TypeUtils.isOfClassType(annotation.getType(), PIONEER_PACKAGE + "." + simpleName) ||
-               TypeUtils.isOfClassType(annotation.getType(), JUPITER_PACKAGE + "." + simpleName);
+                TypeUtils.isOfClassType(annotation.getType(), JUPITER_PACKAGE + "." + simpleName);
     }
 
     @Value

@@ -64,7 +64,7 @@ public class LifecycleNonPrivate extends Recipe {
 
             if (J.Modifier.hasModifier(md.getModifiers(), Type.Private) &&
                     md.getLeadingAnnotations().stream().anyMatch(ann -> LIFECYCLE_ANNOTATION_MATCHERS.stream()
-                    .anyMatch(matcher -> matcher.matches(ann)))) {
+                            .anyMatch(matcher -> matcher.matches(ann)))) {
                 return maybeAutoFormat(md,
                         md.withModifiers(ListUtils.filter(md.getModifiers(),
                                 modifier -> modifier.getType() != Type.Private)),

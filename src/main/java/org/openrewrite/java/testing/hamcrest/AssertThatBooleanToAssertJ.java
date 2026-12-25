@@ -51,8 +51,8 @@ public class AssertThatBooleanToAssertJ extends Recipe {
                     // javac picks this overload for arguments whose types it couldn't resolve, such as a
                     // `Matcher` from a missing dependency, so only the arguments' own types tell
                     if (!TypeUtils.isString(reasonArgument.getType()) ||
-                        !(TypeUtils.isOfType(booleanArgument.getType(), JavaType.Primitive.Boolean) ||
-                          TypeUtils.isOfClassType(booleanArgument.getType(), "java.lang.Boolean"))) {
+                            !(TypeUtils.isOfType(booleanArgument.getType(), JavaType.Primitive.Boolean) ||
+                                    TypeUtils.isOfClassType(booleanArgument.getType(), "java.lang.Boolean"))) {
                         return mi;
                     }
                     maybeRemoveImport("org.hamcrest.MatcherAssert.assertThat");

@@ -43,8 +43,8 @@ public class RemoveEmptyTests extends Recipe {
 
     @Getter
     final String description = "Removes empty methods with a `@Test` annotation if the body does not have comments. " +
-                               "Keeps them in a test class that starts something, such as a Spring context with " +
-                               "`@SpringBootTest`, where an empty test such as `contextLoads()` checks that it starts.";
+            "Keeps them in a test class that starts something, such as a Spring context with " +
+            "`@SpringBootTest`, where an empty test such as `contextLoads()` checks that it starts.";
 
     @Getter
     final Duration estimatedEffortPerOccurrence = Duration.ofMinutes(2);
@@ -291,7 +291,7 @@ public class RemoveEmptyTests extends Recipe {
              */
             private boolean referencedValueMayStartSomething(JavaType referenced, Set<String> seen) {
                 if (referenced instanceof JavaType.FullyQualified &&
-                    EXTENSION_ANNOTATIONS.contains(((JavaType.FullyQualified) referenced).getFullyQualifiedName())) {
+                        EXTENSION_ANNOTATIONS.contains(((JavaType.FullyQualified) referenced).getFullyQualifiedName())) {
                     return annotationTypeMayStartSomething((JavaType.FullyQualified) referenced, seen);
                 }
                 return mayStartSomething(referenced);
@@ -345,7 +345,7 @@ public class RemoveEmptyTests extends Recipe {
                 }
                 if (TypeUtils.isAssignableTo("org.junit.jupiter.api.extension.Extension", type)) {
                     return TypeUtils.isAssignableTo("org.junit.jupiter.api.extension.TestInstancePostProcessor", type) ||
-                           TypeUtils.isAssignableTo("org.junit.jupiter.api.extension.TestInstanceFactory", type);
+                            TypeUtils.isAssignableTo("org.junit.jupiter.api.extension.TestInstanceFactory", type);
                 }
                 // Neither an extension nor a runner, as far as the types tell, when its supertypes don't resolve
                 return !TypeUtils.isAssignableTo("org.junit.runner.Runner", type);

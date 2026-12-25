@@ -81,22 +81,22 @@ public class MockitoJUnitRunnerToExtension extends Recipe {
 
             private @Nullable Strictness getStrictness(J.ClassDeclaration cd, AnnotationMatcher annotationMatcher) {
                 return new Annotated.Matcher(annotationMatcher).<AtomicReference<@Nullable Strictness>>asVisitor(
-                    (a, s) -> a.getTree().acceptJava(new JavaIsoVisitor<AtomicReference<Strictness>>() {
-                        @Override
-                        public J.FieldAccess visitFieldAccess(J.FieldAccess fieldAccess, AtomicReference<Strictness> strictness) {
-                            for (Strictness strict : Strictness.values()) {
-                                if (strict.runners.stream().anyMatch(runner -> TypeUtils.isOfClassType(fieldAccess.getTarget().getType(), runner))) {
-                                    strictness.set(strict);
-                                    break;
+                        (a, s) -> a.getTree().acceptJava(new JavaIsoVisitor<AtomicReference<Strictness>>() {
+                            @Override
+                            public J.FieldAccess visitFieldAccess(J.FieldAccess fieldAccess, AtomicReference<Strictness> strictness) {
+                                for (Strictness strict : Strictness.values()) {
+                                    if (strict.runners.stream().anyMatch(runner -> TypeUtils.isOfClassType(fieldAccess.getTarget().getType(), runner))) {
+                                        strictness.set(strict);
+                                        break;
+                                    }
+                                    if (TypeUtils.isOfClassType(fieldAccess.getType(), MOCKITO_STRICTNESS) && fieldAccess.getName().getSimpleName().equals(strict.name())) {
+                                        strictness.set(strict);
+                                        break;
+                                    }
                                 }
-                                if (TypeUtils.isOfClassType(fieldAccess.getType(), MOCKITO_STRICTNESS)  && fieldAccess.getName().getSimpleName().equals(strict.name())) {
-                                    strictness.set(strict);
-                                    break;
-                                }
+                                return fieldAccess;
                             }
-                            return fieldAccess;
-                        }
-                }, s)).reduce(cd, new AtomicReference<>()).get();
+                        }, s)).reduce(cd, new AtomicReference<>()).get();
             }
 
             private void registerAfterVisit(J.ClassDeclaration cd) {

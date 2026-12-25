@@ -64,9 +64,9 @@ public class MainSourcesUseAssertJWithoutIt extends ScanningRecipe<Set<JavaProje
                     SourceFile sourceFile = (SourceFile) tree;
                     Optional<JavaProject> project = sourceFile.getMarkers().findFirst(JavaProject.class);
                     if (project.isPresent() && !projects.contains(project.get()) &&
-                        sourceFile.getMarkers().findFirst(JavaSourceSet.class)
-                                .filter(sourceSet -> "main".equals(sourceSet.getName())).isPresent() &&
-                        new UsesType<>("org.assertj..*", true).visit(tree, ctx) != tree) {
+                            sourceFile.getMarkers().findFirst(JavaSourceSet.class)
+                                    .filter(sourceSet -> "main".equals(sourceSet.getName())).isPresent() &&
+                            new UsesType<>("org.assertj..*", true).visit(tree, ctx) != tree) {
                         projects.add(project.get());
                     }
                 }
@@ -97,7 +97,7 @@ public class MainSourcesUseAssertJWithoutIt extends ScanningRecipe<Set<JavaProje
                 if (gradle.isPresent()) {
                     GradleDependencyConfiguration compileClasspath = gradle.get().getConfiguration("compileClasspath");
                     return compileClasspath != null &&
-                           compileClasspath.findResolvedDependency(GROUP_ID, ARTIFACT_ID) == null ?
+                            compileClasspath.findResolvedDependency(GROUP_ID, ARTIFACT_ID) == null ?
                             SearchResult.found(sourceFile) : tree;
                 }
                 return tree;

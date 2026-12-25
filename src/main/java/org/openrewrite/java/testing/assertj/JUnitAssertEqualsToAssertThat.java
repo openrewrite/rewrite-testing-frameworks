@@ -165,14 +165,14 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                 Cursor cuCursor = getCursor().dropParentUntil(J.CompilationUnit.class::isInstance);
                 J.CompilationUnit cu = cuCursor.getValue();
                 return cuCursor.computeMessageIfAbsent("DECLARED_TYPES", k -> new JavaIsoVisitor<Set<String>>() {
-                        @Override
-                        public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Set<String> fqns) {
-                            if (classDecl.getType() != null) {
-                                fqns.add(classDecl.getType().getFullyQualifiedName());
-                            }
-                            return super.visitClassDeclaration(classDecl, fqns);
+                    @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, Set<String> fqns) {
+                        if (classDecl.getType() != null) {
+                            fqns.add(classDecl.getType().getFullyQualifiedName());
                         }
-                    }.reduce(cu, new HashSet<>()));
+                        return super.visitClassDeclaration(classDecl, fqns);
+                    }
+                }.reduce(cu, new HashSet<>()));
             }
         });
     }

@@ -119,10 +119,10 @@ public class HamcrestMatcherToAssertJ extends Recipe {
             boolean isNoArgAssertion = noArgAssertions.contains(assertion);
             String argsTemplate = isNoArgAssertion ? "" : getArgumentsTemplate(matcherArgumentMethod);
             JavaTemplate template = JavaTemplate.builder(String.format(
-                            "assertThat(%s)" +
+                    "assertThat(%s)" +
                             (reasonArgument != null ? ".as(#{any(String)})" : "") +
                             ".%s(%s)",
-                            actual, assertion, argsTemplate))
+                    actual, assertion, argsTemplate))
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                     .staticImports(
                             "org.assertj.core.api.Assertions.assertThat",
@@ -218,7 +218,7 @@ public class HamcrestMatcherToAssertJ extends Recipe {
     static boolean takesMatcher(J.MethodInvocation method) {
         JavaType.Method methodType = method.getMethodType();
         return (methodType != null && methodType.getParameterTypes().stream().anyMatch(HamcrestMatcherToAssertJ::isOrHoldsMatcher)) ||
-               method.getArguments().stream().anyMatch(arg -> isOrHoldsMatcher(arg.getType()));
+                method.getArguments().stream().anyMatch(arg -> isOrHoldsMatcher(arg.getType()));
     }
 
     private static boolean isOrHoldsMatcher(@Nullable JavaType type) {

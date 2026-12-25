@@ -33,59 +33,59 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .parser(GroovyParser.builder()
-            .classpathFromResource(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new TemporaryFolderToTempDir());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .parser(GroovyParser.builder()
+                        .classpathFromResource(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new TemporaryFolderToTempDir());
     }
 
     @DocumentExample
     @Test
     void spockTest() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              import org.junit.Rule
-              import org.junit.rules.TemporaryFolder
+                //language=groovy
+                groovy(
+                        """
+                                import org.junit.Rule
+                                import org.junit.rules.TemporaryFolder
 
-              class AbstractIntegrationTest {
-                  @Rule
-                  TemporaryFolder temporaryFolder = new TemporaryFolder()
+                                class AbstractIntegrationTest {
+                                    @Rule
+                                    TemporaryFolder temporaryFolder = new TemporaryFolder()
 
-                  def setup() {
-                      projectDir = temporaryFolder.root
-                      buildFile = temporaryFolder.newFile('build.gradle')
-                      settingsFile = temporaryFolder.newFile('settings.gradle')
-                  }
-              }
-              """,
-            """
-            import org.junit.Rule
-            import org.junit.rules.TemporaryFolder
+                                    def setup() {
+                                        projectDir = temporaryFolder.root
+                                        buildFile = temporaryFolder.newFile('build.gradle')
+                                        settingsFile = temporaryFolder.newFile('settings.gradle')
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Rule
+                                import org.junit.rules.TemporaryFolder
 
-            import java.io.File
-            import java.io.IOException
+                                import java.io.File
+                                import java.io.IOException
 
-            class AbstractIntegrationTest {
-                @TempDir
-                File temporaryFolder
+                                class AbstractIntegrationTest {
+                                    @TempDir
+                                    File temporaryFolder
 
-                def setup() {
-                    projectDir = temporaryFolder
-                    buildFile = newFile(temporaryFolder, 'build.gradle')
-                    settingsFile = newFile(temporaryFolder, 'settings.gradle')
-                }
+                                    def setup() {
+                                        projectDir = temporaryFolder
+                                        buildFile = newFile(temporaryFolder, 'build.gradle')
+                                        settingsFile = newFile(temporaryFolder, 'settings.gradle')
+                                    }
 
-                private static File newFile(File parent, String child) throws IOException {
-                    File result = new File(parent, child)
-                    result.createNewFile()
-                    return result
-                }
-            }
-            """
-          )
+                                    private static File newFile(File parent, String child) throws IOException {
+                                        File result = new File(parent, child)
+                                        result.createNewFile()
+                                        return result
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -94,39 +94,39 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void changesReferencesToFolder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.After;
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.After;
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              public class MyTest {
-                  @Rule
-                  public TemporaryFolder tmpFolder = new TemporaryFolder();
+                                public class MyTest {
+                                    @Rule
+                                    public TemporaryFolder tmpFolder = new TemporaryFolder();
 
-                  @After
-                  public void tearDown() {
-                      tmpFolder.delete();
-                  }
-              }
-              """,
-            """
-              import org.junit.After;
-              import org.junit.jupiter.api.io.TempDir;
+                                    @After
+                                    public void tearDown() {
+                                        tmpFolder.delete();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.After;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              public class MyTest {
-                  @TempDir
-                  public File tmpFolder;
+                                public class MyTest {
+                                    @TempDir
+                                    public File tmpFolder;
 
-                  @After
-                  public void tearDown() {
-                      tmpFolder.delete();
-                  }
-              }
-              """
-          )
+                                    @After
+                                    public void tearDown() {
+                                        tmpFolder.delete();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -134,31 +134,31 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void temporaryFolderInstantiatedWithParentFolder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  File parentDir = new File("foo");
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder(parentDir);
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                class MyTest {
+                                    File parentDir = new File("foo");
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder(parentDir);
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  File parentDir = new File("foo");
-                  @TempDir
-                  File tempDir;
-              }
-              """
-          )
+                                class MyTest {
+                                    File parentDir = new File("foo");
+                                    @TempDir
+                                    File tempDir;
+                                }
+                                """
+                )
         );
     }
 
@@ -166,29 +166,29 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void basicReplace() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.ClassRule;
+                                import org.junit.rules.TemporaryFolder;
 
-              class MyTest {
+                                class MyTest {
 
-                  @ClassRule
-                  public static TemporaryFolder tempDir = new TemporaryFolder();
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    @ClassRule
+                                    public static TemporaryFolder tempDir = new TemporaryFolder();
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  public static File tempDir;
-              }
-              """
-          )
+                                    @TempDir
+                                    public static File tempDir;
+                                }
+                                """
+                )
         );
     }
 
@@ -196,29 +196,29 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void multiVarReplace() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.ClassRule;
+                                import org.junit.rules.TemporaryFolder;
 
-              class MyTest {
+                                class MyTest {
 
-                  @ClassRule
-                  static TemporaryFolder tempDir1 = new TemporaryFolder(), tempDir2 = new TemporaryFolder();
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    @ClassRule
+                                    static TemporaryFolder tempDir1 = new TemporaryFolder(), tempDir2 = new TemporaryFolder();
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  static File tempDir1, tempDir2;
-              }
-              """
-          )
+                                    @TempDir
+                                    static File tempDir1, tempDir2;
+                                }
+                                """
+                )
         );
     }
 
@@ -226,39 +226,39 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void getRoot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder();
 
-                  void foo() {
-                      File root = tempDir.getRoot();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    void foo() {
+                                        File root = tempDir.getRoot();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  File tempDir;
+                                    @TempDir
+                                    File tempDir;
 
-                  void foo() {
-                      File root = tempDir;
-                  }
-              }
-              """
-          )
+                                    void foo() {
+                                        File root = tempDir;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -266,44 +266,44 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void newFolder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir1 = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempDir1 = new TemporaryFolder();
 
-                  void foo() throws IOException {
-                      File file1 = tempDir1.newFolder();
-                      File file2 = tempDir1.newFolder();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    void foo() throws IOException {
+                                        File file1 = tempDir1.newFolder();
+                                        File file2 = tempDir1.newFolder();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Files;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  File tempDir1;
+                                    @TempDir
+                                    File tempDir1;
 
-                  void foo() throws IOException {
-                      File file1 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
-                      File file2 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
-                  }
-              }
-              """
-          )
+                                    void foo() throws IOException {
+                                        File file1 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
+                                        File file2 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -311,70 +311,70 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void newFolderWithArgs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.Rule;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.Rule;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir1 = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempDir1 = new TemporaryFolder();
 
-                  @Test
-                  public void someTest() {
-                      File subDir = tempDir1.newFolder("sub");
-                      File subDirs = tempDir1.newFolder("foo", "bar", "baz");
+                                    @Test
+                                    public void someTest() {
+                                        File subDir = tempDir1.newFolder("sub");
+                                        File subDirs = tempDir1.newFolder("foo", "bar", "baz");
 
-                      String last = "z";
-                      File subDirs2 = tempDir1.newFolder("v", "w", getSubFolderName(), "y", last);
-                  }
+                                        String last = "z";
+                                        File subDirs2 = tempDir1.newFolder("v", "w", getSubFolderName(), "y", last);
+                                    }
 
-                  String getSubFolderName() {
-                      return "x";
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.io.TempDir;
+                                    String getSubFolderName() {
+                                        return "x";
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  File tempDir1;
+                                    @TempDir
+                                    File tempDir1;
 
-                  @Test
-                  public void someTest() {
-                      File subDir = newFolder(tempDir1, "sub");
-                      File subDirs = newFolder(tempDir1, "foo", "bar", "baz");
+                                    @Test
+                                    public void someTest() {
+                                        File subDir = newFolder(tempDir1, "sub");
+                                        File subDirs = newFolder(tempDir1, "foo", "bar", "baz");
 
-                      String last = "z";
-                      File subDirs2 = newFolder(tempDir1, "v", "w", getSubFolderName(), "y", last);
-                  }
+                                        String last = "z";
+                                        File subDirs2 = newFolder(tempDir1, "v", "w", getSubFolderName(), "y", last);
+                                    }
 
-                  String getSubFolderName() {
-                      return "x";
-                  }
+                                    String getSubFolderName() {
+                                        return "x";
+                                    }
 
-                  private static File newFolder(File root, String... subDirs) throws IOException {
-                      String subFolder = String.join("/", subDirs);
-                      File result = new File(root, subFolder);
-                      if (!result.mkdirs()) {
-                          throw new IOException("Couldn't create folders " + root);
-                      }
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFolder(File root, String... subDirs) throws IOException {
+                                        String subFolder = String.join("/", subDirs);
+                                        File result = new File(root, subFolder);
+                                        if (!result.mkdirs()) {
+                                            throw new IOException("Couldn't create folders " + root);
+                                        }
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -382,62 +382,62 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void newFolderWithParams() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir1 = new TemporaryFolder();
-                  String s1 = "foo";
-                  String s2 = "bar";
-                  String s3 = "baz";
+                                    @Rule
+                                    TemporaryFolder tempDir1 = new TemporaryFolder();
+                                    String s1 = "foo";
+                                    String s2 = "bar";
+                                    String s3 = "baz";
 
-                  @Test
-                  public void someTest() {
-                      File subDir = tempDir1.newFolder("sub");
-                      File subDirs = tempDir1.newFolder(s1, s2, s3);
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.io.TempDir;
+                                    @Test
+                                    public void someTest() {
+                                        File subDir = tempDir1.newFolder("sub");
+                                        File subDirs = tempDir1.newFolder(s1, s2, s3);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  File tempDir1;
-                  String s1 = "foo";
-                  String s2 = "bar";
-                  String s3 = "baz";
+                                    @TempDir
+                                    File tempDir1;
+                                    String s1 = "foo";
+                                    String s2 = "bar";
+                                    String s3 = "baz";
 
-                  @Test
-                  public void someTest() {
-                      File subDir = newFolder(tempDir1, "sub");
-                      File subDirs = newFolder(tempDir1, s1, s2, s3);
-                  }
+                                    @Test
+                                    public void someTest() {
+                                        File subDir = newFolder(tempDir1, "sub");
+                                        File subDirs = newFolder(tempDir1, s1, s2, s3);
+                                    }
 
-                  private static File newFolder(File root, String... subDirs) throws IOException {
-                      String subFolder = String.join("/", subDirs);
-                      File result = new File(root, subFolder);
-                      if (!result.mkdirs()) {
-                          throw new IOException("Couldn't create folders " + root);
-                      }
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFolder(File root, String... subDirs) throws IOException {
+                                        String subFolder = String.join("/", subDirs);
+                                        File result = new File(root, subFolder);
+                                        if (!result.mkdirs()) {
+                                            throw new IOException("Couldn't create folders " + root);
+                                        }
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -445,51 +445,51 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void usingMethodRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;import org.junit.Test;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;import org.junit.Test;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              public class MyTest {
-                  @Rule
-                  TemporaryFolder tempFolder = new TemporaryFolder();
+                                public class MyTest {
+                                    @Rule
+                                    TemporaryFolder tempFolder = new TemporaryFolder();
 
-                  @Test
-                  public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
-                      final String fileName = "SampleFile.txt";
-                      tempFolder.create();
-                      File f = tempFolder.newFile(fileName);
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.io.TempDir;
+                                    @Test
+                                    public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
+                                        final String fileName = "SampleFile.txt";
+                                        tempFolder.create();
+                                        File f = tempFolder.newFile(fileName);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              public class MyTest {
-                  @TempDir
-                  File tempFolder;
+                                public class MyTest {
+                                    @TempDir
+                                    File tempFolder;
 
-                  @Test
-                  public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
-                      final String fileName = "SampleFile.txt";
-                      File f = newFile(tempFolder, fileName);
-                  }
+                                    @Test
+                                    public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
+                                        final String fileName = "SampleFile.txt";
+                                        File f = newFile(tempFolder, fileName);
+                                    }
 
-                  private static File newFile(File parent, String child) throws IOException {
-                      File result = new File(parent, child);
-                      result.createNewFile();
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFile(File parent, String child) throws IOException {
+                                        File result = new File(parent, child);
+                                        result.createNewFile();
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -497,61 +497,61 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void multipleTemporaryFoldersInMethodBody() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.ClassRule;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
-              import java.io.IOException;
-              public class MyTest {
-                  @ClassRule
-                  static TemporaryFolder tempFolder = new TemporaryFolder();
-                  @Rule
-                  TemporaryFolder tempFolder2 = new TemporaryFolder();
+                                import java.io.File;
+                                import java.io.IOException;
+                                public class MyTest {
+                                    @ClassRule
+                                    static TemporaryFolder tempFolder = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempFolder2 = new TemporaryFolder();
 
-                  @Test
-                  public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
-                      final String fileName = "SampleFile.txt";
-                      final String otherFileName = "otherText.txt";
-                      tempFolder.create();
-                      tempFolder2.create();
-                      File f = tempFolder.newFile(fileName);
-                      File f2 = tempFolder2.newFile(otherFileName);
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
-              import org.junit.jupiter.api.io.TempDir;
+                                    @Test
+                                    public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
+                                        final String fileName = "SampleFile.txt";
+                                        final String otherFileName = "otherText.txt";
+                                        tempFolder.create();
+                                        tempFolder2.create();
+                                        File f = tempFolder.newFile(fileName);
+                                        File f2 = tempFolder2.newFile(otherFileName);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              public class MyTest {
-                  @TempDir
-                  static File tempFolder;
-                  @TempDir
-                  File tempFolder2;
+                                public class MyTest {
+                                    @TempDir
+                                    static File tempFolder;
+                                    @TempDir
+                                    File tempFolder2;
 
-                  @Test
-                  public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
-                      final String fileName = "SampleFile.txt";
-                      final String otherFileName = "otherText.txt";
-                      File f = newFile(tempFolder, fileName);
-                      File f2 = newFile(tempFolder2, otherFileName);
-                  }
+                                    @Test
+                                    public void newNamedFileIsCreatedUnderRootFolder() throws IOException {
+                                        final String fileName = "SampleFile.txt";
+                                        final String otherFileName = "otherText.txt";
+                                        File f = newFile(tempFolder, fileName);
+                                        File f2 = newFile(tempFolder2, otherFileName);
+                                    }
 
-                  private static File newFile(File parent, String child) throws IOException {
-                      File result = new File(parent, child);
-                      result.createNewFile();
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFile(File parent, String child) throws IOException {
+                                        File result = new File(parent, child);
+                                        result.createNewFile();
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -560,37 +560,37 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void fieldRetainsModifiers() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.ClassRule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.ClassRule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
+                                import java.io.File;
 
-              public class MyTest {
-                  @ClassRule
-                  public static final TemporaryFolder temp = new TemporaryFolder();
+                                public class MyTest {
+                                    @ClassRule
+                                    public static final TemporaryFolder temp = new TemporaryFolder();
 
-                  public static void init() {
-                      File aDir = temp.getRoot();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    public static void init() {
+                                        File aDir = temp.getRoot();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              public class MyTest {
-                  @TempDir
-                  public static final File temp;
+                                public class MyTest {
+                                    @TempDir
+                                    public static final File temp;
 
-                  public static void init() {
-                      File aDir = temp;
-                  }
-              }
-              """
-          )
+                                    public static void init() {
+                                        File aDir = temp;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -598,66 +598,66 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void ruleBuiltWithBuilder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              class MyTest {
-                  @Rule
-                  TemporaryFolder folder = TemporaryFolder.builder().assureDeletion().build();
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                class MyTest {
+                                    @Rule
+                                    TemporaryFolder folder = TemporaryFolder.builder().assureDeletion().build();
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  @TempDir
-                  File folder;
-              }
-              """
-          )
+                                class MyTest {
+                                    @TempDir
+                                    File folder;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void groovyNewFolderWithoutArguments() {
         rewriteRun(
-          //language=groovy
-          groovy(
-            """
-              import org.junit.Rule
-              import org.junit.rules.TemporaryFolder
+                //language=groovy
+                groovy(
+                        """
+                                import org.junit.Rule
+                                import org.junit.rules.TemporaryFolder
 
-              class AbstractIntegrationTest {
-                  @Rule
-                  TemporaryFolder temporaryFolder = new TemporaryFolder()
+                                class AbstractIntegrationTest {
+                                    @Rule
+                                    TemporaryFolder temporaryFolder = new TemporaryFolder()
 
-                  def setup() {
-                      def first = temporaryFolder.newFolder()
-                      def second = temporaryFolder.newFolder()
-                  }
-              }
-              """,
-            """
-              import org.junit.Rule
-              import org.junit.rules.TemporaryFolder
+                                    def setup() {
+                                        def first = temporaryFolder.newFolder()
+                                        def second = temporaryFolder.newFolder()
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Rule
+                                import org.junit.rules.TemporaryFolder
 
-              import java.nio.file.Files
+                                import java.nio.file.Files
 
-              class AbstractIntegrationTest {
-                  @TempDir
-                  File temporaryFolder
+                                class AbstractIntegrationTest {
+                                    @TempDir
+                                    File temporaryFolder
 
-                  def setup() {
-                      def first = Files.createTempDirectory(temporaryFolder.toPath(), "junit").toFile()
-                      def second = Files.createTempDirectory(temporaryFolder.toPath(), "junit").toFile()
-                  }
-              }
-              """
-          )
+                                    def setup() {
+                                        def first = Files.createTempDirectory(temporaryFolder.toPath(), "junit").toFile()
+                                        def second = Files.createTempDirectory(temporaryFolder.toPath(), "junit").toFile()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -665,31 +665,31 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void newTemporaryFolderInstanceAsArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.rules.TemporaryFolder;
-              public class Z {
-                  void why() {
-                      doSomething(new TemporaryFolder());
-                  }
-                  void doSomething(TemporaryFolder tempFolder) {
-                      tempFolder.create();
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.nio.file.Files;
+                java(
+                        """
+                                import org.junit.rules.TemporaryFolder;
+                                public class Z {
+                                    void why() {
+                                        doSomething(new TemporaryFolder());
+                                    }
+                                    void doSomething(TemporaryFolder tempFolder) {
+                                        tempFolder.create();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.nio.file.Files;
 
-              public class Z {
-                  void why() {
-                      doSomething(Files.createTempDirectory("junit").toFile());
-                  }
-                  void doSomething(File tempFolder) {
-                  }
-              }
-              """
-          )
+                                public class Z {
+                                    void why() {
+                                        doSomething(Files.createTempDirectory("junit").toFile());
+                                    }
+                                    void doSomething(File tempFolder) {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -697,35 +697,35 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void temporaryFolderInstanceAsParameter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.rules.TemporaryFolder;
-              public class Z {
-                  void why() {
-                      TemporaryFolder t = new TemporaryFolder();
-                      t.create();
-                      doSomething(t);
-                  }
-                  void doSomething(TemporaryFolder tempFolder) {
+                java(
+                        """
+                                import org.junit.rules.TemporaryFolder;
+                                public class Z {
+                                    void why() {
+                                        TemporaryFolder t = new TemporaryFolder();
+                                        t.create();
+                                        doSomething(t);
+                                    }
+                                    void doSomething(TemporaryFolder tempFolder) {
 
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.nio.file.Files;
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.nio.file.Files;
 
-              public class Z {
-                  void why() {
-                      File t = Files.createTempDirectory("junit").toFile();
-                      doSomething(t);
-                  }
-                  void doSomething(File tempFolder) {
+                                public class Z {
+                                    void why() {
+                                        File t = Files.createTempDirectory("junit").toFile();
+                                        doSomething(t);
+                                    }
+                                    void doSomething(File tempFolder) {
 
-                  }
-              }
-              """
-          )
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -734,46 +734,46 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void newFolderChainedCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Path;
-              import org.junit.Rule;
-              import org.junit.Test;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Path;
+                                import org.junit.Rule;
+                                import org.junit.Test;
+                                import org.junit.rules.TemporaryFolder;
 
-              public class TempDirTest
-              {
-                  @Rule
-                  public TemporaryFolder folder = new TemporaryFolder();
+                                public class TempDirTest
+                                {
+                                    @Rule
+                                    public TemporaryFolder folder = new TemporaryFolder();
 
-                  @Test
-                  public void testPath() throws IOException {
-                      Path newFolder = folder.newFolder().toPath();
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Files;
-              import java.nio.file.Path;
-              import org.junit.Test;
-              import org.junit.jupiter.api.io.TempDir;
+                                    @Test
+                                    public void testPath() throws IOException {
+                                        Path newFolder = folder.newFolder().toPath();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
+                                import java.nio.file.Path;
+                                import org.junit.Test;
+                                import org.junit.jupiter.api.io.TempDir;
 
-              public class TempDirTest
-              {
-                  @TempDir
-                  public File folder;
+                                public class TempDirTest
+                                {
+                                    @TempDir
+                                    public File folder;
 
-                  @Test
-                  public void testPath() throws IOException {
-                      Path newFolder = Files.createTempDirectory(folder.toPath(), "junit").toFile().toPath();
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testPath() throws IOException {
+                                        Path newFolder = Files.createTempDirectory(folder.toPath(), "junit").toFile().toPath();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -781,43 +781,43 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void notAsRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.Test;
+                java(
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.Test;
 
-              public class TempDirTest {
-                  @Test
-                  void testPath() throws IOException {
-                      TemporaryFolder t = new TemporaryFolder();
-                      File f = t.newFile("foo.txt");
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Files;
+                                public class TempDirTest {
+                                    @Test
+                                    void testPath() throws IOException {
+                                        TemporaryFolder t = new TemporaryFolder();
+                                        File f = t.newFile("foo.txt");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
 
-              import org.junit.Test;
+                                import org.junit.Test;
 
-              public class TempDirTest {
-                  @Test
-                  void testPath() throws IOException {
-                      File t = Files.createTempDirectory("junit").toFile();
-                      File f = newFile(t, "foo.txt");
-                  }
+                                public class TempDirTest {
+                                    @Test
+                                    void testPath() throws IOException {
+                                        File t = Files.createTempDirectory("junit").toFile();
+                                        File f = newFile(t, "foo.txt");
+                                    }
 
-                  private static File newFile(File parent, String child) throws IOException {
-                      File result = new File(parent, child);
-                      result.createNewFile();
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFile(File parent, String child) throws IOException {
+                                        File result = new File(parent, child);
+                                        result.createNewFile();
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -825,44 +825,44 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void temporaryFolderWithParenDir() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.Test;
+                java(
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.Test;
 
-              public class TempDirTest {
-                  @Test
-                  void testPath() throws IOException {
-                      TemporaryFolder t = new TemporaryFolder(new File("parent"));
-                      t.create();
-                      File f = t.newFile("foo.txt");
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Files;
+                                public class TempDirTest {
+                                    @Test
+                                    void testPath() throws IOException {
+                                        TemporaryFolder t = new TemporaryFolder(new File("parent"));
+                                        t.create();
+                                        File f = t.newFile("foo.txt");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
 
-              import org.junit.Test;
+                                import org.junit.Test;
 
-              public class TempDirTest {
-                  @Test
-                  void testPath() throws IOException {
-                      File t = Files.createTempDirectory(new File("parent").toPath(), "junit").toFile();
-                      File f = newFile(t, "foo.txt");
-                  }
+                                public class TempDirTest {
+                                    @Test
+                                    void testPath() throws IOException {
+                                        File t = Files.createTempDirectory(new File("parent").toPath(), "junit").toFile();
+                                        File f = newFile(t, "foo.txt");
+                                    }
 
-                  private static File newFile(File parent, String child) throws IOException {
-                      File result = new File(parent, child);
-                      result.createNewFile();
-                      return result;
-                  }
-              }
-              """
-          )
+                                    private static File newFile(File parent, String child) throws IOException {
+                                        File result = new File(parent, child);
+                                        result.createNewFile();
+                                        return result;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -870,44 +870,44 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void withInnerClass() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
-              import java.io.IOException;
+                                import java.io.File;
+                                import java.io.IOException;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir1 = new TemporaryFolder();
+                                    @Rule
+                                    TemporaryFolder tempDir1 = new TemporaryFolder();
 
-                  void foo() throws IOException {
-                      File file1 = tempDir1.newFolder();
-                  }
-                  class InnerClass { }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    void foo() throws IOException {
+                                        File file1 = tempDir1.newFolder();
+                                    }
+                                    class InnerClass { }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.nio.file.Files;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.nio.file.Files;
 
-              class MyTest {
+                                class MyTest {
 
-                  @TempDir
-                  File tempDir1;
+                                    @TempDir
+                                    File tempDir1;
 
-                  void foo() throws IOException {
-                      File file1 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
-                  }
-                  class InnerClass { }
-              }
-              """
-          )
+                                    void foo() throws IOException {
+                                        File file1 = Files.createTempDirectory(tempDir1.toPath(), "junit").toFile();
+                                    }
+                                    class InnerClass { }
+                                }
+                                """
+                )
         );
     }
 
@@ -915,55 +915,55 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void fieldNotAsRule() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class GitConfiguration {
-                  TemporaryFolder serverGitFolder = new TemporaryFolder();
-                  static TemporaryFolder configGitFolder = new TemporaryFolder();
+                                class GitConfiguration {
+                                    TemporaryFolder serverGitFolder = new TemporaryFolder();
+                                    static TemporaryFolder configGitFolder = new TemporaryFolder();
 
-                  File workDirectory() throws Exception {
-                      configGitFolder.create();
-                      return configGitFolder.getRoot();
-                  }
+                                    File workDirectory() throws Exception {
+                                        configGitFolder.create();
+                                        return configGitFolder.getRoot();
+                                    }
 
-                  static void init(TemporaryFolder folder) throws Exception {
-                      folder.create();
-                      System.out.println(folder.getRoot().getAbsolutePath());
-                  }
-              }
-              """,
-            """
-              import java.io.File;
-              import java.io.IOException;
-              import java.io.UncheckedIOException;
-              import java.nio.file.Files;
+                                    static void init(TemporaryFolder folder) throws Exception {
+                                        folder.create();
+                                        System.out.println(folder.getRoot().getAbsolutePath());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.io.UncheckedIOException;
+                                import java.nio.file.Files;
 
-              class GitConfiguration {
-                  File serverGitFolder = createTempDirectory();
-                  static File configGitFolder = createTempDirectory();
+                                class GitConfiguration {
+                                    File serverGitFolder = createTempDirectory();
+                                    static File configGitFolder = createTempDirectory();
 
-                  File workDirectory() throws Exception {
-                      return configGitFolder;
-                  }
+                                    File workDirectory() throws Exception {
+                                        return configGitFolder;
+                                    }
 
-                  static void init(File folder) throws Exception {
-                      System.out.println(folder.getAbsolutePath());
-                  }
+                                    static void init(File folder) throws Exception {
+                                        System.out.println(folder.getAbsolutePath());
+                                    }
 
-                  private static File createTempDirectory() {
-                      try {
-                          return Files.createTempDirectory("junit").toFile();
-                      } catch (IOException e) {
-                          throw new UncheckedIOException(e);
-                      }
-                  }
-              }
-              """
-          )
+                                    private static File createTempDirectory() {
+                                        try {
+                                            return Files.createTempDirectory("junit").toFile();
+                                        } catch (IOException e) {
+                                            throw new UncheckedIOException(e);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -971,50 +971,50 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void ruleFieldNextToPlainFieldAndExistingHelperName() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  @Rule
-                  public TemporaryFolder ruleFolder = new TemporaryFolder();
-                  TemporaryFolder plainFolder = new TemporaryFolder();
+                                class MyTest {
+                                    @Rule
+                                    public TemporaryFolder ruleFolder = new TemporaryFolder();
+                                    TemporaryFolder plainFolder = new TemporaryFolder();
 
-                  private static File createTempDirectory() {
-                      return new File("existing");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                    private static File createTempDirectory() {
+                                        return new File("existing");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
-              import java.io.IOException;
-              import java.io.UncheckedIOException;
-              import java.nio.file.Files;
+                                import java.io.File;
+                                import java.io.IOException;
+                                import java.io.UncheckedIOException;
+                                import java.nio.file.Files;
 
-              class MyTest {
-                  @TempDir
-                  public File ruleFolder;
-                  File plainFolder = createTempDirectory2();
+                                class MyTest {
+                                    @TempDir
+                                    public File ruleFolder;
+                                    File plainFolder = createTempDirectory2();
 
-                  private static File createTempDirectory() {
-                      return new File("existing");
-                  }
+                                    private static File createTempDirectory() {
+                                        return new File("existing");
+                                    }
 
-                  private static File createTempDirectory2() {
-                      try {
-                          return Files.createTempDirectory("junit").toFile();
-                      } catch (IOException e) {
-                          throw new UncheckedIOException(e);
-                      }
-                  }
-              }
-              """
-          )
+                                    private static File createTempDirectory2() {
+                                        try {
+                                            return Files.createTempDirectory("junit").toFile();
+                                        } catch (IOException e) {
+                                            throw new UncheckedIOException(e);
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -1022,21 +1022,21 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void temporaryFolderInRuleChainShouldNotBeConverted() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.RuleChain;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.rules.TestRule;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.RuleChain;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.rules.TestRule;
 
-              public class MyTest {
-                  private TemporaryFolder tempFolder = new TemporaryFolder();
+                                public class MyTest {
+                                    private TemporaryFolder tempFolder = new TemporaryFolder();
 
-                  @Rule
-                  public RuleChain chain = RuleChain.outerRule(tempFolder);
-              }
-              """
-          )
+                                    @Rule
+                                    public RuleChain chain = RuleChain.outerRule(tempFolder);
+                                }
+                                """
+                )
         );
     }
 
@@ -1044,26 +1044,26 @@ class TemporaryFolderToTempDirTest implements RewriteTest {
     void temporaryFolderInRuleChainAroundShouldNotBeConverted() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.RuleChain;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.rules.TestRule;
-              import org.junit.rules.ExternalResource;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.RuleChain;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.rules.TestRule;
+                                import org.junit.rules.ExternalResource;
 
-              public class MyTest {
-                  private TemporaryFolder tempFolder = new TemporaryFolder();
-                  private ExternalResource otherRule = new ExternalResource() {
-                      @Override
-                      protected void before() {}
-                  };
+                                public class MyTest {
+                                    private TemporaryFolder tempFolder = new TemporaryFolder();
+                                    private ExternalResource otherRule = new ExternalResource() {
+                                        @Override
+                                        protected void before() {}
+                                    };
 
-                  @Rule
-                  public RuleChain chain = RuleChain.outerRule(otherRule).around(tempFolder);
-              }
-              """
-          )
+                                    @Rule
+                                    public RuleChain chain = RuleChain.outerRule(otherRule).around(tempFolder);
+                                }
+                                """
+                )
         );
     }
 }

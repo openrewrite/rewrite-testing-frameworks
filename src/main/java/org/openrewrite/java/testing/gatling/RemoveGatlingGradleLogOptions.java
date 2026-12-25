@@ -49,7 +49,7 @@ public class RemoveGatlingGradleLogOptions extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
                 if (m.getSelect() != null || !"gatling".equals(m.getSimpleName()) || m.getArguments().size() != 1 ||
-                    !(m.getArguments().get(0) instanceof J.Lambda)) {
+                        !(m.getArguments().get(0) instanceof J.Lambda)) {
                     return m;
                 }
                 J.Lambda closure = (J.Lambda) m.getArguments().get(0);
@@ -92,6 +92,6 @@ public class RemoveGatlingGradleLogOptions extends Recipe {
             return variable instanceof J.Identifier && LOG_OPTIONS.contains(((J.Identifier) variable).getSimpleName());
         }
         return s instanceof J.MethodInvocation && ((J.MethodInvocation) s).getSelect() == null &&
-               LOG_OPTIONS.contains(((J.MethodInvocation) s).getSimpleName());
+                LOG_OPTIONS.contains(((J.MethodInvocation) s).getSimpleName());
     }
 }

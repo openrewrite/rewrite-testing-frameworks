@@ -109,8 +109,8 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                 }
                 J.Lambda lambda = (J.Lambda) argument;
                 if (lambda.getParameters().getParameters().size() != 1 ||
-                    !(lambda.getParameters().getParameters().get(0) instanceof J.VariableDeclarations) ||
-                    !(lambda.getBody() instanceof J.MethodInvocation)) {
+                        !(lambda.getParameters().getParameters().get(0) instanceof J.VariableDeclarations) ||
+                        !(lambda.getBody() instanceof J.MethodInvocation)) {
                     return null;
                 }
                 String parameter = ((J.VariableDeclarations) lambda.getParameters().getParameters().get(0))
@@ -118,9 +118,9 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                 J.MethodInvocation body = (J.MethodInvocation) lambda.getBody();
                 J.MethodInvocation innermost = innermost(body);
                 if (innermost == body || !ASSERT_THAT.matches(innermost) || innermost.getArguments().size() != 1 ||
-                    !(innermost.getArguments().get(0) instanceof J.Identifier) ||
-                    !parameter.equals(((J.Identifier) innermost.getArguments().get(0)).getSimpleName()) ||
-                    references(body, parameter) != 1) {
+                        !(innermost.getArguments().get(0) instanceof J.Identifier) ||
+                        !parameter.equals(((J.Identifier) innermost.getArguments().get(0)).getSimpleName()) ||
+                        references(body, parameter) != 1) {
                     return null;
                 }
                 return body;
@@ -158,7 +158,7 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                         if (m.getName().equals(name)) {
                             JavaType returnType = m.getReturnType();
                             if (!(returnType instanceof JavaType.GenericTypeVariable &&
-                                  "SELF".equals(((JavaType.GenericTypeVariable) returnType).getName()))) {
+                                    "SELF".equals(((JavaType.GenericTypeVariable) returnType).getName()))) {
                                 return false;
                             }
                             found = true;
@@ -177,7 +177,7 @@ public class InlineSatisfiesOfAssertions extends Recipe {
                     select = ((J.MethodInvocation) select).getSelect();
                 }
                 return select instanceof J.MethodInvocation &&
-                       (ASSERT_THAT.matches((J.MethodInvocation) select) || ASSUME_THAT.matches((J.MethodInvocation) select));
+                        (ASSERT_THAT.matches((J.MethodInvocation) select) || ASSUME_THAT.matches((J.MethodInvocation) select));
             }
 
             private J.MethodInvocation innermost(J.MethodInvocation chain) {

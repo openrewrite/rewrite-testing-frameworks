@@ -28,45 +28,45 @@ class AssertThatBooleanToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipe(new AssertThatBooleanToAssertJ())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api-5",
-              "hamcrest-3",
-              "assertj-core-3"));
+                .recipe(new AssertThatBooleanToAssertJ())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api-5",
+                                "hamcrest-3",
+                                "assertj-core-3"));
     }
 
     @DocumentExample
     @Test
     void assertThatBoolean() {
         rewriteRun(
-          //language=java
-          java(
-                """
-              import org.junit.jupiter.api.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.MatcherAssert.assertThat;
 
-              class ATest {
-                  @Test
-                  void test() {
-                      assertThat("Reason", 1 != 2);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void test() {
+                                        assertThat("Reason", 1 != 2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class ATest {
-                  @Test
-                  void test() {
-                      assertThat(1 != 2).as("Reason").isTrue();
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void test() {
+                                        assertThat(1 != 2).as("Reason").isTrue();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

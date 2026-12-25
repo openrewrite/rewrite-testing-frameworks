@@ -30,71 +30,71 @@ class ReplaceScalaPostfixDurationsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new ReplaceScalaPostfixDurations())
-          .parser(ScalaParser.builder().classpathFromResource(new InMemoryExecutionContext(),
-            "gatling-core-3.9",
-            "gatling-http-3.9"));
+                .parser(ScalaParser.builder().classpathFromResource(new InMemoryExecutionContext(),
+                        "gatling-core-3.9",
+                        "gatling-http-3.9"));
     }
 
     @DocumentExample
     @Test
     void postfixDurations() {
         rewriteRun(
-          scala(
-            """
-              import io.gatling.core.Predef._
-              import scala.concurrent.duration._
+                scala(
+                        """
+                                import io.gatling.core.Predef._
+                                import scala.concurrent.duration._
 
-              class BasicSimulation extends Simulation {
-                val scn = scenario("Basic")
-                  .pause(3 seconds, 5 seconds)
-                  .during(2 minutes) { exec(pause(500 milliseconds)) }
+                                class BasicSimulation extends Simulation {
+                                  val scn = scenario("Basic")
+                                    .pause(3 seconds, 5 seconds)
+                                    .during(2 minutes) { exec(pause(500 milliseconds)) }
 
-                setUp(scn.inject(rampUsers(10).during(20 seconds))).maxDuration(1 hour)
-              }
-              """,
-            """
-              import io.gatling.core.Predef._
-              import scala.concurrent.duration._
+                                  setUp(scn.inject(rampUsers(10).during(20 seconds))).maxDuration(1 hour)
+                                }
+                                """,
+                        """
+                                import io.gatling.core.Predef._
+                                import scala.concurrent.duration._
 
-              class BasicSimulation extends Simulation {
-                val scn = scenario("Basic")
-                  .pause(3.seconds, 5.seconds)
-                  .during(2.minutes) { exec(pause(500.milliseconds)) }
+                                class BasicSimulation extends Simulation {
+                                  val scn = scenario("Basic")
+                                    .pause(3.seconds, 5.seconds)
+                                    .during(2.minutes) { exec(pause(500.milliseconds)) }
 
-                setUp(scn.inject(rampUsers(10).during(20.seconds))).maxDuration(1.hour)
-              }
-              """
-          )
+                                  setUp(scn.inject(rampUsers(10).during(20.seconds))).maxDuration(1.hour)
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void expressionsAndFractions() {
         rewriteRun(
-          scala(
-            """
-              import io.gatling.core.Predef._
-              import scala.concurrent.duration._
+                scala(
+                        """
+                                import io.gatling.core.Predef._
+                                import scala.concurrent.duration._
 
-              class Pauses {
-                val base = 2
-                val sum = (base + 1) seconds
-                val half = 1.5 seconds
-                val named = base minutes
-              }
-              """,
-            """
-              import io.gatling.core.Predef._
-              import scala.concurrent.duration._
+                                class Pauses {
+                                  val base = 2
+                                  val sum = (base + 1) seconds
+                                  val half = 1.5 seconds
+                                  val named = base minutes
+                                }
+                                """,
+                        """
+                                import io.gatling.core.Predef._
+                                import scala.concurrent.duration._
 
-              class Pauses {
-                val base = 2
-                val sum = (base + 1).seconds
-                val half = 1.5.seconds
-                val named = base.minutes
-              }
-              """
-          )
+                                class Pauses {
+                                  val base = 2
+                                  val sum = (base + 1).seconds
+                                  val half = 1.5.seconds
+                                  val named = base.minutes
+                                }
+                                """
+                )
         );
     }
 
@@ -103,33 +103,33 @@ class ReplaceScalaPostfixDurationsTest implements RewriteTest {
         @Test
         void keepDotNotationAndOtherInfixCalls() {
             rewriteRun(
-              scala(
-                """
-                  import io.gatling.core.Predef._
-                  import scala.concurrent.duration._
+                    scala(
+                            """
+                                    import io.gatling.core.Predef._
+                                    import scala.concurrent.duration._
 
-                  class Untouched {
-                    val dotted = 5.seconds
-                    val larger = 3 max 4
-                    val total = 5.seconds plus 2.seconds
-                  }
-                  """
-              )
+                                    class Untouched {
+                                      val dotted = 5.seconds
+                                      val larger = 3 max 4
+                                      val total = 5.seconds plus 2.seconds
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void ignoreSourcesNotUsingGatling() {
             rewriteRun(
-              scala(
-                """
-                  import scala.concurrent.duration._
+                    scala(
+                            """
+                                    import scala.concurrent.duration._
 
-                  class Timeouts {
-                    val timeout = 5 seconds
-                  }
-                  """
-              )
+                                    class Timeouts {
+                                      val timeout = 5 seconds
+                                    }
+                                    """
+                    )
             );
         }
     }

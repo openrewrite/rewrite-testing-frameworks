@@ -31,13 +31,13 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "junit-jupiter-api-5",
-              "mockito-core-3.12",
-              "mockito-junit-jupiter-3.12"))
-          .recipe(new MockitoJUnitRunnerToExtension());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "junit-jupiter-api-5",
+                                "mockito-core-3.12",
+                                "mockito-junit-jupiter-3.12"))
+                .recipe(new MockitoJUnitRunnerToExtension());
     }
 
     @DocumentExample
@@ -45,24 +45,24 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void strictMockitoRunnerToExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.Strict.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                @RunWith(MockitoJUnitRunner.Strict.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -70,56 +70,56 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void strictStubsMockitoRunnerToExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @RunWith(MockitoJUnitRunner.StrictStubs.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                @RunWith(MockitoJUnitRunner.StrictStubs.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 
     @CsvSource({
-      "MockitoJUnitRunner.Silent.class,Strictness.LENIENT",
-      "MockitoJUnitRunner.class,Strictness.WARN"
+            "MockitoJUnitRunner.Silent.class,Strictness.LENIENT",
+            "MockitoJUnitRunner.class,Strictness.WARN"
     })
     @ParameterizedTest
     void mockitoRunnerToExtension(String runnerName, String strictness) {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @RunWith(%s)
-              public class ExternalAPIServiceTest {
-              }
-              """.formatted(runnerName),
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                @RunWith(%s)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """.formatted(runnerName),
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = %s)
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """.formatted(strictness)
-          )
+                                @MockitoSettings(strictness = %s)
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """.formatted(strictness)
+                )
         );
     }
 
@@ -127,16 +127,16 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void noMockitoRunner() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.runner.RunWith;
-              import org.junit.runners.Parameterized;
+                java(
+                        """
+                                import org.junit.runner.RunWith;
+                                import org.junit.runners.Parameterized;
 
-              @RunWith(Parameterized.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @RunWith(Parameterized.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -144,27 +144,27 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void mockitoRunnerWithExtension() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.MockitoJUnitRunner;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.MockitoJUnitRunner;
 
-              @ExtendWith(MockitoExtension.class)
-              @RunWith(MockitoJUnitRunner.Strict.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                @ExtendWith(MockitoExtension.class)
+                                @RunWith(MockitoJUnitRunner.Strict.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -172,33 +172,33 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void mockitoRunnerWithHigherExtensionStrictness() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.junit.MockitoJUnitRunner;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = Strictness.STRICT_STUBS)
-              @ExtendWith(MockitoExtension.class)
-              @RunWith(MockitoJUnitRunner.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                @MockitoSettings(strictness = Strictness.STRICT_STUBS)
+                                @ExtendWith(MockitoExtension.class)
+                                @RunWith(MockitoJUnitRunner.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -206,33 +206,33 @@ class MockitoJUnitRunnerToExtensionTest implements RewriteTest {
     void mockitoRunnerWithLowerExtensionStrictness() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.junit.runner.RunWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.junit.MockitoJUnitRunner;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.junit.runner.RunWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.junit.MockitoJUnitRunner;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              @ExtendWith(MockitoExtension.class)
-              @RunWith(MockitoJUnitRunner.class)
-              public class ExternalAPIServiceTest {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                @ExtendWith(MockitoExtension.class)
+                                @RunWith(MockitoJUnitRunner.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              @ExtendWith(MockitoExtension.class)
-              public class ExternalAPIServiceTest {
-              }
-              """
-          )
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                @ExtendWith(MockitoExtension.class)
+                                public class ExternalAPIServiceTest {
+                                }
+                                """
+                )
         );
     }
 }

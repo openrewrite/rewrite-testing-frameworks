@@ -30,9 +30,9 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new JUnitAssertNullToAssertThat());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new JUnitAssertNullToAssertThat());
     }
 
     @DocumentExample
@@ -40,38 +40,38 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     void singleStaticMethodNoMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-                  import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                    import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertNull;
+                                import static org.junit.jupiter.api.Assertions.assertNull;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertNull(notification());
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """,
-            """
-                  import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertNull(notification());
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                    import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification()).isNull();
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification()).isNull();
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -79,38 +79,38 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     void singleStaticMethodWithMessageString() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertNull;
+                                import static org.junit.jupiter.api.Assertions.assertNull;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertNull(notification(), "Should be null");
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertNull(notification(), "Should be null");
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification()).as("Should be null").isNull();
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification()).as("Should be null").isNull();
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -118,38 +118,38 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     void singleStaticMethodWithMessageSupplier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertNull;
+                                import static org.junit.jupiter.api.Assertions.assertNull;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertNull(notification(), () -> "Should be null");
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertNull(notification(), () -> "Should be null");
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification()).as(() -> "Should be null").isNull();
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification()).as(() -> "Should be null").isNull();
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -157,40 +157,40 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     void inlineReference() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      org.junit.jupiter.api.Assertions.assertNull(notification());
-                      org.junit.jupiter.api.Assertions.assertNull(notification(), "Should be null");
-                      org.junit.jupiter.api.Assertions.assertNull(notification(), () -> "Should be null");
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        org.junit.jupiter.api.Assertions.assertNull(notification());
+                                        org.junit.jupiter.api.Assertions.assertNull(notification(), "Should be null");
+                                        org.junit.jupiter.api.Assertions.assertNull(notification(), () -> "Should be null");
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification()).isNull();
-                      assertThat(notification()).as("Should be null").isNull();
-                      assertThat(notification()).as(() -> "Should be null").isNull();
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification()).isNull();
+                                        assertThat(notification()).as("Should be null").isNull();
+                                        assertThat(notification()).as(() -> "Should be null").isNull();
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -198,43 +198,43 @@ class JUnitAssertNullToAssertThatTest implements RewriteTest {
     void mixedReferences() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.*;
-              import static org.junit.jupiter.api.Assertions.assertNull;
+                                import static org.assertj.core.api.Assertions.*;
+                                import static org.junit.jupiter.api.Assertions.assertNull;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertNull(notification());
-                      org.junit.jupiter.api.Assertions.assertNull(notification(), "Should be null");
-                      assertNull(notification(), () -> "Should be null");
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertNull(notification());
+                                        org.junit.jupiter.api.Assertions.assertNull(notification(), "Should be null");
+                                        assertNull(notification(), () -> "Should be null");
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.*;
+                                import static org.assertj.core.api.Assertions.*;
 
-              public class MyTest {
-                  @Test
-                  public void test() {
-                      assertThat(notification()).isNull();
-                      assertThat(notification()).as("Should be null").isNull();
-                      assertThat(notification()).as(() -> "Should be null").isNull();
-                  }
-                  private String notification() {
-                      return null;
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @Test
+                                    public void test() {
+                                        assertThat(notification()).isNull();
+                                        assertThat(notification()).as("Should be null").isNull();
+                                        assertThat(notification()).as(() -> "Should be null").isNull();
+                                    }
+                                    private String notification() {
+                                        return null;
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

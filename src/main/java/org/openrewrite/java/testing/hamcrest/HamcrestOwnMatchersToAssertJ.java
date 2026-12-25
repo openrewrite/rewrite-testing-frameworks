@@ -110,7 +110,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
          */
         final Map<String, Set<String>> requires = new HashMap<>();
 
-        @Nullable Set<String> migrating;
+        @Nullable
+        Set<String> migrating;
 
         void require(String dependent, String dependency) {
             if (!dependent.equals(dependency)) {
@@ -327,21 +328,21 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                         arg = (Expression) ((J.Parentheses<?>) arg).getTree();
                     }
                     if (arg instanceof J.MethodInvocation && ((J.MethodInvocation) arg).getMethodType() != null &&
-                        isFactoryCall(((J.MethodInvocation) arg).getMethodType())) {
+                            isFactoryCall(((J.MethodInvocation) arg).getMethodType())) {
                         //noinspection DataFlowIssue
                         acc.require(key(((J.MethodInvocation) arg).getMethodType()), callee);
                         continue;
                     }
                     JavaType.FullyQualified created = TypeUtils.asFullyQualified(arg.getType());
                     if (arg instanceof J.NewClass && ((J.NewClass) arg).getBody() == null && created != null &&
-                        isOwnMatcher(created)) {
+                            isOwnMatcher(created)) {
                         acc.require(created.getFullyQualifiedName(), callee);
                         continue;
                     }
                     // a variable of a matcher becomes a requirement where the class or method it is in does, and an
                     // anonymous matcher where the matcher it is passed to does
                     if (MatchersOfMatchers.isVariableOfAMatcher(arg) ||
-                        arg instanceof J.NewClass && ((J.NewClass) arg).getBody() != null) {
+                            arg instanceof J.NewClass && ((J.NewClass) arg).getBody() != null) {
                         for (String scope : enclosingMatchers(cursor)) {
                             acc.require(scope, callee);
                         }
@@ -382,7 +383,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         }
         for (Cursor c = cursor; c != null; c = c.getParent()) {
             if (c.getValue() instanceof J.ClassDeclaration &&
-                TypeUtils.isOfType(((J.ClassDeclaration) c.getValue()).getType(), type)) {
+                    TypeUtils.isOfType(((J.ClassDeclaration) c.getValue()).getType(), type)) {
                 return true;
             }
         }
@@ -401,7 +402,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             return true;
         }
         return p instanceof J.MethodDeclaration && ((J.MethodDeclaration) p).getMethodType() != null &&
-               TypeUtils.isAssignableTo(MATCHER, ((J.MethodDeclaration) p).getMethodType().getReturnType());
+                TypeUtils.isAssignableTo(MATCHER, ((J.MethodDeclaration) p).getMethodType().getReturnType());
     }
 
     @Override
@@ -446,8 +447,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 J.MethodDeclaration md = (J.MethodDeclaration) super.visitMethodDeclaration(method, ctx);
                 JavaType.Method type = method.getMethodType();
                 if (type == null || !TypeUtils.isAssignableTo(MATCHER, type.getReturnType()) ||
-                    isOfHamcrest(type.getDeclaringType()) || !acc.migrates(key(type)) ||
-                    !(md.getReturnTypeExpression() != null && isOfHamcrestType(md.getReturnTypeExpression()))) {
+                        isOfHamcrest(type.getDeclaringType()) || !acc.migrates(key(type)) ||
+                        !(md.getReturnTypeExpression() != null && isOfHamcrestType(md.getReturnTypeExpression()))) {
                     return md;
                 }
                 maybeAddImport(CONSUMER);
@@ -459,7 +460,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             public J visitReturn(J.Return _return, ExecutionContext ctx) {
                 J.Return ret = (J.Return) super.visitReturn(_return, ctx);
                 if (!test || _return.getExpression() == null || negatedRequirement(_return.getExpression()) == null ||
-                    ret.getExpression() == null || negatedRequirement(ret.getExpression()) == null) {
+                        ret.getExpression() == null || negatedRequirement(ret.getExpression()) == null) {
                     return ret;
                 }
                 J.MethodDeclaration method = getCursor().firstEnclosing(J.MethodDeclaration.class);
@@ -488,7 +489,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 }
                 String parameter = typeName == null || typeName.contains("?") ? name : "(" + typeName + " " + name + ")";
                 return JavaTemplate.builder("return " + parameter + " -> assertThatExceptionOfType(AssertionError.class)" +
-                                            ".isThrownBy(() -> assertThatObject(" + name + ").satisfies(#{any(java.util.function.Consumer)}));")
+                        ".isThrownBy(() -> assertThatObject(" + name + ").satisfies(#{any(java.util.function.Consumer)}));")
                         .contextSensitive()
                         .javaParser(parserKnowing(matched, getCursor(), ctx))
                         .imports(shortened.toArray(new String[0]))
@@ -525,11 +526,11 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 List<Expression> originalArgs = method.getArguments();
                 // an assertion that the matcher doesn't match asserts that the requirement fails
                 boolean negated = assertion && originalArgs.size() >= 2 &&
-                                  negated(originalArgs.get(originalArgs.size() - 1)) != null;
+                        negated(originalArgs.get(originalArgs.size() - 1)) != null;
                 boolean migrates = (assertion || assumption) && originalArgs.size() >= 2 &&
-                                   !hasUncastableActualValue(method) &&
-                                   migratesMatcher(negated ? requireNonNull(negated(originalArgs.get(originalArgs.size() - 1))) :
-                                           unwrap(originalArgs.get(originalArgs.size() - 1)));
+                        !hasUncastableActualValue(method) &&
+                        migratesMatcher(negated ? requireNonNull(negated(originalArgs.get(originalArgs.size() - 1))) :
+                                unwrap(originalArgs.get(originalArgs.size() - 1)));
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (!migrates) {
                     return mi;
@@ -548,7 +549,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                     unwrapped = (Expression) ((J.Parentheses<?>) unwrapped).getTree();
                 }
                 String cast = typed != null && !typed.contains("?") && unwrapped instanceof J.MethodInvocation &&
-                              CastAmbiguousActualValue.returnsAnUnboundedTypeVariable((J.MethodInvocation) unwrapped) ? typed : null;
+                        CastAmbiguousActualValue.returnsAnUnboundedTypeVariable((J.MethodInvocation) unwrapped) ? typed : null;
                 String witness = typed != null && cast == null ? typed : null;
                 // the types the file imports by the names it imports them as, which ShortenFullyQualifiedTypeReferences
                 // doesn't do for the type argument of a call
@@ -566,7 +567,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 // the assertions of an iterable take the iterable of a wildcard, which a requirement of the iterable's
                 // own type doesn't accept, so assert the value as an object of its type
                 boolean iterable = witness == null && (TypeUtils.isAssignableTo("java.lang.Iterable", actual.getType()) ||
-                                                       TypeUtils.isAssignableTo("java.util.Iterator", actual.getType()));
+                        TypeUtils.isAssignableTo("java.util.Iterator", actual.getType()));
                 String entry = (assertion ? "assertThat" : "assumeThat") + (iterable ? "Object" : "");
                 // only an entry of the iterable's kind is imported statically, since a Hamcrest assertThat that the
                 // migration leaves may still be
@@ -574,12 +575,12 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                     entry = (assertion ? "assertThat" : "assumeThat") + "Object";
                 }
                 String code = (iterable ? "" : assertions + ".") + (witness == null ? "" : "<" + witness + ">") + entry +
-                              "(" + (cast == null ? "" : "(" + cast + ") ") + "#{any()})" +
-                              (reason == null || negated ? "" : ".as(#{any(String)})") + ".satisfies(#{any(java.util.function.Consumer)})";
+                        "(" + (cast == null ? "" : "(" + cast + ") ") + "#{any()})" +
+                        (reason == null || negated ? "" : ".as(#{any(String)})") + ".satisfies(#{any(java.util.function.Consumer)})";
                 if (negated) {
                     // no matcher of Hamcrest is named so, so it is imported statically, as AssertJ's assertThat may not be
                     code = "assertThatExceptionOfType(AssertionError.class)" +
-                           (reason == null ? "" : ".as(#{any(String)})") + ".isThrownBy(() -> " + code + ")";
+                            (reason == null ? "" : ".as(#{any(String)})") + ".isThrownBy(() -> " + code + ")";
                     maybeRemoveImport("org.hamcrest.Matchers.not");
                     maybeRemoveImport("org.hamcrest.CoreMatchers.not");
                     maybeRemoveImport("org.hamcrest.core.IsNot.not");
@@ -746,7 +747,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             negated = (Expression) ((J.Parentheses<?>) negated).getTree();
         }
         return negated instanceof J.MethodInvocation ||
-               negated instanceof J.NewClass && ((J.NewClass) negated).getBody() == null ? negated : null;
+                negated instanceof J.NewClass && ((J.NewClass) negated).getBody() == null ? negated : null;
     }
 
     /**
@@ -807,11 +808,11 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         for (Cursor c = cursor; c != null; c = c.getParent()) {
             Object value = c.getValue();
             if (value instanceof J.ClassDeclaration && ((J.ClassDeclaration) value).getType() != null &&
-                isOwnMatcher(((J.ClassDeclaration) value).getType())) {
+                    isOwnMatcher(((J.ClassDeclaration) value).getType())) {
                 scopes.add(((J.ClassDeclaration) value).getType().getFullyQualifiedName());
             } else if (value instanceof J.MethodDeclaration && !((J.MethodDeclaration) value).isConstructor() &&
-                       ((J.MethodDeclaration) value).getMethodType() != null &&
-                       isFactoryCall(((J.MethodDeclaration) value).getMethodType())) {
+                    ((J.MethodDeclaration) value).getMethodType() != null &&
+                    isFactoryCall(((J.MethodDeclaration) value).getMethodType())) {
                 //noinspection DataFlowIssue
                 scopes.add(key(((J.MethodDeclaration) value).getMethodType()));
             }
@@ -829,8 +830,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         }
         // a call or a class of the matcher that the returned `not(..)` negates
         if (parent.getValue() instanceof J.MethodInvocation && (NOT.matches(parent.<J.MethodInvocation>getValue()) ||
-                                                              MATCHERS_NOT.matches(parent.<J.MethodInvocation>getValue())) &&
-            !(cursor.getValue() instanceof J.NewClass && cursor.<J.NewClass>getValue().getBody() != null)) {
+                MATCHERS_NOT.matches(parent.<J.MethodInvocation>getValue())) &&
+                !(cursor.getValue() instanceof J.NewClass && cursor.<J.NewClass>getValue().getBody() != null)) {
             parent = parent.getParentTreeCursor();
             while (parent.getValue() instanceof J.Parentheses) {
                 parent = parent.getParentTreeCursor();
@@ -878,11 +879,11 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                         other[0] = true;
                     }
                 } else if (e instanceof J.NewClass && TypeUtils.asFullyQualified(e.getType()) != null &&
-                           isOwnMatcher(TypeUtils.asFullyQualified(e.getType()))) {
+                        isOwnMatcher(TypeUtils.asFullyQualified(e.getType()))) {
                     //noinspection DataFlowIssue
                     returned.add(TypeUtils.asFullyQualified(e.getType()).getFullyQualifiedName());
                 } else if (e instanceof J.MethodInvocation && ((J.MethodInvocation) e).getMethodType() != null &&
-                           isFactoryCall(((J.MethodInvocation) e).getMethodType())) {
+                        isFactoryCall(((J.MethodInvocation) e).getMethodType())) {
                     //noinspection DataFlowIssue
                     returned.add(key(((J.MethodInvocation) e).getMethodType()));
                 } else {
@@ -947,7 +948,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 public J.Identifier visitIdentifier(J.Identifier identifier, Set<String> found) {
                     JavaType.FullyQualified type = TypeUtils.asFullyQualified(identifier.getType());
                     if (type != null && !(identifier.getType() instanceof JavaType.GenericTypeVariable) &&
-                        !type.getFullyQualifiedName().startsWith("java.lang.") && type.getOwningClass() == null) {
+                            !type.getFullyQualifiedName().startsWith("java.lang.") && type.getOwningClass() == null) {
                         found.add(type.getFullyQualifiedName());
                     }
                     return identifier;
@@ -975,7 +976,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             // a matcher of `? extends T` matches a T, where a consumer of `? extends T` accepts nothing
             p = p.withTypeParameters(ListUtils.map(p.getTypeParameters(), t -> {
                 if (t instanceof J.Wildcard && ((J.Wildcard) t).getBound() == J.Wildcard.Bound.Extends &&
-                    ((J.Wildcard) t).getBoundedType() != null) {
+                        ((J.Wildcard) t).getBoundedType() != null) {
                     //noinspection DataFlowIssue
                     return ((J.Wildcard) t).getBoundedType().withPrefix(t.getPrefix());
                 }
@@ -985,8 +986,8 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 JavaType.Parameterized type = ((JavaType.Parameterized) parameterized.getType()).withType(JavaType.ShallowClass.build(CONSUMER));
                 p = p.withType(type.withTypeParameters(ListUtils.map(type.getTypeParameters(), t ->
                         t instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) t).getName()) &&
-                        ((JavaType.GenericTypeVariable) t).getVariance() == JavaType.GenericTypeVariable.Variance.COVARIANT &&
-                        ((JavaType.GenericTypeVariable) t).getBounds().size() == 1 ?
+                                ((JavaType.GenericTypeVariable) t).getVariance() == JavaType.GenericTypeVariable.Variance.COVARIANT &&
+                                ((JavaType.GenericTypeVariable) t).getBounds().size() == 1 ?
                                 ((JavaType.GenericTypeVariable) t).getBounds().get(0) : t)));
             }
             return p;
@@ -1000,15 +1001,15 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
      */
     static @Nullable String description(J.@Nullable MethodDeclaration describeTo, @Nullable String name, Cursor cursor) {
         if (describeTo != null && describeTo.getBody() != null && describeTo.getBody().getStatements().size() == 1 &&
-            describeTo.getParameters().get(0) instanceof J.VariableDeclarations &&
-            describeTo.getBody().getStatements().get(0) instanceof J.MethodInvocation) {
+                describeTo.getParameters().get(0) instanceof J.VariableDeclarations &&
+                describeTo.getBody().getStatements().get(0) instanceof J.MethodInvocation) {
             String parameter = ((J.VariableDeclarations) describeTo.getParameters().get(0)).getVariables().get(0).getSimpleName();
             Deque<String> parts = new ArrayDeque<>();
             Expression e = (Expression) describeTo.getBody().getStatements().get(0);
             while (e instanceof J.MethodInvocation) {
                 J.MethodInvocation call = (J.MethodInvocation) e;
                 if (!("appendText".equals(call.getSimpleName()) || "appendValue".equals(call.getSimpleName())) ||
-                    call.getArguments().size() != 1) {
+                        call.getArguments().size() != 1) {
                     return quoted(name);
                 }
                 parts.addFirst(call.getArguments().get(0).printTrimmed(cursor));
@@ -1074,7 +1075,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             public J.NewClass visitNewClass(J.NewClass newClass, Set<Boolean> found) {
                 // an anonymous matcher passed to a matcher of the project becomes a requirement with it
                 if (newClass.getBody() != null && matcherPassedTo(getCursor()) != null &&
-                    AnonymousMatcher.of(newClass) != null) {
+                        AnonymousMatcher.of(newClass) != null) {
                     return newClass;
                 }
                 return super.visitNewClass(newClass, found);
@@ -1092,7 +1093,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             public J.Lambda visitLambda(J.Lambda lambda, Set<Boolean> found) {
                 // the rest of the migration rewrites the assertion of a requirement made of a Hamcrest matcher
                 if (lambda.getBody() instanceof J.MethodInvocation &&
-                    ASSERT_THAT.matches((J.MethodInvocation) lambda.getBody())) {
+                        ASSERT_THAT.matches((J.MethodInvocation) lambda.getBody())) {
                     return lambda;
                 }
                 return super.visitLambda(lambda, found);
@@ -1122,7 +1123,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Set<Boolean> found) {
                 if (method.getSelect() == null && (DESCRIBING.contains(method.getSimpleName()) ||
-                                                   BASES.containsValue(method.getSimpleName()))) {
+                        BASES.containsValue(method.getSimpleName()))) {
                     found.add(true);
                 }
                 return super.visitMethodInvocation(method, found);
@@ -1287,7 +1288,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         }
 
         J.ClassDeclaration toRequirement(J.ClassDeclaration original, Cursor cursor, ExecutionContext ctx,
-                                         JavaVisitor<ExecutionContext> visitor) {
+                JavaVisitor<ExecutionContext> visitor) {
             //noinspection DataFlowIssue
             String type = matchedType(original.getExtends(), cursor);
             J.MethodDeclaration describeTo = null;
@@ -1314,7 +1315,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             List<String> imports = new ArrayList<>(asList(typesNamed(original.getExtends())));
             imports.add("org.assertj.core.api.Assertions");
             cd = JavaTemplate.builder("@Override\npublic void accept(" + type + " actual) {\n" +
-                                      "    Assertions.assertThat(" + matching + "(actual)).as(" + description + ").isTrue();\n}")
+                    "    Assertions.assertThat(" + matching + "(actual)).as(" + description + ").isTrue();\n}")
                     .contextSensitive()
                     .javaParser(parserKnowing(matchedType(original.getExtends().getType()), cursor, ctx))
                     .imports(imports.toArray(new String[0]))
@@ -1346,7 +1347,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
         static @Nullable AnonymousMatcher of(J.NewClass nc) {
             JavaType.FullyQualified type = TypeUtils.asFullyQualified(nc.getClazz() == null ? null : nc.getClazz().getType());
             if (nc.getBody() == null || type == null || !BASES.containsKey(type.getFullyQualifiedName()) ||
-                "org.hamcrest.TypeSafeDiagnosingMatcher".equals(type.getFullyQualifiedName())) {
+                    "org.hamcrest.TypeSafeDiagnosingMatcher".equals(type.getFullyQualifiedName())) {
                 return null;
             }
             String matching = BASES.get(type.getFullyQualifiedName());
@@ -1366,17 +1367,17 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 }
             }
             if (matches == null || refersToHamcrest(MatchersOfMatchers.assumingAllConvert(matches)) ||
-                refersToItself(matches.getBody()) ||
-                !(matches.getParameters().get(0) instanceof J.VariableDeclarations)) {
+                    refersToItself(matches.getBody()) ||
+                    !(matches.getParameters().get(0) instanceof J.VariableDeclarations)) {
                 return null;
             }
             //noinspection DataFlowIssue
             boolean condition = matches.getBody().getStatements().size() == 1 &&
-                                matches.getBody().getStatements().get(0) instanceof J.Return;
+                    matches.getBody().getStatements().get(0) instanceof J.Return;
             if (!condition && !(nc.getClazz() instanceof J.ParameterizedType &&
-                                ((J.ParameterizedType) nc.getClazz()).getTypeParameters() != null &&
-                                ((J.ParameterizedType) nc.getClazz()).getTypeParameters().size() == 1 &&
-                                !(((J.ParameterizedType) nc.getClazz()).getTypeParameters().get(0) instanceof J.Empty))) {
+                    ((J.ParameterizedType) nc.getClazz()).getTypeParameters() != null &&
+                    ((J.ParameterizedType) nc.getClazz()).getTypeParameters().size() == 1 &&
+                    !(((J.ParameterizedType) nc.getClazz()).getTypeParameters().get(0) instanceof J.Empty))) {
                 // the class that takes its place needs the type it matches
                 return null;
             }
@@ -1399,7 +1400,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
             String code;
             String[] named;
             if (statements.size() == 1 && statements.get(0) instanceof J.Return &&
-                ((J.Return) statements.get(0)).getExpression() != null) {
+                    ((J.Return) statements.get(0)).getExpression() != null) {
                 //noinspection DataFlowIssue
                 Expression returned = ((J.Return) statements.get(0)).getExpression();
                 // unlike the method of a class, a lambda can't declare a name its method declares already
@@ -1418,7 +1419,7 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                         public J.Identifier visitIdentifier(J.Identifier identifier, Integer p) {
                             J.Identifier id = super.visitIdentifier(identifier, p);
                             if (original.equals(id.getSimpleName()) && id.getFieldType() != null &&
-                                TypeUtils.isOfType(id.getFieldType().getOwner(), owner)) {
+                                    TypeUtils.isOfType(id.getFieldType().getOwner(), owner)) {
                                 return id.withSimpleName(renamed).withFieldType(id.getFieldType().withName(renamed));
                             }
                             return id;
@@ -1442,12 +1443,12 @@ public class HamcrestOwnMatchersToAssertJ extends ScanningRecipe<HamcrestOwnMatc
                 }
                 named = typesNamed(nc.getClazz());
                 code = "new Consumer<" + type + ">() {\n" +
-                       "    @Override\n" +
-                       "    public void accept(" + type + " " + name + ") {\n" +
-                       "        Assertions.assertThat(matches(" + name + "))" + as + ".isTrue();\n" +
-                       "    }\n\n" +
-                       "    private boolean matches(" + parameter.printTrimmed(cursor) + ") " +
-                       matches.getBody().printTrimmed(cursor) + "\n}";
+                        "    @Override\n" +
+                        "    public void accept(" + type + " " + name + ") {\n" +
+                        "        Assertions.assertThat(matches(" + name + "))" + as + ".isTrue();\n" +
+                        "    }\n\n" +
+                        "    private boolean matches(" + parameter.printTrimmed(cursor) + ") " +
+                        matches.getBody().printTrimmed(cursor) + "\n}";
                 visitor.maybeAddImport(CONSUMER);
             }
             visitor.maybeAddImport("org.assertj.core.api.Assertions");

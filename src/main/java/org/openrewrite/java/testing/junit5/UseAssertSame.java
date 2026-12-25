@@ -67,13 +67,13 @@ public class UseAssertSame extends Recipe {
                 }
                 // Skip null comparisons — defer to assertNull/assertNotNull recipes
                 if (binary.getLeft().getType() == JavaType.Primitive.Null ||
-                    binary.getRight().getType() == JavaType.Primitive.Null) {
+                        binary.getRight().getType() == JavaType.Primitive.Null) {
                     return mi;
                 }
                 // Skip when either operand has value-equality semantics under == (primitives, plus
                 // the wrapper-primitive case where Java unboxes). Defer to AssertTrueComparisonToAssertEquals.
                 if (isPrimitiveValueType(binary.getLeft().getType()) ||
-                    isPrimitiveValueType(binary.getRight().getType())) {
+                        isPrimitiveValueType(binary.getRight().getType())) {
                     return mi;
                 }
                 List<Expression> newArguments = new ArrayList<>();
@@ -101,7 +101,7 @@ public class UseAssertSame extends Recipe {
                 for (JavaType.Method method : assertions.getMethods()) {
                     List<JavaType> parameterTypes = method.getParameterTypes();
                     if (newMethodName.equals(method.getName()) && parameterTypes.size() == parameterCount + 1 &&
-                        (parameterCount == 1 || TypeUtils.isOfType(assertTrue.getParameterTypes().get(parameterCount - 1), parameterTypes.get(parameterCount)))) {
+                            (parameterCount == 1 || TypeUtils.isOfType(assertTrue.getParameterTypes().get(parameterCount - 1), parameterTypes.get(parameterCount)))) {
                         return method;
                     }
                 }
@@ -122,9 +122,9 @@ public class UseAssertSame extends Recipe {
     // String is a JavaType.Primitive enum value but its == is reference equality (assertSame is correct).
     private static boolean isPrimitiveValueType(JavaType type) {
         return type instanceof JavaType.Primitive &&
-               type != JavaType.Primitive.Null &&
-               type != JavaType.Primitive.String &&
-               type != JavaType.Primitive.None;
+                type != JavaType.Primitive.Null &&
+                type != JavaType.Primitive.String &&
+                type != JavaType.Primitive.None;
     }
 
 }

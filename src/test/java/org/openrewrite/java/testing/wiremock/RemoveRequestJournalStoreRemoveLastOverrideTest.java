@@ -30,136 +30,136 @@ class RemoveRequestJournalStoreRemoveLastOverrideTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new RemoveRequestJournalStoreRemoveLastOverride())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "wiremock-3.13"));
     }
 
     @DocumentExample
     @Test
     void overrideAndSuperCallAreDropped() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.store.InMemoryRequestJournalStore;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.store.InMemoryRequestJournalStore;
 
-              class AuditingStore extends InMemoryRequestJournalStore {
-                  int evictions;
+                                class AuditingStore extends InMemoryRequestJournalStore {
+                                    int evictions;
 
-                  @Override
-                  public void removeLast() {
-                      evictions++;
-                      super.removeLast();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.store.InMemoryRequestJournalStore;
+                                    @Override
+                                    public void removeLast() {
+                                        evictions++;
+                                        super.removeLast();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.store.InMemoryRequestJournalStore;
 
-              class AuditingStore extends InMemoryRequestJournalStore {
-                  int evictions;
+                                class AuditingStore extends InMemoryRequestJournalStore {
+                                    int evictions;
 
-                  // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
-                  public void removeLast() {
-                      evictions++;
-                  }
-              }
-              """
-          )
+                                    // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
+                                    public void removeLast() {
+                                        evictions++;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void implementationOfTheInterface() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  @Override
-                  public void removeLast() {
-                  }
+                                abstract class CustomStore implements RequestJournalStore {
+                                    @Override
+                                    public void removeLast() {
+                                    }
 
-                  public void trim() {
-                      removeLast();
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                                    public void trim() {
+                                        removeLast();
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
-                  public void removeLast() {
-                  }
+                                abstract class CustomStore implements RequestJournalStore {
+                                    // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
+                                    public void removeLast() {
+                                    }
 
-                  public void trim() {
-                      removeLast();
-                  }
-              }
-              """
-          )
+                                    public void trim() {
+                                        removeLast();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void implementationWithoutOverride() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  public void removeLast() {
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                                abstract class CustomStore implements RequestJournalStore {
+                                    public void removeLast() {
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
-                  public void removeLast() {
-                  }
-              }
-              """
-          )
+                                abstract class CustomStore implements RequestJournalStore {
+                                    // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
+                                    public void removeLast() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void todoGoesBetweenJavadocAndMethod() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                //language=java
+                java(
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  /**
-                   * Drops the oldest entry.
-                   */
-                  @Override
-                  public void removeLast() {
-                  }
-              }
-              """,
-            """
-              import com.github.tomakehurst.wiremock.store.RequestJournalStore;
+                                abstract class CustomStore implements RequestJournalStore {
+                                    /**
+                                     * Drops the oldest entry.
+                                     */
+                                    @Override
+                                    public void removeLast() {
+                                    }
+                                }
+                                """,
+                        """
+                                import com.github.tomakehurst.wiremock.store.RequestJournalStore;
 
-              abstract class CustomStore implements RequestJournalStore {
-                  /**
-                   * Drops the oldest entry.
-                   */
-                  // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
-                  public void removeLast() {
-                  }
-              }
-              """
-          )
+                                abstract class CustomStore implements RequestJournalStore {
+                                    /**
+                                     * Drops the oldest entry.
+                                     */
+                                    // TODO WireMock 4 no longer calls `removeLast()`, so evict surplus entries from `add(..)` instead
+                                    public void removeLast() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -168,15 +168,15 @@ class RemoveRequestJournalStoreRemoveLastOverrideTest implements RewriteTest {
         @Test
         void unrelatedRemoveLast() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  class Queue {
-                      public void removeLast() {
-                      }
-                  }
-                  """
-              )
+                    //language=java
+                    java(
+                            """
+                                    class Queue {
+                                        public void removeLast() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

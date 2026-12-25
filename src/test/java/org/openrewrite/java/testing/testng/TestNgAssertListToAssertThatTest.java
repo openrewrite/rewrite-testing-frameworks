@@ -28,78 +28,78 @@ class TestNgAssertListToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertListToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertListToAssertThat());
     }
 
     @DocumentExample
     @Test
     void containsAndNotContainsObject() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.testng.Assert.assertListContainsObject;
-              import static org.testng.Assert.assertListNotContainsObject;
+                                import static org.testng.Assert.assertListContainsObject;
+                                import static org.testng.Assert.assertListNotContainsObject;
 
-              class Test {
-                  void test(List<String> list, String value) {
-                      assertListContainsObject(list, value, "foo");
-                      assertListNotContainsObject(list, value, "bar");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class Test {
+                                    void test(List<String> list, String value) {
+                                        assertListContainsObject(list, value, "foo");
+                                        assertListNotContainsObject(list, value, "bar");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(List<String> list, String value) {
-                      assertThat(list).as("foo").contains(value);
-                      assertThat(list).as("bar").doesNotContain(value);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(List<String> list, String value) {
+                                        assertThat(list).as("foo").contains(value);
+                                        assertThat(list).as("bar").doesNotContain(value);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void containsAndNotContainsPredicate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.function.Predicate;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.function.Predicate;
 
-              import static org.testng.Assert.assertListContains;
-              import static org.testng.Assert.assertListNotContains;
+                                import static org.testng.Assert.assertListContains;
+                                import static org.testng.Assert.assertListNotContains;
 
-              class Test {
-                  void test(List<String> list, Predicate<String> predicate) {
-                      assertListContains(list, predicate, "foo");
-                      assertListNotContains(list, predicate, "bar");
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.function.Predicate;
+                                class Test {
+                                    void test(List<String> list, Predicate<String> predicate) {
+                                        assertListContains(list, predicate, "foo");
+                                        assertListNotContains(list, predicate, "bar");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.function.Predicate;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(List<String> list, Predicate<String> predicate) {
-                      assertThat(list).as("foo").anyMatch(predicate);
-                      assertThat(list).as("bar").noneMatch(predicate);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(List<String> list, Predicate<String> predicate) {
+                                        assertThat(list).as("foo").anyMatch(predicate);
+                                        assertThat(list).as("bar").noneMatch(predicate);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

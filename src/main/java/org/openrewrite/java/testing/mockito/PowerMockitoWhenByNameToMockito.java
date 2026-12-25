@@ -99,7 +99,7 @@ public class PowerMockitoWhenByNameToMockito extends Recipe {
 
             /// `when(instance, "method", args).thenAnswer(answer)` to `doAnswer(answer).when(instance).method(args)`
             private J.MethodInvocation stubVoid(J.MethodInvocation method, J.MethodInvocation when, JavaType.Method target,
-                                                ExecutionContext ctx) {
+                    ExecutionContext ctx) {
                 String doer;
                 String parameters;
                 switch (method.getSimpleName()) {
@@ -169,7 +169,7 @@ public class PowerMockitoWhenByNameToMockito extends Recipe {
                 for (JavaType.FullyQualified current : hierarchy(type)) {
                     for (JavaType.Method method : current.getMethods()) {
                         if (method.getName().equals(name) && method.getParameterTypes().size() == rest.size() &&
-                            !overridden(method, candidates)) {
+                                !overridden(method, candidates)) {
                             candidates.add(method);
                         }
                     }
@@ -179,7 +179,7 @@ public class PowerMockitoWhenByNameToMockito extends Recipe {
                 }
                 JavaType.Method target = candidates.get(0);
                 if (target.hasFlags(Flag.Private) || target.hasFlags(Flag.Static) || !accessible(target) ||
-                    target.hasFlags(Flag.Varargs)) {
+                        target.hasFlags(Flag.Varargs)) {
                     return null;
                 }
                 for (int i = 0; i < rest.size(); i++) {
@@ -202,7 +202,7 @@ public class PowerMockitoWhenByNameToMockito extends Recipe {
 
             private boolean isPrimitiveOrBoxed(@Nullable JavaType type) {
                 return type instanceof JavaType.Primitive ||
-                       (type instanceof JavaType.FullyQualified && BOXED.contains(((JavaType.FullyQualified) type).getFullyQualifiedName()));
+                        (type instanceof JavaType.FullyQualified && BOXED.contains(((JavaType.FullyQualified) type).getFullyQualifiedName()));
             }
 
             private boolean overridden(JavaType.Method method, List<JavaType.Method> found) {

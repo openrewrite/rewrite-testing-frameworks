@@ -95,16 +95,16 @@ public class AssertTrueInstanceofToAssertInstanceOf extends Recipe {
 
 
                 JavaTemplate template = JavaTemplate
-                    .builder("assertInstanceOf(#{any(java.lang.Class)}, #{any(java.lang.Object)}" + (reason != null ? ", #{any(java.lang.String)})" : ")"))
-                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
-                    .staticImports("org.junit.jupiter.api.Assertions.assertInstanceOf")
-                    .build();
+                        .builder("assertInstanceOf(#{any(java.lang.Class)}, #{any(java.lang.Object)}" + (reason != null ? ", #{any(java.lang.String)})" : ")"))
+                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
+                        .staticImports("org.junit.jupiter.api.Assertions.assertInstanceOf")
+                        .build();
 
                 TypedTree rawClazz = clazz instanceof J.ParameterizedType ? ((J.ParameterizedType) clazz).getClazz() : clazz;
                 Expression classLiteral = toClassLiteral(rawClazz);
                 J.MethodInvocation assertInstanceOf = reason != null ?
-                    template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression, reason) :
-                    template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression);
+                        template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression, reason) :
+                        template.apply(getCursor(), mi.getCoordinates().replace(), classLiteral, expression);
                 if (isJupiterAssertionsReference(mi.getSelect())) {
                     return assertInstanceOf.getPadding().withSelect(mi.getPadding().getSelect());
                 }
@@ -114,21 +114,21 @@ public class AssertTrueInstanceofToAssertInstanceOf extends Recipe {
 
             private boolean isJupiterAssertionsReference(@Nullable Expression select) {
                 J.Identifier name = select instanceof J.FieldAccess ? ((J.FieldAccess) select).getName() :
-                    select instanceof J.Identifier ? (J.Identifier) select : null;
+                        select instanceof J.Identifier ? (J.Identifier) select : null;
                 return name != null && name.getFieldType() == null &&
-                    TypeUtils.isOfClassType(select.getType(), "org.junit.jupiter.api.Assertions");
+                        TypeUtils.isOfClassType(select.getType(), "org.junit.jupiter.api.Assertions");
             }
 
             private Expression toClassLiteral(TypedTree clazz) {
                 JavaType clazzType = clazz.getType();
                 JavaType.Parameterized classType = new JavaType.Parameterized(null,
-                    JavaType.ShallowClass.build("java.lang.Class"),
-                    singletonList(clazzType != null ? clazzType : JavaType.Unknown.getInstance()));
+                        JavaType.ShallowClass.build("java.lang.Class"),
+                        singletonList(clazzType != null ? clazzType : JavaType.Unknown.getInstance()));
                 J.Identifier classKeyword = new J.Identifier(Tree.randomId(), Space.EMPTY, Markers.EMPTY,
-                    emptyList(), "class", classType, null);
+                        emptyList(), "class", classType, null);
                 Expression target = ((Expression) clazz).withPrefix(Space.EMPTY);
                 return new J.FieldAccess(Tree.randomId(), Space.EMPTY, Markers.EMPTY,
-                    target, JLeftPadded.build(classKeyword), classType);
+                        target, JLeftPadded.build(classKeyword), classType);
             }
         });
     }

@@ -119,8 +119,8 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
             }
 
             private J.MethodInvocation dedicated(J.MethodInvocation mi, J.MethodInvocation assertThat,
-                                                 String assertion, Expression actual, @Nullable Expression expected,
-                                                 ExecutionContext ctx) {
+                    String assertion, Expression actual, @Nullable Expression expected,
+                    ExecutionContext ctx) {
                 // Reuse the original `assertThat` select, so a static import or qualified call is preserved as it was
                 J.MethodInvocation newAssertThat = assertThat.withArguments(singletonList(actual.withPrefix(Space.EMPTY)));
                 JavaTemplate template = JavaTemplate

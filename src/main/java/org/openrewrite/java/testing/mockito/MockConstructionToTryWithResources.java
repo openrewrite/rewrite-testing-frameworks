@@ -199,8 +199,8 @@ public class MockConstructionToTryWithResources extends Recipe {
                     @Override
                     public J.MethodInvocation visitMethodInvocation(J.MethodInvocation m, Integer p) {
                         if (MOCKED_CONSTRUCTION_CLOSE_MATCHER.matches(m) &&
-                            m.getSelect() instanceof J.Identifier &&
-                            ((J.Identifier) m.getSelect()).getSimpleName().equals(varName)) {
+                                m.getSelect() instanceof J.Identifier &&
+                                ((J.Identifier) m.getSelect()).getSimpleName().equals(varName)) {
                             unsafe[0] = true;
                         }
                         return super.visitMethodInvocation(m, p);
@@ -218,8 +218,8 @@ public class MockConstructionToTryWithResources extends Recipe {
                     if (statement instanceof J.MethodInvocation) {
                         J.MethodInvocation mi = (J.MethodInvocation) statement;
                         if (MOCKED_CONSTRUCTION_CLOSE_MATCHER.matches(mi) &&
-                            mi.getSelect() instanceof J.Identifier &&
-                            ((J.Identifier) mi.getSelect()).getSimpleName().equals(varName)) {
+                                mi.getSelect() instanceof J.Identifier &&
+                                ((J.Identifier) mi.getSelect()).getSimpleName().equals(varName)) {
                             return i;
                         }
                     }

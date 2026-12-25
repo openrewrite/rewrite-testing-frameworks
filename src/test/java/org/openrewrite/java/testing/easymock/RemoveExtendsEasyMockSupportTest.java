@@ -29,80 +29,80 @@ class RemoveExtendsEasyMockSupportTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "easymock-5"))
-          .recipe(new RemoveExtendsEasyMockSupport());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "easymock-5"))
+                .recipe(new RemoveExtendsEasyMockSupport());
     }
 
     @DocumentExample
     @Test
     void shouldRemoveEasyMockSupportParentClass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-            import org.easymock.EasyMockSupport;
+                //language=java
+                java(
+                        """
+                                import org.easymock.EasyMockSupport;
 
-            public class Test extends EasyMockSupport {
-            }
-            """,
-            """
-            public class Test {
-            }
-            """
-          )
+                                public class Test extends EasyMockSupport {
+                                }
+                                """,
+                        """
+                                public class Test {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldRemoveForInnerClassesEasyMockSupportParentClass() {
         rewriteRun(
-          //language=java
-          java(
-            """
-            import org.easymock.EasyMockSupport;
+                //language=java
+                java(
+                        """
+                                import org.easymock.EasyMockSupport;
 
-            public class Test {
-                class InnerTest extends EasyMockSupport {
-                    class InnerInnerTest extends EasyMockSupport {}
-                }
-            }
-            """,
-            """
-            public class Test {
-                class InnerTest {
-                    class InnerInnerTest {}
-                }
-            }
-            """
-          )
+                                public class Test {
+                                    class InnerTest extends EasyMockSupport {
+                                        class InnerInnerTest extends EasyMockSupport {}
+                                    }
+                                }
+                                """,
+                        """
+                                public class Test {
+                                    class InnerTest {
+                                        class InnerInnerTest {}
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldLeaveClassesWithoutEasyMockSupportAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-            public class Test {
-            }
-            """
-          )
+                //language=java
+                java(
+                        """
+                                public class Test {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldLeaveClassesWithDifferentExtendsAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-            import javax.management.monitor.Monitor;
+                //language=java
+                java(
+                        """
+                                import javax.management.monitor.Monitor;
 
-            public class Test extends Monitor {
-            }
-            """
-          )
+                                public class Test extends Monitor {
+                                }
+                                """
+                )
         );
     }
 }

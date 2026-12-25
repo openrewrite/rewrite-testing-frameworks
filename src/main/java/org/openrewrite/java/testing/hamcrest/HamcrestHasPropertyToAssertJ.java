@@ -75,7 +75,7 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation handleSingleArg(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
-                                                       Expression propertyName, ExecutionContext ctx) {
+                    Expression propertyName, ExecutionContext ctx) {
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
                 removeImports();
                 List<Object> templateArgs = new ArrayList<>();
@@ -88,13 +88,13 @@ public class HamcrestHasPropertyToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation handleTwoArgs(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
-                                                     Expression propertyName, Expression valueMatcher, ExecutionContext ctx) {
+                    Expression propertyName, Expression valueMatcher, ExecutionContext ctx) {
                 // Unwrap equalTo(val) or is(val) where is is not is(Matcher)
                 Expression value;
                 if (EQUAL_TO_MATCHER.matches(valueMatcher)) {
                     value = ((J.MethodInvocation) valueMatcher).getArguments().get(0);
                 } else if (IS_MATCHER.matches(valueMatcher) && !IS_NESTED_MATCHER.matches(valueMatcher) &&
-                           !HamcrestMatcherUtils.isLegacyClassMatcher(valueMatcher)) {
+                        !HamcrestMatcherUtils.isLegacyClassMatcher(valueMatcher)) {
                     value = ((J.MethodInvocation) valueMatcher).getArguments().get(0);
                 } else {
                     // Unknown matcher, don't convert

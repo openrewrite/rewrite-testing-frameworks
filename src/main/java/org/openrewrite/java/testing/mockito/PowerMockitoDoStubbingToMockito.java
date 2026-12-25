@@ -69,7 +69,7 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                         for (int i = 0; i < statements.size(); i++) {
                             Statement statement = statements.get(i);
                             if (i + 1 < statements.size() && statement instanceof J.MethodInvocation &&
-                                statements.get(i + 1) instanceof J.MethodInvocation) {
+                                    statements.get(i + 1) instanceof J.MethodInvocation) {
                                 J.MethodInvocation replaced = stubStaticCallStatement(
                                         (J.MethodInvocation) statement, (J.MethodInvocation) statements.get(i + 1),
                                         new Cursor(getCursor().getParentOrThrow(), b), ctx);
@@ -127,7 +127,7 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
 
                         // Without a single resolved target we can not tell whether it is private, so leave it alone
                         if (candidates.size() != 1 || candidates.get(0).hasFlags(Flag.Static) ||
-                            candidates.get(0).hasFlags(Flag.Varargs) || !accessible(candidates.get(0))) {
+                                candidates.get(0).hasFlags(Flag.Varargs) || !accessible(candidates.get(0))) {
                             return mi;
                         }
 
@@ -228,7 +228,7 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                             JavaType.Variable field = expression instanceof J.Identifier ?
                                     ((J.Identifier) expression).getFieldType() : ((J.FieldAccess) expression).getName().getFieldType();
                             if (field == null || !field.hasFlags(Flag.Static, Flag.Final) ||
-                                !TypeUtils.isString(field.getType())) {
+                                    !TypeUtils.isString(field.getType())) {
                                 return null;
                             }
                             String[] found = new String[1];
@@ -237,10 +237,10 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                                 public J.VariableDeclarations.NamedVariable visitVariable(
                                         J.VariableDeclarations.NamedVariable variable, Integer p) {
                                     if (variable.getSimpleName().equals(field.getName()) &&
-                                        variable.getVariableType() != null &&
-                                        TypeUtils.isOfType(variable.getVariableType().getOwner(), field.getOwner()) &&
-                                        variable.getInitializer() instanceof J.Literal &&
-                                        ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
+                                            variable.getVariableType() != null &&
+                                            TypeUtils.isOfType(variable.getVariableType().getOwner(), field.getOwner()) &&
+                                            variable.getInitializer() instanceof J.Literal &&
+                                            ((J.Literal) variable.getInitializer()).getValue() instanceof String) {
                                         found[0] = (String) ((J.Literal) variable.getInitializer()).getValue();
                                     }
                                     return variable;
@@ -257,9 +257,9 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                     private J.@Nullable MethodInvocation stubStaticCallStatement(
                             J.MethodInvocation when, J.MethodInvocation call, Cursor blockCursor, ExecutionContext ctx) {
                         if (!STUBBER_WHEN_MATCHER.matches(when) || when.getArguments().size() != 1 ||
-                            !isClassLiteral(when.getArguments().get(0)) || call.getMethodType() == null ||
-                            !call.getMethodType().hasFlags(Flag.Static) || call.getMethodType().hasFlags(Flag.Varargs) ||
-                            !(call.getSelect() instanceof TypeTree || call.getSelect() == null)) {
+                                !isClassLiteral(when.getArguments().get(0)) || call.getMethodType() == null ||
+                                !call.getMethodType().hasFlags(Flag.Static) || call.getMethodType().hasFlags(Flag.Varargs) ||
+                                !(call.getSelect() instanceof TypeTree || call.getSelect() == null)) {
                             return null;
                         }
                         JavaType.FullyQualified literal = TypeUtils.asFullyQualified(
@@ -349,7 +349,7 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                                 if (MOCK_STATIC.matches(method) || SPY_CLASS.matches(method) || MOCKITO_MOCK_STATIC.matches(method)) {
                                     for (Expression argument : method.getArguments()) {
                                         if (isClassLiteral(argument) &&
-                                            TypeUtils.isOfType(type, ((J.FieldAccess) argument).getTarget().getType())) {
+                                                TypeUtils.isOfType(type, ((J.FieldAccess) argument).getTarget().getType())) {
                                             found.set(true);
                                         }
                                     }
@@ -360,7 +360,7 @@ public class PowerMockitoDoStubbingToMockito extends Recipe {
                     }
 
                     private void appendAll(StringBuilder template, List<Object> templateArguments,
-                                           List<Expression> arguments, String type) {
+                            List<Expression> arguments, String type) {
                         for (int i = 0; i < arguments.size(); i++) {
                             template.append(i == 0 ? "" : ", ").append("#{any(").append(type).append(")}");
                             templateArguments.add(arguments.get(i));

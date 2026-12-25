@@ -37,8 +37,8 @@ public class TestNgAssertEqualsDeepToAssertThat extends Recipe {
 
     @Getter
     final String description = "Convert TestNG-style `assertEqualsDeep()` and `assertNotEqualsDeep()` to AssertJ's " +
-                               "`assertThat().usingRecursiveComparison().isEqualTo()` / `.isNotEqualTo()`, which performs " +
-                               "a deep, recursive comparison of the `Map`/`Set` contents.";
+            "`assertThat().usingRecursiveComparison().isEqualTo()` / `.isNotEqualTo()`, which performs " +
+            "a deep, recursive comparison of the `Map`/`Set` contents.";
 
     private static final String ASSERTJ = "org.assertj.core.api.Assertions";
     private static final MethodMatcher EQUALS_DEEP_MATCHER = new MethodMatcher("org.testng.Assert assertEqualsDeep(..)");

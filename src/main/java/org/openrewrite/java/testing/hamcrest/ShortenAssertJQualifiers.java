@@ -43,8 +43,8 @@ public class ShortenAssertJQualifiers extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 if (mi.getSelect() instanceof J.FieldAccess &&
-                    (TypeUtils.isOfClassType(mi.getSelect().getType(), "org.assertj.core.api.Assertions") ||
-                     TypeUtils.isOfClassType(mi.getSelect().getType(), "org.assertj.core.api.Assumptions"))) {
+                        (TypeUtils.isOfClassType(mi.getSelect().getType(), "org.assertj.core.api.Assertions") ||
+                                TypeUtils.isOfClassType(mi.getSelect().getType(), "org.assertj.core.api.Assumptions"))) {
                     doAfterVisit(ShortenFullyQualifiedTypeReferences.modifyOnly(mi.getSelect()));
                 }
                 return mi;

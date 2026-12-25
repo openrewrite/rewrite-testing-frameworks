@@ -40,92 +40,92 @@ class RemoveRedundantInlineMockMakerTest implements RewriteTest {
     private static String pom(String artifactId, String version) {
         //language=xml
         return """
-          <project>
-              <groupId>com.example</groupId>
-              <artifactId>foo</artifactId>
-              <version>1.0.0</version>
-              <dependencies>
-                  <dependency>
-                      <groupId>org.mockito</groupId>
-                      <artifactId>%s</artifactId>
-                      <version>%s</version>
-                      <scope>test</scope>
-                  </dependency>
-              </dependencies>
-          </project>
-          """.formatted(artifactId, version);
+                <project>
+                    <groupId>com.example</groupId>
+                    <artifactId>foo</artifactId>
+                    <version>1.0.0</version>
+                    <dependencies>
+                        <dependency>
+                            <groupId>org.mockito</groupId>
+                            <artifactId>%s</artifactId>
+                            <version>%s</version>
+                            <scope>test</scope>
+                        </dependency>
+                    </dependencies>
+                </project>
+                """.formatted(artifactId, version);
     }
 
     @DocumentExample
     @Test
     void deleteFileOnMockito5() {
         rewriteRun(
-          mavenProject("foo",
-            pomXml(pom("mockito-core", "5.24.0")),
-            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-          )
+                mavenProject("foo",
+                        pomXml(pom("mockito-core", "5.24.0")),
+                        text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                )
         );
     }
 
     @Test
     void deleteFileWhenMockito5IsOnlyTransitive() {
         rewriteRun(
-          mavenProject("foo",
-            pomXml(pom("mockito-junit-jupiter", "5.24.0")),
-            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-          )
+                mavenProject("foo",
+                        pomXml(pom("mockito-junit-jupiter", "5.24.0")),
+                        text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                )
         );
     }
 
     @Test
     void decidePerModuleInMultiModuleBuild() {
         rewriteRun(
-          mavenProject("modern",
-            pomXml(pom("mockito-core", "5.24.0")),
-            text("mock-maker-inline\n", null, spec -> spec.path("modern/" + MOCK_MAKER_PATH))
-          ),
-          mavenProject("legacy",
-            pomXml(pom("mockito-core", "4.11.0")),
-            text("mock-maker-inline\n", spec -> spec.path("legacy/" + MOCK_MAKER_PATH))
-          )
+                mavenProject("modern",
+                        pomXml(pom("mockito-core", "5.24.0")),
+                        text("mock-maker-inline\n", null, spec -> spec.path("modern/" + MOCK_MAKER_PATH))
+                ),
+                mavenProject("legacy",
+                        pomXml(pom("mockito-core", "4.11.0")),
+                        text("mock-maker-inline\n", spec -> spec.path("legacy/" + MOCK_MAKER_PATH))
+                )
         );
     }
 
     @Test
     void deleteFileAsPartOfMockito4to5Only() {
         rewriteRun(
-          spec -> spec.recipeFromResources("org.openrewrite.java.testing.mockito.Mockito4to5Only"),
-          mavenProject("foo",
-            pomXml(
-              pom("mockito-core", "5.0.0"),
-              spec -> spec.after(pom -> assertThat(pom).containsPattern("<version>5\\.\\d+\\.\\d+</version>").actual())
-            ),
-            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-          )
+                spec -> spec.recipeFromResources("org.openrewrite.java.testing.mockito.Mockito4to5Only"),
+                mavenProject("foo",
+                        pomXml(
+                                pom("mockito-core", "5.0.0"),
+                                spec -> spec.after(pom -> assertThat(pom).containsPattern("<version>5\\.\\d+\\.\\d+</version>").actual())
+                        ),
+                        text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                )
         );
     }
 
     @Test
     void deleteFileOnMockito5WithGradle() {
         rewriteRun(
-          spec -> spec.beforeRecipe(withToolingApi()),
-          mavenProject("foo",
-            buildGradle(
-              //language=groovy
-              """
-                plugins {
-                    id 'java-library'
-                }
-                repositories {
-                    mavenCentral()
-                }
-                dependencies {
-                    testImplementation("org.mockito:mockito-core:5.24.0")
-                }
-                """
-            ),
-            text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
-          )
+                spec -> spec.beforeRecipe(withToolingApi()),
+                mavenProject("foo",
+                        buildGradle(
+                                //language=groovy
+                                """
+                                        plugins {
+                                            id 'java-library'
+                                        }
+                                        repositories {
+                                            mavenCentral()
+                                        }
+                                        dependencies {
+                                            testImplementation("org.mockito:mockito-core:5.24.0")
+                                        }
+                                        """
+                        ),
+                        text("mock-maker-inline\n", null, spec -> spec.path(MOCK_MAKER_PATH))
+                )
         );
     }
 
@@ -135,43 +135,43 @@ class RemoveRedundantInlineMockMakerTest implements RewriteTest {
         @Test
         void keepFileOnMockito4() {
             rewriteRun(
-              mavenProject("foo",
-                pomXml(pom("mockito-core", "4.11.0")),
-                text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
-              )
+                    mavenProject("foo",
+                            pomXml(pom("mockito-core", "4.11.0")),
+                            text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
+                    )
             );
         }
 
         @Test
         void keepFileWithoutMockitoDependency() {
             rewriteRun(
-              mavenProject("foo",
-                text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
-              )
+                    mavenProject("foo",
+                            text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
+                    )
             );
         }
 
         @Test
         void keepFileOnMockito4WithGradle() {
             rewriteRun(
-              spec -> spec.beforeRecipe(withToolingApi()),
-              mavenProject("foo",
-                buildGradle(
-                  //language=groovy
-                  """
-                    plugins {
-                        id 'java-library'
-                    }
-                    repositories {
-                        mavenCentral()
-                    }
-                    dependencies {
-                        testImplementation("org.mockito:mockito-core:4.11.0")
-                    }
-                    """
-                ),
-                text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
-              )
+                    spec -> spec.beforeRecipe(withToolingApi()),
+                    mavenProject("foo",
+                            buildGradle(
+                                    //language=groovy
+                                    """
+                                            plugins {
+                                                id 'java-library'
+                                            }
+                                            repositories {
+                                                mavenCentral()
+                                            }
+                                            dependencies {
+                                                testImplementation("org.mockito:mockito-core:4.11.0")
+                                            }
+                                            """
+                            ),
+                            text("mock-maker-inline\n", spec -> spec.path(MOCK_MAKER_PATH))
+                    )
             );
         }
     }

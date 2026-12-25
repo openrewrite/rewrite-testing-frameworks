@@ -30,254 +30,254 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new SimplifyHasSizeAssertion());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new SimplifyHasSizeAssertion());
     }
 
     @DocumentExample
     @Test
     void stringHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      String a = "ab";
-                      String b = "ab";
+                                class MyTest {
+                                    void testMethod() {
+                                        String a = "ab";
+                                        String b = "ab";
 
-                      assertThat(a).hasSize(b.length());
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                        assertThat(a).hasSize(b.length());
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      String a = "ab";
-                      String b = "ab";
+                                class MyTest {
+                                    void testMethod() {
+                                        String a = "ab";
+                                        String b = "ab";
 
-                      assertThat(a).hasSameSizeAs(b);
-                  }
-              }
-              """
-          )
+                                        assertThat(a).hasSameSizeAs(b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void chainedStringAssertionHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      String a = "ab";
-                      String b = "ab";
+                                class MyTest {
+                                    void testMethod() {
+                                        String a = "ab";
+                                        String b = "ab";
 
-                      assertThat(a).isNotNull().hasSize(b.length());
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                        assertThat(a).isNotNull().hasSize(b.length());
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      String a = "ab";
-                      String b = "ab";
+                                class MyTest {
+                                    void testMethod() {
+                                        String a = "ab";
+                                        String b = "ab";
 
-                      assertThat(a).isNotNull().hasSameSizeAs(b);
-                  }
-              }
-              """
-          )
+                                        assertThat(a).isNotNull().hasSameSizeAs(b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void iterableHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      List<String> a = List.of("a", "b");
-                      List<String> b = List.of("a", "b");
+                                class MyTest {
+                                    void testMethod() {
+                                        List<String> a = List.of("a", "b");
+                                        List<String> b = List.of("a", "b");
 
-                      assertThat(a).hasSize(b.size());
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                        assertThat(a).hasSize(b.size());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      List<String> a = List.of("a", "b");
-                      List<String> b = List.of("a", "b");
+                                class MyTest {
+                                    void testMethod() {
+                                        List<String> a = List.of("a", "b");
+                                        List<String> b = List.of("a", "b");
 
-                      assertThat(a).hasSameSizeAs(b);
-                  }
-              }
-              """
-          )
+                                        assertThat(a).hasSameSizeAs(b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mapHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Map<String, String> mapA = Map.of();
-                      Map<String, String> mapB = Map.of();
+                                class MyTest {
+                                    void testMethod() {
+                                        Map<String, String> mapA = Map.of();
+                                        Map<String, String> mapB = Map.of();
 
-                      assertThat(mapA).hasSize(mapB.size());
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                        assertThat(mapA).hasSize(mapB.size());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Map<String, String> mapA = Map.of();
-                      Map<String, String> mapB = Map.of();
+                                class MyTest {
+                                    void testMethod() {
+                                        Map<String, String> mapA = Map.of();
+                                        Map<String, String> mapB = Map.of();
 
-                      assertThat(mapA).hasSameSizeAs(mapB);
-                  }
-              }
-              """
-          )
+                                        assertThat(mapA).hasSameSizeAs(mapB);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void chainedHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Map<String, String> mapA = Map.of();
-                      Map<String, String> mapB = Map.of();
+                                class MyTest {
+                                    void testMethod() {
+                                        Map<String, String> mapA = Map.of();
+                                        Map<String, String> mapB = Map.of();
 
-                      assertThat(mapA.entrySet()).hasSize(mapB.entrySet().size());
-                  }
-              }
-              """,
-            """
-              import java.util.Map;
+                                        assertThat(mapA.entrySet()).hasSize(mapB.entrySet().size());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Map<String, String> mapA = Map.of();
-                      Map<String, String> mapB = Map.of();
+                                class MyTest {
+                                    void testMethod() {
+                                        Map<String, String> mapA = Map.of();
+                                        Map<String, String> mapB = Map.of();
 
-                      assertThat(mapA.entrySet()).hasSameSizeAs(mapB.entrySet());
-                  }
-              }
-              """
-          )
+                                        assertThat(mapA.entrySet()).hasSameSizeAs(mapB.entrySet());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void arrayHasSameSizeAs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Integer[] arrA = {1, 2};
-                      Integer[] arrB = {1, 2};
+                                class MyTest {
+                                    void testMethod() {
+                                        Integer[] arrA = {1, 2};
+                                        Integer[] arrB = {1, 2};
 
-                      assertThat(arrA).hasSize(arrB.length);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                        assertThat(arrA).hasSize(arrB.length);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod() {
-                      Integer[] arrA = {1, 2};
-                      Integer[] arrB = {1, 2};
+                                class MyTest {
+                                    void testMethod() {
+                                        Integer[] arrA = {1, 2};
+                                        Integer[] arrB = {1, 2};
 
-                      assertThat(arrA).hasSameSizeAs(arrB);
-                  }
-              }
-              """
-          )
+                                        assertThat(arrA).hasSameSizeAs(arrB);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void iterableSizeOnOtherAssertTypes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.List;
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.List;
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<String> list, Map<String, String> map, String str) {
-                      assertThat(str).hasSize(list.size());
-                      assertThat(map).hasSize(list.size());
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import java.util.Map;
+                                class MyTest {
+                                    void testMethod(List<String> list, Map<String, String> map, String str) {
+                                        assertThat(str).hasSize(list.size());
+                                        assertThat(map).hasSize(list.size());
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(List<String> list, Map<String, String> map, String str) {
-                      assertThat(str).hasSameSizeAs(list);
-                      assertThat(map).hasSameSizeAs(list);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(List<String> list, Map<String, String> map, String str) {
+                                        assertThat(str).hasSameSizeAs(list);
+                                        assertThat(map).hasSameSizeAs(list);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -287,90 +287,90 @@ class SimplifyHasSizeAssertionTest implements RewriteTest {
         @Test
         void stringCompare() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod() {
-                          String a = "ab";
-                          String b = "ab";
+                                    class MyTest {
+                                        void testMethod() {
+                                            String a = "ab";
+                                            String b = "ab";
 
-                          assertThat(a).hasSize(b.compareTo("foo"));
-                      }
-                  }
-                  """
-              )
+                                            assertThat(a).hasSize(b.compareTo("foo"));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void noChangeWhenAssertTypeLacksMatchingHasSameSizeAs() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
-                  import java.util.Map;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
+                                    import java.util.Map;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod(List<String> list, Map<String, String> map, Integer[] array, String str) {
-                          assertThat(list).hasSize(str.length());
-                          assertThat(list).hasSize(map.size());
-                          assertThat(array).hasSize(str.length());
-                          assertThat(str).hasSize(map.size());
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod(List<String> list, Map<String, String> map, Integer[] array, String str) {
+                                            assertThat(list).hasSize(str.length());
+                                            assertThat(list).hasSize(map.size());
+                                            assertThat(array).hasSize(str.length());
+                                            assertThat(str).hasSize(map.size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeUnqualifiedSizeInsideCollectionSubclass() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.ArrayList;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.ArrayList;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyList extends ArrayList<String> {
-                      void check(java.util.List<String> other) {
-                          assertThat(other).hasSize(size());
-                      }
-                  }
-                  """
-              )
+                                    class MyList extends ArrayList<String> {
+                                        void check(java.util.List<String> other) {
+                                            assertThat(other).hasSize(size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doNotChangeSizeOfIterableThatIsNotCollection() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.List;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.List;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      interface Page extends Iterable<String> {
-                          // capacity, which need not equal the number of elements iterated
-                          int size();
-                      }
+                                    class MyTest {
+                                        interface Page extends Iterable<String> {
+                                            // capacity, which need not equal the number of elements iterated
+                                            int size();
+                                        }
 
-                      void check(List<String> list, Page page) {
-                          assertThat(list).hasSize(page.size());
-                      }
-                  }
-                  """
-              )
+                                        void check(List<String> list, Page page) {
+                                            assertThat(list).hasSize(page.size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

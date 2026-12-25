@@ -64,183 +64,183 @@ public class ReplaceInitMockToOpenMock extends Recipe {
                 Preconditions.not(new UsesType<>(MOCKITO_JUNIT_RUNNER, false))
         );
         return Preconditions.check(preconditions, new JavaIsoVisitor<ExecutionContext>() {
-                    private String variableName = "mocks";
+            private String variableName = "mocks";
 
-                    @Override
-                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
-                        J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
-                        if (getCursor().getMessage("initMocksFound", false)) {
-                            variableName = generateVariableName("mocks", getCursor(), INCREMENT_NUMBER);
-                            if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
-                                // Do not autoformat the whole class, as the Kotlin formatter would reformat unrelated code
-                                J.ClassDeclaration after = KotlinTemplate.apply("private lateinit var " + variableName + ": AutoCloseable",
-                                        getCursor(), cd.getBody().getCoordinates().firstStatement());
-                                return after.withBody(after.getBody().withStatements(ListUtils.map(after.getBody().getStatements(),
-                                        (i, stmt) -> i == 1 ? withBlankLineBefore(stmt) : stmt)));
-                            }
-                            J.ClassDeclaration after = JavaTemplate.apply("private AutoCloseable " + variableName + ";",
-                                    getCursor(), cd.getBody().getCoordinates().firstStatement());
-                            return MockitoUtils.separateAddedMembers(cd, after);
+            @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
+                if (getCursor().getMessage("initMocksFound", false)) {
+                    variableName = generateVariableName("mocks", getCursor(), INCREMENT_NUMBER);
+                    if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
+                        // Do not autoformat the whole class, as the Kotlin formatter would reformat unrelated code
+                        J.ClassDeclaration after = KotlinTemplate.apply("private lateinit var " + variableName + ": AutoCloseable",
+                                getCursor(), cd.getBody().getCoordinates().firstStatement());
+                        return after.withBody(after.getBody().withStatements(ListUtils.map(after.getBody().getStatements(),
+                                (i, stmt) -> i == 1 ? withBlankLineBefore(stmt) : stmt)));
+                    }
+                    J.ClassDeclaration after = JavaTemplate.apply("private AutoCloseable " + variableName + ";",
+                            getCursor(), cd.getBody().getCoordinates().firstStatement());
+                    return MockitoUtils.separateAddedMembers(cd, after);
+                }
+                return cd;
+            }
+
+            @Override
+            public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                if (service(AnnotationService.class).matches(getCursor(), BEFORE_EACH_MATCHER)) {
+                    return super.visitMethodDeclaration(method, ctx);
+                }
+                return method;
+            }
+
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                if (INIT_MOCKS_MATCHER.matches(mi)) {
+                    getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, "initMocksFound", true);
+                    doAfterVisit(updateJUnitLifecycleMethods);
+                }
+                return mi;
+            }
+
+            final TreeVisitor<J, ExecutionContext> updateJUnitLifecycleMethods = new JavaIsoVisitor<ExecutionContext>() {
+
+                private boolean isAnnotatedMethodPresent(J.ClassDeclaration cd, AnnotationMatcher beforeEachMatcher) {
+                    return cd.getBody().getStatements().stream().anyMatch(
+                            st -> st instanceof J.MethodDeclaration &&
+                                    ((J.MethodDeclaration) st).getLeadingAnnotations().stream().anyMatch(beforeEachMatcher::matches)
+                    );
+                }
+
+                @Override
+                public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration cd, ExecutionContext ctx) {
+                    if (!isAnnotatedMethodPresent(cd, AFTER_EACH_MATCHER) && isAnnotatedMethodPresent(cd, BEFORE_EACH_MATCHER)) {
+                        maybeAddImport("org.junit.jupiter.api.AfterEach");
+                        if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
+                            cd = KotlinTemplate.builder("@AfterEach\nfun " + tearDownMethodName(cd) + "() {\n}")
+                                    .parser(KotlinParser.builder().classpathFromResources(ctx, "junit-jupiter-api-5"))
+                                    .imports("org.junit.jupiter.api.AfterEach")
+                                    .build()
+                                    .apply(getCursor(), cd.getBody().getCoordinates().lastStatement());
+                            // Blank line before the added method; the class is not autoformatted as a whole
+                            cd = cd.withBody(cd.getBody().withStatements(
+                                    ListUtils.mapLast(cd.getBody().getStatements(), stm -> withBlankLineBefore(stm))));
+                        } else {
+                            cd = JavaTemplate.builder("@AfterEach\nvoid " + tearDownMethodName(cd) + "() throws Exception {\n}")
+                                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
+                                    .imports("org.junit.jupiter.api.AfterEach")
+                                    .build()
+                                    .apply(getCursor(), cd.getBody().getCoordinates().lastStatement());
                         }
-                        return cd;
                     }
 
-                    @Override
-                    public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                        if (service(AnnotationService.class).matches(getCursor(), BEFORE_EACH_MATCHER)) {
-                            return super.visitMethodDeclaration(method, ctx);
-                        }
-                        return method;
-                    }
+                    return super.visitClassDeclaration(cd, ctx);
+                }
 
-                    @Override
-                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                        if (INIT_MOCKS_MATCHER.matches(mi)) {
-                            getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, "initMocksFound", true);
-                            doAfterVisit(updateJUnitLifecycleMethods);
-                        }
-                        return mi;
-                    }
+                @Override
+                public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
+                    J.MethodDeclaration md = super.visitMethodDeclaration(method, ctx);
 
-                    final TreeVisitor<J, ExecutionContext> updateJUnitLifecycleMethods = new JavaIsoVisitor<ExecutionContext>() {
-
-                        private boolean isAnnotatedMethodPresent(J.ClassDeclaration cd, AnnotationMatcher beforeEachMatcher) {
-                            return cd.getBody().getStatements().stream().anyMatch(
-                                    st -> st instanceof J.MethodDeclaration &&
-                                            ((J.MethodDeclaration) st).getLeadingAnnotations().stream().anyMatch(beforeEachMatcher::matches)
-                            );
-                        }
-
-                        @Override
-                        public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration cd, ExecutionContext ctx) {
-                            if (!isAnnotatedMethodPresent(cd, AFTER_EACH_MATCHER) && isAnnotatedMethodPresent(cd, BEFORE_EACH_MATCHER)) {
-                                maybeAddImport("org.junit.jupiter.api.AfterEach");
-                                if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
-                                    cd = KotlinTemplate.builder("@AfterEach\nfun " + tearDownMethodName(cd) + "() {\n}")
-                                            .parser(KotlinParser.builder().classpathFromResources(ctx, "junit-jupiter-api-5"))
-                                            .imports("org.junit.jupiter.api.AfterEach")
-                                            .build()
-                                            .apply(getCursor(), cd.getBody().getCoordinates().lastStatement());
-                                    // Blank line before the added method; the class is not autoformatted as a whole
-                                    cd = cd.withBody(cd.getBody().withStatements(
-                                            ListUtils.mapLast(cd.getBody().getStatements(), stm -> withBlankLineBefore(stm))));
-                                } else {
-                                    cd = JavaTemplate.builder("@AfterEach\nvoid " + tearDownMethodName(cd) + "() throws Exception {\n}")
-                                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
-                                            .imports("org.junit.jupiter.api.AfterEach")
-                                            .build()
-                                            .apply(getCursor(), cd.getBody().getCoordinates().lastStatement());
-                                }
-                            }
-
-                            return super.visitClassDeclaration(cd, ctx);
-                        }
-
-                        @Override
-                        public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
-                            J.MethodDeclaration md = super.visitMethodDeclaration(method, ctx);
-
-                            if (service(AnnotationService.class).matches(getCursor(), BEFORE_EACH_MATCHER) && md.getBody() != null) {
-                                maybeRemoveImport("org.mockito.MockitoAnnotations.initMocks");
-                                maybeAddImport("org.mockito.MockitoAnnotations");
-                                return (J.MethodDeclaration) new JavaVisitor<ExecutionContext>() {
-                                    @Override
-                                    public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                                        J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
-                                        if (INIT_MOCKS_MATCHER.matches(mi)) {
-                                            if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
-                                                J.Assignment assignment = KotlinTemplate.builder(variableName + " = MockitoAnnotations.openMocks(this)")
-                                                        .parser(KotlinParser.builder().classpathFromResources(ctx, "mockito-core"))
-                                                        .imports("org.mockito.MockitoAnnotations")
-                                                        .build()
-                                                        .apply(getCursor(), mi.getCoordinates().replace());
-                                                return assignment.withVariable(((J.Identifier) assignment.getVariable()).withType(AUTO_CLOSEABLE));
-                                            }
-                                            return JavaTemplate.builder(variableName + " = MockitoAnnotations.openMocks(this);")
-                                                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core"))
-                                                    .imports("org.mockito.MockitoAnnotations")
-                                                    .contextSensitive()
-                                                    .build()
-                                                    .apply(getCursor(), mi.getCoordinates().replace());
-                                        }
-                                        return mi;
+                    if (service(AnnotationService.class).matches(getCursor(), BEFORE_EACH_MATCHER) && md.getBody() != null) {
+                        maybeRemoveImport("org.mockito.MockitoAnnotations.initMocks");
+                        maybeAddImport("org.mockito.MockitoAnnotations");
+                        return (J.MethodDeclaration) new JavaVisitor<ExecutionContext>() {
+                            @Override
+                            public J visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                                J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
+                                if (INIT_MOCKS_MATCHER.matches(mi)) {
+                                    if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
+                                        J.Assignment assignment = KotlinTemplate.builder(variableName + " = MockitoAnnotations.openMocks(this)")
+                                                .parser(KotlinParser.builder().classpathFromResources(ctx, "mockito-core"))
+                                                .imports("org.mockito.MockitoAnnotations")
+                                                .build()
+                                                .apply(getCursor(), mi.getCoordinates().replace());
+                                        return assignment.withVariable(((J.Identifier) assignment.getVariable()).withType(AUTO_CLOSEABLE));
                                     }
-                                }.visitNonNull(md, ctx, getCursor().getParentOrThrow());
-                            }
-                            if (service(AnnotationService.class).matches(getCursor(), AFTER_EACH_MATCHER) && md.getBody() != null) {
-                                for (Statement st : md.getBody().getStatements()) {
-                                    if (st instanceof J.MethodInvocation &&
-                                            ((J.MethodInvocation) st).getSelect() instanceof J.Identifier &&
-                                            ((J.Identifier) ((J.MethodInvocation) st).getSelect()).getSimpleName().equals(variableName)) {
-                                        return md;
-                                    }
-                                }
-
-                                if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
-                                    md = KotlinTemplate.builder(variableName + ".close()")
-                                            .build()
-                                            .apply(getCursor(), md.getBody().getCoordinates().lastStatement());
-                                    JavaType.Method closeType = new JavaType.Method(
-                                            null,
-                                            Flag.Public.getBitMask() | Flag.Abstract.getBitMask(),
-                                            AUTO_CLOSEABLE,
-                                            "close",
-                                            JavaType.Primitive.Void,
-                                            (List<String>) null,
-                                            null,
-                                            null,
-                                            null,
-                                            null,
-                                            null
-                                    );
-                                    md = md.withBody(md.getBody().withStatements(ListUtils.mapLast(md.getBody().getStatements(), stmt -> {
-                                        J.MethodInvocation close = (J.MethodInvocation) stmt;
-                                        return close.withMethodType(closeType)
-                                                .withName(close.getName().withType(closeType))
-                                                .withSelect(((J.Identifier) close.getSelect()).withType(AUTO_CLOSEABLE));
-                                    })));
-                                } else {
-                                    md = JavaTemplate.builder(variableName + ".close();")
+                                    return JavaTemplate.builder(variableName + " = MockitoAnnotations.openMocks(this);")
+                                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core"))
+                                            .imports("org.mockito.MockitoAnnotations")
                                             .contextSensitive()
                                             .build()
-                                            .apply(getCursor(), md.getBody().getCoordinates().lastStatement());
-                                    md = addThrowsIfAbsent(md);
+                                            .apply(getCursor(), mi.getCoordinates().replace());
                                 }
-
-                                return maybeAutoFormat(method, md, ctx);
+                                return mi;
                             }
-
-                            return md;
-                        }
-
-                        private J.MethodDeclaration addThrowsIfAbsent(J.MethodDeclaration md) {
-                            if (md.getThrows() != null && md.getThrows().stream().anyMatch(j -> TypeUtils.isOfClassType(j.getType(), EXCEPTION_CLASS_NAME))) {
+                        }.visitNonNull(md, ctx, getCursor().getParentOrThrow());
+                    }
+                    if (service(AnnotationService.class).matches(getCursor(), AFTER_EACH_MATCHER) && md.getBody() != null) {
+                        for (Statement st : md.getBody().getStatements()) {
+                            if (st instanceof J.MethodInvocation &&
+                                    ((J.MethodInvocation) st).getSelect() instanceof J.Identifier &&
+                                    ((J.Identifier) ((J.MethodInvocation) st).getSelect()).getSimpleName().equals(variableName)) {
                                 return md;
                             }
-                            JavaType.Class exceptionType = JavaType.ShallowClass.build(EXCEPTION_CLASS_NAME);
-                            return md.withThrows(ListUtils.concat(md.getThrows(), new J.Identifier(randomId(), Space.SINGLE_SPACE, Markers.EMPTY, emptyList(), exceptionType.getClassName(), exceptionType, null)));
                         }
 
-                        private String tearDownMethodName(J.ClassDeclaration cd) {
-                            String methodName = "tearDown";
-                            int suffix = 0;
-                            String updatedMethodName = methodName;
-                            for (Statement st : cd.getBody().getStatements()) {
-                                if (st instanceof J.MethodDeclaration && ((J.MethodDeclaration) st).getSimpleName().equals(updatedMethodName)) {
-                                    updatedMethodName = methodName + suffix++;
-                                }
-                            }
-                            return updatedMethodName;
+                        if (getCursor().firstEnclosing(K.CompilationUnit.class) != null) {
+                            md = KotlinTemplate.builder(variableName + ".close()")
+                                    .build()
+                                    .apply(getCursor(), md.getBody().getCoordinates().lastStatement());
+                            JavaType.Method closeType = new JavaType.Method(
+                                    null,
+                                    Flag.Public.getBitMask() | Flag.Abstract.getBitMask(),
+                                    AUTO_CLOSEABLE,
+                                    "close",
+                                    JavaType.Primitive.Void,
+                                    (List<String>) null,
+                                    null,
+                                    null,
+                                    null,
+                                    null,
+                                    null
+                            );
+                            md = md.withBody(md.getBody().withStatements(ListUtils.mapLast(md.getBody().getStatements(), stmt -> {
+                                J.MethodInvocation close = (J.MethodInvocation) stmt;
+                                return close.withMethodType(closeType)
+                                        .withName(close.getName().withType(closeType))
+                                        .withSelect(((J.Identifier) close.getSelect()).withType(AUTO_CLOSEABLE));
+                            })));
+                        } else {
+                            md = JavaTemplate.builder(variableName + ".close();")
+                                    .contextSensitive()
+                                    .build()
+                                    .apply(getCursor(), md.getBody().getCoordinates().lastStatement());
+                            md = addThrowsIfAbsent(md);
                         }
-                    };
+
+                        return maybeAutoFormat(method, md, ctx);
+                    }
+
+                    return md;
+                }
+
+                private J.MethodDeclaration addThrowsIfAbsent(J.MethodDeclaration md) {
+                    if (md.getThrows() != null && md.getThrows().stream().anyMatch(j -> TypeUtils.isOfClassType(j.getType(), EXCEPTION_CLASS_NAME))) {
+                        return md;
+                    }
+                    JavaType.Class exceptionType = JavaType.ShallowClass.build(EXCEPTION_CLASS_NAME);
+                    return md.withThrows(ListUtils.concat(md.getThrows(), new J.Identifier(randomId(), Space.SINGLE_SPACE, Markers.EMPTY, emptyList(), exceptionType.getClassName(), exceptionType, null)));
+                }
+
+                private String tearDownMethodName(J.ClassDeclaration cd) {
+                    String methodName = "tearDown";
+                    int suffix = 0;
+                    String updatedMethodName = methodName;
+                    for (Statement st : cd.getBody().getStatements()) {
+                        if (st instanceof J.MethodDeclaration && ((J.MethodDeclaration) st).getSimpleName().equals(updatedMethodName)) {
+                            updatedMethodName = methodName + suffix++;
+                        }
+                    }
+                    return updatedMethodName;
+                }
+            };
 
             private Statement withBlankLineBefore(Statement stmt) {
                 Space prefix = stmt.getPrefix();
                 return prefix.getWhitespace().startsWith("\n\n") ? stmt :
                         stmt.withPrefix(prefix.withWhitespace("\n" + prefix.getWhitespace()));
             }
-                }
+        }
         );
     }
 }

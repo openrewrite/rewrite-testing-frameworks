@@ -28,13 +28,13 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "powermock-core-1",
-              "powermock-reflect-1"
-            ))
-          .recipe(new PowerMockWhiteboxGetMethodToJavaReflection());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "powermock-core-1",
+                                "powermock-reflect-1"
+                        ))
+                .recipe(new PowerMockWhiteboxGetMethodToJavaReflection());
     }
 
     @DocumentExample
@@ -42,35 +42,35 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getMethodWithParamType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private String greet(String name) { return "Hello " + name; }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private String greet(String name) { return "Hello " + name; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      Method m = Whitebox.getMethod(MyService.class, "greet", String.class);
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Method;
+                                class MyServiceTest {
+                                    void test() {
+                                        Method m = Whitebox.getMethod(MyService.class, "greet", String.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Method;
 
-              class MyServiceTest {
-                  void test() throws Exception {
-                      Method m = MyService.class.getDeclaredMethod("greet", String.class);
-                      m.setAccessible(true);
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() throws Exception {
+                                        Method m = MyService.class.getDeclaredMethod("greet", String.class);
+                                        m.setAccessible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -78,35 +78,35 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getMethodNoParamTypes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private String compute() { return "result"; }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private String compute() { return "result"; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      Method m = Whitebox.getMethod(MyService.class, "compute");
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Method;
+                                class MyServiceTest {
+                                    void test() {
+                                        Method m = Whitebox.getMethod(MyService.class, "compute");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Method;
 
-              class MyServiceTest {
-                  void test() throws Exception {
-                      Method m = MyService.class.getDeclaredMethod("compute");
-                      m.setAccessible(true);
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() throws Exception {
+                                        Method m = MyService.class.getDeclaredMethod("compute");
+                                        m.setAccessible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -114,35 +114,35 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getMethodPrimitiveParamType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private int doubleIt(int value) { return value * 2; }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private int doubleIt(int value) { return value * 2; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      Method m = Whitebox.getMethod(MyService.class, "doubleIt", int.class);
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Method;
+                                class MyServiceTest {
+                                    void test() {
+                                        Method m = Whitebox.getMethod(MyService.class, "doubleIt", int.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Method;
 
-              class MyServiceTest {
-                  void test() throws Exception {
-                      Method m = MyService.class.getDeclaredMethod("doubleIt", int.class);
-                      m.setAccessible(true);
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() throws Exception {
+                                        Method m = MyService.class.getDeclaredMethod("doubleIt", int.class);
+                                        m.setAccessible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -150,25 +150,25 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getMethodWithExplicitClassArrayLeftUnchanged() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private String greet(String name) { return "Hello " + name; }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private String greet(String name) { return "Hello " + name; }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      Method m = Whitebox.getMethod(MyService.class, "greet", new Class[]{String.class});
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() {
+                                        Method m = Whitebox.getMethod(MyService.class, "greet", new Class[]{String.class});
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -177,39 +177,39 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getsMethodReturnedFromExpressionLambda() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class TestResource {
-                  private void m() {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import java.util.function.Supplier;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class TestResource {
+                                    private void m() {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import java.util.function.Supplier;
+                                import org.powermock.reflect.Whitebox;
 
-              class AuthFilterTest {
-                  void test() {
-                      Supplier<Method> resource = () -> Whitebox.getMethod(TestResource.class, "m");
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Method;
-              import java.util.function.Supplier;
+                                class AuthFilterTest {
+                                    void test() {
+                                        Supplier<Method> resource = () -> Whitebox.getMethod(TestResource.class, "m");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Method;
+                                import java.util.function.Supplier;
 
-              class AuthFilterTest {
-                  void test() throws Exception {
-                      Method mMethod = TestResource.class.getDeclaredMethod("m");
-                      mMethod.setAccessible(true);
-                      Supplier<Method> resource = () -> mMethod;
-                  }
-              }
-              """
-          )
+                                class AuthFilterTest {
+                                    void test() throws Exception {
+                                        Method mMethod = TestResource.class.getDeclaredMethod("m");
+                                        mMethod.setAccessible(true);
+                                        Supplier<Method> resource = () -> mMethod;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -217,37 +217,37 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
     void getsMethodWithParameterTypesNestedInACall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class TestResource {
-                  private void m(String s, int i) {
-                  }
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Method;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class TestResource {
+                                    private void m(String s, int i) {
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Method;
+                                import org.powermock.reflect.Whitebox;
 
-              class AuthFilterTest {
-                  void test() {
-                      String name = Whitebox.getMethod(TestResource.class, "m", String.class, int.class).getName();
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Method;
+                                class AuthFilterTest {
+                                    void test() {
+                                        String name = Whitebox.getMethod(TestResource.class, "m", String.class, int.class).getName();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Method;
 
-              class AuthFilterTest {
-                  void test() throws Exception {
-                      Method mMethod = TestResource.class.getDeclaredMethod("m", String.class, int.class);
-                      mMethod.setAccessible(true);
-                      String name = mMethod.getName();
-                  }
-              }
-              """
-          )
+                                class AuthFilterTest {
+                                    void test() throws Exception {
+                                        Method mMethod = TestResource.class.getDeclaredMethod("m", String.class, int.class);
+                                        mMethod.setAccessible(true);
+                                        String name = mMethod.getName();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

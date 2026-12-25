@@ -31,12 +31,12 @@ class AddMockitoSettingsWithWarnStrictnessTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "mockito-core-3.12",
-              "mockito-junit-jupiter-3.12",
-              "junit-jupiter-api-5"))
-          .recipe(new AddMockitoSettingsWithWarnStrictness());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "mockito-core-3.12",
+                                "mockito-junit-jupiter-3.12",
+                                "junit-jupiter-api-5"))
+                .recipe(new AddMockitoSettingsWithWarnStrictness());
     }
 
     @DocumentExample
@@ -44,57 +44,57 @@ class AddMockitoSettingsWithWarnStrictnessTest implements RewriteTest {
     void addsMockitoSettingsWhenExtendWithPresent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InjectMocks;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InjectMocks;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              class FooServiceTest {
+                                @ExtendWith(MockitoExtension.class)
+                                class FooServiceTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  void testExecute() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InjectMocks;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                                    @Test
+                                    void testExecute() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InjectMocks;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.WARN)
-              class FooServiceTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class FooServiceTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  void testExecute() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void testExecute() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -103,33 +103,33 @@ class AddMockitoSettingsWithWarnStrictnessTest implements RewriteTest {
     void unchangedWhenMockitoSettingsAlreadyPresent(String strictness) {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
 
-              import java.util.List;
+                                import java.util.List;
 
-              import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.when;
 
-              @ExtendWith(MockitoExtension.class)
-              @MockitoSettings(strictness = Strictness.%s)
-              class FooServiceTest {
+                                @ExtendWith(MockitoExtension.class)
+                                @MockitoSettings(strictness = Strictness.%s)
+                                class FooServiceTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  void testExecute() {
-                      when(mockList.add("one")).thenReturn(true);
-                  }
-              }
-              """.formatted(strictness)
-          )
+                                    @Test
+                                    void testExecute() {
+                                        when(mockList.add("one")).thenReturn(true);
+                                    }
+                                }
+                                """.formatted(strictness)
+                )
         );
     }
 
@@ -137,25 +137,25 @@ class AddMockitoSettingsWithWarnStrictnessTest implements RewriteTest {
     void unchangedWhenNoExtendWith() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.Mock;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.mockito.Mock;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class FooServiceTest {
+                                class FooServiceTest {
 
-                  @Mock
-                  private List<String> mockList;
+                                    @Mock
+                                    private List<String> mockList;
 
-                  @Test
-                  void testExecute() {
-                      mockList.add("one");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void testExecute() {
+                                        mockList.add("one");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

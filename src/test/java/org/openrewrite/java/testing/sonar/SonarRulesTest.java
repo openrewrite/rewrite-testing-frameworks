@@ -32,52 +32,52 @@ class SonarRulesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResources("org.openrewrite.java.testing.sonar.SonarRules")
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"));
     }
 
     @DocumentExample
     @Test
     void runsSonarRules() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class CalculatorTest {
+                                public class CalculatorTest {
 
-                  @Test
-                  public void adds() {
-                      assertEquals(2, 1 + 1);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                    @Test
+                                    public void adds() {
+                                        assertEquals(2, 1 + 1);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              class CalculatorTest {
+                                class CalculatorTest {
 
-                  @Test
-                  void adds() {
-                      assertEquals(2, 1 + 1);
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void adds() {
+                                        assertEquals(2, 1 + 1);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void compositesResolve() {
         assertThat(Environment.builder().scanRuntimeClasspath().build()
-          .activateRecipes("org.openrewrite.java.testing.sonar.SonarRules")
-          .validateAll())
-          .filteredOn(Validated::isInvalid)
-          .isEmpty();
+                .activateRecipes("org.openrewrite.java.testing.sonar.SonarRules")
+                .validateAll())
+                .filteredOn(Validated::isInvalid)
+                .isEmpty();
     }
 }

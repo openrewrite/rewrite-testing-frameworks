@@ -135,7 +135,7 @@ public class UpdateTestAnnotation extends Recipe {
                     assert lambda != null;
 
                     if (cta.expectedException instanceof J.FieldAccess &&
-                        TypeUtils.isAssignableTo("org.junit.Test$None", ((J.FieldAccess) cta.expectedException).getTarget().getType())) {
+                            TypeUtils.isAssignableTo("org.junit.Test$None", ((J.FieldAccess) cta.expectedException).getTarget().getType())) {
                         m = JavaTemplate.builder("assertDoesNotThrow(#{any(org.junit.jupiter.api.function.Executable)});")
                                 .javaParser(javaParser)
                                 .staticImports("org.junit.jupiter.api.Assertions.assertDoesNotThrow")
@@ -158,7 +158,7 @@ public class UpdateTestAnnotation extends Recipe {
                     // blocked the runner; `@Timeout` defaults to the same thread, where a non-interruptible body hangs.
                     // `threadMode` arrived in Jupiter 5.9, so leave it out when the classpath has an older `@Timeout`
                     m = JavaTemplate.builder("@Timeout(value = #{any(long)}, unit = TimeUnit.MILLISECONDS" +
-                                             (supportsThreadMode() ? ", threadMode = Timeout.ThreadMode.SEPARATE_THREAD)" : ")"))
+                            (supportsThreadMode() ? ", threadMode = Timeout.ThreadMode.SEPARATE_THREAD)" : ")"))
                             .javaParser(javaParser)
                             .imports("org.junit.jupiter.api.Timeout", "java.util.concurrent.TimeUnit")
                             .build()
@@ -225,8 +225,8 @@ public class UpdateTestAnnotation extends Recipe {
             boolean found;
 
             private JavaParser.Builder<?, ?> javaParser(ExecutionContext ctx) {
-                   return JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx, "junit-jupiter-api-5", "apiguardian-api-1.1");
+                return JavaParser.fromJavaVersion()
+                        .classpathFromResources(ctx, "junit-jupiter-api-5", "apiguardian-api-1.1");
             }
 
             @Override

@@ -48,18 +48,18 @@ public class AddMockitoExtensionIfAnnotationsUsed extends Recipe {
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
         return check(and(new IsLikelyTest().getVisitor(),
-                        new FindAnnotations("org.mockito.*", false).getVisitor(),
-                        // Match any `@ExtendWith`/`@RunWith` (no `.class` argument): if a test already registers an extension or runner
-                        // (e.g. `SpringExtension`), adding `MockitoExtension` is at best redundant and at worst breaks the test
-                        // lifecycle. See https://github.com/openrewrite/rewrite-testing-frameworks/issues/875
-                        or(
-                                // JUnit 5: has JUnit 5 types and no `@ExtendWith` yet
-                                and(new FindTypes("org.junit.jupiter..*", false).getVisitor(),
-                                        not(new FindAnnotations("org.junit.jupiter.api.extension.ExtendWith", false).getVisitor())),
-                                // JUnit 4: has @org.junit.Test and no `@RunWith` yet
-                                and(new FindAnnotations("org.junit.Test", false).getVisitor(),
-                                        not(new FindAnnotations("org.junit.runner.RunWith", false).getVisitor()))
-                        )),
+                new FindAnnotations("org.mockito.*", false).getVisitor(),
+                // Match any `@ExtendWith`/`@RunWith` (no `.class` argument): if a test already registers an extension or runner
+                // (e.g. `SpringExtension`), adding `MockitoExtension` is at best redundant and at worst breaks the test
+                // lifecycle. See https://github.com/openrewrite/rewrite-testing-frameworks/issues/875
+                or(
+                        // JUnit 5: has JUnit 5 types and no `@ExtendWith` yet
+                        and(new FindTypes("org.junit.jupiter..*", false).getVisitor(),
+                                not(new FindAnnotations("org.junit.jupiter.api.extension.ExtendWith", false).getVisitor())),
+                        // JUnit 4: has @org.junit.Test and no `@RunWith` yet
+                        and(new FindAnnotations("org.junit.Test", false).getVisitor(),
+                                not(new FindAnnotations("org.junit.runner.RunWith", false).getVisitor()))
+                )),
                 new TreeVisitor<Tree, ExecutionContext>() {
                     @Override
                     public @Nullable Tree preVisit(Tree tree, ExecutionContext ctx) {

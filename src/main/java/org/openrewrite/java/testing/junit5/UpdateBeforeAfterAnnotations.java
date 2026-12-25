@@ -40,16 +40,20 @@ public class UpdateBeforeAfterAnnotations extends Recipe {
     @Getter
     final String description = "Replace JUnit 4's `@Before`, `@BeforeClass`, `@After`, and `@AfterClass` annotations with their JUnit Jupiter equivalents.";
 
-    private static final Map<String, String> JUNIT4_TO_JUPITER = new LinkedHashMap<String, String>() {{
-        put("org.junit.Before", "org.junit.jupiter.api.BeforeEach");
-        put("org.junit.After", "org.junit.jupiter.api.AfterEach");
-        put("org.junit.BeforeClass", "org.junit.jupiter.api.BeforeAll");
-        put("org.junit.AfterClass", "org.junit.jupiter.api.AfterAll");
-    }};
+    private static final Map<String, String> JUNIT4_TO_JUPITER = new LinkedHashMap<String, String>() {
+        {
+            put("org.junit.Before", "org.junit.jupiter.api.BeforeEach");
+            put("org.junit.After", "org.junit.jupiter.api.AfterEach");
+            put("org.junit.BeforeClass", "org.junit.jupiter.api.BeforeAll");
+            put("org.junit.AfterClass", "org.junit.jupiter.api.AfterAll");
+        }
+    };
 
-    private static final Map<AnnotationMatcher, AnnotationMatcher> JUNIT4_TO_JUPITER_MATCHERS = new LinkedHashMap<AnnotationMatcher, AnnotationMatcher>() {{
-        JUNIT4_TO_JUPITER.forEach((junit4, jupiter) -> put(new AnnotationMatcher("@" + junit4), new AnnotationMatcher("@" + jupiter)));
-    }};
+    private static final Map<AnnotationMatcher, AnnotationMatcher> JUNIT4_TO_JUPITER_MATCHERS = new LinkedHashMap<AnnotationMatcher, AnnotationMatcher>() {
+        {
+            JUNIT4_TO_JUPITER.forEach((junit4, jupiter) -> put(new AnnotationMatcher("@" + junit4), new AnnotationMatcher("@" + jupiter)));
+        }
+    };
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

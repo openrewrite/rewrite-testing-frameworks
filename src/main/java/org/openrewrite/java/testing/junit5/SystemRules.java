@@ -43,7 +43,7 @@ final class SystemRules {
 
     static boolean isRuleField(J.VariableDeclarations field) {
         return field.getVariables().size() == 1 &&
-               field.getLeadingAnnotations().stream().anyMatch(RULE_ANNOTATION::matches);
+                field.getLeadingAnnotations().stream().anyMatch(RULE_ANNOTATION::matches);
     }
 
     /**
@@ -65,7 +65,7 @@ final class SystemRules {
 
     private static boolean isRuleTypedField(JavaType.Variable variable) {
         return variable.getOwner() instanceof JavaType.FullyQualified &&
-               TypeUtils.isAssignableTo(TEST_RULE, variable.getType());
+                TypeUtils.isAssignableTo(TEST_RULE, variable.getType());
     }
 
     private static String fieldKey(JavaType.Variable variable) {
@@ -148,7 +148,7 @@ final class SystemRules {
                     Cursor parentCursor = getCursor().getParentTreeCursor();
                     Object parentTree = parentCursor.getValue();
                     if (parentTree instanceof J.VariableDeclarations.NamedVariable &&
-                        ((J.VariableDeclarations.NamedVariable) parentTree).getName() == identifier) {
+                            ((J.VariableDeclarations.NamedVariable) parentTree).getName() == identifier) {
                         return identifier;
                     }
                     if (parentTree instanceof J.FieldAccess && ((J.FieldAccess) parentTree).getName() == identifier) {

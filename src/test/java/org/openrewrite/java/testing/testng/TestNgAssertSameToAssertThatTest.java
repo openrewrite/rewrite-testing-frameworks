@@ -28,37 +28,37 @@ class TestNgAssertSameToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertSameToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertSameToAssertThat());
     }
 
     @DocumentExample
     @Test
     void assertSame() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertSame;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertSame;
 
-              class Test {
-                  void test(Object actual, Object expected) {
-                      assertSame(actual, expected);
-                      assertSame(actual, expected, "foo");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test(Object actual, Object expected) {
+                                        assertSame(actual, expected);
+                                        assertSame(actual, expected, "foo");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test(Object actual, Object expected) {
-                      assertThat(actual).isSameAs(expected);
-                      assertThat(actual).as("foo").isSameAs(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Object actual, Object expected) {
+                                        assertThat(actual).isSameAs(expected);
+                                        assertThat(actual).as("foo").isSameAs(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

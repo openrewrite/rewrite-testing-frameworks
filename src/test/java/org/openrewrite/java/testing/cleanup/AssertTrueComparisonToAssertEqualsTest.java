@@ -30,8 +30,8 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertTrueComparisonToAssertEquals());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertTrueComparisonToAssertEquals());
     }
 
     @DocumentExample
@@ -40,30 +40,30 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     void preserveMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      Assertions.assertTrue(a == b, "a does not equal b");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        Assertions.assertTrue(a == b, "a does not equal b");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      Assertions.assertEquals(a, b, "a does not equal b");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        Assertions.assertEquals(a, b, "a does not equal b");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -73,30 +73,30 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     void assertTrueComparisonToAssertEqualsTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      assertTrue(a == b);
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        assertTrue(a == b);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      assertEquals(a, b);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        assertEquals(a, b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -106,30 +106,30 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      Assertions.assertTrue(a == b);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        Assertions.assertTrue(a == b);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      int a = 1;
-                      int b = 1;
-                      Assertions.assertEquals(a, b);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        int a = 1;
+                                        int b = 1;
+                                        Assertions.assertEquals(a, b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -139,19 +139,19 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     void doNotChangeToEqualsWhenCheckingOnObjectIdentityWithStrings() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "a";
-                      Assertions.assertTrue(a == b);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String b = "a";
+                                        Assertions.assertTrue(a == b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -161,19 +161,19 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
     void doNotChangeToEqualsWhenCheckingOnObjectIdentityWithObjects() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      Object a = new Object();
-                      Object b = a;
-                      Assertions.assertTrue(a == b);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        Object a = new Object();
+                                        Object b = a;
+                                        Assertions.assertTrue(a == b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -184,50 +184,50 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
         // Wrapper-wrapper is reference equality and stays for UseAssertSame to emit assertSame.
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              import java.util.HashMap;
-              import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.Map;
 
-              public class Test {
-                  void test() {
-                      Map<String, Double> map = new HashMap<>();
-                      map.put("k", 0.5);
-                      double d = 0.5;
-                      int i = 5;
-                      Integer iBoxed = 5;
-                      Double a = 0.5;
-                      Double b = a;
-                      Assertions.assertTrue(map.get("k") == d);
-                      Assertions.assertTrue(i == iBoxed);
-                      Assertions.assertTrue(a == b);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        Map<String, Double> map = new HashMap<>();
+                                        map.put("k", 0.5);
+                                        double d = 0.5;
+                                        int i = 5;
+                                        Integer iBoxed = 5;
+                                        Double a = 0.5;
+                                        Double b = a;
+                                        Assertions.assertTrue(map.get("k") == d);
+                                        Assertions.assertTrue(i == iBoxed);
+                                        Assertions.assertTrue(a == b);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              import java.util.HashMap;
-              import java.util.Map;
+                                import java.util.HashMap;
+                                import java.util.Map;
 
-              public class Test {
-                  void test() {
-                      Map<String, Double> map = new HashMap<>();
-                      map.put("k", 0.5);
-                      double d = 0.5;
-                      int i = 5;
-                      Integer iBoxed = 5;
-                      Double a = 0.5;
-                      Double b = a;
-                      Assertions.assertEquals(map.get("k"), d);
-                      Assertions.assertEquals(i, iBoxed);
-                      Assertions.assertTrue(a == b);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        Map<String, Double> map = new HashMap<>();
+                                        map.put("k", 0.5);
+                                        double d = 0.5;
+                                        int i = 5;
+                                        Integer iBoxed = 5;
+                                        Double a = 0.5;
+                                        Double b = a;
+                                        Assertions.assertEquals(map.get("k"), d);
+                                        Assertions.assertEquals(i, iBoxed);
+                                        Assertions.assertTrue(a == b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

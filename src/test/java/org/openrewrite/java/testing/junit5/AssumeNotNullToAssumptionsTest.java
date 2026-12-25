@@ -30,43 +30,43 @@ class AssumeNotNullToAssumptionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new AssumeNotNullToAssumptionsRecipes());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new AssumeNotNullToAssumptionsRecipes());
     }
 
     @DocumentExample
     @Test
     void noException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException e) {
-                          Assume.assumeNoException(e);
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException e) {
+                                            Assume.assumeNoException(e);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException e) {
-                          Assumptions.assumeTrue(e == null, String.valueOf(e));
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException e) {
+                                            Assumptions.assumeTrue(e == null, String.valueOf(e));
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -74,27 +74,27 @@ class AssumeNotNullToAssumptionsTest implements RewriteTest {
     @Test
     void singleArg() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test(Object object) {
-                      Assume.assumeNotNull(object);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test(Object object) {
+                                        Assume.assumeNotNull(object);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              class Test {
-                  void test(Object object) {
-                      Assumptions.assumeFalse(object == null);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Object object) {
+                                        Assumptions.assumeFalse(object == null);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -102,29 +102,29 @@ class AssumeNotNullToAssumptionsTest implements RewriteTest {
     @Test
     void twoArgs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test(Object object1, Object object2) {
-                      Assume.assumeNotNull(object1, object2);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test(Object object1, Object object2) {
+                                        Assume.assumeNotNull(object1, object2);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              import java.util.stream.Stream;
+                                import java.util.stream.Stream;
 
-              class Test {
-                  void test(Object object1, Object object2) {
-                      Stream.of(object1, object2).forEach((o) -> Assumptions.assumeFalse(o == null));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Object object1, Object object2) {
+                                        Stream.of(object1, object2).forEach((o) -> Assumptions.assumeFalse(o == null));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -132,64 +132,64 @@ class AssumeNotNullToAssumptionsTest implements RewriteTest {
     @Test
     void varargs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test(Object... objects) {
-                      Assume.assumeNotNull(objects);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test(Object... objects) {
+                                        Assume.assumeNotNull(objects);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              import java.util.stream.Stream;
+                                import java.util.stream.Stream;
 
-              class Test {
-                  void test(Object... objects) {
-                      Stream.of(objects).forEach((o) -> Assumptions.assumeFalse(o == null));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Object... objects) {
+                                        Stream.of(objects).forEach((o) -> Assumptions.assumeFalse(o == null));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noExceptionWithMessage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException e) {
-                          Assume.assumeNoException("no parsing here", e);
-                      }
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException e) {
+                                            Assume.assumeNoException("no parsing here", e);
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              class Test {
-                  void test() {
-                      try {
-                          Integer.parseInt("x");
-                      } catch (NumberFormatException e) {
-                          Assumptions.assumeTrue(e == null, "no parsing here");
-                      }
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        try {
+                                            Integer.parseInt("x");
+                                        } catch (NumberFormatException e) {
+                                            Assumptions.assumeTrue(e == null, "no parsing here");
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

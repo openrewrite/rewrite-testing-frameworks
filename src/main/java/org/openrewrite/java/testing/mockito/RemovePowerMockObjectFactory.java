@@ -65,7 +65,7 @@ public class RemovePowerMockObjectFactory extends Recipe {
 
             private boolean returnsOnlyPowerMockObjectFactory(J.MethodDeclaration method) {
                 if (method.getLeadingAnnotations().stream().noneMatch(OBJECT_FACTORY::matches) || method.getBody() == null ||
-                    method.getBody().getStatements().size() != 1) {
+                        method.getBody().getStatements().size() != 1) {
                     return false;
                 }
                 Statement only = method.getBody().getStatements().get(0);
@@ -74,8 +74,8 @@ public class RemovePowerMockObjectFactory extends Recipe {
                 }
                 Expression returned = ((J.Return) only).getExpression();
                 return returned instanceof J.NewClass &&
-                       TypeUtils.isAssignableTo(POWER_MOCK_OBJECT_FACTORY, ((J.NewClass) returned).getType()) &&
-                       ((J.NewClass) returned).getArguments().stream().allMatch(J.Empty.class::isInstance);
+                        TypeUtils.isAssignableTo(POWER_MOCK_OBJECT_FACTORY, ((J.NewClass) returned).getType()) &&
+                        ((J.NewClass) returned).getArguments().stream().allMatch(J.Empty.class::isInstance);
             }
         });
     }

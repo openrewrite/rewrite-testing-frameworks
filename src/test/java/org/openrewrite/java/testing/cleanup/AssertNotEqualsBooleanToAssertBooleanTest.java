@@ -30,8 +30,8 @@ class AssertNotEqualsBooleanToAssertBooleanTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertNotEqualsBooleanToAssertBoolean());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertNotEqualsBooleanToAssertBoolean());
     }
 
     @DocumentExample
@@ -40,36 +40,36 @@ class AssertNotEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void assertNotEqualsFalseToToAssertTrue() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      boolean b = false;
-                      assertNotEquals(false, b);
-                      assertNotEquals(false, a.equals(c));
-                      assertNotEquals(false, a.equals(c), "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        boolean b = false;
+                                        assertNotEquals(false, b);
+                                        assertNotEquals(false, a.equals(c));
+                                        assertNotEquals(false, a.equals(c), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      boolean b = false;
-                      assertTrue(b);
-                      assertTrue(a.equals(c));
-                      assertTrue(a.equals(c), "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        boolean b = false;
+                                        assertTrue(b);
+                                        assertTrue(a.equals(c));
+                                        assertTrue(a.equals(c), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -79,30 +79,30 @@ class AssertNotEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      Assertions.assertNotEquals(false, a.equals(c), "message");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        Assertions.assertNotEquals(false, a.equals(c), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String c = "c";
-                      Assertions.assertTrue(a.equals(c), "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String c = "c";
+                                        Assertions.assertTrue(a.equals(c), "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -110,19 +110,19 @@ class AssertNotEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void noChangeForObjectArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Map;
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+                                import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-              class Test {
-                  void test(Map<String, Object> map) {
-                      assertNotEquals(false, map.get("k"));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Map<String, Object> map) {
+                                        assertNotEquals(false, map.get("k"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -130,17 +130,17 @@ class AssertNotEqualsBooleanToAssertBooleanTest implements RewriteTest {
     void noChangeForBoxedBooleanArgument() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-              class Test {
-                  void test(Boolean b) {
-                      assertNotEquals(false, b);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test(Boolean b) {
+                                        assertNotEquals(false, b);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

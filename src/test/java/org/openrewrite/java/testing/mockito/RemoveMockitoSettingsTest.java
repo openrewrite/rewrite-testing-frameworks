@@ -29,62 +29,62 @@ class RemoveMockitoSettingsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "mockito-core-5",
-              "mockito-junit-jupiter",
-              "junit-jupiter-api"))
-          .recipeFromResources("org.openrewrite.java.testing.mockito.MockitoBestPractices");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "mockito-core-5",
+                                "mockito-junit-jupiter",
+                                "junit-jupiter-api"))
+                .recipeFromResources("org.openrewrite.java.testing.mockito.MockitoBestPractices");
     }
 
     @DocumentExample
     @Test
     void removeMockitoSettings() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
-              @MockitoSettings(strictness = Strictness.WARN)
-              class A {}
-              """,
-            """
-              class A {}
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
+                                @MockitoSettings(strictness = Strictness.WARN)
+                                class A {}
+                                """,
+                        """
+                                class A {}
+                                """
+                )
         );
     }
 
     @Test
     void removeMockitoSettingsFullyQualified() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.junit.jupiter.MockitoSettings;
-              @MockitoSettings(strictness = org.mockito.quality.Strictness.WARN)
-              class A {}
-              """,
-            """
-              class A {}
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                @MockitoSettings(strictness = org.mockito.quality.Strictness.WARN)
+                                class A {}
+                                """,
+                        """
+                                class A {}
+                                """
+                )
         );
     }
 
     @Test
     void retainMisMatchedArgument() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.junit.jupiter.MockitoSettings;
-              import org.mockito.quality.Strictness;
-              @MockitoSettings(strictness = Strictness.LENIENT)
-              class A {}
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import org.mockito.junit.jupiter.MockitoSettings;
+                                import org.mockito.quality.Strictness;
+                                @MockitoSettings(strictness = Strictness.LENIENT)
+                                class A {}
+                                """
+                )
         );
     }
 }

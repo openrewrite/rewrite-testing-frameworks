@@ -29,150 +29,150 @@ class RemoveInterceptDynamicTestTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new RemoveInterceptDynamicTest());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new RemoveInterceptDynamicTest());
     }
 
     @DocumentExample
     @Test
     void addInvocationContextParameter() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println("Before dynamic test");
-                      invocation.proceed();
-                      System.out.println("After dynamic test");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                                class MyInterceptor implements InvocationInterceptor {
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println("Before dynamic test");
+                                        invocation.proceed();
+                                        System.out.println("After dynamic test");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println("Before dynamic test");
-                      invocation.proceed();
-                      System.out.println("After dynamic test");
-                  }
-              }
-              """
-          )
+                                class MyInterceptor implements InvocationInterceptor {
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println("Before dynamic test");
+                                        invocation.proceed();
+                                        System.out.println("After dynamic test");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void avoidClashWithExistingName() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  private final String invocationContext = "dynamic";
+                                class MyInterceptor implements InvocationInterceptor {
+                                    private final String invocationContext = "dynamic";
 
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println(invocationContext);
-                      invocation.proceed();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println(invocationContext);
+                                        invocation.proceed();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  private final String invocationContext = "dynamic";
+                                class MyInterceptor implements InvocationInterceptor {
+                                    private final String invocationContext = "dynamic";
 
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext1, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println(invocationContext);
-                      invocation.proceed();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext1, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println(invocationContext);
+                                        invocation.proceed();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removeTwoArgumentOverloadWhenThreeArgumentOverloadIsDeclared() {
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                java(
+                        """
+                                import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
-                      invocation.proceed();
-                  }
+                                class MyInterceptor implements InvocationInterceptor {
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, ExtensionContext extensionContext) throws Throwable {
+                                        invocation.proceed();
+                                    }
 
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println(invocationContext.getExecutable());
-                      invocation.proceed();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println(invocationContext.getExecutable());
+                                        invocation.proceed();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
 
-              class MyInterceptor implements InvocationInterceptor {
+                                class MyInterceptor implements InvocationInterceptor {
 
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println(invocationContext.getExecutable());
-                      invocation.proceed();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println(invocationContext.getExecutable());
+                                        invocation.proceed();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepThreeArgumentOverload() {
         rewriteRun(
-          java(
-            """
-              import java.lang.reflect.Method;
+                java(
+                        """
+                                import java.lang.reflect.Method;
 
-              import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
-              import org.junit.jupiter.api.extension.ExtensionContext;
-              import org.junit.jupiter.api.extension.InvocationInterceptor;
-              import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
+                                import org.junit.jupiter.api.extension.DynamicTestInvocationContext;
+                                import org.junit.jupiter.api.extension.ExtensionContext;
+                                import org.junit.jupiter.api.extension.InvocationInterceptor;
+                                import org.junit.jupiter.api.extension.ReflectiveInvocationContext;
 
-              class MyInterceptor implements InvocationInterceptor {
-                  @Override
-                  public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
-                      System.out.println(invocationContext.getExecutable());
-                      invocation.proceed();
-                  }
+                                class MyInterceptor implements InvocationInterceptor {
+                                    @Override
+                                    public void interceptDynamicTest(Invocation<Void> invocation, DynamicTestInvocationContext invocationContext, ExtensionContext extensionContext) throws Throwable {
+                                        System.out.println(invocationContext.getExecutable());
+                                        invocation.proceed();
+                                    }
 
-                  @Override
-                  public void interceptTestMethod(Invocation<Void> invocation, ReflectiveInvocationContext<Method> invocationContext, ExtensionContext extensionContext) throws Throwable {
-                      invocation.proceed();
-                  }
-              }
-              """
-          )
+                                    @Override
+                                    public void interceptTestMethod(Invocation<Void> invocation, ReflectiveInvocationContext<Method> invocationContext, ExtensionContext extensionContext) throws Throwable {
+                                        invocation.proceed();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

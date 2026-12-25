@@ -28,13 +28,13 @@ class PowerMockWhiteboxGetFieldToJavaReflectionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "powermock-core-1",
-              "powermock-reflect-1"
-            ))
-          .recipe(new PowerMockWhiteboxGetFieldToJavaReflection());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "powermock-core-1",
+                                "powermock-reflect-1"
+                        ))
+                .recipe(new PowerMockWhiteboxGetFieldToJavaReflection());
     }
 
     @DocumentExample
@@ -42,35 +42,35 @@ class PowerMockWhiteboxGetFieldToJavaReflectionTest implements RewriteTest {
     void getFieldReturnsFieldVariable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private String name;
-              }
-              """
-          ),
-          java(
-            """
-              import java.lang.reflect.Field;
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private String name;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import java.lang.reflect.Field;
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      Field f = Whitebox.getField(MyService.class, "name");
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Field;
+                                class MyServiceTest {
+                                    void test() {
+                                        Field f = Whitebox.getField(MyService.class, "name");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Field;
 
-              class MyServiceTest {
-                  void test() throws Exception {
-                      Field f = MyService.class.getDeclaredField("name");
-                      f.setAccessible(true);
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() throws Exception {
+                                        Field f = MyService.class.getDeclaredField("name");
+                                        f.setAccessible(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -78,25 +78,25 @@ class PowerMockWhiteboxGetFieldToJavaReflectionTest implements RewriteTest {
     void noChangeForOtherWhiteboxApis() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class MyService {
-                  private String name;
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class MyService {
+                                    private String name;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.reflect.Whitebox;
 
-              class MyServiceTest {
-                  void test() {
-                      MyService service = new MyService();
-                      Whitebox.setInternalState(service, "name", "expectedValue");
-                  }
-              }
-              """
-          )
+                                class MyServiceTest {
+                                    void test() {
+                                        MyService service = new MyService();
+                                        Whitebox.setInternalState(service, "name", "expectedValue");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -105,37 +105,37 @@ class PowerMockWhiteboxGetFieldToJavaReflectionTest implements RewriteTest {
     void setsFieldThroughTheFieldOfAClassLiteral() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class KinesisProxy {
-                  private Object kinesisClient;
-              }
-              """
-          ),
-          java(
-            """
-              import org.powermock.reflect.Whitebox;
+                java(
+                        """
+                                class KinesisProxy {
+                                    private Object kinesisClient;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.powermock.reflect.Whitebox;
 
-              class KinesisProxyTest {
-                  void test(Object mockClient) throws Exception {
-                      KinesisProxy kinesisProxy = new KinesisProxy();
-                      Whitebox.getField(KinesisProxy.class, "kinesisClient").set(kinesisProxy, mockClient);
-                  }
-              }
-              """,
-            """
-              import java.lang.reflect.Field;
+                                class KinesisProxyTest {
+                                    void test(Object mockClient) throws Exception {
+                                        KinesisProxy kinesisProxy = new KinesisProxy();
+                                        Whitebox.getField(KinesisProxy.class, "kinesisClient").set(kinesisProxy, mockClient);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.lang.reflect.Field;
 
-              class KinesisProxyTest {
-                  void test(Object mockClient) throws Exception {
-                      KinesisProxy kinesisProxy = new KinesisProxy();
-                      Field kinesisClientField = KinesisProxy.class.getDeclaredField("kinesisClient");
-                      kinesisClientField.setAccessible(true);
-                      kinesisClientField.set(kinesisProxy, mockClient);
-                  }
-              }
-              """
-          )
+                                class KinesisProxyTest {
+                                    void test(Object mockClient) throws Exception {
+                                        KinesisProxy kinesisProxy = new KinesisProxy();
+                                        Field kinesisClientField = KinesisProxy.class.getDeclaredField("kinesisClient");
+                                        kinesisClientField.setAccessible(true);
+                                        kinesisClientField.set(kinesisProxy, mockClient);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

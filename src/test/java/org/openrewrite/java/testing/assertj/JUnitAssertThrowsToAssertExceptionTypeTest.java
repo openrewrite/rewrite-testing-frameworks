@@ -33,9 +33,9 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new JUnitAssertThrowsToAssertExceptionType());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new JUnitAssertThrowsToAssertExceptionType());
     }
 
     @DocumentExample
@@ -43,32 +43,32 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void toAssertExceptionOfType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      assertThrows(NullPointerException.class, () -> foo());
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThrows(NullPointerException.class, () -> foo());
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> foo());
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> foo());
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -76,38 +76,38 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void variableExecutable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      Executable executable = () -> foo();
-                      assertThrows(NullPointerException.class, executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        Executable executable = () -> foo();
+                                        assertThrows(NullPointerException.class, executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      ThrowingCallable executable = () -> foo();
-                      assertThatExceptionOfType(NullPointerException.class).isThrownBy(executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        ThrowingCallable executable = () -> foo();
+                                        assertThatExceptionOfType(NullPointerException.class).isThrownBy(executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,38 +115,38 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void variableExecutableWithMessage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      Executable executable = () -> foo();
-                      assertThrows(NullPointerException.class, executable, "message");
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        Executable executable = () -> foo();
+                                        assertThrows(NullPointerException.class, executable, "message");
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      ThrowingCallable executable = () -> foo();
-                      assertThatExceptionOfType(NullPointerException.class).as("message").isThrownBy(executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        ThrowingCallable executable = () -> foo();
+                                        assertThatExceptionOfType(NullPointerException.class).as("message").isThrownBy(executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -154,40 +154,40 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void fieldExecutable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  private final Executable executable = () -> foo();
+                                public class SimpleExpectedExceptionTest {
+                                    private final Executable executable = () -> foo();
 
-                  public void throwsExceptionWithSpecificType() {
-                      assertThrows(NullPointerException.class, executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThrows(NullPointerException.class, executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  private final ThrowingCallable executable = () -> foo();
+                                public class SimpleExpectedExceptionTest {
+                                    private final ThrowingCallable executable = () -> foo();
 
-                  public void throwsExceptionWithSpecificType() {
-                      assertThatExceptionOfType(NullPointerException.class).isThrownBy(executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThatExceptionOfType(NullPointerException.class).isThrownBy(executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -195,19 +195,19 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void doNotRetypeExecutableParameter() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  void assertFails(Executable executable) {
-                      assertThrows(NullPointerException.class, executable);
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    void assertFails(Executable executable) {
+                                        assertThrows(NullPointerException.class, executable);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -215,24 +215,24 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void doNotRetypeNonPrivateFieldExecutable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  final Executable executable = () -> foo();
+                                public class SimpleExpectedExceptionTest {
+                                    final Executable executable = () -> foo();
 
-                  public void throwsExceptionWithSpecificType() {
-                      assertThrows(NullPointerException.class, executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThrows(NullPointerException.class, executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -240,24 +240,24 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void doNotConvertQualifiedFieldExecutable() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  private final Executable executable = () -> foo();
+                                public class SimpleExpectedExceptionTest {
+                                    private final Executable executable = () -> foo();
 
-                  public void throwsExceptionWithSpecificType() {
-                      assertThrows(NullPointerException.class, this.executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThrows(NullPointerException.class, this.executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -265,26 +265,26 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void doNotConvertExecutableFromMethodCall() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  Executable executable() {
-                      return () -> foo();
-                  }
+                                public class SimpleExpectedExceptionTest {
+                                    Executable executable() {
+                                        return () -> foo();
+                                    }
 
-                  public void throwsExceptionWithSpecificType() {
-                      assertThrows(NullPointerException.class, executable());
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                    public void throwsExceptionWithSpecificType() {
+                                        assertThrows(NullPointerException.class, executable());
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -292,25 +292,25 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void doNotRetypeExecutableSharedWithOtherJUnitAssertion() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.function.Executable;
+                java(
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              import static org.junit.jupiter.api.Assertions.assertAll;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertAll;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      Executable executable = () -> foo();
-                      assertThrows(NullPointerException.class, executable);
-                      assertAll(executable);
-                  }
-                  void foo() {
-                      throw new NullPointerException();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        Executable executable = () -> foo();
+                                        assertThrows(NullPointerException.class, executable);
+                                        assertAll(executable);
+                                    }
+                                    void foo() {
+                                        throw new NullPointerException();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -318,36 +318,36 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void memberReference() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.concurrent.CompletableFuture;
-              import java.util.concurrent.ExecutionException;
+                java(
+                        """
+                                import java.util.concurrent.CompletableFuture;
+                                import java.util.concurrent.ExecutionException;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class MemberReferenceTest {
+                                public class MemberReferenceTest {
 
-                  public void throwsWithMemberReference() {
-                      CompletableFuture<Boolean> future = new CompletableFuture<>();
-                      assertThrows(ExecutionException.class, future::get);
-                  }
-              }
-              """,
-            """
-              import java.util.concurrent.CompletableFuture;
-              import java.util.concurrent.ExecutionException;
+                                    public void throwsWithMemberReference() {
+                                        CompletableFuture<Boolean> future = new CompletableFuture<>();
+                                        assertThrows(ExecutionException.class, future::get);
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.concurrent.CompletableFuture;
+                                import java.util.concurrent.ExecutionException;
 
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class MemberReferenceTest {
+                                public class MemberReferenceTest {
 
-                  public void throwsWithMemberReference() {
-                      CompletableFuture<Boolean> future = new CompletableFuture<>();
-                      assertThatExceptionOfType(ExecutionException.class).isThrownBy(future::get);
-                  }
-              }
-              """
-          )
+                                    public void throwsWithMemberReference() {
+                                        CompletableFuture<Boolean> future = new CompletableFuture<>();
+                                        assertThatExceptionOfType(ExecutionException.class).isThrownBy(future::get);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -355,30 +355,30 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsAssignment() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      NullPointerException npe = assertThrows(NullPointerException.class, () -> {
-                          throw new NullPointerException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = assertThrows(NullPointerException.class, () -> {
+                                            throw new NullPointerException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      NullPointerException npe = assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
-                          throw new NullPointerException();
-                      }).actual();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
+                                            throw new NullPointerException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -386,30 +386,30 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsVarAssignment() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      var npe = assertThrows(NullPointerException.class, () -> {
-                          throw new NullPointerException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        var npe = assertThrows(NullPointerException.class, () -> {
+                                            throw new NullPointerException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      var npe = assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
-                          throw new NullPointerException();
-                      }).actual();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        var npe = assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
+                                            throw new NullPointerException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -417,34 +417,34 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsTernaryAssignment() {
         //language=java
         rewriteRun(
-          java(
-            """
-             import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-             public class SimpleExpectedExceptionTest {
-                 public void throwsExceptionWithSpecificType() {
-                     NullPointerException npe = hashCode() == 42
-                       ? new NullPointerException()
-                       : assertThrows(NullPointerException.class, () -> {
-                         throw new NullPointerException();
-                     });
-                 }
-             }
-             """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = hashCode() == 42
+                                          ? new NullPointerException()
+                                          : assertThrows(NullPointerException.class, () -> {
+                                            throw new NullPointerException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      NullPointerException npe = hashCode() == 42
-                        ? new NullPointerException()
-                        : assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
-                          throw new NullPointerException();
-                      }).actual();
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = hashCode() == 42
+                                          ? new NullPointerException()
+                                          : assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
+                                            throw new NullPointerException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -452,36 +452,36 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsMethodReturn() {
         //language=java
         rewriteRun(
-          java(
-            """
-                import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                public class SimpleExpectedExceptionTest {
-                    public void throwsExceptionWithSpecificType() {
-                        NullPointerException npe = exception();
-                    }
-                    NullPointerException exception() {
-                        return assertThrows(NullPointerException.class, () -> {
-                            throw new NullPointerException();
-                        });
-                    }
-                }
-                """,
-            """
-                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = exception();
+                                    }
+                                    NullPointerException exception() {
+                                        return assertThrows(NullPointerException.class, () -> {
+                                            throw new NullPointerException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-                public class SimpleExpectedExceptionTest {
-                    public void throwsExceptionWithSpecificType() {
-                        NullPointerException npe = exception();
-                    }
-                    NullPointerException exception() {
-                        return assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
-                            throw new NullPointerException();
-                        }).actual();
-                    }
-                }
-                """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        NullPointerException npe = exception();
+                                    }
+                                    NullPointerException exception() {
+                                        return assertThatExceptionOfType(NullPointerException.class).isThrownBy(() -> {
+                                            throw new NullPointerException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -491,21 +491,21 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsConsumerUsage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.function.Consumer;
+                java(
+                        """
+                                import java.util.function.Consumer;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              public class SimpleExpectedExceptionTest {
-                  public void throwsExceptionWithSpecificType() {
-                      Consumer<? extends Throwable> c = ex -> assertThrows(ex.getClass(), () -> {
-                          throw ex;
-                      });
-                  }
-              }
-              """
-          )
+                                public class SimpleExpectedExceptionTest {
+                                    public void throwsExceptionWithSpecificType() {
+                                        Consumer<? extends Throwable> c = ex -> assertThrows(ex.getClass(), () -> {
+                                            throw ex;
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -515,19 +515,19 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
     void assertThrowsSupplierUsage() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.function.Supplier;
+                java(
+                        """
+                                import java.util.function.Supplier;
 
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                public class SimpleExpectedExceptionTest {
-                    public void throwsExceptionWithSpecificType() {
-                        Supplier<NullPointerException> s = () -> assertThrows(NullPointerException.class, () -> { throw new NullPointerException(); });
-                    }
-                }
-              """
-          )
+                                  public class SimpleExpectedExceptionTest {
+                                      public void throwsExceptionWithSpecificType() {
+                                          Supplier<NullPointerException> s = () -> assertThrows(NullPointerException.class, () -> { throw new NullPointerException(); });
+                                      }
+                                  }
+                                """
+                )
         );
     }
 
@@ -539,32 +539,32 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
         void messageFromDirectObject(String message) {
             //language=java
             rewriteRun(
-              java(
-                      """
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          assertThrows(NullPointerException.class, () -> foo(), %s);
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message),
-                      """
-                  import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            assertThrows(NullPointerException.class, () -> foo(), %s);
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message),
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          assertThatExceptionOfType(NullPointerException.class).as(%s).isThrownBy(() -> foo());
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message)
-              )
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            assertThatExceptionOfType(NullPointerException.class).as(%s).isThrownBy(() -> foo());
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message)
+                    )
             );
         }
 
@@ -573,34 +573,34 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
         void withMemberReference(String message) {
             //language=java
             rewriteRun(
-              java(
-                      """
-                  import java.util.concurrent.CompletableFuture;
-                  import java.util.concurrent.ExecutionException;
+                    java(
+                            """
+                                    import java.util.concurrent.CompletableFuture;
+                                    import java.util.concurrent.ExecutionException;
 
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          CompletableFuture<Boolean> future = new CompletableFuture<>();
-                          assertThrows(ExecutionException.class, future::get, %s);
-                      }
-                  }
-                  """.formatted(message),
-                      """
-                  import java.util.concurrent.CompletableFuture;
-                  import java.util.concurrent.ExecutionException;
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            CompletableFuture<Boolean> future = new CompletableFuture<>();
+                                            assertThrows(ExecutionException.class, future::get, %s);
+                                        }
+                                    }
+                                    """.formatted(message),
+                            """
+                                    import java.util.concurrent.CompletableFuture;
+                                    import java.util.concurrent.ExecutionException;
 
-                  import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                    import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          CompletableFuture<Boolean> future = new CompletableFuture<>();
-                          assertThatExceptionOfType(ExecutionException.class).as(%s).isThrownBy(future::get);
-                      }
-                  }
-                  """.formatted(message)
-              )
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            CompletableFuture<Boolean> future = new CompletableFuture<>();
+                                            assertThatExceptionOfType(ExecutionException.class).as(%s).isThrownBy(future::get);
+                                        }
+                                    }
+                                    """.formatted(message)
+                    )
             );
         }
 
@@ -609,32 +609,32 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
         void withReturnValue(String message) {
             //language=java
             rewriteRun(
-              java(
-                      """
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          NullPointerException npe = assertThrows(NullPointerException.class, this::foo, %s);
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message),
-                      """
-                  import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            NullPointerException npe = assertThrows(NullPointerException.class, this::foo, %s);
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message),
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          NullPointerException npe = assertThatExceptionOfType(NullPointerException.class).as(%s).isThrownBy(this::foo).actual();
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message)
-              )
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            NullPointerException npe = assertThatExceptionOfType(NullPointerException.class).as(%s).isThrownBy(this::foo).actual();
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message)
+                    )
             );
 
         }
@@ -644,36 +644,36 @@ class JUnitAssertThrowsToAssertExceptionTypeTest implements RewriteTest {
         void messageFromVariable(String message) {
             //language=java
             rewriteRun(
-              java(
-                      """
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          %s;
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            %s;
 
-                          assertThrows(NullPointerException.class, () -> foo(), message);
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message),
-                      """
-                  import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                            assertThrows(NullPointerException.class, () -> foo(), message);
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message),
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-                  public class SimpleExpectedExceptionTest {
-                      public void throwsExceptionWithSpecificType() {
-                          %s;
+                                    public class SimpleExpectedExceptionTest {
+                                        public void throwsExceptionWithSpecificType() {
+                                            %s;
 
-                          assertThatExceptionOfType(NullPointerException.class).as(message).isThrownBy(() -> foo());
-                      }
-                      void foo() {
-                          throw new NullPointerException();
-                      }
-                  }
-                  """.formatted(message)
-              )
+                                            assertThatExceptionOfType(NullPointerException.class).as(message).isThrownBy(() -> foo());
+                                        }
+                                        void foo() {
+                                            throw new NullPointerException();
+                                        }
+                                    }
+                                    """.formatted(message)
+                    )
             );
         }
     }

@@ -30,11 +30,11 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "assertj-core-3",
-              "junit-jupiter-api-5"))
-          .recipe(new CollapseThrownExceptionAssertThat());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "assertj-core-3",
+                                "junit-jupiter-api-5"))
+                .recipe(new CollapseThrownExceptionAssertThat());
     }
 
     @DocumentExample
@@ -42,37 +42,37 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
     void junitAssertThrows() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              class MyTest {
-                  void test() {
-                      AssertionError e = assertThrows(AssertionError.class, () -> run());
-                      assertThat(e).hasMessageStartingWith("A recipe")
-                        .hasMessageContaining("static fields");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        AssertionError e = assertThrows(AssertionError.class, () -> run());
+                                        assertThat(e).hasMessageStartingWith("A recipe")
+                                          .hasMessageContaining("static fields");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-              class MyTest {
-                  void test() {
-                      assertThatThrownBy(() -> run()).isInstanceOf(AssertionError.class)
-                        .hasMessageStartingWith("A recipe")
-                        .hasMessageContaining("static fields");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        assertThatThrownBy(() -> run()).isInstanceOf(AssertionError.class)
+                                          .hasMessageStartingWith("A recipe")
+                                          .hasMessageContaining("static fields");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """
-          )
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -80,34 +80,34 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
     void assertThatExceptionOfTypeActual() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              class MyTest {
-                  void test() {
-                      IllegalStateException e = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(this::run).actual();
-                      assertThat(e).hasMessage("boom");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        IllegalStateException e = assertThatExceptionOfType(IllegalStateException.class).isThrownBy(this::run).actual();
+                                        assertThat(e).hasMessage("boom");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-              class MyTest {
-                  void test() {
-                      assertThatThrownBy(this::run).isInstanceOf(IllegalStateException.class).hasMessage("boom");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        assertThatThrownBy(this::run).isInstanceOf(IllegalStateException.class).hasMessage("boom");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """
-          )
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,40 +115,40 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
     void keepsOtherUsesOfImports() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              class MyTest {
-                  void test() {
-                      IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                      assertThat(e).hasMessage("boom");
-                      assertThrows(IllegalArgumentException.class, () -> run());
-                      assertThat("a").isNotEmpty();
-                  }
+                                class MyTest {
+                                    void test() {
+                                        IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                        assertThat(e).hasMessage("boom");
+                                        assertThrows(IllegalArgumentException.class, () -> run());
+                                        assertThat("a").isNotEmpty();
+                                    }
 
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              class MyTest {
-                  void test() {
-                      assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom");
-                      assertThrows(IllegalArgumentException.class, () -> run());
-                      assertThat("a").isNotEmpty();
-                  }
+                                class MyTest {
+                                    void test() {
+                                        assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom");
+                                        assertThrows(IllegalArgumentException.class, () -> run());
+                                        assertThat("a").isNotEmpty();
+                                    }
 
-                  void run() {
-                  }
-              }
-              """
-          )
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -156,36 +156,36 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
     void keepsCommentOnCapture() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertThrows;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertThrows;
 
-              class MyTest {
-                  void test() {
-                      // the call should fail
-                      IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                      assertThat(e).hasMessage("boom");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        // the call should fail
+                                        IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                        assertThat(e).hasMessage("boom");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-              class MyTest {
-                  void test() {
-                      // the call should fail
-                      assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom");
-                  }
+                                class MyTest {
+                                    void test() {
+                                        // the call should fail
+                                        assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class).hasMessage("boom");
+                                    }
 
-                  void run() {
-                  }
-              }
-              """
-          )
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -195,23 +195,23 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void variableUsedAgain() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          assertThat(e).hasMessage("boom");
-                          assertThat(e.getCause()).isNull();
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            assertThat(e).hasMessage("boom");
+                                            assertThat(e.getCause()).isNull();
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -219,22 +219,22 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void variableUsedInChainArgument() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          assertThat(e).hasMessage(e.getLocalizedMessage());
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            assertThat(e).hasMessage(e.getLocalizedMessage());
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -242,23 +242,23 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void assertionNotDirectlyAfterCapture() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          run();
-                          assertThat(e).hasMessage("boom");
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            run();
+                                            assertThat(e).hasMessage("boom");
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -266,28 +266,28 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void chainDependsOnExceptionType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          MyException e = assertThrows(MyException.class, () -> run());
-                          assertThat(e).extracting(MyException::getCode).isEqualTo(42);
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            MyException e = assertThrows(MyException.class, () -> run());
+                                            assertThat(e).extracting(MyException::getCode).isEqualTo(42);
+                                        }
 
-                      void run() {
-                      }
+                                        void run() {
+                                        }
 
-                      static class MyException extends RuntimeException {
-                          int getCode() {
-                              return 42;
-                          }
-                      }
-                  }
-                  """
-              )
+                                        static class MyException extends RuntimeException {
+                                            int getCode() {
+                                                return 42;
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -295,25 +295,25 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void junitExecutableVariable() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.function.Executable;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.function.Executable;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          Executable executable = () -> run();
-                          IllegalStateException e = assertThrows(IllegalStateException.class, executable);
-                          assertThat(e).hasMessage("boom");
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            Executable executable = () -> run();
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, executable);
+                                            assertThat(e).hasMessage("boom");
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -321,22 +321,22 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void assertThrowsWithMessage() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run(), "should throw");
-                          assertThat(e).hasMessage("boom");
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run(), "should throw");
+                                            assertThat(e).hasMessage("boom");
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -344,23 +344,23 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void commentBeforeAssertion() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          // the message is part of the contract
-                          assertThat(e).hasMessage("boom");
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            // the message is part of the contract
+                                            assertThat(e).hasMessage("boom");
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -368,22 +368,22 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void castInAssertThat() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test() {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          assertThat((RuntimeException) e).hasMessage("boom");
-                      }
+                                    class MyTest {
+                                        void test() {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            assertThat((RuntimeException) e).hasMessage("boom");
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -391,24 +391,24 @@ class CollapseThrownExceptionAssertThatTest implements RewriteTest {
         void conditionOnExceptionType() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.assertj.core.api.Condition;
+                    java(
+                            """
+                                    import org.assertj.core.api.Condition;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
-                  import static org.junit.jupiter.api.Assertions.assertThrows;
+                                    import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.junit.jupiter.api.Assertions.assertThrows;
 
-                  class MyTest {
-                      void test(Condition<IllegalStateException> condition) {
-                          IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
-                          assertThat(e).is(condition);
-                      }
+                                    class MyTest {
+                                        void test(Condition<IllegalStateException> condition) {
+                                            IllegalStateException e = assertThrows(IllegalStateException.class, () -> run());
+                                            assertThat(e).is(condition);
+                                        }
 
-                      void run() {
-                      }
-                  }
-                  """
-              )
+                                        void run() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

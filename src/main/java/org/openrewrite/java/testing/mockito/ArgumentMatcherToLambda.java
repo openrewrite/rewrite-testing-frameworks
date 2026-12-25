@@ -59,8 +59,8 @@ public class ArgumentMatcherToLambda extends Recipe {
 
                         JavaType.Parameterized matcherType = TypeUtils.asParameterized(nc.getClazz().getType());
                         if (matcherType == null ||
-                            !TypeUtils.isAssignableTo("org.mockito.ArgumentMatcher", matcherType) ||
-                            matcherType.getTypeParameters().isEmpty()) {
+                                !TypeUtils.isAssignableTo("org.mockito.ArgumentMatcher", matcherType) ||
+                                matcherType.getTypeParameters().isEmpty()) {
                             return nc;
                         }
 
@@ -77,8 +77,8 @@ public class ArgumentMatcherToLambda extends Recipe {
 
                         J.MethodDeclaration matchesMethod = (J.MethodDeclaration) statements.get(0);
                         if (!"matches".equals(matchesMethod.getSimpleName()) ||
-                            matchesMethod.getParameters().size() != 1 ||
-                            !(matchesMethod.getParameters().get(0) instanceof J.VariableDeclarations)) {
+                                matchesMethod.getParameters().size() != 1 ||
+                                !(matchesMethod.getParameters().get(0) instanceof J.VariableDeclarations)) {
                             return nc;
                         }
 
@@ -233,9 +233,9 @@ public class ArgumentMatcherToLambda extends Recipe {
             if (tc.getExpression() instanceof J.Identifier) {
                 J.Identifier ident = (J.Identifier) tc.getExpression();
                 if (paramName.equals(ident.getSimpleName()) &&
-                    (targetFqn != null ?
-                            TypeUtils.isOfClassType(tc.getClazz().getType(), targetFqn) :
-                            TypeUtils.isOfType(tc.getClazz().getType(), targetType))) {
+                        (targetFqn != null ?
+                                TypeUtils.isOfClassType(tc.getClazz().getType(), targetFqn) :
+                                TypeUtils.isOfType(tc.getClazz().getType(), targetType))) {
                     return ident.withPrefix(tc.getPrefix());
                 }
             }

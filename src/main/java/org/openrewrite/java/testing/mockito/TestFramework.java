@@ -35,7 +35,7 @@ enum TestFramework {
     final String assertionsClass;
 
     TestFramework(String setUpName, String tearDownName, String annotationPackage,
-                  String classpathResource, String tearDownAnnotationParameters, boolean publicMethods, String assertionsClass) {
+            String classpathResource, String tearDownAnnotationParameters, boolean publicMethods, String assertionsClass) {
         this.assertionsClass = assertionsClass;
         this.setUpAnnotation = "@" + setUpName;
         this.tearDownAnnotation = "@" + tearDownName;

@@ -42,8 +42,8 @@ public class TestNgAssertThrowsToAssertThat extends Recipe {
 
     @Getter
     final String description = "Convert TestNG-style `assertThrows()` and `expectThrows()` to AssertJ's " +
-                               "`assertThatExceptionOfType().isThrownBy()` (or `assertThatThrownBy()` when no exception type is given) " +
-                               "to allow for chained assertions on the thrown exception.";
+            "`assertThatExceptionOfType().isThrownBy()` (or `assertThatThrownBy()` when no exception type is given) " +
+            "to allow for chained assertions on the thrown exception.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -105,10 +105,10 @@ public class TestNgAssertThrowsToAssertThat extends Recipe {
 
                         // These all have the method invocation return something
                         if (parent instanceof J.Assignment ||
-                            parent instanceof J.VariableDeclarations ||
-                            parent instanceof J.VariableDeclarations.NamedVariable ||
-                            parent instanceof J.Return ||
-                            parent instanceof J.Ternary) {
+                                parent instanceof J.VariableDeclarations ||
+                                parent instanceof J.VariableDeclarations.NamedVariable ||
+                                parent instanceof J.Return ||
+                                parent instanceof J.Ternary) {
                             return Optional.of(true);
                         }
 

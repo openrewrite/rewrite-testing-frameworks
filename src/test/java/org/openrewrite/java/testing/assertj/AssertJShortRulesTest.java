@@ -33,176 +33,176 @@ class AssertJShortRulesTest implements RewriteTest {
     @Test
     void isZero() {
         rewriteRun(
-              //language=java
-              java(
-                    """
-                      import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-                      class A {
-                          public void test(short s) {
-                              Assertions.assertThat(s).isEqualTo((short)0);
-                              Assertions.assertThat(s).isSameAs((short)0);
-                          }
-                      }
-                      """,
-                    """
-                      import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isEqualTo((short)0);
+                                        Assertions.assertThat(s).isSameAs((short)0);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-                      class A {
-                          public void test(short s) {
-                              Assertions.assertThat(s).isZero();
-                              Assertions.assertThat(s).isZero();
-                          }
-                      }
-                      """
-              )
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isZero();
+                                        Assertions.assertThat(s).isZero();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isNotZero() {
         rewriteRun(
-              //language=java
-              java(
-                    """
-                      import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-                      class A {
-                          public void test(short s) {
-                              Assertions.assertThat(s).isNotEqualTo((short)0);
-                              Assertions.assertThat(s).isNotSameAs((short)0);
-                          }
-                      }
-                      """,
-                    """
-                      import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isNotEqualTo((short)0);
+                                        Assertions.assertThat(s).isNotSameAs((short)0);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-                      class A {
-                          public void test(short s) {
-                              Assertions.assertThat(s).isNotZero();
-                              Assertions.assertThat(s).isNotZero();
-                          }
-                      }
-                      """
-              )
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isNotZero();
+                                        Assertions.assertThat(s).isNotZero();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isEqualTo() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import static org.assertj.core.data.Offset.offset;
-              import static org.assertj.core.data.Percentage.withPercentage;
+                                import static org.assertj.core.data.Offset.offset;
+                                import static org.assertj.core.data.Percentage.withPercentage;
 
-              class A {
-                  public void test(short s, short compare) {
-                      Assertions.assertThat(s).isCloseTo(compare, offset((short)0));
-                      Assertions.assertThat(s).isCloseTo(compare, withPercentage(0));
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void test(short s, short compare) {
+                                        Assertions.assertThat(s).isCloseTo(compare, offset((short)0));
+                                        Assertions.assertThat(s).isCloseTo(compare, withPercentage(0));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  public void test(short s, short compare) {
-                      Assertions.assertThat(s).isEqualTo(compare);
-                      Assertions.assertThat(s).isEqualTo(compare);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test(short s, short compare) {
+                                        Assertions.assertThat(s).isEqualTo(compare);
+                                        Assertions.assertThat(s).isEqualTo(compare);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isNotEqualTo() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import static org.assertj.core.data.Offset.offset;
-              import static org.assertj.core.data.Percentage.withPercentage;
+                                import static org.assertj.core.data.Offset.offset;
+                                import static org.assertj.core.data.Percentage.withPercentage;
 
-              class A {
-                  public void test(short s, short compare) {
-                      Assertions.assertThat(s).isNotCloseTo(compare, offset((short)0));
-                      Assertions.assertThat(s).isNotCloseTo(compare, withPercentage(0));
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void test(short s, short compare) {
+                                        Assertions.assertThat(s).isNotCloseTo(compare, offset((short)0));
+                                        Assertions.assertThat(s).isNotCloseTo(compare, withPercentage(0));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  public void test(short s, short compare) {
-                      Assertions.assertThat(s).isNotEqualTo(compare);
-                      Assertions.assertThat(s).isNotEqualTo(compare);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test(short s, short compare) {
+                                        Assertions.assertThat(s).isNotEqualTo(compare);
+                                        Assertions.assertThat(s).isNotEqualTo(compare);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void isOne() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  public void test(short s) {
-                      Assertions.assertThat(s).isEqualTo((short)1);
-                      Assertions.assertThat(s).isSameAs((short)1);
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isEqualTo((short)1);
+                                        Assertions.assertThat(s).isSameAs((short)1);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  public void test(short s) {
-                      Assertions.assertThat(s).isOne();
-                      Assertions.assertThat(s).isOne();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test(short s) {
+                                        Assertions.assertThat(s).isOne();
+                                        Assertions.assertThat(s).isOne();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void unchanged() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import static org.assertj.core.data.Offset.offset;
-              import static org.assertj.core.data.Percentage.withPercentage;
+                                import static org.assertj.core.data.Offset.offset;
+                                import static org.assertj.core.data.Percentage.withPercentage;
 
-              class A {
-                  public void test(short s, short compare) {
-                      Assertions.assertThat(s).isOne();
-                      Assertions.assertThat(s).isEqualTo(compare);
-                      Assertions.assertThat(s).isNotEqualTo(compare);
-                      Assertions.assertThat(s).isCloseTo(compare, offset((short)1));
-                      Assertions.assertThat(s).isCloseTo(compare, withPercentage(2));
-                  }
-              }
-              """
-          )
+                                class A {
+                                    public void test(short s, short compare) {
+                                        Assertions.assertThat(s).isOne();
+                                        Assertions.assertThat(s).isEqualTo(compare);
+                                        Assertions.assertThat(s).isNotEqualTo(compare);
+                                        Assertions.assertThat(s).isCloseTo(compare, offset((short)1));
+                                        Assertions.assertThat(s).isCloseTo(compare, withPercentage(2));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

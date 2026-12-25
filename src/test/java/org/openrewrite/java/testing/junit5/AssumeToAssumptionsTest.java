@@ -29,36 +29,36 @@ class AssumeToAssumptionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit5BestPractices");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipeFromResources("org.openrewrite.java.testing.junit5.JUnit5BestPractices");
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/54")
     @Test
     void assumeToAssumptions() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Assume;
+                //language=java
+                java(
+                        """
+                                import org.junit.Assume;
 
-              class Test {
-                  void test() {
-                      Assume.assumeTrue("One is one", true);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assumptions;
+                                class Test {
+                                    void test() {
+                                        Assume.assumeTrue("One is one", true);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assumptions;
 
-              class Test {
-                  void test() {
-                      Assumptions.assumeTrue(true, "One is one");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        Assumptions.assumeTrue(true, "One is one");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

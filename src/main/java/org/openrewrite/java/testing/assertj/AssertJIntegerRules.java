@@ -25,91 +25,91 @@ import static org.assertj.core.data.Offset.offset;
 import static org.assertj.core.data.Percentage.withPercentage;
 
 @RecipeDescriptor(
-      name = "Adopt AssertJ `Integer` assertions",
-      description = "Adopt AssertJ `Integer` assertions. Favor semantically explicit methods (e.g. " +
-            "`myInteger.isZero()` over `myInteger.isEqualTo(0)`)."
+        name = "Adopt AssertJ `Integer` assertions",
+        description = "Adopt AssertJ `Integer` assertions. Favor semantically explicit methods (e.g. " +
+                "`myInteger.isZero()` over `myInteger.isEqualTo(0)`)."
 )
 public class AssertJIntegerRules {
 
-  @RecipeDescriptor(
-        name = "Replace `isCloseTo` with `isEqualTo`",
-        description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractIntegerAssertIsEqualTo {
-    @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
-      return Refaster.anyOf(
-          intAssert.isCloseTo(n, offset(0)), intAssert.isCloseTo(n, withPercentage(0)));
+    @RecipeDescriptor(
+            name = "Replace `isCloseTo` with `isEqualTo`",
+            description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractIntegerAssertIsEqualTo {
+        @BeforeTemplate
+        AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
+            return Refaster.anyOf(
+                    intAssert.isCloseTo(n, offset(0)), intAssert.isCloseTo(n, withPercentage(0)));
+        }
+
+        @AfterTemplate
+        AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert, int n) {
+            return intAssert.isEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert, int n) {
-      return intAssert.isEqualTo(n);
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isNotCloseTo` with `isNotEqualTo`",
+            description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractIntegerAssertIsNotEqualTo {
+        @BeforeTemplate
+        AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
+            return Refaster.anyOf(
+                    intAssert.isNotCloseTo(n, offset(0)), intAssert.isNotCloseTo(n, withPercentage(0)));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotCloseTo` with `isNotEqualTo`",
-        description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractIntegerAssertIsNotEqualTo {
-    @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
-      return Refaster.anyOf(
-          intAssert.isNotCloseTo(n, offset(0)), intAssert.isNotCloseTo(n, withPercentage(0)));
-    }
-
-    @AfterTemplate
-    AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert, int n) {
-      return intAssert.isNotEqualTo(n);
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(0)` with `isZero()`",
-        description = "Replace `isEqualTo(0)` with `isZero()`."
-  )
-  static final class AbstractIntegerAssertIsZero {
-    @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
-      return Refaster.anyOf(intAssert.isEqualTo(0), intAssert.isSameAs(0));
+        @AfterTemplate
+        AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert, int n) {
+            return intAssert.isNotEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
-      return intAssert.isZero();
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(0)` with `isZero()`",
+            description = "Replace `isEqualTo(0)` with `isZero()`."
+    )
+    static final class AbstractIntegerAssertIsZero {
+        @BeforeTemplate
+        AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+            return Refaster.anyOf(intAssert.isEqualTo(0), intAssert.isSameAs(0));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
-        description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
-  )
-  static final class AbstractIntegerAssertIsNotZero {
-    @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
-      return Refaster.anyOf(intAssert.isNotEqualTo(0), intAssert.isNotSameAs(0));
-    }
-
-    @AfterTemplate
-    AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
-      return intAssert.isNotZero();
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(1)` with `isOne()`",
-        description = "Replace `isEqualTo(1)` with `isOne()`."
-  )
-  static final class AbstractIntegerAssertIsOne {
-    @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
-      return Refaster.anyOf(intAssert.isEqualTo(1), intAssert.isSameAs(1));
+        @AfterTemplate
+        AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
+            return intAssert.isZero();
+        }
     }
 
-    @AfterTemplate
-    AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
-      return intAssert.isOne();
+    @RecipeDescriptor(
+            name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
+            description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
+    )
+    static final class AbstractIntegerAssertIsNotZero {
+        @BeforeTemplate
+        AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+            return Refaster.anyOf(intAssert.isNotEqualTo(0), intAssert.isNotSameAs(0));
+        }
+
+        @AfterTemplate
+        AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
+            return intAssert.isNotZero();
+        }
     }
-  }
+
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(1)` with `isOne()`",
+            description = "Replace `isEqualTo(1)` with `isOne()`."
+    )
+    static final class AbstractIntegerAssertIsOne {
+        @BeforeTemplate
+        AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+            return Refaster.anyOf(intAssert.isEqualTo(1), intAssert.isSameAs(1));
+        }
+
+        @AfterTemplate
+        AbstractIntegerAssert<?> after(AbstractIntegerAssert<?> intAssert) {
+            return intAssert.isOne();
+        }
+    }
 }

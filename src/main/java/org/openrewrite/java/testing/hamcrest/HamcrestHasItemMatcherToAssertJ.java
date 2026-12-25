@@ -71,11 +71,11 @@ public class HamcrestHasItemMatcherToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation handleInstanceOf(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
-                                                        Expression innerMatcher, ExecutionContext ctx) {
+                    Expression innerMatcher, ExecutionContext ctx) {
                 Expression typeArg = ((J.MethodInvocation) innerMatcher).getArguments().get(0);
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
                 JavaTemplate template = JavaTemplate.builder(
-                                "assertThat(#{any()})" + reasonTemplate + ".hasAtLeastOneElementOfType(#{any(java.lang.Class)})")
+                        "assertThat(#{any()})" + reasonTemplate + ".hasAtLeastOneElementOfType(#{any(java.lang.Class)})")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .staticImports("org.assertj.core.api.Assertions.assertThat")
@@ -95,12 +95,12 @@ public class HamcrestHasItemMatcherToAssertJ extends Recipe {
             }
 
             private J.MethodInvocation handleGeneralMatcher(J.MethodInvocation mi, Expression actual, @Nullable Expression reason,
-                                                            Expression innerMatcher, ExecutionContext ctx) {
+                    Expression innerMatcher, ExecutionContext ctx) {
                 String arg = Scope.at(getCursor()).freeName("arg");
                 String reasonTemplate = reason != null ? ".as(#{any(String)})" : "";
                 String hamcrestAssertThat = HamcrestMatcherUtils.hamcrestAssertThat(getCursor().firstEnclosingOrThrow(J.CompilationUnit.class));
                 JavaTemplate.Builder builder = JavaTemplate.builder(
-                                "assertThat(#{any()})" + reasonTemplate + ".anySatisfy(" + arg + " -> " + hamcrestAssertThat + arg + ", #{any()}))")
+                        "assertThat(#{any()})" + reasonTemplate + ".anySatisfy(" + arg + " -> " + hamcrestAssertThat + arg + ", #{any()}))")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx,
                                 "assertj-core-3",

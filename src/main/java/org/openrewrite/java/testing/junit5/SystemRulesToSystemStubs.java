@@ -150,7 +150,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
                         Kind kind = Kind.of(fieldTypeName(field));
                         JavaType.Variable variable = field.getVariables().get(0).getVariableType();
                         if (kind != null && variable != null && isRuleField(field) &&
-                            getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof J.ClassDeclaration) {
+                                getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof J.ClassDeclaration) {
                             if (mayBeUsedElsewhere(field, getCursor(), usages)) {
                                 todos.put(variable, MAY_BE_USED_ELSEWHERE_COMMENT);
                                 return field;
@@ -172,7 +172,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
             public J visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 J.ClassDeclaration cd = (J.ClassDeclaration) super.visitClassDeclaration(classDecl, ctx);
                 if (getCursor().getMessage(ADD_EXTENSION) == null ||
-                    service(AnnotationService.class).matches(updateCursor(cd), EXTEND_WITH_SYSTEM_STUBS)) {
+                        service(AnnotationService.class).matches(updateCursor(cd), EXTEND_WITH_SYSTEM_STUBS)) {
                     return cd;
                 }
                 maybeAddImport(EXTEND_WITH);
@@ -396,7 +396,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
                     return isStatement(invocationCursor);
                 }
                 return "getLog".equals(name) || "getLogWithNormalizedLineSeparator".equals(name) ||
-                       "clearLog".equals(name) || "getLogAsBytes".equals(name);
+                        "clearLog".equals(name) || "getLogAsBytes".equals(name);
             case OUT_LOG:
             case ERR_LOG:
                 return "getLog".equals(name) || "clear".equals(name);
@@ -426,8 +426,8 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
             if (statement == invocation) {
                 seen = true;
             } else if (statement instanceof J.MethodInvocation &&
-                       TypeUtils.isOfType(field, referencedField(((J.MethodInvocation) statement).getSelect())) &&
-                       ((J.MethodInvocation) statement).getSimpleName().startsWith("provide")) {
+                    TypeUtils.isOfType(field, referencedField(((J.MethodInvocation) statement).getSelect())) &&
+                    ((J.MethodInvocation) statement).getSimpleName().startsWith("provide")) {
                 if (seen) {
                     return false;
                 }
@@ -466,7 +466,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
                     if ("enableLog".equals(configuration.getSimpleName())) {
                         migration.logEnabledByInitializer = true;
                     } else if ("mute".equals(configuration.getSimpleName()) ||
-                               "muteForSuccessfulTests".equals(configuration.getSimpleName())) {
+                            "muteForSuccessfulTests".equals(configuration.getSimpleName())) {
                         migration.muted = true;
                     } else {
                         return false;
@@ -494,7 +494,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
                 return initializer instanceof J.NewClass;
             case STDIN:
                 if (initializer instanceof J.MethodInvocation &&
-                    "emptyStandardInputStream".equals(((J.MethodInvocation) initializer).getSimpleName())) {
+                        "emptyStandardInputStream".equals(((J.MethodInvocation) initializer).getSimpleName())) {
                     migration.initializer = "new SystemIn()";
                     return true;
                 }
@@ -522,7 +522,7 @@ public class SystemRulesToSystemStubs extends ScanningRecipe<Map<String, Set<Pat
             }
             // System Rules resolves resources against its own package, System Stubs against the class loader root
             if ("fromResource".equals(factory.getSimpleName()) && isStringLiteral(source) &&
-                String.valueOf(((J.Literal) source).getValue()).startsWith("/")) {
+                    String.valueOf(((J.Literal) source).getValue()).startsWith("/")) {
                 migration.initializer = "new SystemProperties(PropertySource.fromResource(#{any(java.lang.String)}))";
                 String resource = String.valueOf(((J.Literal) source).getValue()).substring(1);
                 migration.initializerArguments.add(((J.Literal) source)

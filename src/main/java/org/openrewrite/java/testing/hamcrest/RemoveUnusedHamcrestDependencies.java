@@ -62,7 +62,7 @@ public class RemoveUnusedHamcrestDependencies extends ScanningRecipe<AtomicBoole
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
                 if (!usesHamcrest.get() && tree instanceof JavaSourceFile &&
-                    new UsesType<>("org.hamcrest..*", true).visit(tree, ctx) != tree) {
+                        new UsesType<>("org.hamcrest..*", true).visit(tree, ctx) != tree) {
                     usesHamcrest.set(true);
                 }
                 return tree;
@@ -139,7 +139,7 @@ public class RemoveUnusedHamcrestDependencies extends ScanningRecipe<AtomicBoole
         if (pinned.remove(JUNIT_4)) {
             for (ResolvedDependency dependency : declared) {
                 if ("org.hamcrest".equals(dependency.getGroupId()) && "hamcrest-core".equals(dependency.getArtifactId()) &&
-                    !dependency.getVersion().startsWith("1.")) {
+                        !dependency.getVersion().startsWith("1.")) {
                     pinned.add("hamcrest-core");
                 }
             }

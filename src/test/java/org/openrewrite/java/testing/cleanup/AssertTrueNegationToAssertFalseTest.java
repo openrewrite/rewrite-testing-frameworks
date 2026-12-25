@@ -31,37 +31,37 @@ class AssertTrueNegationToAssertFalseTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertTrueNegationToAssertFalse());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertTrueNegationToAssertFalse());
     }
 
     @DocumentExample
     @Test
     void assertTrueNegationToAssertFalseKotlin() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Assertions.assertTrue
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Assertions.assertTrue
 
-              class FooTest {
-                  fun test(values: List<String?>) {
-                      assertTrue(!values[0].isNullOrEmpty())
-                      assertTrue(!values[0].isNullOrEmpty(), "message")
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions.assertFalse
+                                class FooTest {
+                                    fun test(values: List<String?>) {
+                                        assertTrue(!values[0].isNullOrEmpty())
+                                        assertTrue(!values[0].isNullOrEmpty(), "message")
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions.assertFalse
 
-              class FooTest {
-                  fun test(values: List<String?>) {
-                      assertFalse(values[0].isNullOrEmpty())
-                      assertFalse(values[0].isNullOrEmpty(), "message")
-                  }
-              }
-              """
-          )
+                                class FooTest {
+                                    fun test(values: List<String?>) {
+                                        assertFalse(values[0].isNullOrEmpty())
+                                        assertFalse(values[0].isNullOrEmpty(), "message")
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -71,30 +71,30 @@ class AssertTrueNegationToAssertFalseTest implements RewriteTest {
     void assertTrueNegationToAssertFalse() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      boolean a = false;
-                      assertTrue(!a);
-                      assertTrue(!a, "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
+                                public class Test {
+                                    void test() {
+                                        boolean a = false;
+                                        assertTrue(!a);
+                                        assertTrue(!a, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
 
-              public class Test {
-                  void test() {
-                      boolean a = false;
-                      assertFalse(a);
-                      assertFalse(a, "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        boolean a = false;
+                                        assertFalse(a);
+                                        assertFalse(a, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -104,30 +104,30 @@ class AssertTrueNegationToAssertFalseTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      boolean a = false;
-                      Assertions.assertTrue(!a);
-                      Assertions.assertTrue(!a, "message");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        boolean a = false;
+                                        Assertions.assertTrue(!a);
+                                        Assertions.assertTrue(!a, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      boolean a = false;
-                      Assertions.assertFalse(a);
-                      Assertions.assertFalse(a, "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        boolean a = false;
+                                        Assertions.assertFalse(a);
+                                        Assertions.assertFalse(a, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

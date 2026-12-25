@@ -29,9 +29,9 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new RemoveDuplicateTestTemplates());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new RemoveDuplicateTestTemplates());
     }
 
     @DocumentExample
@@ -40,34 +40,34 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     void removeDuplicate() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @Test
-                  @RepeatedTest(3)
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                                class MyTest {
+                                    @Test
+                                    @RepeatedTest(3)
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @RepeatedTest(3)
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @RepeatedTest(3)
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,55 +75,55 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     void removeDuplicateOnly() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @Test
-                  @RepeatedTest(3)
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  void testMethodA() {
-                      System.out.println("foobar");
-                  }
+                                class MyTest {
+                                    @Test
+                                    @RepeatedTest(3)
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    void testMethodA() {
+                                        System.out.println("foobar");
+                                    }
 
-                  @Test
-                  void testMethodB() {
-                      System.out.println("foobar");
-                  }
+                                    @Test
+                                    void testMethodB() {
+                                        System.out.println("foobar");
+                                    }
 
-                  @RepeatedTest(3)
-                  void testMethodC() {
-                      System.out.println("foobar");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                                    @RepeatedTest(3)
+                                    void testMethodC() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @RepeatedTest(3)
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  void testMethodA() {
-                      System.out.println("foobar");
-                  }
+                                class MyTest {
+                                    @RepeatedTest(3)
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    void testMethodA() {
+                                        System.out.println("foobar");
+                                    }
 
-                  @Test
-                  void testMethodB() {
-                      System.out.println("foobar");
-                  }
+                                    @Test
+                                    void testMethodB() {
+                                        System.out.println("foobar");
+                                    }
 
-                  @RepeatedTest(3)
-                  void testMethodC() {
-                      System.out.println("foobar");
-                  }
-              }
-              """
-          )
+                                    @RepeatedTest(3)
+                                    void testMethodC() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -131,34 +131,34 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     void removesWhenOutOfOrder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  @RepeatedTest(3)
-                  @Test
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.RepeatedTest;
-              import org.junit.jupiter.api.DisplayName;
+                                class MyTest {
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    @RepeatedTest(3)
+                                    @Test
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.RepeatedTest;
+                                import org.junit.jupiter.api.DisplayName;
 
-              class MyTest {
-                  @DisplayName("When an entry does not exist, it should be created and initialized to 0")
-                  @RepeatedTest(3)
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @DisplayName("When an entry does not exist, it should be created and initialized to 0")
+                                    @RepeatedTest(3)
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -166,18 +166,18 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     void doesNotRemoveWithOnlyTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -185,18 +185,18 @@ class RemoveDuplicateTestTemplatesTest implements RewriteTest {
     void doesNotRemoveWithOnlyRepeatedTest() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.RepeatedTest;
+                java(
+                        """
+                                import org.junit.jupiter.api.RepeatedTest;
 
-              class MyTest {
-                  @RepeatedTest(3)
-                  void testMethod() {
-                      System.out.println("foobar");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @RepeatedTest(3)
+                                    void testMethod() {
+                                        System.out.println("foobar");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

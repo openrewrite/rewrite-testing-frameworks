@@ -29,9 +29,9 @@ class UseTestMethodOrderTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new UseTestMethodOrder());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new UseTestMethodOrder());
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/62")
@@ -39,24 +39,24 @@ class UseTestMethodOrderTest implements RewriteTest {
     void nameAscending() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.FixMethodOrder;
-              import org.junit.runners.MethodSorters;
+                java(
+                        """
+                                import org.junit.FixMethodOrder;
+                                import org.junit.runners.MethodSorters;
 
-              @FixMethodOrder(MethodSorters.NAME_ASCENDING)
-              class Test {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer.MethodName;
-              import org.junit.jupiter.api.TestMethodOrder;
+                                @FixMethodOrder(MethodSorters.NAME_ASCENDING)
+                                class Test {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer.MethodName;
+                                import org.junit.jupiter.api.TestMethodOrder;
 
-              @TestMethodOrder(MethodName.class)
-              class Test {
-              }
-              """
-          )
+                                @TestMethodOrder(MethodName.class)
+                                class Test {
+                                }
+                                """
+                )
         );
     }
 
@@ -65,32 +65,32 @@ class UseTestMethodOrderTest implements RewriteTest {
     void defaultAndOmitted() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.FixMethodOrder;
-              import org.junit.runners.MethodSorters;
+                java(
+                        """
+                                import org.junit.FixMethodOrder;
+                                import org.junit.runners.MethodSorters;
 
-              @FixMethodOrder(MethodSorters.DEFAULT)
-              class Test {
-              }
+                                @FixMethodOrder(MethodSorters.DEFAULT)
+                                class Test {
+                                }
 
-              @FixMethodOrder
-              class Test2 {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer.MethodName;
-              import org.junit.jupiter.api.TestMethodOrder;
+                                @FixMethodOrder
+                                class Test2 {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer.MethodName;
+                                import org.junit.jupiter.api.TestMethodOrder;
 
-              @TestMethodOrder(MethodName.class)
-              class Test {
-              }
+                                @TestMethodOrder(MethodName.class)
+                                class Test {
+                                }
 
-              @TestMethodOrder(MethodName.class)
-              class Test2 {
-              }
-              """
-          )
+                                @TestMethodOrder(MethodName.class)
+                                class Test2 {
+                                }
+                                """
+                )
         );
     }
 
@@ -99,24 +99,24 @@ class UseTestMethodOrderTest implements RewriteTest {
     void jvmOrder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.FixMethodOrder;
-              import org.junit.runners.MethodSorters;
+                java(
+                        """
+                                import org.junit.FixMethodOrder;
+                                import org.junit.runners.MethodSorters;
 
-              @FixMethodOrder(MethodSorters.JVM)
-              class Test {
-              }
-              """,
-            """
-              import org.junit.jupiter.api.MethodOrderer.MethodName;
-              import org.junit.jupiter.api.TestMethodOrder;
+                                @FixMethodOrder(MethodSorters.JVM)
+                                class Test {
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.MethodOrderer.MethodName;
+                                import org.junit.jupiter.api.TestMethodOrder;
 
-              @TestMethodOrder(MethodName.class)
-              class Test {
-              }
-              """
-          )
+                                @TestMethodOrder(MethodName.class)
+                                class Test {
+                                }
+                                """
+                )
         );
     }
 }

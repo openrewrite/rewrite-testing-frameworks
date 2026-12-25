@@ -29,162 +29,162 @@ class RemoveJreOtherTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-6"))
-          .recipe(new RemoveJreOther());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-6"))
+                .recipe(new RemoveJreOther());
     }
 
     @DocumentExample
     @Test
     void flagJreOtherNextToOtherConstants() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  @EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                                class MyTest {
+                                    @Test
+                                    @EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void flagJreOtherInDisabledOnJreValueAttribute() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.DisabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.DisabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  @DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.DisabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                                class MyTest {
+                                    @Test
+                                    @DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.DisabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void flagLoneBracedJreOther() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  @EnabledOnJre({JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                                class MyTest {
+                                    @Test
+                                    @EnabledOnJre({JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.OTHER})
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.OTHER})
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void flagLoneJreOther() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  @EnabledOnJre(JRE.OTHER)
-                  void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                                class MyTest {
+                                    @Test
+                                    @EnabledOnJre(JRE.OTHER)
+                                    void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre(JRE.OTHER)
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre(JRE.OTHER)
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leaveAnnotationsWithoutJreOtherAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.condition.EnabledOnJre;
-              import org.junit.jupiter.api.condition.JRE;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.condition.EnabledOnJre;
+                                import org.junit.jupiter.api.condition.JRE;
 
-              class MyTest {
-                  @Test
-                  @EnabledOnJre({JRE.JAVA_17, JRE.JAVA_21})
-                  void test() {
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    @EnabledOnJre({JRE.JAVA_17, JRE.JAVA_21})
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

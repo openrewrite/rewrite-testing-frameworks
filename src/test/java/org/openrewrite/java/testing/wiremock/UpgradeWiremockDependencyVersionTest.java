@@ -34,189 +34,189 @@ class UpgradeWiremockDependencyVersionTest implements RewriteTest {
     @Test
     void wiremockJre8ToWiremock() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.github.tomakehurst</groupId>
-                        <artifactId>wiremock-jre8</artifactId>
-                        <version>2.35.1</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(after -> """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.wiremock</groupId>
-                        <artifactId>wiremock</artifactId>
-                        <version>%s</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>com.github.tomakehurst</groupId>
+                                          <artifactId>wiremock-jre8</artifactId>
+                                          <version>2.35.1</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(after -> """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.wiremock</groupId>
+                                          <artifactId>wiremock</artifactId>
+                                          <version>%s</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
+                )
         );
     }
 
     @Test
     void wiremockToWiremock() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.github.tomakehurst</groupId>
-                        <artifactId>wiremock</artifactId>
-                        <version>2.27.2</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(after -> """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.wiremock</groupId>
-                        <artifactId>wiremock</artifactId>
-                        <version>%s</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>com.github.tomakehurst</groupId>
+                                          <artifactId>wiremock</artifactId>
+                                          <version>2.27.2</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(after -> """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.wiremock</groupId>
+                                          <artifactId>wiremock</artifactId>
+                                          <version>%s</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
+                )
         );
     }
 
     @Test
     void wiremockStandaloneToWiremockStandalone() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.github.tomakehurst</groupId>
-                        <artifactId>wiremock-standalone</artifactId>
-                        <version>2.27.2</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(after -> """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.wiremock</groupId>
-                        <artifactId>wiremock-standalone</artifactId>
-                        <version>%s</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>com.github.tomakehurst</groupId>
+                                          <artifactId>wiremock-standalone</artifactId>
+                                          <version>2.27.2</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(after -> """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.wiremock</groupId>
+                                          <artifactId>wiremock-standalone</artifactId>
+                                          <version>%s</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
+                )
         );
     }
 
     @Test
     void wiremockJre8StandaloneToWiremockStandalone() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>com.github.tomakehurst</groupId>
-                        <artifactId>wiremock-jre8-standalone</artifactId>
-                        <version>2.35.1</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """,
-            spec -> spec.after(after -> """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.wiremock</groupId>
-                        <artifactId>wiremock-standalone</artifactId>
-                        <version>%s</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>com.github.tomakehurst</groupId>
+                                          <artifactId>wiremock-jre8-standalone</artifactId>
+                                          <version>2.35.1</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """,
+                        spec -> spec.after(after -> """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.wiremock</groupId>
+                                          <artifactId>wiremock-standalone</artifactId>
+                                          <version>%s</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """.formatted(Pattern.compile("<version>(3\\.\\d+\\.\\d+)</version>").matcher(after).results().findFirst().orElseThrow().group(1)))
+                )
         );
     }
 
     @Test
     void alreadyMigratedNoChange() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>com.example</groupId>
-                <artifactId>demo</artifactId>
-                <version>0.0.1-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.wiremock</groupId>
-                        <artifactId>wiremock</artifactId>
-                        <version>3.3.1</version>
-                        <scope>test</scope>
-                    </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>com.example</groupId>
+                                  <artifactId>demo</artifactId>
+                                  <version>0.0.1-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.wiremock</groupId>
+                                          <artifactId>wiremock</artifactId>
+                                          <version>3.3.1</version>
+                                          <scope>test</scope>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

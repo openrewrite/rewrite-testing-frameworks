@@ -30,102 +30,102 @@ class JavaFakerToDataFakerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipeFromResource("/META-INF/rewrite/datafaker.yml", "org.openrewrite.java.testing.datafaker.JavaFakerToDataFaker")
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javafaker-1", "datafaker-2"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "javafaker-1", "datafaker-2"));
     }
 
     @DocumentExample
     @Test
     void javaFakerToDataFaker() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.javafaker.Faker;
-              class A {
-                  void method() {
-                      Faker faker = new Faker();
-                      String name = faker.name().fullName();
-                      String address = faker.address().fullAddress();
+                //language=java
+                java(
+                        """
+                                import com.github.javafaker.Faker;
+                                class A {
+                                    void method() {
+                                        Faker faker = new Faker();
+                                        String name = faker.name().fullName();
+                                        String address = faker.address().fullAddress();
 
-                      String md5 = faker.crypto().md5();
-                      String relationship = faker.relationships().sibling();
-                  }
-              }
-              """,
-            """
-              import net.datafaker.Faker;
-              class A {
-                  void method() {
-                      Faker faker = new Faker();
-                      String name = faker.name().fullName();
-                      String address = faker.address().fullAddress();
+                                        String md5 = faker.crypto().md5();
+                                        String relationship = faker.relationships().sibling();
+                                    }
+                                }
+                                """,
+                        """
+                                import net.datafaker.Faker;
+                                class A {
+                                    void method() {
+                                        Faker faker = new Faker();
+                                        String name = faker.name().fullName();
+                                        String address = faker.address().fullAddress();
 
-                      String md5 = faker.hashing().md5();
-                      String relationship = faker.relationships().sibling();
-                  }
-              }
-              """
-          )
+                                        String md5 = faker.hashing().md5();
+                                        String relationship = faker.relationships().sibling();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void typeInSubpackage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.github.javafaker.service.RandomService;
-              class A {
-                  RandomService random = new RandomService();
-              }
-              """,
-            """
-              import net.datafaker.service.RandomService;
-              class A {
-                  RandomService random = new RandomService();
-              }
-              """
-          )
+                //language=java
+                java(
+                        """
+                                import com.github.javafaker.service.RandomService;
+                                class A {
+                                    RandomService random = new RandomService();
+                                }
+                                """,
+                        """
+                                import net.datafaker.service.RandomService;
+                                class A {
+                                    RandomService random = new RandomService();
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void changesDependencyToJava8CompatibleDatafakerVersion() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <groupId>com.example</groupId>
-                  <artifactId>sample-project</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>com.github.javafaker</groupId>
-                          <artifactId>javafaker</artifactId>
-                          <version>1.0.2</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            """
-              <project>
-                  <groupId>com.example</groupId>
-                  <artifactId>sample-project</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>net.datafaker</groupId>
-                          <artifactId>datafaker</artifactId>
-                          <version>1.9.0</version>
-                          <scope>test</scope>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>sample-project</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>com.github.javafaker</groupId>
+                                            <artifactId>javafaker</artifactId>
+                                            <version>1.0.2</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>sample-project</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>net.datafaker</groupId>
+                                            <artifactId>datafaker</artifactId>
+                                            <version>1.9.0</version>
+                                            <scope>test</scope>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

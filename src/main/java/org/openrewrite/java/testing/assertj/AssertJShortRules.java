@@ -25,92 +25,92 @@ import static org.assertj.core.data.Offset.offset;
 import static org.assertj.core.data.Percentage.withPercentage;
 
 @RecipeDescriptor(
-      name = "Adopt AssertJ `Short` assertions",
-      description = "Adopt AssertJ `Short` assertions. Favor semantically explicit methods (e.g. " +
-            "`myShort.isZero()` over `myShort.isEqualTo(0)`)."
+        name = "Adopt AssertJ `Short` assertions",
+        description = "Adopt AssertJ `Short` assertions. Favor semantically explicit methods (e.g. " +
+                "`myShort.isZero()` over `myShort.isEqualTo(0)`)."
 )
 public class AssertJShortRules {
 
-  @RecipeDescriptor(
-        name = "Replace `isCloseTo` with `isEqualTo`",
-        description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractShortAssertIsEqualTo {
-    @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
-      return Refaster.anyOf(
-          shortAssert.isCloseTo(n, offset((short) 0)), shortAssert.isCloseTo(n, withPercentage(0)));
+    @RecipeDescriptor(
+            name = "Replace `isCloseTo` with `isEqualTo`",
+            description = "Replace `isCloseTo` with `isEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractShortAssertIsEqualTo {
+        @BeforeTemplate
+        AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
+            return Refaster.anyOf(
+                    shortAssert.isCloseTo(n, offset((short) 0)), shortAssert.isCloseTo(n, withPercentage(0)));
+        }
+
+        @AfterTemplate
+        AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert, short n) {
+            return shortAssert.isEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert, short n) {
-      return shortAssert.isEqualTo(n);
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isNotCloseTo` with `isNotEqualTo`",
+            description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
+    )
+    static final class AbstractShortAssertIsNotEqualTo {
+        @BeforeTemplate
+        AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
+            return Refaster.anyOf(
+                    shortAssert.isNotCloseTo(n, offset((short) 0)),
+                    shortAssert.isNotCloseTo(n, withPercentage(0)));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotCloseTo` with `isNotEqualTo`",
-        description = "Replace `isNotCloseTo` with `isNotEqualTo` when `offset` or `percentage` is zero."
-  )
-  static final class AbstractShortAssertIsNotEqualTo {
-    @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
-      return Refaster.anyOf(
-          shortAssert.isNotCloseTo(n, offset((short) 0)),
-          shortAssert.isNotCloseTo(n, withPercentage(0)));
-    }
-
-    @AfterTemplate
-    AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert, short n) {
-      return shortAssert.isNotEqualTo(n);
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(0)` with `isZero()`",
-        description = "Replace `isEqualTo(0)` with `isZero()`."
-  )
-  static final class AbstractShortAssertIsZero {
-    @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
-      return Refaster.anyOf(shortAssert.isEqualTo((short) 0), shortAssert.isSameAs((short) 0));
+        @AfterTemplate
+        AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert, short n) {
+            return shortAssert.isNotEqualTo(n);
+        }
     }
 
-    @AfterTemplate
-    AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
-      return shortAssert.isZero();
-    }
-  }
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(0)` with `isZero()`",
+            description = "Replace `isEqualTo(0)` with `isZero()`."
+    )
+    static final class AbstractShortAssertIsZero {
+        @BeforeTemplate
+        AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+            return Refaster.anyOf(shortAssert.isEqualTo((short) 0), shortAssert.isSameAs((short) 0));
+        }
 
-  @RecipeDescriptor(
-        name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
-        description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
-  )
-  static final class AbstractShortAssertIsNotZero {
-    @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
-      return Refaster.anyOf(shortAssert.isNotEqualTo((short) 0), shortAssert.isNotSameAs((short) 0));
-    }
-
-    @AfterTemplate
-    AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
-      return shortAssert.isNotZero();
-    }
-  }
-
-  @RecipeDescriptor(
-        name = "Replace `isEqualTo(1)` with `isOne()`",
-        description = "Replace `isEqualTo(1)` with `isOne()`."
-  )
-  static final class AbstractShortAssertIsOne {
-    @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
-      return Refaster.anyOf(shortAssert.isEqualTo((short) 1), shortAssert.isSameAs((short) 1));
+        @AfterTemplate
+        AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
+            return shortAssert.isZero();
+        }
     }
 
-    @AfterTemplate
-    AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
-      return shortAssert.isOne();
+    @RecipeDescriptor(
+            name = "Replace `isNotEqualTo(0)` with `isNotZero()`",
+            description = "Replace `isNotEqualTo(0)` with `isNotZero()`."
+    )
+    static final class AbstractShortAssertIsNotZero {
+        @BeforeTemplate
+        AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+            return Refaster.anyOf(shortAssert.isNotEqualTo((short) 0), shortAssert.isNotSameAs((short) 0));
+        }
+
+        @AfterTemplate
+        AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
+            return shortAssert.isNotZero();
+        }
     }
-  }
+
+    @RecipeDescriptor(
+            name = "Replace `isEqualTo(1)` with `isOne()`",
+            description = "Replace `isEqualTo(1)` with `isOne()`."
+    )
+    static final class AbstractShortAssertIsOne {
+        @BeforeTemplate
+        AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+            return Refaster.anyOf(shortAssert.isEqualTo((short) 1), shortAssert.isSameAs((short) 1));
+        }
+
+        @AfterTemplate
+        AbstractShortAssert<?> after(AbstractShortAssert<?> shortAssert) {
+            return shortAssert.isOne();
+        }
+    }
 }

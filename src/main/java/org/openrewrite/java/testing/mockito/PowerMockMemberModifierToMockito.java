@@ -137,8 +137,8 @@ public class PowerMockMemberModifierToMockito extends Recipe {
                             @Override
                             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation invocation, AtomicBoolean found) {
                                 if (invocation.getSimpleName().equals(method.getSimpleName()) &&
-                                    (invocation.getSelect() == null || invocation.getSelect() instanceof J.Identifier &&
-                                                                       "this".equals(((J.Identifier) invocation.getSelect()).getSimpleName()))) {
+                                        (invocation.getSelect() == null || invocation.getSelect() instanceof J.Identifier &&
+                                                "this".equals(((J.Identifier) invocation.getSelect()).getSimpleName()))) {
                                     J.MethodDeclaration caller = getCursor().firstEnclosing(J.MethodDeclaration.class);
                                     if (caller != null && !caller.getId().equals(method.getId())) {
                                         found.set(true);
@@ -165,7 +165,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
                             Set<String> types = new HashSet<>();
                             for (Statement member : classDecl.getBody().getStatements()) {
                                 if (member instanceof J.MethodDeclaration && isSetUp((J.MethodDeclaration) member) &&
-                                    ((J.MethodDeclaration) member).getBody() != null) {
+                                        ((J.MethodDeclaration) member).getBody() != null) {
                                     for (Statement statement : ((J.MethodDeclaration) member).getBody().getStatements()) {
                                         Stubbing stubbing = Stubbing.of(statement);
                                         if (stubbing != null) {
@@ -208,7 +208,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
         final @Nullable Expression value;
 
         private Stubbing(JavaType.FullyQualified type, Expression classLiteral, JavaType.Method method,
-                         List<Expression> parameterLiterals, boolean overloaded, @Nullable String stubbing, @Nullable Expression value) {
+                List<Expression> parameterLiterals, boolean overloaded, @Nullable String stubbing, @Nullable Expression value) {
             this.overloaded = overloaded;
             this.type = type;
             this.classLiteral = classLiteral;
@@ -227,7 +227,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
                 return of(mi.getArguments().get(0), null, null);
             }
             if ((TO_RETURN.matches(mi) || TO_THROW.matches(mi)) && mi.getSelect() instanceof J.MethodInvocation &&
-                STUB.matches((J.MethodInvocation) mi.getSelect()) && mi.getArguments().size() == 1) {
+                    STUB.matches((J.MethodInvocation) mi.getSelect()) && mi.getArguments().size() == 1) {
                 Expression value = mi.getArguments().get(0);
                 return of(((J.MethodInvocation) mi.getSelect()).getArguments().get(0),
                         TO_RETURN.matches(mi) ? "thenReturn" : "thenThrow", value);
@@ -249,7 +249,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
             List<Expression> parameterLiterals = new ArrayList<>();
             for (Expression argument : arguments.subList(2, arguments.size())) {
                 if (!(argument instanceof J.FieldAccess) || !"class".equals(((J.FieldAccess) argument).getSimpleName()) ||
-                    ((J.FieldAccess) argument).getTarget().getType() == null) {
+                        ((J.FieldAccess) argument).getTarget().getType() == null) {
                     return null;
                 }
                 parameterLiterals.add(argument);
@@ -270,7 +270,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
             }
             boolean overloaded = sameName > 1;
             if (method == null || !method.hasFlags(Flag.Static) || method.hasFlags(Flag.Private) || method.hasFlags(Flag.Varargs) ||
-                !parameterLiterals.isEmpty() && method.getParameterTypes().size() != parameterLiterals.size()) {
+                    !parameterLiterals.isEmpty() && method.getParameterTypes().size() != parameterLiterals.size()) {
                 return null;
             }
             if (parameterLiterals.isEmpty() && sameName > 1) {
@@ -347,7 +347,7 @@ public class PowerMockMemberModifierToMockito extends Recipe {
                             witnessed = ((JavaType.Array) witnessed).getElemType();
                         }
                         if (witnessed instanceof JavaType.FullyQualified &&
-                            !"java.lang".equals(((JavaType.FullyQualified) witnessed).getPackageName())) {
+                                !"java.lang".equals(((JavaType.FullyQualified) witnessed).getPackageName())) {
                             imports.add(((JavaType.FullyQualified) witnessed).getFullyQualifiedName().replace('$', '.'));
                         }
                         template.append('<').append(((J.FieldAccess) parameterLiterals.get(i)).getTarget().withPrefix(Space.EMPTY).printTrimmed(site)).append('>');

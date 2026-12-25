@@ -30,293 +30,292 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new GradleUseJunitJupiter())
-          .beforeRecipe(withToolingApi());
+                .beforeRecipe(withToolingApi());
     }
 
     @DocumentExample
     @Test
     void addWhenMissing() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
-              tasks.named('classes') { }
-              tasks.withType(JavaCompile) { }
-              tasks.withType(JavaCompile).configureEach { }
-              """,
-            """
-              plugins {
-                  id 'java-library'
-              }
-              tasks.named('classes') { }
-              tasks.withType(JavaCompile) { }
-              tasks.withType(JavaCompile).configureEach { }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                tasks.named('classes') { }
+                                tasks.withType(JavaCompile) { }
+                                tasks.withType(JavaCompile).configureEach { }
+                                """,
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                tasks.named('classes') { }
+                                tasks.withType(JavaCompile) { }
+                                tasks.withType(JavaCompile).configureEach { }
+                                tasks.withType(Test).configureEach {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void otherTestTasks() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  maxParallelForks = 2
-              }
-              tasks.register('integrationTest', Test)
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  maxParallelForks = 2
-              }
-              tasks.register('integrationTest', Test)
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                    maxParallelForks = 2
+                                }
+                                tasks.register('integrationTest', Test)
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                    maxParallelForks = 2
+                                }
+                                tasks.register('integrationTest', Test)
+                                tasks.withType(Test).configureEach {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void onlyTestTaskWhenBuildUsesTestNG() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void addTestTaskWhenBuildUsesTestNG() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test).configureEach {
-                  maxParallelForks = 2
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test).configureEach {
-                  maxParallelForks = 2
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test).configureEach {
+                                    maxParallelForks = 2
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test).configureEach {
+                                    maxParallelForks = 2
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void namedTestTaskWhenBuildConfiguresJUnit4Options() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-              }
-              tasks.register('slowTest', Test) {
-                  useJUnit {
-                      includeCategories 'org.example.Slow'
-                  }
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.named('test') {
-                  useJUnitPlatform()
-              }
-              tasks.register('slowTest', Test) {
-                  useJUnit {
-                      includeCategories 'org.example.Slow'
-                  }
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.named('test') {
+                                }
+                                tasks.register('slowTest', Test) {
+                                    useJUnit {
+                                        includeCategories 'org.example.Slow'
+                                    }
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.named('test') {
+                                    useJUnitPlatform()
+                                }
+                                tasks.register('slowTest', Test) {
+                                    useJUnit {
+                                        includeCategories 'org.example.Slow'
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void onlyTestTaskWhenTestSuiteUsesTestNG() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              testing {
-                  suites {
-                      integrationTest(JvmTestSuite) {
-                          useTestNG()
-                      }
-                  }
-              }
-              test {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              testing {
-                  suites {
-                      integrationTest(JvmTestSuite) {
-                          useTestNG()
-                      }
-                  }
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                testing {
+                                    suites {
+                                        integrationTest(JvmTestSuite) {
+                                            useTestNG()
+                                        }
+                                    }
+                                }
+                                test {
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                testing {
+                                    suites {
+                                        integrationTest(JvmTestSuite) {
+                                            useTestNG()
+                                        }
+                                    }
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void suiteUseJUnit() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              testing {
-                  suites {
-                      test {
-                          useJUnit()
-                      }
-                  }
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              testing {
-                  suites {
-                      test {
-                          useJUnitJupiter()
-                      }
-                  }
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                testing {
+                                    suites {
+                                        test {
+                                            useJUnit()
+                                        }
+                                    }
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                testing {
+                                    suites {
+                                        test {
+                                            useJUnitJupiter()
+                                        }
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void allTestTasksWhenUseTestNGIsNotGradle() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              def useTestNG() {
-              }
-              useTestNG()
-              test {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              def useTestNG() {
-              }
-              useTestNG()
-              test {
-              }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                def useTestNG() {
+                                }
+                                useTestNG()
+                                test {
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                def useTestNG() {
+                                }
+                                useTestNG()
+                                test {
+                                }
+                                tasks.withType(Test).configureEach {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
-
 
 
     @Test
     void dslAlreadyExists() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  useJUnit()
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                    useJUnit()
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
@@ -324,90 +323,90 @@ class GradleUseJunitJupiterTest implements RewriteTest {
     @Test
     void tasksWithTypeTest() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test) {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test) {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test) {
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test) {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void tasksWithTypeTestConfigureEach() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test).configureEach {
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              tasks.withType(Test).configureEach {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test).configureEach {
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                tasks.withType(Test).configureEach {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leaveOtherTestDslAlone() {
         rewriteRun(
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java'
-              }
-              sourceSets {
-                  test {
-                      java {
-                          srcDir 'src/test/java'
-                      }
-                  }
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              """,
-            """
-              plugins {
-                  id 'java'
-              }
-              sourceSets {
-                  test {
-                      java {
-                          srcDir 'src/test/java'
-                      }
-                  }
-              }
-              tasks.register('testNG', Test) {
-                  useTestNG()
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                sourceSets {
+                                    test {
+                                        java {
+                                            srcDir 'src/test/java'
+                                        }
+                                    }
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java'
+                                }
+                                sourceSets {
+                                    test {
+                                        java {
+                                            srcDir 'src/test/java'
+                                        }
+                                    }
+                                }
+                                tasks.register('testNG', Test) {
+                                    useTestNG()
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
@@ -416,92 +415,92 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         @Test
         void suiteAlreadyUsesJUnitJupiter() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-                  testing {
-                      suites {
-                          test {
-                              useJUnitJupiter()
-                          }
-                      }
-                  }
-                  """
-              )
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
+                                    testing {
+                                        suites {
+                                            test {
+                                                useJUnitJupiter()
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void dslAlreadyExistsClosure() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-                  test {
-                      useJUnitPlatform { }
-                  }
-                  """
-              )
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
+                                    test {
+                                        useJUnitPlatform { }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveTestTaskOnTestNGAlone() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-                  test {
-                      useTestNG()
-                  }
-                  """
-              )
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
+                                    test {
+                                        useTestNG()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveTestTaskOnJUnit4OptionsAlone() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java'
-                  }
-                  tasks.named('test') {
-                      useJUnit {
-                          includeCategories 'org.example.Slow'
-                      }
-                  }
-                  """
-              )
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java'
+                                    }
+                                    tasks.named('test') {
+                                        useJUnit {
+                                            includeCategories 'org.example.Slow'
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void dontAddWhenMissingWhenNoBuildGradle() {
             rewriteRun(
-              //language=groovy
-              buildGradle(
-                """
-                  plugins {
-                      id 'java-library'
-                  }
-                  tasks.named('classes') { }
-                  tasks.withType(JavaCompile) { }
-                  tasks.withType(JavaCompile).configureEach { }
-                  """,
-                sourceSpecs -> sourceSpecs.path("something.gradle")
-              )
+                    //language=groovy
+                    buildGradle(
+                            """
+                                    plugins {
+                                        id 'java-library'
+                                    }
+                                    tasks.named('classes') { }
+                                    tasks.withType(JavaCompile) { }
+                                    tasks.withType(JavaCompile).configureEach { }
+                                    """,
+                            sourceSpecs -> sourceSpecs.path("something.gradle")
+                    )
             );
         }
     }
@@ -512,88 +511,88 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         @Override
         public void defaults(RecipeSpec spec) {
             spec.recipe(new GradleUseJunitJupiter())
-              .beforeRecipe(withToolingApi("9.x"));
+                    .beforeRecipe(withToolingApi("9.x"));
         }
 
         @Test
         void addWhenMissing() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<JavaCompile>().configureEach { }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<JavaCompile>().configureEach { }
-                  tasks.withType<Test>().configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<JavaCompile>().configureEach { }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<JavaCompile>().configureEach { }
+                                    tasks.withType<Test>().configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void tasksTest() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      maxHeapSize = "1g"
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      maxHeapSize = "1g"
-                  }
-                  tasks.withType<Test>().configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                        maxHeapSize = "1g"
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                        maxHeapSize = "1g"
+                                    }
+                                    tasks.withType<Test>().configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void onlyTestTaskWhenBuildUsesTestNG() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      useJUnitPlatform()
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                        useJUnitPlatform()
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -601,220 +600,220 @@ class GradleUseJunitJupiterTest implements RewriteTest {
         @Test
         void namedTestTaskWhenBuildUsesTestNG() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.named<Test>("test") {
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.named<Test>("test") {
-                      useJUnitPlatform()
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.named<Test>("test") {
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.named<Test>("test") {
+                                        useJUnitPlatform()
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void tasksTestUseJUnit() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      useJUnit()
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.test {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                        useJUnit()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.test {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void suiteUseJUnit() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  testing {
-                      suites {
-                          val test by getting(JvmTestSuite::class) {
-                              useJUnit()
-                          }
-                      }
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  testing {
-                      suites {
-                          val test by getting(JvmTestSuite::class) {
-                              useJUnitJupiter()
-                          }
-                      }
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    testing {
+                                        suites {
+                                            val test by getting(JvmTestSuite::class) {
+                                                useJUnit()
+                                            }
+                                        }
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    testing {
+                                        suites {
+                                            val test by getting(JvmTestSuite::class) {
+                                                useJUnitJupiter()
+                                            }
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void tasksWithTypeTest() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<Test> {
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<Test> {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<Test> {
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<Test> {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void withTypeTestInTasksBlock() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks {
-                      withType<Test> {
-                      }
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks {
-                      withType<Test> {
-                          useJUnitPlatform()
-                      }
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks {
+                                        withType<Test> {
+                                        }
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks {
+                                        withType<Test> {
+                                            useJUnitPlatform()
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void tasksWithTypeTestClass() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType(Test::class.java) {
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType(Test::class.java) {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType(Test::class.java) {
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType(Test::class.java) {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void tasksWithTypeTestConfigureEach() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<Test>().configureEach {
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  tasks.withType<Test>().configureEach {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<Test>().configureEach {
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    tasks.withType<Test>().configureEach {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void leaveSourceSetTestAlone() {
             rewriteRun(
-              //language=kotlin
-              buildGradleKts(
-                """
-                  plugins {
-                      java
-                  }
-                  sourceSets.test {
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  """,
-                """
-                  plugins {
-                      java
-                  }
-                  sourceSets.test {
-                  }
-                  tasks.register<Test>("testNG") {
-                      useTestNG()
-                  }
-                  tasks.test {
-                      useJUnitPlatform()
-                  }
-                  """
-              )
+                    //language=kotlin
+                    buildGradleKts(
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    sourceSets.test {
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    """,
+                            """
+                                    plugins {
+                                        java
+                                    }
+                                    sourceSets.test {
+                                    }
+                                    tasks.register<Test>("testNG") {
+                                        useTestNG()
+                                    }
+                                    tasks.test {
+                                        useJUnitPlatform()
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -823,51 +822,51 @@ class GradleUseJunitJupiterTest implements RewriteTest {
             @Test
             void leaveTestTaskOnTestNGAlone() {
                 rewriteRun(
-                  //language=kotlin
-                  buildGradleKts(
-                    """
-                      plugins {
-                          java
-                      }
-                      tasks.test {
-                          useTestNG()
-                      }
-                      """
-                  )
+                        //language=kotlin
+                        buildGradleKts(
+                                """
+                                        plugins {
+                                            java
+                                        }
+                                        tasks.test {
+                                            useTestNG()
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void alreadyUsesJUnitPlatform() {
                 rewriteRun(
-                  //language=kotlin
-                  buildGradleKts(
-                    """
-                      plugins {
-                          java
-                      }
-                      tasks.named<Test>("test") {
-                          useJUnitPlatform {
-                              includeTags("fast")
-                          }
-                      }
-                      """
-                  )
+                        //language=kotlin
+                        buildGradleKts(
+                                """
+                                        plugins {
+                                            java
+                                        }
+                                        tasks.named<Test>("test") {
+                                            useJUnitPlatform {
+                                                includeTags("fast")
+                                            }
+                                        }
+                                        """
+                        )
                 );
             }
 
             @Test
             void dontAddToScriptPlugin() {
                 rewriteRun(
-                  //language=kotlin
-                  buildGradleKts(
-                    """
-                      plugins {
-                          java
-                      }
-                      """,
-                    sourceSpecs -> sourceSpecs.path("something.gradle.kts")
-                  )
+                        //language=kotlin
+                        buildGradleKts(
+                                """
+                                        plugins {
+                                            java
+                                        }
+                                        """,
+                                sourceSpecs -> sourceSpecs.path("something.gradle.kts")
+                        )
                 );
             }
         }

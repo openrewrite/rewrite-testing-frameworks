@@ -68,7 +68,7 @@ public class CastAmbiguousActualValue extends Recipe {
                 Expression actual = args.get(index);
                 Expression matcher = args.get(args.size() - 1);
                 if (!HamcrestRemainingMatchersToAssertJ.isHamcrestMatcher(matcher) ||
-                    HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher)) {
+                        HamcrestRemainingMatchersToAssertJ.MockitoArgument.wrapsOwnMatcher(matcher)) {
                     // a matcher the project declares itself stays with Hamcrest's assertThat, whose actual value the
                     // cast would take the type the matcher needs from, unless it becomes a requirement, whose
                     // assertion HamcrestOwnMatchersToAssertJ casts the actual value of itself
@@ -98,7 +98,7 @@ public class CastAmbiguousActualValue extends Recipe {
             private @Nullable String collectionTypeOfComparable(@Nullable JavaType type) {
                 JavaType.FullyQualified fq = TypeUtils.asFullyQualified(type);
                 if (fq == null || !TypeUtils.isAssignableTo("java.lang.Comparable", type) ||
-                    TypeUtils.isAssignableTo("java.nio.file.Path", type)) {
+                        TypeUtils.isAssignableTo("java.nio.file.Path", type)) {
                     return null;
                 }
                 for (String collection : new String[]{"java.util.Map", "java.lang.Iterable"}) {
@@ -125,7 +125,7 @@ public class CastAmbiguousActualValue extends Recipe {
                         continue;
                     }
                     if (next != type && TypeUtils.isAssignableTo(collection, next) &&
-                        !TypeUtils.isAssignableTo("java.lang.Comparable", next)) {
+                            !TypeUtils.isAssignableTo("java.lang.Comparable", next)) {
                         String name = typeName(next);
                         if (name != null) {
                             return name;
@@ -161,7 +161,7 @@ public class CastAmbiguousActualValue extends Recipe {
 
     private static boolean isCollection(@Nullable JavaType type) {
         return !TypeUtils.isAssignableTo("java.lang.Comparable", type) &&
-               (TypeUtils.isAssignableTo("java.lang.Iterable", type) || TypeUtils.isAssignableTo("java.util.Map", type));
+                (TypeUtils.isAssignableTo("java.lang.Iterable", type) || TypeUtils.isAssignableTo("java.util.Map", type));
     }
 
     /**
@@ -177,10 +177,10 @@ public class CastAmbiguousActualValue extends Recipe {
         // type variables
         for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
             if (declared.getName().equals(type.getName()) &&
-                declared.getParameterTypes().size() == type.getParameterTypes().size() &&
-                declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
-                declared.getDeclaredFormalTypeNames().contains(
-                        ((JavaType.GenericTypeVariable) declared.getReturnType()).getName())) {
+                    declared.getParameterTypes().size() == type.getParameterTypes().size() &&
+                    declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
+                    declared.getDeclaredFormalTypeNames().contains(
+                            ((JavaType.GenericTypeVariable) declared.getReturnType()).getName())) {
                 // a type variable that a parameter has too, such as R of Stream's
                 // `<R, A> R collect(Collector<? super T, A, R>)`, takes its type from the argument, unless that is a
                 // lambda or a method reference, whose type comes from the overload too, as of Either's
@@ -192,9 +192,9 @@ public class CastAmbiguousActualValue extends Recipe {
                 for (int i = 0; i < parameters.size() && i < arguments.size(); i++) {
                     Expression argument = arguments.get(i);
                     fromArguments |= mentions(parameters.get(i), name, new HashSet<>()) &&
-                                     !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
-                                       argument instanceof J.Empty ||
-                                       argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null);
+                            !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
+                                    argument instanceof J.Empty ||
+                                    argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null);
                 }
                 if (!fromArguments) {
                     return true;
@@ -215,8 +215,8 @@ public class CastAmbiguousActualValue extends Recipe {
         }
         for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
             if (declared.getName().equals(type.getName()) &&
-                declared.getParameterTypes().size() == type.getParameterTypes().size() &&
-                declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
+                    declared.getParameterTypes().size() == type.getParameterTypes().size() &&
+                    declared.getReturnType() instanceof JavaType.GenericTypeVariable) {
                 for (JavaType bound : ((JavaType.GenericTypeVariable) declared.getReturnType()).getBounds()) {
                     if (!TypeUtils.isObject(bound)) {
                         return false;
@@ -241,7 +241,7 @@ public class CastAmbiguousActualValue extends Recipe {
         }
         for (JavaType.Method declared : type.getDeclaringType().getMethods()) {
             if (!declared.getName().equals(type.getName()) ||
-                declared.getParameterTypes().size() != type.getParameterTypes().size()) {
+                    declared.getParameterTypes().size() != type.getParameterTypes().size()) {
                 continue;
             }
             for (String name : declared.getDeclaredFormalTypeNames()) {
@@ -257,10 +257,10 @@ public class CastAmbiguousActualValue extends Recipe {
                         argument = (Expression) ((J.Parentheses<?>) argument).getTree();
                     }
                     fromArguments |= mentions(parameters.get(i), name, new HashSet<>()) &&
-                                     !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
-                                       argument instanceof J.Empty ||
-                                       argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null ||
-                                       argument instanceof J.MethodInvocation && typeComesFromTarget((J.MethodInvocation) argument));
+                            !(argument instanceof J.Lambda || argument instanceof J.MemberReference ||
+                                    argument instanceof J.Empty ||
+                                    argument instanceof J.Literal && ((J.Literal) argument).getType() == JavaType.Primitive.Null ||
+                                    argument instanceof J.MethodInvocation && typeComesFromTarget((J.MethodInvocation) argument));
                 }
                 if (!fromArguments) {
                     return true;

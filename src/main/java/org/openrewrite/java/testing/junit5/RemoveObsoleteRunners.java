@@ -37,7 +37,7 @@ public class RemoveObsoleteRunners extends Recipe {
     String displayName = "Remove JUnit 4 `@RunWith` annotations that do not require an `@ExtendWith` replacement";
 
     String description = "Some JUnit 4 `@RunWith` annotations do not require replacement with an equivalent JUnit Jupiter `@ExtendWith` annotation. " +
-                "This can be used to remove those runners that either do not have a JUnit Jupiter equivalent or do not require a replacement as part of JUnit 4 to 5 migration.";
+            "This can be used to remove those runners that either do not have a JUnit Jupiter equivalent or do not require a replacement as part of JUnit 4 to 5 migration.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {

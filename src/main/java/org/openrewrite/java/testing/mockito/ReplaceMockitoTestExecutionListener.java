@@ -121,7 +121,7 @@ public class ReplaceMockitoTestExecutionListener extends Recipe {
 
                             // Add initMocks before first method (or at end if no methods)
                             cd = JavaTemplate.builder(
-                                            "@BeforeMethod\n" +
+                                    "@BeforeMethod\n" +
                                             "public void initMocks() {\n" +
                                             "    mockitoCloseable = MockitoAnnotations.openMocks(this);\n" +
                                             "}")
@@ -134,7 +134,7 @@ public class ReplaceMockitoTestExecutionListener extends Recipe {
 
                             // Add closeMocks at end of class
                             cd = JavaTemplate.builder(
-                                            "@AfterMethod\n" +
+                                    "@AfterMethod\n" +
                                             "public void closeMocks() throws Exception {\n" +
                                             "    mockitoCloseable.close();\n" +
                                             "}")
@@ -150,7 +150,7 @@ public class ReplaceMockitoTestExecutionListener extends Recipe {
                         } else if (!new Annotated.Matcher(AFTER_METHOD_MATCHER).lower(getCursor()).findFirst().isPresent()) {
                             // openMocks exists but no @AfterMethod to close it — add closeMocks
                             cd = JavaTemplate.builder(
-                                            "@AfterMethod\n" +
+                                    "@AfterMethod\n" +
                                             "public void closeMocks() throws Exception {\n" +
                                             "    mockitoCloseable.close();\n" +
                                             "}")
@@ -334,7 +334,7 @@ public class ReplaceMockitoTestExecutionListener extends Recipe {
 
         private boolean canTestExecutionListenerBeRemoved() {
             if (listener == null && listeners != null && listeners.getInitializer() != null &&
-                listeners.getInitializer().stream().allMatch(l -> isTypeReference(l, MOCKITO_TEST_EXECUTION_LISTENER))) {
+                    listeners.getInitializer().stream().allMatch(l -> isTypeReference(l, MOCKITO_TEST_EXECUTION_LISTENER))) {
                 return getMigratedInheritListeners() == null && getMigratedMergeMode() != null;
             }
             return false;
@@ -368,11 +368,11 @@ public class ReplaceMockitoTestExecutionListener extends Recipe {
 
         private static boolean isTypeReference(Expression expression, String type) {
             return expression.getType() instanceof JavaType.Parameterized &&
-                   "java.lang.Class".equals(((JavaType.Parameterized) expression.getType()).getFullyQualifiedName()) &&
-                   ((JavaType.Parameterized) expression.getType()).getTypeParameters().size() == 1 &&
-                   ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0) instanceof JavaType.Class &&
-                   ((JavaType.Class) ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0)).getFullyQualifiedName().equals(type);
-            }
+                    "java.lang.Class".equals(((JavaType.Parameterized) expression.getType()).getFullyQualifiedName()) &&
+                    ((JavaType.Parameterized) expression.getType()).getTypeParameters().size() == 1 &&
+                    ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0) instanceof JavaType.Class &&
+                    ((JavaType.Class) ((JavaType.Parameterized) expression.getType()).getTypeParameters().get(0)).getFullyQualifiedName().equals(type);
+        }
     }
 
     private static <T extends Expression> @Nullable List<T> firstItemPrefixWorkaround(@Nullable List<T> list) {

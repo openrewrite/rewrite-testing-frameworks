@@ -32,50 +32,50 @@ class AddHamcrestJUnitDependencyTest implements RewriteTest {
 
     @Language("xml")
     private static final String POM_BEFORE = """
-      <project>
-          <groupId>org.example</groupId>
-          <artifactId>project</artifactId>
-          <version>1.0-SNAPSHOT</version>
-          <dependencies>
-              <dependency>
-                  <groupId>junit</groupId>
-                  <artifactId>junit</artifactId>
-                  <version>4.13.2</version>
-                  <scope>test</scope>
-              </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <groupId>org.example</groupId>
+                <artifactId>project</artifactId>
+                <version>1.0-SNAPSHOT</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>junit</groupId>
+                        <artifactId>junit</artifactId>
+                        <version>4.13.2</version>
+                        <scope>test</scope>
+                    </dependency>
+                </dependencies>
+            </project>
+            """;
 
     @Language("xml")
     private static final String POM_AFTER = """
-      <project>
-          <groupId>org.example</groupId>
-          <artifactId>project</artifactId>
-          <version>1.0-SNAPSHOT</version>
-          <dependencies>
-              <dependency>
-                  <groupId>junit</groupId>
-                  <artifactId>junit</artifactId>
-                  <version>4.13.2</version>
-                  <scope>test</scope>
-              </dependency>
-              <dependency>
-                  <groupId>org.hamcrest</groupId>
-                  <artifactId>hamcrest-junit</artifactId>
-                  <version>2.0.0.0</version>
-                  <scope>test</scope>
-              </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <groupId>org.example</groupId>
+                <artifactId>project</artifactId>
+                <version>1.0-SNAPSHOT</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>junit</groupId>
+                        <artifactId>junit</artifactId>
+                        <version>4.13.2</version>
+                        <scope>test</scope>
+                    </dependency>
+                    <dependency>
+                        <groupId>org.hamcrest</groupId>
+                        <artifactId>hamcrest-junit</artifactId>
+                        <version>2.0.0.0</version>
+                        <scope>test</scope>
+                    </dependency>
+                </dependencies>
+            </project>
+            """;
 
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(new AddHamcrestJUnitDependency())
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "hamcrest-3",
-            "junit-4"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "hamcrest-3",
+                        "junit-4"));
 
     }
 
@@ -83,78 +83,78 @@ class AddHamcrestJUnitDependencyTest implements RewriteTest {
     @Test
     void onlyModuleUsingMatcherAssumeGetsDependency() {
         rewriteRun(
-          mavenProject("using",
-            //language=java
-            srcTestJava(java(
-              """
-                package org.hamcrest.junit;
-                public class MatcherAssume {
-                    public static <T> void assumeThat(T actual, org.hamcrest.Matcher<? super T> matcher) {
-                    }
-                }
-                """
-            )),
-            //language=java
-            srcTestJava(java(
-              """
-                import org.hamcrest.junit.MatcherAssume;
+                mavenProject("using",
+                        //language=java
+                        srcTestJava(java(
+                                """
+                                        package org.hamcrest.junit;
+                                        public class MatcherAssume {
+                                            public static <T> void assumeThat(T actual, org.hamcrest.Matcher<? super T> matcher) {
+                                            }
+                                        }
+                                        """
+                        )),
+                        //language=java
+                        srcTestJava(java(
+                                """
+                                        import org.hamcrest.junit.MatcherAssume;
 
-                class FooTest {
-                    void bar() {
-                        MatcherAssume.assumeThat("a", org.hamcrest.Matchers.is("a"));
-                    }
-                }
-                """
-            )),
-            pomXml(POM_BEFORE, POM_AFTER)
-          ),
-          mavenProject("other",
-            //language=java
-            srcTestJava(java(
-              """
-                class BarTest {
-                    void bar() {
-                        org.junit.Assert.assertThat("a", org.hamcrest.Matchers.is("a"));
-                    }
-                }
-                """
-            )),
-            pomXml(POM_BEFORE)
-          )
+                                        class FooTest {
+                                            void bar() {
+                                                MatcherAssume.assumeThat("a", org.hamcrest.Matchers.is("a"));
+                                            }
+                                        }
+                                        """
+                        )),
+                        pomXml(POM_BEFORE, POM_AFTER)
+                ),
+                mavenProject("other",
+                        //language=java
+                        srcTestJava(java(
+                                """
+                                        class BarTest {
+                                            void bar() {
+                                                org.junit.Assert.assertThat("a", org.hamcrest.Matchers.is("a"));
+                                            }
+                                        }
+                                        """
+                        )),
+                        pomXml(POM_BEFORE)
+                )
         );
     }
 
     @Test
     void shouldNotAddWhenUsingMatcherAssert() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class FooTest {
-                  void bar() {
-                      org.hamcrest.MatcherAssert.assertThat("a", org.hamcrest.Matchers.is("a"));
-                  }
-              }
-              """
-          ),
-          pomXml(POM_BEFORE)
+                //language=java
+                java(
+                        """
+                                class FooTest {
+                                    void bar() {
+                                        org.hamcrest.MatcherAssert.assertThat("a", org.hamcrest.Matchers.is("a"));
+                                    }
+                                }
+                                """
+                ),
+                pomXml(POM_BEFORE)
         );
     }
 
     @Test
     void shouldNotAddWhenUsingJUnit4AssertThatUntilMigrated() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class FooTest {
-                  void bar() {
-                      org.junit.Assert.assertThat("a", org.hamcrest.Matchers.is("a"));
-                  }
-              }
-              """
-          ),
-          pomXml(POM_BEFORE)
+                //language=java
+                java(
+                        """
+                                class FooTest {
+                                    void bar() {
+                                        org.junit.Assert.assertThat("a", org.hamcrest.Matchers.is("a"));
+                                    }
+                                }
+                                """
+                ),
+                pomXml(POM_BEFORE)
         );
     }
 }

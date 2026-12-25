@@ -59,12 +59,14 @@ public class AdoptAssertJDurationAssertions extends Recipe {
             new MethodMatcher(LONG_ASSERT_IS_LESS_THAN, true)
     );
 
-    private static final Map<String, String> METHOD_MAP = new HashMap<String, String>() {{
-        put("getSeconds", "hasSeconds");
-        put("isGreaterThan", "isPositive");
-        put("isLessThan", "isNegative");
-        put("isEqualTo", "isZero");
-    }};
+    private static final Map<String, String> METHOD_MAP = new HashMap<String, String>() {
+        {
+            put("getSeconds", "hasSeconds");
+            put("isGreaterThan", "isPositive");
+            put("isLessThan", "isNegative");
+            put("isEqualTo", "isZero");
+        }
+    };
 
     @Getter
     final String displayName = "Adopt AssertJ Duration assertions";
@@ -86,101 +88,101 @@ public class AdoptAssertJDurationAssertions extends Recipe {
                                 new UsesMethod<>(LONG_ASSERT_IS_LESS_THAN, true)
                         )
                 ), new JavaIsoVisitor<ExecutionContext>() {
-                    @Override
-                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
-                        J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                        if (IS_MATCHERS.stream().anyMatch(matcher -> matcher.matches(mi))) {
-                            return simplifyMultipleAssertions(mi, ctx);
-                        }
-                        return mi;
-                    }
-
-                    private J.MethodInvocation simplifyMultipleAssertions(J.MethodInvocation m, ExecutionContext ctx) {
-                        Expression isEqualToArg = m.getArguments().get(0);
-                        Expression select = m.getSelect();
-                        List<Object> templateParameters = new ArrayList<>();
-                        templateParameters.add(null);
-                        Expression asDescription = null;
-
-                        if (AS_MATCHER.matches(select)) {
-                            asDescription = ((J.MethodInvocation) select).getArguments().get(0);
-                            select = ((J.MethodInvocation) select).getSelect();
-                            templateParameters.add(asDescription);
-                        }
-
-                        if (!ASSERT_THAT_MATCHER.matches(select)) {
-                            return m;
-                        }
-                        // The templates call the same assertThat as the replaced code
-                        String assertions = requireNonNull(((J.MethodInvocation) select).getMethodType()).getDeclaringType().getFullyQualifiedName();
-
-                        Expression assertThatArgumentExpr = ((J.MethodInvocation) select).getArguments().get(0);
-                        if (!(assertThatArgumentExpr instanceof J.MethodInvocation)) {
-                            return m;
-                        }
-                        J.MethodInvocation assertThatArg = (J.MethodInvocation) assertThatArgumentExpr;
-
-                        if (isZero(isEqualToArg) && checkIfRelatedToDuration(assertThatArg)) {
-                            String formatted_template = formatTemplate("assertThat(#{any()}).%s();", m.getSimpleName(), asDescription);
-                            templateParameters.set(0, assertThatArg);
-                            return applyTemplate(ctx, m, formatted_template, assertions, templateParameters.toArray());
-                        }
-
-                        if (LONG_IS_EQUAL_TO_MATCHER.matches(m) && GET_SECONDS_MATCHER.matches(assertThatArg)) {
-                            Expression assertThatArgSelect = assertThatArg.getSelect();
-                            String methodName = assertThatArg.getSimpleName();
-                            String formatted_template = formatTemplate("assertThat(#{any()}).%s(#{any(long)});", methodName, asDescription);
-                            templateParameters.set(0, assertThatArgSelect);
-                            templateParameters.add(isEqualToArg);
-
-                            return applyTemplate(ctx, m, formatted_template, assertions, templateParameters.toArray());
-                        }
-
-                        return m;
-                    }
-
-                    private boolean isZero(Expression isEqualToArg) {
-                        if (isEqualToArg instanceof J.Literal) {
-                            J.Literal literal = (J.Literal) isEqualToArg;
-                            return literal.getValue() instanceof Number && ((Number) literal.getValue()).longValue() == 0;
-                        }
-                        return false;
-                    }
-
-                    private J.MethodInvocation applyTemplate(ExecutionContext ctx, J.MethodInvocation m, String template, String assertions, Object... parameters) {
-                        maybeAddImport(assertions, "assertThat");
-                        J.MethodInvocation invocation = JavaTemplate.builder(template)
-                                .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
-                                .staticImports(assertions + ".assertThat")
-                                .build()
-                                .apply(getCursor(), m.getCoordinates().replace(), parameters);
-
-                        // retain whitespace formatting
-                        if (invocation.getPadding().getSelect() != null && m.getPadding().getSelect() != null) {
-                            return invocation.getPadding()
-                                    .withSelect(
-                                            invocation.getPadding().getSelect()
-                                                    .withAfter(m.getPadding().getSelect().getAfter())
-                                    );
-                        }
-                        return invocation;
-                    }
-
-                    private boolean checkIfRelatedToDuration(J.MethodInvocation argument) {
-                        return argument.getSelect() != null && TypeUtils.isOfClassType(argument.getSelect().getType(), "java.time.Duration");
-                    }
-
-                    @SuppressWarnings("ConstantValue")
-                    private String formatTemplate(String template, String methodName, Object asDescriptionArg) {
-                        String replacementMethod = METHOD_MAP.get(methodName);
-                        if (asDescriptionArg == null) {
-                            return String.format(template, replacementMethod);
-                        }
-                        StringBuilder newTemplate = new StringBuilder(template);
-                        newTemplate.insert(newTemplate.indexOf(").") + 1, ".as(#{any()})");
-                        return String.format(newTemplate.toString(), replacementMethod);
-                    }
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
+                if (IS_MATCHERS.stream().anyMatch(matcher -> matcher.matches(mi))) {
+                    return simplifyMultipleAssertions(mi, ctx);
                 }
+                return mi;
+            }
+
+            private J.MethodInvocation simplifyMultipleAssertions(J.MethodInvocation m, ExecutionContext ctx) {
+                Expression isEqualToArg = m.getArguments().get(0);
+                Expression select = m.getSelect();
+                List<Object> templateParameters = new ArrayList<>();
+                templateParameters.add(null);
+                Expression asDescription = null;
+
+                if (AS_MATCHER.matches(select)) {
+                    asDescription = ((J.MethodInvocation) select).getArguments().get(0);
+                    select = ((J.MethodInvocation) select).getSelect();
+                    templateParameters.add(asDescription);
+                }
+
+                if (!ASSERT_THAT_MATCHER.matches(select)) {
+                    return m;
+                }
+                // The templates call the same assertThat as the replaced code
+                String assertions = requireNonNull(((J.MethodInvocation) select).getMethodType()).getDeclaringType().getFullyQualifiedName();
+
+                Expression assertThatArgumentExpr = ((J.MethodInvocation) select).getArguments().get(0);
+                if (!(assertThatArgumentExpr instanceof J.MethodInvocation)) {
+                    return m;
+                }
+                J.MethodInvocation assertThatArg = (J.MethodInvocation) assertThatArgumentExpr;
+
+                if (isZero(isEqualToArg) && checkIfRelatedToDuration(assertThatArg)) {
+                    String formatted_template = formatTemplate("assertThat(#{any()}).%s();", m.getSimpleName(), asDescription);
+                    templateParameters.set(0, assertThatArg);
+                    return applyTemplate(ctx, m, formatted_template, assertions, templateParameters.toArray());
+                }
+
+                if (LONG_IS_EQUAL_TO_MATCHER.matches(m) && GET_SECONDS_MATCHER.matches(assertThatArg)) {
+                    Expression assertThatArgSelect = assertThatArg.getSelect();
+                    String methodName = assertThatArg.getSimpleName();
+                    String formatted_template = formatTemplate("assertThat(#{any()}).%s(#{any(long)});", methodName, asDescription);
+                    templateParameters.set(0, assertThatArgSelect);
+                    templateParameters.add(isEqualToArg);
+
+                    return applyTemplate(ctx, m, formatted_template, assertions, templateParameters.toArray());
+                }
+
+                return m;
+            }
+
+            private boolean isZero(Expression isEqualToArg) {
+                if (isEqualToArg instanceof J.Literal) {
+                    J.Literal literal = (J.Literal) isEqualToArg;
+                    return literal.getValue() instanceof Number && ((Number) literal.getValue()).longValue() == 0;
+                }
+                return false;
+            }
+
+            private J.MethodInvocation applyTemplate(ExecutionContext ctx, J.MethodInvocation m, String template, String assertions, Object... parameters) {
+                maybeAddImport(assertions, "assertThat");
+                J.MethodInvocation invocation = JavaTemplate.builder(template)
+                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
+                        .staticImports(assertions + ".assertThat")
+                        .build()
+                        .apply(getCursor(), m.getCoordinates().replace(), parameters);
+
+                // retain whitespace formatting
+                if (invocation.getPadding().getSelect() != null && m.getPadding().getSelect() != null) {
+                    return invocation.getPadding()
+                            .withSelect(
+                                    invocation.getPadding().getSelect()
+                                            .withAfter(m.getPadding().getSelect().getAfter())
+                            );
+                }
+                return invocation;
+            }
+
+            private boolean checkIfRelatedToDuration(J.MethodInvocation argument) {
+                return argument.getSelect() != null && TypeUtils.isOfClassType(argument.getSelect().getType(), "java.time.Duration");
+            }
+
+            @SuppressWarnings("ConstantValue")
+            private String formatTemplate(String template, String methodName, Object asDescriptionArg) {
+                String replacementMethod = METHOD_MAP.get(methodName);
+                if (asDescriptionArg == null) {
+                    return String.format(template, replacementMethod);
+                }
+                StringBuilder newTemplate = new StringBuilder(template);
+                newTemplate.insert(newTemplate.indexOf(").") + 1, ".as(#{any()})");
+                return String.format(newTemplate.toString(), replacementMethod);
+            }
+        }
         );
     }
 }

@@ -52,8 +52,8 @@ public class QualifyUnmigratedHamcrestAssertions extends Recipe {
                 // only where `assertThat` is AssertJ's, imported statically in place of Hamcrest's
                 for (J.Import anImport : cu.getImports()) {
                     if (anImport.isStatic() && "org.assertj.core.api.Assertions".equals(anImport.getTypeName()) &&
-                        ("assertThat".equals(anImport.getQualid().getSimpleName()) ||
-                         "*".equals(anImport.getQualid().getSimpleName()))) {
+                            ("assertThat".equals(anImport.getQualid().getSimpleName()) ||
+                                    "*".equals(anImport.getQualid().getSimpleName()))) {
                         return super.visitCompilationUnit(cu, ctx);
                     }
                 }
@@ -65,8 +65,8 @@ public class QualifyUnmigratedHamcrestAssertions extends Recipe {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 List<Expression> args = mi.getArguments();
                 if (!"assertThat".equals(mi.getSimpleName()) || mi.getSelect() != null ||
-                    args.size() < 2 || args.size() > 3 || isAssertJ(mi.getMethodType()) ||
-                    !isHamcrestMatcher(args.get(args.size() - 1))) {
+                        args.size() < 2 || args.size() > 3 || isAssertJ(mi.getMethodType()) ||
+                        !isHamcrestMatcher(args.get(args.size() - 1))) {
                     return mi;
                 }
                 maybeAddImport("org.hamcrest.MatcherAssert");

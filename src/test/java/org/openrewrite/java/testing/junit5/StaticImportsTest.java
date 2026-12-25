@@ -30,11 +30,11 @@ class StaticImportsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.junit5.StaticImports"));
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.junit5.StaticImports"));
     }
 
     @DocumentExample
@@ -42,26 +42,26 @@ class StaticImportsTest implements RewriteTest {
     void useAssertionsStaticImport() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void method() {
-                      Assertions.assertTrue(true);
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                public class Test {
+                                    void method() {
+                                        Assertions.assertTrue(true);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void method() {
-                      assertTrue(true);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void method() {
+                                        assertTrue(true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

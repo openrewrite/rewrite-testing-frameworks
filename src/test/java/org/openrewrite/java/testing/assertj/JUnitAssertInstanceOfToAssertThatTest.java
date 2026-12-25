@@ -30,185 +30,185 @@ class JUnitAssertInstanceOfToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new JUnitAssertInstanceOfToAssertThat());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new JUnitAssertInstanceOfToAssertThat());
     }
 
     @DocumentExample
     @Test
     void convertsIsInstanceOf() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Test {
-                  void test() {
-                      assertInstanceOf(Integer.class, 4);
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertInstanceOf(Integer.class, 4);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(4).isInstanceOf(Integer.class);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(4).isInstanceOf(Integer.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertsIsInstanceOfWithMessage() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Test {
-                  void test() {
-                      assertInstanceOf(Integer.class, 4, "error message");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertInstanceOf(Integer.class, 4, "error message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(4).as("error message").isInstanceOf(Integer.class);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(4).as("error message").isInstanceOf(Integer.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertsIsInstanceOfWithMessageLambda() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Test {
-                  void test() {
-                      assertInstanceOf(Integer.class, 4, () -> "error message");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertInstanceOf(Integer.class, 4, () -> "error message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(4).as(() -> "error message").isInstanceOf(Integer.class);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(4).as(() -> "error message").isInstanceOf(Integer.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void convertsIsInstanceOfWithMessageMethodReference() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Test {
-                  void test() {
-                      assertInstanceOf(Integer.class, 4, this::getErrorMessage);
-                  }
+                                class Test {
+                                    void test() {
+                                        assertInstanceOf(Integer.class, 4, this::getErrorMessage);
+                                    }
 
-                  String getErrorMessage() {
-                      return "error message";
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                    String getErrorMessage() {
+                                        return "error message";
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(4).as(this::getErrorMessage).isInstanceOf(Integer.class);
-                  }
+                                class Test {
+                                    void test() {
+                                        assertThat(4).as(this::getErrorMessage).isInstanceOf(Integer.class);
+                                    }
 
-                  String getErrorMessage() {
-                      return "error message";
-                  }
-              }
-              """
-          )
+                                    String getErrorMessage() {
+                                        return "error message";
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotConvertAnyOtherMethods() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class Test {
-                  void test() {
-                      assertInstanceOf(Integer.class, 4);
-                      assertTrue(1 == 1, "Message");
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                class Test {
+                                    void test() {
+                                        assertInstanceOf(Integer.class, 4);
+                                        assertTrue(1 == 1, "Message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class Test {
-                  void test() {
-                      assertThat(4).isInstanceOf(Integer.class);
-                      assertTrue(1 == 1, "Message");
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(4).isInstanceOf(Integer.class);
+                                        assertTrue(1 == 1, "Message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesConvertNestedMethodInvocations() {
         rewriteRun(
-          // language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-              import static org.junit.jupiter.api.Assertions.assertAll;
+                // language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertAll;
 
-              class Test {
-                  void test() {
-                      assertAll(() -> assertInstanceOf(Integer.class, 4));
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.junit.jupiter.api.Assertions.assertAll;
+                                class Test {
+                                    void test() {
+                                        assertAll(() -> assertInstanceOf(Integer.class, 4));
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.junit.jupiter.api.Assertions.assertAll;
 
-              class Test {
-                  void test() {
-                      assertAll(() -> assertThat(4).isInstanceOf(Integer.class));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertAll(() -> assertThat(4).isInstanceOf(Integer.class));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -218,96 +218,96 @@ class JUnitAssertInstanceOfToAssertThatTest implements RewriteTest {
         @Test
         void canBeRerun() {
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3-*")),
-              // language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    spec -> spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3-*")),
+                    // language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class Test {
-                      void test() {
-                          assertThat(4).isInstanceOf(Integer.class);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test() {
+                                            assertThat(4).isInstanceOf(Integer.class);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void returnValueAssignedToVariable() {
             rewriteRun(
-              // language=java
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                    // language=java
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-                  class Test {
-                      void test(Object o) {
-                          Integer i = assertInstanceOf(Integer.class, o);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(Object o) {
+                                            Integer i = assertInstanceOf(Integer.class, o);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void returnValueReturned() {
             rewriteRun(
-              // language=java
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                    // language=java
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-                  class Test {
-                      Integer test(Object o) {
-                          return assertInstanceOf(Integer.class, o);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        Integer test(Object o) {
+                                            return assertInstanceOf(Integer.class, o);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void returnValuePassedAsArgument() {
             rewriteRun(
-              // language=java
-              java(
-                """
-                  import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                    // language=java
+                    java(
+                            """
+                                    import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-                  class Test {
-                      void test(Object o) {
-                          use(assertInstanceOf(Integer.class, o));
-                      }
+                                    class Test {
+                                        void test(Object o) {
+                                            use(assertInstanceOf(Integer.class, o));
+                                        }
 
-                      void use(Integer i) {
-                      }
-                  }
-                  """
-              )
+                                        void use(Integer i) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void returnValueOfLambda() {
             rewriteRun(
-              // language=java
-              java(
-                """
-                  import java.util.function.Supplier;
+                    // language=java
+                    java(
+                            """
+                                    import java.util.function.Supplier;
 
-                  import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                    import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-                  class Test {
-                      void test(Object o) {
-                          Supplier<Integer> s = () -> assertInstanceOf(Integer.class, o);
-                      }
-                  }
-                  """
-              )
+                                    class Test {
+                                        void test(Object o) {
+                                            Supplier<Integer> s = () -> assertInstanceOf(Integer.class, o);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

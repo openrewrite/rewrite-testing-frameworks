@@ -38,8 +38,8 @@ public class TestNgAssertEqualsNoOrderToAssertThat extends Recipe {
 
     @Getter
     final String description = "Convert TestNG-style `assertEqualsNoOrder()` to AssertJ's " +
-                               "`assertThat().containsExactlyInAnyOrder()` (arrays) or " +
-                               "`assertThat().containsExactlyInAnyOrderElementsOf()` (collections).";
+            "`assertThat().containsExactlyInAnyOrder()` (arrays) or " +
+            "`assertThat().containsExactlyInAnyOrderElementsOf()` (collections).";
 
     private static final MethodMatcher TESTNG_ASSERT_METHOD = new MethodMatcher("org.testng.Assert assertEqualsNoOrder(..)");
 

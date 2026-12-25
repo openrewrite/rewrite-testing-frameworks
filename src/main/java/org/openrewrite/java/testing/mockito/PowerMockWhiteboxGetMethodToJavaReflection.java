@@ -55,8 +55,9 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             List<Expression> args = mi.getArguments();
             if (hasArrayArg(args, 2)) {
                 // Explicit Class[] varargs array is not supported; leave for manual migration (flagged downstream)
@@ -80,7 +81,8 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
         /// The method of a call that is only used as the target of another, or returned from a lambda, such as
         /// `then(invocation -> getMethod(Type.class, "name"))`
         @Override
-        @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
+        @Nullable
+        Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             List<Expression> args = mi.getArguments();
             if (lookupOwner(mi, null) == null || hasArrayArg(args, 2) || !args.stream().skip(2).allMatch(a -> classLiteralType(a) != null)) {
                 return null;

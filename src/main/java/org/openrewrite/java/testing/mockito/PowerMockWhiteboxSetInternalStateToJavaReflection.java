@@ -73,8 +73,9 @@ public class PowerMockWhiteboxSetInternalStateToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             if (isByType(mi)) {
                 return byTypeTemplate(mi, scope);
             }
@@ -92,7 +93,7 @@ public class PowerMockWhiteboxSetInternalStateToJavaReflection extends Recipe {
                     fieldLookupPrefix(varName, lookupOwner(mi, resolvedMethod));
             // A class literal target means a static field, which `Field.set` takes a null instance for.
             return prefix + varName + ".set(" + (staticTarget && mi.getArguments().size() == 3 ? "null" : "#{any(java.lang.Object)}") +
-                   ", #{any(java.lang.Object)});";
+                    ", #{any(java.lang.Object)});";
         }
 
         private boolean isStaticTarget(J.MethodInvocation mi) {

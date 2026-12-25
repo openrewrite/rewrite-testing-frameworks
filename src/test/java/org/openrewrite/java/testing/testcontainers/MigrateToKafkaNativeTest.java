@@ -27,82 +27,82 @@ class MigrateToKafkaNativeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResource("/META-INF/rewrite/testcontainers.yml",
-            "org.openrewrite.java.testing.testcontainers.MigrateToKafkaNative")
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.testcontainers.utility;
-                public class DockerImageName {
-                    public DockerImageName(String image) {}
-                    public static DockerImageName parse(String image) { return new DockerImageName(image); }
-                }
-                """,
-              """
-                package org.testcontainers.containers;
-                import org.testcontainers.utility.DockerImageName;
-                public class KafkaContainer {
-                    public KafkaContainer(DockerImageName image) {}
-                }
-                """,
-              """
-                package org.testcontainers.kafka;
-                import org.testcontainers.utility.DockerImageName;
-                public class KafkaContainer {
-                    public KafkaContainer(DockerImageName image) {}
-                }
-                """));
+                .recipeFromResource("/META-INF/rewrite/testcontainers.yml",
+                        "org.openrewrite.java.testing.testcontainers.MigrateToKafkaNative")
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.testcontainers.utility;
+                                        public class DockerImageName {
+                                            public DockerImageName(String image) {}
+                                            public static DockerImageName parse(String image) { return new DockerImageName(image); }
+                                        }
+                                        """,
+                                """
+                                        package org.testcontainers.containers;
+                                        import org.testcontainers.utility.DockerImageName;
+                                        public class KafkaContainer {
+                                            public KafkaContainer(DockerImageName image) {}
+                                        }
+                                        """,
+                                """
+                                        package org.testcontainers.kafka;
+                                        import org.testcontainers.utility.DockerImageName;
+                                        public class KafkaContainer {
+                                            public KafkaContainer(DockerImageName image) {}
+                                        }
+                                        """));
     }
 
     @DocumentExample
     @Test
     void migrateToKafkaNative() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.KafkaContainer;
-              import org.testcontainers.utility.DockerImageName;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.KafkaContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.5.3"));
-              }
-              """,
-            """
-              import org.testcontainers.kafka.KafkaContainer;
-              import org.testcontainers.utility.DockerImageName;
+                                class A {
+                                    KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.5.3"));
+                                }
+                                """,
+                        """
+                                import org.testcontainers.kafka.KafkaContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
-              }
-              """
-          )
+                                class A {
+                                    KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotChangeNonConfluentImage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.KafkaContainer;
-              import org.testcontainers.utility.DockerImageName;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.KafkaContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
-              }
-              """,
-            """
-              import org.testcontainers.kafka.KafkaContainer;
-              import org.testcontainers.utility.DockerImageName;
+                                class A {
+                                    KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
+                                }
+                                """,
+                        """
+                                import org.testcontainers.kafka.KafkaContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
-              }
-              """
-          )
+                                class A {
+                                    KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
+                                }
+                                """
+                )
         );
     }
 }

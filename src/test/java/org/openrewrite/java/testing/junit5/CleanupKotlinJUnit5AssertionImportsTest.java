@@ -32,9 +32,9 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new CleanupKotlinJUnit5AssertionImports());
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new CleanupKotlinJUnit5AssertionImports());
     }
 
     @DocumentExample
@@ -42,32 +42,32 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
     void removesSpecificStaticAssertionsImportWhenApiWildcardPresent() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.*
-              import org.junit.jupiter.api.Assertions.assertNull
-              import org.junit.jupiter.api.Assertions.assertNotNull
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.*
+                                import org.junit.jupiter.api.Assertions.assertNull
+                                import org.junit.jupiter.api.Assertions.assertNotNull
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertNull(null)
-                      assertNotNull("test")
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.*
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                        assertNull(null)
+                                        assertNotNull("test")
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.*
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertNull(null)
-                      assertNotNull("test")
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                        assertNull(null)
+                                        assertNotNull("test")
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,33 +75,33 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
     void keepsImportsWithoutKotlinCounterpart() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.*
-              import org.junit.jupiter.api.Assertions.assertEquals
-              import org.junit.jupiter.api.Assertions.assertNull
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.*
+                                import org.junit.jupiter.api.Assertions.assertEquals
+                                import org.junit.jupiter.api.Assertions.assertNull
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertEquals(1, 1)
-                      assertNull(null)
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.*
-              import org.junit.jupiter.api.Assertions.assertEquals
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                        assertEquals(1, 1)
+                                        assertNull(null)
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.*
+                                import org.junit.jupiter.api.Assertions.assertEquals
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                      assertEquals(1, 1)
-                      assertNull(null)
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                        assertEquals(1, 1)
+                                        assertNull(null)
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -109,27 +109,27 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
     void removesUnusedStaticAssertionsImportWhenApiWildcardPresent() {
         //language=kotlin
         rewriteRun(
-          kotlin(
-            """
-              import org.junit.jupiter.api.*
-              import org.junit.jupiter.api.Assertions.assertNull
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.*
+                                import org.junit.jupiter.api.Assertions.assertNull
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.*
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.*
 
-              class ATest {
-                  @Test
-                  fun testSomething() {
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    fun testSomething() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -140,19 +140,19 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
         void keepsStaticAssertionsWildcardImportWhenApiWildcardPresent() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.*
-                  import org.junit.jupiter.api.Assertions.*
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.*
+                                    import org.junit.jupiter.api.Assertions.*
 
-                  class ATest {
-                      @Test
-                      fun testSomething() {
-                          assertEquals(1, 1)
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        fun testSomething() {
+                                            assertEquals(1, 1)
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -160,18 +160,18 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
         void noChangeWhenOnlyApiWildcardImportPresent() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.*
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.*
 
-                  class ATest {
-                      @Test
-                      fun testSomething() {
-                          assertNull(null)
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        fun testSomething() {
+                                            assertNull(null)
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -179,19 +179,19 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
         void noChangeWhenOnlyStaticAssertionsImportPresent() {
             //language=kotlin
             rewriteRun(
-              kotlin(
-                """
-                  import org.junit.jupiter.api.Test
-                  import org.junit.jupiter.api.Assertions.*
+                    kotlin(
+                            """
+                                    import org.junit.jupiter.api.Test
+                                    import org.junit.jupiter.api.Assertions.*
 
-                  class ATest {
-                      @Test
-                      fun testSomething() {
-                          assertNull(null)
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        fun testSomething() {
+                                            assertNull(null)
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -200,21 +200,21 @@ class CleanupKotlinJUnit5AssertionImportsTest implements RewriteTest {
             // Java files should not be affected by this recipe
             // This test ensures the recipe only operates on Kotlin files
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion()
-                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
-              java(
-                """
-                  import org.junit.jupiter.api.*;
-                  import static org.junit.jupiter.api.Assertions.*;
+                    spec -> spec.parser(JavaParser.fromJavaVersion()
+                            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+                    java(
+                            """
+                                    import org.junit.jupiter.api.*;
+                                    import static org.junit.jupiter.api.Assertions.*;
 
-                  class ATest {
-                      @Test
-                      void testSomething() {
-                          assertNull(null);
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void testSomething() {
+                                            assertNull(null);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

@@ -30,8 +30,8 @@ class InlineSatisfiesOfAssertionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new InlineSatisfiesOfAssertions());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new InlineSatisfiesOfAssertions());
     }
 
     @DocumentExample
@@ -39,32 +39,32 @@ class InlineSatisfiesOfAssertionsTest implements RewriteTest {
     void inlineOneAssertion() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.assertj.core.api.Assumptions.assumeThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assumptions.assumeThat;
 
-              class A {
-                  void test(String s) {
-                      assertThat(s).satisfies(arg -> assertThat(arg).startsWith("a"));
-                      assertThat(s).as("reason").satisfies(arg -> assertThat(arg).startsWith("a").endsWith("b"));
-                      assumeThat(s).satisfies(arg -> assertThat(arg).isNotNull());
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
-              import static org.assertj.core.api.Assumptions.assumeThat;
+                                class A {
+                                    void test(String s) {
+                                        assertThat(s).satisfies(arg -> assertThat(arg).startsWith("a"));
+                                        assertThat(s).as("reason").satisfies(arg -> assertThat(arg).startsWith("a").endsWith("b"));
+                                        assumeThat(s).satisfies(arg -> assertThat(arg).isNotNull());
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assumptions.assumeThat;
 
-              class A {
-                  void test(String s) {
-                      assertThat(s).startsWith("a");
-                      assertThat(s).as("reason").startsWith("a").endsWith("b");
-                      assumeThat(s).isNotNull();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(String s) {
+                                        assertThat(s).startsWith("a");
+                                        assertThat(s).as("reason").startsWith("a").endsWith("b");
+                                        assumeThat(s).isNotNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -72,18 +72,18 @@ class InlineSatisfiesOfAssertionsTest implements RewriteTest {
     void keepWhenTheParameterIsUsedAgain() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(String s) {
-                      assertThat(s).satisfies(arg -> assertThat(arg).startsWith(arg.substring(0, 1)));
-                      assertThat(s).satisfies(arg -> assertThat(arg.length()).isPositive());
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(String s) {
+                                        assertThat(s).satisfies(arg -> assertThat(arg).startsWith(arg.substring(0, 1)));
+                                        assertThat(s).satisfies(arg -> assertThat(arg.length()).isPositive());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -91,36 +91,36 @@ class InlineSatisfiesOfAssertionsTest implements RewriteTest {
     void chainAssertionsReturningTheirAssertion() {
         //language=java
         rewriteRun(
-          // the lambdas' parameter is a `List<? extends String>`, whose assertion takes no `String`
-          spec -> spec.typeValidationOptions(TypeValidation.none()),
-          java(
-            """
-              import java.util.List;
+                // the lambdas' parameter is a `List<? extends String>`, whose assertion takes no `String`
+                spec -> spec.typeValidationOptions(TypeValidation.none()),
+                java(
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(List<String> list) {
-                      assertThat(list)
-                        .satisfies(
-                          arg -> assertThat(arg).contains("a"),
-                          arg -> assertThat(arg).contains("b").hasSize(2)
-                        );
-                  }
-              }
-              """,
-            """
-              import java.util.List;
+                                class A {
+                                    void test(List<String> list) {
+                                        assertThat(list)
+                                          .satisfies(
+                                            arg -> assertThat(arg).contains("a"),
+                                            arg -> assertThat(arg).contains("b").hasSize(2)
+                                          );
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(List<String> list) {
-                      assertThat(list).contains("a").contains("b").hasSize(2);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(List<String> list) {
+                                        assertThat(list).contains("a").contains("b").hasSize(2);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -128,21 +128,21 @@ class InlineSatisfiesOfAssertionsTest implements RewriteTest {
     void keepWhenAnAssertionButTheLastReturnsAnotherAssertion() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(Object o) {
-                      assertThat(o)
-                        .satisfies(
-                          arg -> assertThat(arg).asString().isEqualTo("a"),
-                          arg -> assertThat(arg).isNotNull()
-                        );
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test(Object o) {
+                                        assertThat(o)
+                                          .satisfies(
+                                            arg -> assertThat(arg).asString().isEqualTo("a"),
+                                            arg -> assertThat(arg).isNotNull()
+                                          );
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

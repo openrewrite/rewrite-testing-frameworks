@@ -55,7 +55,7 @@ public class RemovePowerMockAgentInitialization extends Recipe {
                     }
                     // A static initializer that held nothing else is not worth keeping
                     if (classBody && statement instanceof J.Block && ((J.Block) statement).isStatic() &&
-                        ((J.Block) statement).getStatements().isEmpty() && isEmptiedByThisRecipe((J.Block) statement, block)) {
+                            ((J.Block) statement).getStatements().isEmpty() && isEmptiedByThisRecipe((J.Block) statement, block)) {
                         return null;
                     }
                     return statement;

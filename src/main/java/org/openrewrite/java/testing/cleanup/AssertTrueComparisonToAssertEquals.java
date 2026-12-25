@@ -110,26 +110,26 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                     return !(leftType == JavaType.Primitive.String && rightType == JavaType.Primitive.String);
                 }
                 return (isPrimitiveValueType(leftType) && isNumericWrapper(rightType)) ||
-                       (isNumericWrapper(leftType) && isPrimitiveValueType(rightType));
+                        (isNumericWrapper(leftType) && isPrimitiveValueType(rightType));
             }
         });
     }
 
     private static boolean isPrimitiveValueType(JavaType type) {
         return type instanceof JavaType.Primitive &&
-               type != JavaType.Primitive.Null &&
-               type != JavaType.Primitive.String &&
-               type != JavaType.Primitive.None;
+                type != JavaType.Primitive.Null &&
+                type != JavaType.Primitive.String &&
+                type != JavaType.Primitive.None;
     }
 
     private static boolean isNumericWrapper(JavaType type) {
         return TypeUtils.isOfClassType(type, "java.lang.Boolean") ||
-               TypeUtils.isOfClassType(type, "java.lang.Byte") ||
-               TypeUtils.isOfClassType(type, "java.lang.Character") ||
-               TypeUtils.isOfClassType(type, "java.lang.Short") ||
-               TypeUtils.isOfClassType(type, "java.lang.Integer") ||
-               TypeUtils.isOfClassType(type, "java.lang.Long") ||
-               TypeUtils.isOfClassType(type, "java.lang.Float") ||
-               TypeUtils.isOfClassType(type, "java.lang.Double");
+                TypeUtils.isOfClassType(type, "java.lang.Byte") ||
+                TypeUtils.isOfClassType(type, "java.lang.Character") ||
+                TypeUtils.isOfClassType(type, "java.lang.Short") ||
+                TypeUtils.isOfClassType(type, "java.lang.Integer") ||
+                TypeUtils.isOfClassType(type, "java.lang.Long") ||
+                TypeUtils.isOfClassType(type, "java.lang.Float") ||
+                TypeUtils.isOfClassType(type, "java.lang.Double");
     }
 }

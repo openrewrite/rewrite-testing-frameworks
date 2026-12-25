@@ -33,106 +33,106 @@ class AwaitilityBestPracticesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "awaitility-4",
-            "hamcrest-3",
-            "assertj-core-3"))
-          .recipeFromResources("org.openrewrite.java.testing.awaitility.AwaitilityBestPractices");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "awaitility-4",
+                        "hamcrest-3",
+                        "assertj-core-3"))
+                .recipeFromResources("org.openrewrite.java.testing.awaitility.AwaitilityBestPractices");
     }
 
     @DocumentExample
     @Test
     void appliesDurationAndUntilThrownRecipes() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.concurrent.TimeUnit;
+                //language=java
+                java(
+                        """
+                                import java.util.concurrent.TimeUnit;
 
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
-              import static org.awaitility.Awaitility.await;
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().atMost(5, TimeUnit.SECONDS).until(() -> true);
-                      await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
-                  }
-                  void run() {
-                  }
-              }
-              """,
-            """
-              import java.time.Duration;
+                                class A {
+                                    void test() {
+                                        await().atMost(5, TimeUnit.SECONDS).until(() -> true);
+                                        await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """,
+                        """
+                                import java.time.Duration;
 
-              import static org.awaitility.Awaitility.await;
+                                import static org.awaitility.Awaitility.await;
 
-              class A {
-                  void test() {
-                      await().atMost(Duration.ofSeconds(5)).until(() -> true);
-                      await().untilThrown(() -> run(), IllegalStateException.class);
-                  }
-                  void run() {
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void test() {
+                                        await().atMost(Duration.ofSeconds(5)).until(() -> true);
+                                        await().untilThrown(() -> run(), IllegalStateException.class);
+                                    }
+                                    void run() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void upgradesAwaitilityForUntilThrown() {
         rewriteRun(
-          mavenProject("project",
-            srcTestJava(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThatThrownBy;
-                  import static org.awaitility.Awaitility.await;
+                mavenProject("project",
+                        srcTestJava(
+                                //language=java
+                                java(
+                                        """
+                                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                                import static org.awaitility.Awaitility.await;
 
-                  class A {
-                      void test() {
-                          await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
-                      }
-                      void run() {
-                      }
-                  }
-                  """,
-                """
-                  import static org.awaitility.Awaitility.await;
+                                                class A {
+                                                    void test() {
+                                                        await().untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                                                    }
+                                                    void run() {
+                                                    }
+                                                }
+                                                """,
+                                        """
+                                                import static org.awaitility.Awaitility.await;
 
-                  class A {
-                      void test() {
-                          await().untilThrown(() -> run(), IllegalStateException.class);
-                      }
-                      void run() {
-                      }
-                  }
-                  """
-              )
-            ),
-            //language=xml
-            pomXml(
-              """
-                <project>
-                    <groupId>com.example</groupId>
-                    <artifactId>project</artifactId>
-                    <version>1.0.0</version>
-                    <dependencies>
-                        <dependency>
-                            <groupId>org.awaitility</groupId>
-                            <artifactId>awaitility</artifactId>
-                            <version>4.3.0</version>
-                            <scope>test</scope>
-                        </dependency>
-                    </dependencies>
-                </project>
-                """,
-              spec -> spec.after(actual -> assertThat(actual)
-                .containsPattern("<version>4\\.(?:[4-9]|\\d{2,})\\.\\d+</version>")
-                .actual())
-            )
-          )
+                                                class A {
+                                                    void test() {
+                                                        await().untilThrown(() -> run(), IllegalStateException.class);
+                                                    }
+                                                    void run() {
+                                                    }
+                                                }
+                                                """
+                                )
+                        ),
+                        //language=xml
+                        pomXml(
+                                """
+                                        <project>
+                                            <groupId>com.example</groupId>
+                                            <artifactId>project</artifactId>
+                                            <version>1.0.0</version>
+                                            <dependencies>
+                                                <dependency>
+                                                    <groupId>org.awaitility</groupId>
+                                                    <artifactId>awaitility</artifactId>
+                                                    <version>4.3.0</version>
+                                                    <scope>test</scope>
+                                                </dependency>
+                                            </dependencies>
+                                        </project>
+                                        """,
+                                spec -> spec.after(actual -> assertThat(actual)
+                                        .containsPattern("<version>4\\.(?:[4-9]|\\d{2,})\\.\\d+</version>")
+                                        .actual())
+                        )
+                )
         );
     }
 }

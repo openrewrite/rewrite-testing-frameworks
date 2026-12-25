@@ -34,365 +34,365 @@ class RemoveJUnit4DependenciesUnlessJUnit3UsedTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new RemoveJUnit4DependenciesUnlessJUnit3Used());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new RemoveJUnit4DependenciesUnlessJUnit3Used());
     }
 
     private static final String POM_WITH_JUNIT = """
-      <project>
-          <modelVersion>4.0.0</modelVersion>
-          <groupId>org.example</groupId>
-          <artifactId>project</artifactId>
-          <version>0.0.1</version>
-          <dependencyManagement>
-              <dependencies>
-                  <dependency>
-                      <groupId>junit</groupId>
-                      <artifactId>junit</artifactId>
-                      <version>4.13.2</version>
-                  </dependency>
-              </dependencies>
-          </dependencyManagement>
-          <dependencies>
-              <dependency>
-                  <groupId>junit</groupId>
-                  <artifactId>junit</artifactId>
-                  <scope>test</scope>
-              </dependency>
-          </dependencies>
-      </project>
-      """;
+            <project>
+                <modelVersion>4.0.0</modelVersion>
+                <groupId>org.example</groupId>
+                <artifactId>project</artifactId>
+                <version>0.0.1</version>
+                <dependencyManagement>
+                    <dependencies>
+                        <dependency>
+                            <groupId>junit</groupId>
+                            <artifactId>junit</artifactId>
+                            <version>4.13.2</version>
+                        </dependency>
+                    </dependencies>
+                </dependencyManagement>
+                <dependencies>
+                    <dependency>
+                        <groupId>junit</groupId>
+                        <artifactId>junit</artifactId>
+                        <scope>test</scope>
+                    </dependency>
+                </dependencies>
+            </project>
+            """;
 
     @DocumentExample
     @Test
     void decidedPerModule() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
-          mavenProject("parent",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>0.0.1</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>a</module>
-                        <module>b</module>
-                    </modules>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>junit</groupId>
-                                <artifactId>junit</artifactId>
-                                <version>4.13.2</version>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                </project>
-                """
-            ),
-            mavenProject("a",
-              //language=java
-              srcTestJava(java(
-                """
-                  import junit.framework.TestCase;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
+                mavenProject("parent",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>0.0.1</version>
+                                            <packaging>pom</packaging>
+                                            <modules>
+                                                <module>a</module>
+                                                <module>b</module>
+                                            </modules>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>junit</groupId>
+                                                        <artifactId>junit</artifactId>
+                                                        <version>4.13.2</version>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                        </project>
+                                        """
+                        ),
+                        mavenProject("a",
+                                //language=java
+                                srcTestJava(java(
+                                        """
+                                                import junit.framework.TestCase;
 
-                  class LegacyTest extends TestCase {
-                  }
-                  """
-              )),
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>a</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>junit</groupId>
-                              <artifactId>junit</artifactId>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<artifactId>junit</artifactId>")
-                  .contains("<artifactId>junit-vintage-engine</artifactId>")
-                  .actual())
-              )
-            ),
-            mavenProject("b",
-              //language=java
-              srcTestJava(java(
-                """
-                  import org.junit.jupiter.api.Test;
+                                                class LegacyTest extends TestCase {
+                                                }
+                                                """
+                                )),
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>a</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>junit</groupId>
+                                                            <artifactId>junit</artifactId>
+                                                            <scope>test</scope>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(pom -> assertThat(pom)
+                                                .contains("<artifactId>junit</artifactId>")
+                                                .contains("<artifactId>junit-vintage-engine</artifactId>")
+                                                .actual())
+                                )
+                        ),
+                        mavenProject("b",
+                                //language=java
+                                srcTestJava(java(
+                                        """
+                                                import org.junit.jupiter.api.Test;
 
-                  class ModernTest {
-                      @Test
-                      void works() {
-                      }
-                  }
-                  """
-              )),
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>b</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>junit</groupId>
-                              <artifactId>junit</artifactId>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>b</artifactId>
-                  </project>
-                  """
-              )
-            )
-          )
+                                                class ModernTest {
+                                                    @Test
+                                                    void works() {
+                                                    }
+                                                }
+                                                """
+                                )),
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>b</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>junit</groupId>
+                                                            <artifactId>junit</artifactId>
+                                                            <scope>test</scope>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>b</artifactId>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void keptForATestClassWhoseLibraryBaseClassInheritsTestCase() {
         rewriteRun(
-          spec -> spec.parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4")),
-          mavenProject("parent",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>0.0.1</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>lib</module>
-                        <module>app</module>
-                    </modules>
-                </project>
-                """
-            ),
-            mavenProject("lib",
-              //language=java
-              srcMainJava(java(
-                """
-                  package lib;
+                spec -> spec.parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4")),
+                mavenProject("parent",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>0.0.1</version>
+                                            <packaging>pom</packaging>
+                                            <modules>
+                                                <module>lib</module>
+                                                <module>app</module>
+                                            </modules>
+                                        </project>
+                                        """
+                        ),
+                        mavenProject("lib",
+                                //language=java
+                                srcMainJava(java(
+                                        """
+                                                package lib;
 
-                  public abstract class PluginTestCase extends junit.framework.TestCase {
-                  }
-                  """
-              )),
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>lib</artifactId>
-                  </project>
-                  """
-              )
-            ),
-            mavenProject("app",
-              //language=java
-              srcTestJava(java(
-                """
-                  import lib.PluginTestCase;
+                                                public abstract class PluginTestCase extends junit.framework.TestCase {
+                                                }
+                                                """
+                                )),
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>lib</artifactId>
+                                                </project>
+                                                """
+                                )
+                        ),
+                        mavenProject("app",
+                                //language=java
+                                srcTestJava(java(
+                                        """
+                                                import lib.PluginTestCase;
 
-                  class AppTest extends PluginTestCase {
-                      public void testIt() {
-                      }
-                  }
-                  """
-              )),
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>app</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>junit</groupId>
-                              <artifactId>junit</artifactId>
-                              <version>4.13.2</version>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                spec -> spec.after(pom -> assertThat(pom)
-                  .contains("<artifactId>junit</artifactId>")
-                  .contains("<artifactId>junit-vintage-engine</artifactId>")
-                  .actual())
-              )
-            )
-          )
+                                                class AppTest extends PluginTestCase {
+                                                    public void testIt() {
+                                                    }
+                                                }
+                                                """
+                                )),
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>app</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>junit</groupId>
+                                                            <artifactId>junit</artifactId>
+                                                            <version>4.13.2</version>
+                                                            <scope>test</scope>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        spec -> spec.after(pom -> assertThat(pom)
+                                                .contains("<artifactId>junit</artifactId>")
+                                                .contains("<artifactId>junit-vintage-engine</artifactId>")
+                                                .actual())
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void managedVersionStaysUntilNoBuildFileDeclaresTheDependency() {
         rewriteRun(
-          spec -> spec.expectedCyclesThatMakeChanges(2),
-          mavenProject("parent",
-            pomXml(
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>0.0.1</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>a</module>
-                    </modules>
-                    <dependencyManagement>
-                        <dependencies>
-                            <dependency>
-                                <groupId>junit</groupId>
-                                <artifactId>junit</artifactId>
-                                <version>4.13.2</version>
-                            </dependency>
-                        </dependencies>
-                    </dependencyManagement>
-                </project>
-                """,
-              """
-                <project>
-                    <modelVersion>4.0.0</modelVersion>
-                    <groupId>org.example</groupId>
-                    <artifactId>parent</artifactId>
-                    <version>0.0.1</version>
-                    <packaging>pom</packaging>
-                    <modules>
-                        <module>a</module>
-                    </modules>
-                </project>
-                """
-            ),
-            mavenProject("a",
-              //language=java
-              srcTestJava(java(
-                """
-                  class Plain {
-                  }
-                  """
-              )),
-              pomXml(
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>a</artifactId>
-                      <dependencies>
-                          <dependency>
-                              <groupId>junit</groupId>
-                              <artifactId>junit</artifactId>
-                              <scope>test</scope>
-                          </dependency>
-                      </dependencies>
-                  </project>
-                  """,
-                """
-                  <project>
-                      <modelVersion>4.0.0</modelVersion>
-                      <parent>
-                          <groupId>org.example</groupId>
-                          <artifactId>parent</artifactId>
-                          <version>0.0.1</version>
-                      </parent>
-                      <artifactId>a</artifactId>
-                  </project>
-                  """
-              )
-            )
-          )
+                spec -> spec.expectedCyclesThatMakeChanges(2),
+                mavenProject("parent",
+                        pomXml(
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>0.0.1</version>
+                                            <packaging>pom</packaging>
+                                            <modules>
+                                                <module>a</module>
+                                            </modules>
+                                            <dependencyManagement>
+                                                <dependencies>
+                                                    <dependency>
+                                                        <groupId>junit</groupId>
+                                                        <artifactId>junit</artifactId>
+                                                        <version>4.13.2</version>
+                                                    </dependency>
+                                                </dependencies>
+                                            </dependencyManagement>
+                                        </project>
+                                        """,
+                                """
+                                        <project>
+                                            <modelVersion>4.0.0</modelVersion>
+                                            <groupId>org.example</groupId>
+                                            <artifactId>parent</artifactId>
+                                            <version>0.0.1</version>
+                                            <packaging>pom</packaging>
+                                            <modules>
+                                                <module>a</module>
+                                            </modules>
+                                        </project>
+                                        """
+                        ),
+                        mavenProject("a",
+                                //language=java
+                                srcTestJava(java(
+                                        """
+                                                class Plain {
+                                                }
+                                                """
+                                )),
+                                pomXml(
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>a</artifactId>
+                                                    <dependencies>
+                                                        <dependency>
+                                                            <groupId>junit</groupId>
+                                                            <artifactId>junit</artifactId>
+                                                            <scope>test</scope>
+                                                        </dependency>
+                                                    </dependencies>
+                                                </project>
+                                                """,
+                                        """
+                                                <project>
+                                                    <modelVersion>4.0.0</modelVersion>
+                                                    <parent>
+                                                        <groupId>org.example</groupId>
+                                                        <artifactId>parent</artifactId>
+                                                        <version>0.0.1</version>
+                                                    </parent>
+                                                    <artifactId>a</artifactId>
+                                                </project>
+                                                """
+                                )
+                        )
+                )
         );
     }
 
     @Test
     void keptWhileATestSuiteIsUsed() {
         rewriteRun(
-          mavenProject("project",
-            //language=java
-            srcTestJava(java(
-              """
-                import junit.framework.Test;
-                import junit.framework.TestSuite;
+                mavenProject("project",
+                        //language=java
+                        srcTestJava(java(
+                                """
+                                        import junit.framework.Test;
+                                        import junit.framework.TestSuite;
 
-                class AllTests {
-                    static Test suite() {
-                        return new TestSuite();
-                    }
-                }
-                """
-            )),
-            pomXml(POM_WITH_JUNIT, spec -> spec.after(pom -> assertThat(pom)
-              .contains("<artifactId>junit</artifactId>")
-              .contains("<artifactId>junit-vintage-engine</artifactId>").actual()))
-          )
+                                        class AllTests {
+                                            static Test suite() {
+                                                return new TestSuite();
+                                            }
+                                        }
+                                        """
+                        )),
+                        pomXml(POM_WITH_JUNIT, spec -> spec.after(pom -> assertThat(pom)
+                                .contains("<artifactId>junit</artifactId>")
+                                .contains("<artifactId>junit-vintage-engine</artifactId>").actual()))
+                )
         );
     }
 
     @Test
     void removedOtherwise() {
         rewriteRun(
-          //language=java
-          srcTestJava(java(
-            """
-              class Plain {
-              }
-              """
-          )),
-          pomXml(POM_WITH_JUNIT,
-            """
-            <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>org.example</groupId>
-                <artifactId>project</artifactId>
-                <version>0.0.1</version>
-            </project>
-            """
-          )
+                //language=java
+                srcTestJava(java(
+                        """
+                                class Plain {
+                                }
+                                """
+                )),
+                pomXml(POM_WITH_JUNIT,
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.example</groupId>
+                                    <artifactId>project</artifactId>
+                                    <version>0.0.1</version>
+                                </project>
+                                """
+                )
         );
     }
 }

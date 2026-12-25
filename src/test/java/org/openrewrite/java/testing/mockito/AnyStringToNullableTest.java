@@ -28,10 +28,10 @@ class AnyStringToNullableTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12")
-            .logCompilationWarningsAndErrors(true))
-          .recipe(new AnyStringToNullable());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3.12")
+                        .logCompilationWarningsAndErrors(true))
+                .recipe(new AnyStringToNullable());
     }
 
     @DocumentExample
@@ -39,41 +39,41 @@ class AnyStringToNullableTest implements RewriteTest {
     void replaceAnyStringWithNullableStringClass() {
         //language=java
         rewriteRun(
-          java(
-                """
-            class Example {
-                String greet(String name) {
-                    return "Hello " + name;
-                }
-            }
-            """
-          ),
-          java(
-            """
-              import static org.mockito.Mockito.anyString;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                java(
+                        """
+                                class Example {
+                                    String greet(String name) {
+                                        return "Hello " + name;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import static org.mockito.Mockito.anyString;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test() {
-                      Example example = mock(Example.class);
-                      when(example.greet(anyString())).thenReturn("Hello world");
-                  }
-              }
-              """,
-            """
-              import static org.mockito.ArgumentMatchers.nullable;
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
+                                class MyTest {
+                                    void test() {
+                                        Example example = mock(Example.class);
+                                        when(example.greet(anyString())).thenReturn("Hello world");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.ArgumentMatchers.nullable;
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test() {
-                      Example example = mock(Example.class);
-                      when(example.greet(nullable(String.class))).thenReturn("Hello world");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test() {
+                                        Example example = mock(Example.class);
+                                        when(example.greet(nullable(String.class))).thenReturn("Hello world");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -81,29 +81,29 @@ class AnyStringToNullableTest implements RewriteTest {
     void doNotReplaceAnyInt() {
         //language=java
         rewriteRun(
-          java(
-                """
-            class Example {
-                String greet(int value) {
-                    return "Hello " + value;
-                }
-            }
-            """
-          ),
-          java(
-            """
-              import static org.mockito.Mockito.mock;
-              import static org.mockito.Mockito.when;
-              import static org.mockito.Mockito.anyInt;
+                java(
+                        """
+                                class Example {
+                                    String greet(int value) {
+                                        return "Hello " + value;
+                                    }
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import static org.mockito.Mockito.mock;
+                                import static org.mockito.Mockito.when;
+                                import static org.mockito.Mockito.anyInt;
 
-              class MyTest {
-                   void test() {
-                      Example example = mock(Example.class);
-                      when(example.greet(anyInt())).thenReturn("Hello 5");
-                   }
-              }
-              """
-          )
+                                class MyTest {
+                                     void test() {
+                                        Example example = mock(Example.class);
+                                        when(example.greet(anyInt())).thenReturn("Hello 5");
+                                     }
+                                }
+                                """
+                )
         );
     }
 

@@ -29,83 +29,83 @@ class BytemanJUnit4ToBytemanJUnit5Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-4",
-            "junit-jupiter-api-5",
-            "byteman-bmunit-4",
-            "byteman-bmunit5-4"))
-          .recipeFromResource(
-            "/META-INF/rewrite/byteman.yml",
-            "org.openrewrite.java.testing.byteman.BytemanJUnit4ToBytemanJUnit5");
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-4",
+                        "junit-jupiter-api-5",
+                        "byteman-bmunit-4",
+                        "byteman-bmunit5-4"))
+                .recipeFromResource(
+                        "/META-INF/rewrite/byteman.yml",
+                        "org.openrewrite.java.testing.byteman.BytemanJUnit4ToBytemanJUnit5");
     }
 
     @DocumentExample
     @Test
     void convertRunWithToWithByteman() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.jboss.byteman.contrib.bmunit.BMRule;
-              import org.jboss.byteman.contrib.bmunit.BMUnitRunner;
-              import org.junit.Test;
-              import org.junit.runner.RunWith;
+                //language=java
+                java(
+                        """
+                                import org.jboss.byteman.contrib.bmunit.BMRule;
+                                import org.jboss.byteman.contrib.bmunit.BMUnitRunner;
+                                import org.junit.Test;
+                                import org.junit.runner.RunWith;
 
-              @RunWith(BMUnitRunner.class)
-              public class BytemanTest {
+                                @RunWith(BMUnitRunner.class)
+                                public class BytemanTest {
 
-                  @Test
-                  @BMRule(name = "test rule",
-                      targetClass = "java.lang.String",
-                      targetMethod = "length()",
-                      action = "return 42")
-                  public void testWithByteman() {
-                      String test = "hello";
-                      assert test.length() == 42;
-                  }
-              }
-              """,
-            """
-              import org.jboss.byteman.contrib.bmunit.BMRule;
-              import org.jboss.byteman.contrib.bmunit.WithByteman;
-              import org.junit.Test;
+                                    @Test
+                                    @BMRule(name = "test rule",
+                                        targetClass = "java.lang.String",
+                                        targetMethod = "length()",
+                                        action = "return 42")
+                                    public void testWithByteman() {
+                                        String test = "hello";
+                                        assert test.length() == 42;
+                                    }
+                                }
+                                """,
+                        """
+                                import org.jboss.byteman.contrib.bmunit.BMRule;
+                                import org.jboss.byteman.contrib.bmunit.WithByteman;
+                                import org.junit.Test;
 
-              @WithByteman
-              public class BytemanTest {
+                                @WithByteman
+                                public class BytemanTest {
 
-                  @Test
-                  @BMRule(name = "test rule",
-                      targetClass = "java.lang.String",
-                      targetMethod = "length()",
-                      action = "return 42")
-                  public void testWithByteman() {
-                      String test = "hello";
-                      assert test.length() == 42;
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    @BMRule(name = "test rule",
+                                        targetClass = "java.lang.String",
+                                        targetMethod = "length()",
+                                        action = "return 42")
+                                    public void testWithByteman() {
+                                        String test = "hello";
+                                        assert test.length() == 42;
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangeWhenAlreadyUsingJUnit5() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.jboss.byteman.contrib.bmunit.WithByteman;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.jboss.byteman.contrib.bmunit.WithByteman;
 
-              @WithByteman
-              public class BytemanTest {
-                  @Test
-                  public void testMethod() {
-                      // test code
-                  }
-              }
-              """
-          )
+                                @WithByteman
+                                public class BytemanTest {
+                                    @Test
+                                    public void testMethod() {
+                                        // test code
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

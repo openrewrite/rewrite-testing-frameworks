@@ -28,163 +28,163 @@ class TestNgAssertThrowsToAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new TestNgAssertThrowsToAssertThat());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new TestNgAssertThrowsToAssertThat());
     }
 
     @DocumentExample
     @Test
     void assertThrowsWithType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertThrows;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertThrows;
 
-              class Test {
-                  void test() {
-                      assertThrows(RuntimeException.class, () -> {
-                          throw new RuntimeException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                class Test {
+                                    void test() {
+                                        assertThrows(RuntimeException.class, () -> {
+                                            throw new RuntimeException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              class Test {
-                  void test() {
-                      assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> {
-                          throw new RuntimeException();
-                      });
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> {
+                                            throw new RuntimeException();
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertThrowsWithoutType() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertThrows;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertThrows;
 
-              class Test {
-                  void test() {
-                      assertThrows(() -> {
-                          throw new RuntimeException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatThrownBy;
+                                class Test {
+                                    void test() {
+                                        assertThrows(() -> {
+                                            throw new RuntimeException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-              class Test {
-                  void test() {
-                      assertThatThrownBy(() -> {
-                          throw new RuntimeException();
-                      });
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThatThrownBy(() -> {
+                                            throw new RuntimeException();
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void expectThrowsReturnsActual() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.expectThrows;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.expectThrows;
 
-              class Test {
-                  void test() {
-                      RuntimeException e = expectThrows(RuntimeException.class, () -> {
-                          throw new RuntimeException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                class Test {
+                                    void test() {
+                                        RuntimeException e = expectThrows(RuntimeException.class, () -> {
+                                            throw new RuntimeException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              class Test {
-                  void test() {
-                      RuntimeException e = assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> {
-                          throw new RuntimeException();
-                      }).actual();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        RuntimeException e = assertThatExceptionOfType(RuntimeException.class).isThrownBy(() -> {
+                                            throw new RuntimeException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void assertThrowsWithMessage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.assertThrows;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.assertThrows;
 
-              class Test {
-                  void test() {
-                      assertThrows("should throw", IllegalStateException.class, () -> {
-                          throw new IllegalStateException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                class Test {
+                                    void test() {
+                                        assertThrows("should throw", IllegalStateException.class, () -> {
+                                            throw new IllegalStateException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              class Test {
-                  void test() {
-                      assertThatExceptionOfType(IllegalStateException.class).as("should throw").isThrownBy(() -> {
-                          throw new IllegalStateException();
-                      });
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThatExceptionOfType(IllegalStateException.class).as("should throw").isThrownBy(() -> {
+                                            throw new IllegalStateException();
+                                        });
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void expectThrowsWithMessageReturnsActual() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.testng.Assert.expectThrows;
+                //language=java
+                java(
+                        """
+                                import static org.testng.Assert.expectThrows;
 
-              class Test {
-                  void test() {
-                      IllegalStateException e = expectThrows("should throw", IllegalStateException.class, () -> {
-                          throw new IllegalStateException();
-                      });
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
+                                class Test {
+                                    void test() {
+                                        IllegalStateException e = expectThrows("should throw", IllegalStateException.class, () -> {
+                                            throw new IllegalStateException();
+                                        });
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThatExceptionOfType;
 
-              class Test {
-                  void test() {
-                      IllegalStateException e = assertThatExceptionOfType(IllegalStateException.class).as("should throw").isThrownBy(() -> {
-                          throw new IllegalStateException();
-                      }).actual();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        IllegalStateException e = assertThatExceptionOfType(IllegalStateException.class).as("should throw").isThrownBy(() -> {
+                                            throw new IllegalStateException();
+                                        }).actual();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

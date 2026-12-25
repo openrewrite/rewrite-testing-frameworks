@@ -30,18 +30,18 @@ public class JMockitTestUtils {
 
     static void setDefaultParserSettings(RecipeSpec spec) {
         setParserSettings(spec,
-          JUNIT_5_JUPITER_DEPENDENCY,
-          JMOCKIT_DEPENDENCY,
-          MOCKITO_CORE_DEPENDENCY,
-          MOCKITO_JUPITER_DEPENDENCY);
+                JUNIT_5_JUPITER_DEPENDENCY,
+                JMOCKIT_DEPENDENCY,
+                MOCKITO_CORE_DEPENDENCY,
+                MOCKITO_JUPITER_DEPENDENCY);
     }
 
     static void setParserSettings(RecipeSpec spec, String... javaParserTestDependencies) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              javaParserTestDependencies
-            ))
-          .recipeFromResources("org.openrewrite.java.testing.jmockit.JMockitToMockito");
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        javaParserTestDependencies
+                ))
+                .recipeFromResources("org.openrewrite.java.testing.jmockit.JMockitToMockito");
     }
 }

@@ -29,9 +29,9 @@ class ThrowingRunnableToExecutableTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5"))
-          .recipeFromResources("org.openrewrite.java.testing.junit5.ThrowingRunnableToExecutable");
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5"))
+                .recipeFromResources("org.openrewrite.java.testing.junit5.ThrowingRunnableToExecutable");
     }
 
     @DocumentExample
@@ -39,26 +39,26 @@ class ThrowingRunnableToExecutableTest implements RewriteTest {
     void runIsExecute() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.function.ThrowingRunnable;
+                java(
+                        """
+                                import org.junit.function.ThrowingRunnable;
 
-              class A {
-                  void check(ThrowingRunnable codeToRun) throws Throwable {
-                      codeToRun.run();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.function.Executable;
+                                class A {
+                                    void check(ThrowingRunnable codeToRun) throws Throwable {
+                                        codeToRun.run();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.function.Executable;
 
-              class A {
-                  void check(Executable codeToRun) throws Throwable {
-                      codeToRun.execute();
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void check(Executable codeToRun) throws Throwable {
+                                        codeToRun.execute();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -217,7 +217,7 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
 
     // `visited` stops cycles such as a `@Nested` class extending its enclosing class
     private static boolean containsTests(JavaType.@Nullable FullyQualified type, boolean junit3TestCase,
-                                         boolean testNgClassLevelTest, Accumulator acc, Set<String> visited) {
+            boolean testNgClassLevelTest, Accumulator acc, Set<String> visited) {
         if (type == null || TypeUtils.isObject(type) || !visited.add(type.getFullyQualifiedName())) {
             return false;
         }
@@ -237,7 +237,7 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
     }
 
     private static boolean isTestMethod(JavaType.Method method, boolean junit3TestCase, boolean testNgClassLevelTest,
-                                        Set<String> mayHideTests) {
+            Set<String> mayHideTests) {
         if (method.isConstructor()) {
             return false;
         }

@@ -78,8 +78,8 @@ public class AwaitilityUseUntilThrown extends Recipe {
                 maybeRemoveImport(assertions + ".assertThatThrownBy");
                 maybeRemoveImport(assertions);
                 return JavaTemplate.builder("#{any(org.awaitility.core.ConditionFactory)}." +
-                                (exact ? "untilThrownExactly" : "untilThrown") +
-                                "(#{any(org.awaitility.core.ThrowingRunnable)}, #{any(java.lang.Class)})")
+                        (exact ? "untilThrownExactly" : "untilThrown") +
+                        "(#{any(org.awaitility.core.ThrowingRunnable)}, #{any(java.lang.Class)})")
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "awaitility-4"))
                         .build()
                         .apply(updateCursor(m), m.getCoordinates().replace(),

@@ -36,57 +36,57 @@ class JMockitVerificationsInOrderToMockitoTest implements RewriteTest {
     void whenMultipleMocks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.VerificationsInOrder;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.VerificationsInOrder;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object obj;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object obj;
 
-                  @Mocked
-                  String str;
+                                    @Mocked
+                                    String str;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      str.notify();
-                      new VerificationsInOrder() {{
-                          obj.wait(anyLong, anyInt);
-                          str.notify();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InOrder;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        str.notify();
+                                        new VerificationsInOrder() {{
+                                            obj.wait(anyLong, anyInt);
+                                            str.notify();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InOrder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object obj;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object obj;
 
-                  @Mock
-                  String str;
+                                    @Mock
+                                    String str;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      str.notify();
-                      InOrder inOrder = inOrder(obj, str);
-                      inOrder.verify(obj).wait(anyLong(), anyInt());
-                      inOrder.verify(str).notify();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        str.notify();
+                                        InOrder inOrder = inOrder(obj, str);
+                                        inOrder.verify(obj).wait(anyLong(), anyInt());
+                                        inOrder.verify(str).notify();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -94,54 +94,54 @@ class JMockitVerificationsInOrderToMockitoTest implements RewriteTest {
     void whenTimes() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.VerificationsInOrder;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.VerificationsInOrder;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object obj;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      new VerificationsInOrder() {{
-                          obj.wait(anyLong, anyInt);
-                          times = 2;
-                          obj.wait();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InOrder;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        new VerificationsInOrder() {{
+                                            obj.wait(anyLong, anyInt);
+                                            times = 2;
+                                            obj.wait();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InOrder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object obj;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      InOrder inOrder = inOrder(obj);
-                      inOrder.verify(obj, times(2)).wait(anyLong(), anyInt());
-                      inOrder.verify(obj).wait();
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        InOrder inOrder = inOrder(obj);
+                                        inOrder.verify(obj, times(2)).wait(anyLong(), anyInt());
+                                        inOrder.verify(obj).wait();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -149,69 +149,69 @@ class JMockitVerificationsInOrderToMockitoTest implements RewriteTest {
     void whenThreeBlocks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.VerificationsInOrder;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.VerificationsInOrder;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object obj;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      new VerificationsInOrder() {{
-                          obj.wait(anyLong, anyInt);
-                          obj.wait();
-                      }};
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        new VerificationsInOrder() {{
+                                            obj.wait(anyLong, anyInt);
+                                            obj.wait();
+                                        }};
 
-                      obj.wait();
-                      new VerificationsInOrder() {{
-                          obj.wait();
-                      }};
+                                        obj.wait();
+                                        new VerificationsInOrder() {{
+                                            obj.wait();
+                                        }};
 
-                      obj.wait(10L, 10);
-                      new VerificationsInOrder() {{
-                          obj.wait(anyLong, anyInt);
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InOrder;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                        obj.wait(10L, 10);
+                                        new VerificationsInOrder() {{
+                                            obj.wait(anyLong, anyInt);
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InOrder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object obj;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      InOrder inOrder = inOrder(obj);
-                      inOrder.verify(obj).wait(anyLong(), anyInt());
-                      inOrder.verify(obj).wait();
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        InOrder inOrder = inOrder(obj);
+                                        inOrder.verify(obj).wait(anyLong(), anyInt());
+                                        inOrder.verify(obj).wait();
 
-                      obj.wait();
-                      InOrder inOrder1 = inOrder(obj);
-                      inOrder1.verify(obj).wait();
+                                        obj.wait();
+                                        InOrder inOrder1 = inOrder(obj);
+                                        inOrder1.verify(obj).wait();
 
-                      obj.wait(10L, 10);
-                      InOrder inOrder2 = inOrder(obj);
-                      inOrder2.verify(obj).wait(anyLong(), anyInt());
-                  }
-              }
-              """
-          )
+                                        obj.wait(10L, 10);
+                                        InOrder inOrder2 = inOrder(obj);
+                                        inOrder2.verify(obj).wait(anyLong(), anyInt());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -219,64 +219,64 @@ class JMockitVerificationsInOrderToMockitoTest implements RewriteTest {
     void whenTwoBlocks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import mockit.VerificationsInOrder;
-              import mockit.Mocked;
-              import mockit.integration.junit5.JMockitExtension;
-              import org.junit.jupiter.api.extension.ExtendWith;
+                java(
+                        """
+                                import mockit.VerificationsInOrder;
+                                import mockit.Mocked;
+                                import mockit.integration.junit5.JMockitExtension;
+                                import org.junit.jupiter.api.extension.ExtendWith;
 
-              @ExtendWith(JMockitExtension.class)
-              class MyTest {
-                  @Mocked
-                  Object obj;
+                                @ExtendWith(JMockitExtension.class)
+                                class MyTest {
+                                    @Mocked
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      new VerificationsInOrder() {{
-                          obj.wait(anyLong, anyInt);
-                          obj.wait();
-                      }};
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        new VerificationsInOrder() {{
+                                            obj.wait(anyLong, anyInt);
+                                            obj.wait();
+                                        }};
 
-                      obj.wait();
-                      obj.notify();
-                      new VerificationsInOrder() {{
-                          obj.wait();
-                          obj.notify();
-                      }};
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.InOrder;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                                        obj.wait();
+                                        obj.notify();
+                                        new VerificationsInOrder() {{
+                                            obj.wait();
+                                            obj.notify();
+                                        }};
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.InOrder;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              import static org.mockito.Mockito.*;
+                                import static org.mockito.Mockito.*;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object obj;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object obj;
 
-                  void test() {
-                      obj.wait(10L, 10);
-                      obj.wait();
-                      InOrder inOrder = inOrder(obj);
-                      inOrder.verify(obj).wait(anyLong(), anyInt());
-                      inOrder.verify(obj).wait();
+                                    void test() {
+                                        obj.wait(10L, 10);
+                                        obj.wait();
+                                        InOrder inOrder = inOrder(obj);
+                                        inOrder.verify(obj).wait(anyLong(), anyInt());
+                                        inOrder.verify(obj).wait();
 
-                      obj.wait();
-                      obj.notify();
-                      InOrder inOrder1 = inOrder(obj);
-                      inOrder1.verify(obj).wait();
-                      inOrder1.verify(obj).notify();
-                  }
-              }
-              """
-          )
+                                        obj.wait();
+                                        obj.notify();
+                                        InOrder inOrder1 = inOrder(obj);
+                                        inOrder1.verify(obj).wait();
+                                        inOrder1.verify(obj).notify();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

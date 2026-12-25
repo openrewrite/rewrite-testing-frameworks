@@ -30,10 +30,10 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3"))
-          .recipe(new TimeoutRuleToClassAnnotation());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3"))
+                .recipe(new TimeoutRuleToClassAnnotation());
     }
 
     @DocumentExample
@@ -41,34 +41,34 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void defaultTimeUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = new Timeout(30);
+                                    @Rule
+                                    public Timeout timeout = new Timeout(30);
 
-                  void testMethod() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
+                                class MyTest {
 
-                  void testMethod() {
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -76,34 +76,34 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void withSecondsTimeUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = new Timeout(30, TimeUnit.SECONDS);
+                                    @Rule
+                                    public Timeout timeout = new Timeout(30, TimeUnit.SECONDS);
 
-                  void testMethod() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.SECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.SECONDS)
+                                class MyTest {
 
-                  void testMethod() {
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -111,34 +111,34 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void withMinutesTimeUnit() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = new Timeout(2, TimeUnit.MINUTES);
+                                    @Rule
+                                    public Timeout timeout = new Timeout(2, TimeUnit.MINUTES);
 
-                  void testMethod() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 2, unit = TimeUnit.MINUTES)
-              class MyTest {
+                                @Timeout(value = 2, unit = TimeUnit.MINUTES)
+                                class MyTest {
 
-                  void testMethod() {
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -146,34 +146,34 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void millisBuilder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = Timeout.millis(30);
+                                    @Rule
+                                    public Timeout timeout = Timeout.millis(30);
 
-                  void testMethod() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.MILLISECONDS)
+                                class MyTest {
 
-                  void testMethod() {
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -181,34 +181,34 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void secondsBuilder() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import java.util.concurrent.TimeUnit;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = Timeout.seconds(30);
+                                    @Rule
+                                    public Timeout timeout = Timeout.seconds(30);
 
-                  void testMethod() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.SECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.SECONDS)
+                                class MyTest {
 
-                  void testMethod() {
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -216,38 +216,38 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void leavesOtherRulesAlone() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
-              import org.junit.rules.TemporaryFolder;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = new Timeout(30, TimeUnit.SECONDS);
+                                    @Rule
+                                    public Timeout timeout = new Timeout(30, TimeUnit.SECONDS);
 
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder();
-              }
-              """,
-            """
-              import org.junit.Rule;
-              import org.junit.jupiter.api.Timeout;
-              import org.junit.rules.TemporaryFolder;
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder();
+                                }
+                                """,
+                        """
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.Timeout;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.SECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.SECONDS)
+                                class MyTest {
 
-                  @Rule
-                  TemporaryFolder tempDir = new TemporaryFolder();
-              }
-              """
-          )
+                                    @Rule
+                                    TemporaryFolder tempDir = new TemporaryFolder();
+                                }
+                                """
+                )
         );
     }
 
@@ -255,37 +255,37 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void localVariableWithSameNameIsNotAReference() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.Timeout;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.Timeout;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public Timeout timeout = Timeout.seconds(30);
+                                    @Rule
+                                    public Timeout timeout = Timeout.seconds(30);
 
-                  void testMethod() {
-                      String timeout = "30s";
-                      System.out.println(timeout);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Timeout;
+                                    void testMethod() {
+                                        String timeout = "30s";
+                                        System.out.println(timeout);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Timeout;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 30, unit = TimeUnit.SECONDS)
-              class MyTest {
+                                @Timeout(value = 30, unit = TimeUnit.SECONDS)
+                                class MyTest {
 
-                  void testMethod() {
-                      String timeout = "30s";
-                      System.out.println(timeout);
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                        String timeout = "30s";
+                                        System.out.println(timeout);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -293,44 +293,44 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
     void convertsRuleTimeoutNextToUnrelatedRules() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Rule;
-              import org.junit.rules.TemporaryFolder;
-              import org.junit.rules.Timeout;
+                java(
+                        """
+                                import org.junit.Rule;
+                                import org.junit.rules.TemporaryFolder;
+                                import org.junit.rules.Timeout;
 
-              class MyTest {
+                                class MyTest {
 
-                  @Rule
-                  public TemporaryFolder folder = new TemporaryFolder();
+                                    @Rule
+                                    public TemporaryFolder folder = new TemporaryFolder();
 
-                  @Rule
-                  public final Timeout timeout = new Timeout(2, java.util.concurrent.TimeUnit.MINUTES);
+                                    @Rule
+                                    public final Timeout timeout = new Timeout(2, java.util.concurrent.TimeUnit.MINUTES);
 
-                  void testMethod() {
-                      folder.getRoot();
-                  }
-              }
-              """,
-            """
-              import org.junit.Rule;
-              import org.junit.jupiter.api.Timeout;
-              import org.junit.rules.TemporaryFolder;
+                                    void testMethod() {
+                                        folder.getRoot();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.Timeout;
+                                import org.junit.rules.TemporaryFolder;
 
-              import java.util.concurrent.TimeUnit;
+                                import java.util.concurrent.TimeUnit;
 
-              @Timeout(value = 2, unit = TimeUnit.MINUTES)
-              class MyTest {
+                                @Timeout(value = 2, unit = TimeUnit.MINUTES)
+                                class MyTest {
 
-                  @Rule
-                  public TemporaryFolder folder = new TemporaryFolder();
+                                    @Rule
+                                    public TemporaryFolder folder = new TemporaryFolder();
 
-                  void testMethod() {
-                      folder.getRoot();
-                  }
-              }
-              """
-          )
+                                    void testMethod() {
+                                        folder.getRoot();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -341,22 +341,22 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void notRemoveRulesIfNotInitialized() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
-                  import java.util.concurrent.TimeUnit;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
+                                    import java.util.concurrent.TimeUnit;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout timeout = null;
+                                        @Rule
+                                        public Timeout timeout = null;
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -364,25 +364,25 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void notRemoveRulesWithBuilder() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
-                  import java.util.concurrent.TimeUnit;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
+                                    import java.util.concurrent.TimeUnit;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout timeout = Timeout.builder()
-                                              .withTimeout(2, TimeUnit.SECONDS)
-                                              .withLookingForStuckThread(true)
-                                              .build();
+                                        @Rule
+                                        public Timeout timeout = Timeout.builder()
+                                                                .withTimeout(2, TimeUnit.SECONDS)
+                                                                .withLookingForStuckThread(true)
+                                                                .build();
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -390,24 +390,24 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsTimeoutReferencedFromRuleChain() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.RuleChain;
-                  import org.junit.rules.Timeout;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.RuleChain;
+                                    import org.junit.rules.Timeout;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      private final Timeout timeout = Timeout.seconds(5);
+                                        private final Timeout timeout = Timeout.seconds(5);
 
-                      @Rule
-                      public RuleChain chain = RuleChain.outerRule(timeout);
+                                        @Rule
+                                        public RuleChain chain = RuleChain.outerRule(timeout);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -415,24 +415,24 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsRuleTimeoutReferencedInMethod() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
-                  import org.junit.runner.Description;
-                  import org.junit.runners.model.Statement;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
+                                    import org.junit.runner.Description;
+                                    import org.junit.runners.model.Statement;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout timeout = Timeout.seconds(5);
+                                        @Rule
+                                        public Timeout timeout = Timeout.seconds(5);
 
-                      Statement wrap(Statement base) {
-                          return this.timeout.apply(base, Description.EMPTY);
-                      }
-                  }
-                  """
-              )
+                                        Statement wrap(Statement base) {
+                                            return this.timeout.apply(base, Description.EMPTY);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -440,19 +440,19 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsTimeoutFieldWithoutRuleAnnotation() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.rules.Timeout;
+                    java(
+                            """
+                                    import org.junit.rules.Timeout;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      private final Timeout timeout = Timeout.seconds(5);
+                                        private final Timeout timeout = Timeout.seconds(5);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -460,24 +460,24 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsMultipleTimeoutRules() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout first = Timeout.seconds(5);
+                                        @Rule
+                                        public Timeout first = Timeout.seconds(5);
 
-                      @Rule
-                      public Timeout second = Timeout.seconds(10);
+                                        @Rule
+                                        public Timeout second = Timeout.seconds(10);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -485,21 +485,21 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsMultiVariableDeclaration() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout first = Timeout.seconds(5), second = Timeout.seconds(10);
+                                        @Rule
+                                        public Timeout first = Timeout.seconds(5), second = Timeout.seconds(10);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -507,21 +507,21 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsClassRuleTimeout() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.ClassRule;
-                  import org.junit.rules.Timeout;
+                    java(
+                            """
+                                    import org.junit.ClassRule;
+                                    import org.junit.rules.Timeout;
 
-                  class MyTest {
+                                    class MyTest {
 
-                      @ClassRule
-                      public static Timeout timeout = Timeout.seconds(5);
+                                        @ClassRule
+                                        public static Timeout timeout = Timeout.seconds(5);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -529,24 +529,24 @@ class TimeoutRuleToClassAnnotationTest implements RewriteTest {
         void keepsTimeoutRuleWhenClassAlreadyHasJupiterTimeout() {
             //language=java
             rewriteRun(
-              spec -> spec.parser(JavaParser.fromJavaVersion()
-                .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
-              java(
-                """
-                  import org.junit.Rule;
-                  import org.junit.rules.Timeout;
+                    spec -> spec.parser(JavaParser.fromJavaVersion()
+                            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "junit-jupiter-api-5")),
+                    java(
+                            """
+                                    import org.junit.Rule;
+                                    import org.junit.rules.Timeout;
 
-                  @org.junit.jupiter.api.Timeout(10)
-                  class MyTest {
+                                    @org.junit.jupiter.api.Timeout(10)
+                                    class MyTest {
 
-                      @Rule
-                      public Timeout timeout = Timeout.seconds(5);
+                                        @Rule
+                                        public Timeout timeout = Timeout.seconds(5);
 
-                      void testMethod() {
-                      }
-                  }
-                  """
-              )
+                                        void testMethod() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

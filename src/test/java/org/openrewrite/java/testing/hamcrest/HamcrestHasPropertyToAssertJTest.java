@@ -30,11 +30,11 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5",
-            "hamcrest-3",
-            "assertj-core-3"))
-          .recipe(new HamcrestHasPropertyToAssertJ());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5",
+                        "hamcrest-3",
+                        "assertj-core-3"))
+                .recipe(new HamcrestHasPropertyToAssertJ());
     }
 
     @DocumentExample
@@ -42,35 +42,35 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void hasPropertyName() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasProperty;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj, hasProperty("class"));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj, hasProperty("class"));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj).hasFieldOrProperty("class");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj).hasFieldOrProperty("class");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -78,36 +78,36 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void hasPropertyWithEqualTo() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.equalTo;
-              import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.equalTo;
+                                import static org.hamcrest.Matchers.hasProperty;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj, hasProperty("class", equalTo(Object.class)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj, hasProperty("class", equalTo(Object.class)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj).hasFieldOrPropertyWithValue("class", Object.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj).hasFieldOrPropertyWithValue("class", Object.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -115,36 +115,36 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void hasPropertyWithIs() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
-              import static org.hamcrest.Matchers.is;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.Matchers.is;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj, hasProperty("class", is(Object.class)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj, hasProperty("class", is(Object.class)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj).hasFieldOrPropertyWithValue("class", Object.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj).hasFieldOrPropertyWithValue("class", Object.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -152,35 +152,35 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void hasPropertyWithReason() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasProperty;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat("should have class property", obj, hasProperty("class"));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat("should have class property", obj, hasProperty("class"));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj).as("should have class property").hasFieldOrProperty("class");
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj).as("should have class property").hasFieldOrProperty("class");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -188,55 +188,55 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void doesNotConvertUnknownMatcher() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.greaterThan;
-              import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.greaterThan;
+                                import static org.hamcrest.Matchers.hasProperty;
 
-              class MyTest {
-                  @Test
-                  void testMethod() {
-                      Object obj = new Object();
-                      assertThat(obj, hasProperty("size", greaterThan(5)));
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    void testMethod() {
+                                        Object obj = new Object();
+                                        assertThat(obj, hasProperty("size", greaterThan(5)));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void classDeclaredInTestFile() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
+                //language=java
+                java(
+                        """
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasProperty;
 
-              class MyTest {
-                  static class Item {}
+                                class MyTest {
+                                    static class Item {}
 
-                  void testMethod(Item item) {
-                      assertThat(item, hasProperty("class"));
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                    void testMethod(Item item) {
+                                        assertThat(item, hasProperty("class"));
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  static class Item {}
+                                class MyTest {
+                                    static class Item {}
 
-                  void testMethod(Item item) {
-                      assertThat(item).hasFieldOrProperty("class");
-                  }
-              }
-              """
-          )
+                                    void testMethod(Item item) {
+                                        assertThat(item).hasFieldOrProperty("class");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -244,32 +244,32 @@ class HamcrestHasPropertyToAssertJTest implements RewriteTest {
     void propertyOfAValueWhoseAssertionsHaveNoProperties() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.File;
+                java(
+                        """
+                                import java.io.File;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.hasProperty;
-              import static org.hamcrest.Matchers.is;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.hasProperty;
+                                import static org.hamcrest.Matchers.is;
 
-              class ATest {
-                  void test(File output) {
-                      assertThat("output created", output, hasProperty("directory", is(true)));
-                  }
-              }
-              """,
-            """
-              import java.io.File;
+                                class ATest {
+                                    void test(File output) {
+                                        assertThat("output created", output, hasProperty("directory", is(true)));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.io.File;
 
-              import static org.assertj.core.api.Assertions.assertThatObject;
+                                import static org.assertj.core.api.Assertions.assertThatObject;
 
-              class ATest {
-                  void test(File output) {
-                      assertThatObject(output).as("output created").hasFieldOrPropertyWithValue("directory", true);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    void test(File output) {
+                                        assertThatObject(output).as("output created").hasFieldOrPropertyWithValue("directory", true);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

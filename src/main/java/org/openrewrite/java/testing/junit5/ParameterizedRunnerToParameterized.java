@@ -166,12 +166,12 @@ public class ParameterizedRunnerToParameterized extends Recipe {
         private final String beforeMethodName;
 
         public ParameterizedRunnerToParameterizedTestsVisitor(J.ClassDeclaration scope,
-                                                              String parametersMethodName,
-                                                              String initMethodName,
-                                                              @Nullable List<Expression> parameterizedTestAnnotationParameters,
-                                                              List<Statement> parameterizedTestMethodParameters,
-                                                              boolean isConstructorInjection,
-                                                              @Nullable String beforeMethodName) {
+                String parametersMethodName,
+                String initMethodName,
+                @Nullable List<Expression> parameterizedTestAnnotationParameters,
+                List<Statement> parameterizedTestMethodParameters,
+                boolean isConstructorInjection,
+                @Nullable String beforeMethodName) {
             this.scope = scope;
             this.parametersMethodName = parametersMethodName;
             this.initMethodName = initMethodName;
@@ -181,7 +181,7 @@ public class ParameterizedRunnerToParameterized extends Recipe {
             if (isConstructorInjection) {
                 for (Statement st : scope.getBody().getStatements()) {
                     if (st instanceof J.MethodDeclaration && ((J.MethodDeclaration) st).isConstructor() &&
-                        ((J.MethodDeclaration) st).getThrows() != null) {
+                            ((J.MethodDeclaration) st).getThrows() != null) {
                         initThrows.addAll(((J.MethodDeclaration) st).getThrows());
                     }
                 }
@@ -358,7 +358,7 @@ public class ParameterizedRunnerToParameterized extends Recipe {
             if (m.getLeadingAnnotations().stream().anyMatch(PARAMETERIZED_TEST::matches)) {
                 m = JavaTemplate.builder("@MethodSource(\"" + parametersMethodName + "\")")
                         .javaParser(JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx, "junit-jupiter-api-5", "junit-jupiter-params-5"))
+                                .classpathFromResources(ctx, "junit-jupiter-api-5", "junit-jupiter-params-5"))
                         .imports("org.junit.jupiter.params.provider.MethodSource")
                         .build()
                         .apply(updateCursor(m),
@@ -368,7 +368,7 @@ public class ParameterizedRunnerToParameterized extends Recipe {
                 m = JavaTemplate.builder(initMethodName + "(#{});")
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx, "junit-jupiter-api-5", "junit-jupiter-params-5"))
+                                .classpathFromResources(ctx, "junit-jupiter-api-5", "junit-jupiter-params-5"))
                         .build()
                         .apply(updateCursor(m), newStatementCoordinates, initStatementParamString);
                 m = maybeAutoFormat(m, m.withParameters(parameterizedTestMethodParameters), parameterizedTestMethodParameters.get(parameterizedTestMethodParameters.size() - 1), ctx, getCursor().getParentTreeCursor());

@@ -65,10 +65,10 @@ final class SuiteShape {
 
     static boolean isSuiteMethod(J.MethodDeclaration md) {
         return "suite".equals(md.getSimpleName()) && md.hasModifier(J.Modifier.Type.Static) &&
-               md.getParameters().stream().allMatch(J.Empty.class::isInstance) && md.getBody() != null &&
-               md.getMethodType() != null &&
-               (TypeUtils.isOfClassType(md.getMethodType().getReturnType(), "junit.framework.Test") ||
-                TypeUtils.isOfClassType(md.getMethodType().getReturnType(), "junit.framework.TestSuite"));
+                md.getParameters().stream().allMatch(J.Empty.class::isInstance) && md.getBody() != null &&
+                md.getMethodType() != null &&
+                (TypeUtils.isOfClassType(md.getMethodType().getReturnType(), "junit.framework.Test") ||
+                        TypeUtils.isOfClassType(md.getMethodType().getReturnType(), "junit.framework.TestSuite"));
     }
 
     static @Nullable SuiteShape analyze(J.MethodDeclaration suite, @Nullable String enclosingClass) {
@@ -147,7 +147,7 @@ final class SuiteShape {
             }
             J.MethodInvocation add = (J.MethodInvocation) s;
             if (!(add.getSelect() instanceof J.Identifier) || !var.equals(((J.Identifier) add.getSelect()).getSimpleName()) ||
-                add.getArguments().size() != 1) {
+                    add.getArguments().size() != 1) {
                 return null;
             }
             Expression arg = add.getArguments().get(0).unwrap();
@@ -159,8 +159,8 @@ final class SuiteShape {
                 classes.add(literal);
             } else if ("addTest".equals(add.getSimpleName())) {
                 if (arg instanceof J.MethodInvocation && "suite".equals(((J.MethodInvocation) arg).getSimpleName()) &&
-                    ((J.MethodInvocation) arg).getArguments().stream().allMatch(J.Empty.class::isInstance) &&
-                    ((J.MethodInvocation) arg).getSelect() != null) {
+                        ((J.MethodInvocation) arg).getArguments().stream().allMatch(J.Empty.class::isInstance) &&
+                        ((J.MethodInvocation) arg).getSelect() != null) {
                     consumedIds.add(arg.getId());
                     classes.add(classLiteralOf(((J.MethodInvocation) arg).getSelect()));
                 } else {

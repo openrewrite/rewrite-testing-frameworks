@@ -36,63 +36,63 @@ class ReplaceInitMockToOpenMockTest implements RewriteTest {
                 "mockito-junit-jupiter",
                 "junit-4",
                 "junit-jupiter-api-5"))
-          .recipe(new ReplaceInitMockToOpenMock());
+                .recipe(new ReplaceInitMockToOpenMock());
     }
 
     @DocumentExample
     @Test
     void replaceInitMocksToOpenMocks() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    public void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -100,480 +100,482 @@ class ReplaceInitMockToOpenMockTest implements RewriteTest {
     @Test
     void separatesAddedFieldFromFirstMember() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  @BeforeEach
-                  public void setUp() {
-                      MockitoAnnotations.initMocks(this);
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                class A {
+                                    @BeforeEach
+                                    public void setUp() {
+                                        MockitoAnnotations.initMocks(this);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void setUp() {
-                      mocks = MockitoAnnotations.openMocks(this);
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceInitMocksWithStaticImportToOpenMocks() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              import static org.mockito.MockitoAnnotations.initMocks;
+                                import static org.mockito.MockitoAnnotations.initMocks;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    public void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void mocksVariableIsAlreadyPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  String mocks = "mocks";
+                                    String mocks = "mocks";
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    public void test2() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks1;
+                                class A {
+                                    private AutoCloseable mocks1;
 
-                  String mocks = "mocks";
+                                    String mocks = "mocks";
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      mocks1 = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        mocks1 = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks1.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks1.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void annotatedAfterEachMethodIsAlreadyPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void tearDown() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void annotatedAfterEachMethodIsAlreadyPresentAndNonEmpty() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() throws Exception {
-                      test2();
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    @AfterEach
+                                    void close() throws Exception {
+                                        test2();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() throws Exception {
-                      test2();
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void close() throws Exception {
+                                        test2();
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void annotatedAfterEachMethodIsPresentButMissingThrowsException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.MockitoAnnotations.initMocks;
+                //language=java
+                java(
+                        """
+                                import static org.mockito.MockitoAnnotations.initMocks;
 
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() {
-                      test2();
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.mockito.MockitoAnnotations;
+                                    @AfterEach
+                                    void close() {
+                                        test2();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.mockito.MockitoAnnotations;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() throws Exception {
-                      test2();
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void close() throws Exception {
+                                        test2();
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
+
     @Test
     void helperInnerClassIsPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() throws Exception {
-                      test2();
-                  }
+                                    @AfterEach
+                                    void close() throws Exception {
+                                        test2();
+                                    }
 
-                  static class Helper {
-                  }
-              }
-              """,
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
+                                    static class Helper {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void init() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void init() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterEach
-                  void close() throws Exception {
-                      test2();
-                      mocks.close();
-                  }
+                                    @AfterEach
+                                    void close() throws Exception {
+                                        test2();
+                                        mocks.close();
+                                    }
 
-                  static class Helper {
-                  }
-              }
-              """
-          )
+                                    static class Helper {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void methodWithTearDownIsPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.AfterAll;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.mockito.MockitoAnnotations;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.AfterAll;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.mockito.MockitoAnnotations;
 
-              import static org.mockito.MockitoAnnotations.initMocks;
+                                import static org.mockito.MockitoAnnotations.initMocks;
 
-              class A {
+                                class A {
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      initMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterAll
-                  public static void tearDown() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterAll;
-              import org.junit.jupiter.api.AfterEach;
-              import org.junit.jupiter.api.BeforeEach;
-              import org.mockito.MockitoAnnotations;
+                                    @AfterAll
+                                    public static void tearDown() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterAll;
+                                import org.junit.jupiter.api.AfterEach;
+                                import org.junit.jupiter.api.BeforeEach;
+                                import org.mockito.MockitoAnnotations;
 
-              class A {
-                  private AutoCloseable mocks;
+                                class A {
+                                    private AutoCloseable mocks;
 
-                  @BeforeEach
-                  public void setUp() {
-                      test1();
-                      mocks = MockitoAnnotations.openMocks(this);
-                      test2();
-                  }
+                                    @BeforeEach
+                                    public void setUp() {
+                                        test1();
+                                        mocks = MockitoAnnotations.openMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
+                                    public void test2() {
+                                    }
 
-                  @AfterAll
-                  public static void tearDown() {
-                  }
+                                    @AfterAll
+                                    public static void tearDown() {
+                                    }
 
-                  @AfterEach
-                  void tearDown0() throws Exception {
-                      mocks.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void tearDown0() throws Exception {
+                                        mocks.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -581,60 +583,60 @@ class ReplaceInitMockToOpenMockTest implements RewriteTest {
     @Test
     void replaceInitMocksToOpenMocksKotlin() {
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                spec -> spec.parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
+                                class MyServiceTest {
 
-                  @Mock
-                  private lateinit var myService: String
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  internal fun setUp() {
-                      MockitoAnnotations.initMocks(this)
-                  }
+                                    @BeforeEach
+                                    internal fun setUp() {
+                                        MockitoAnnotations.initMocks(this)
+                                    }
 
-                  @Test
-                  internal fun someTest() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                                    @Test
+                                    internal fun someTest() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
-                  private lateinit var mocks: AutoCloseable
+                                class MyServiceTest {
+                                    private lateinit var mocks: AutoCloseable
 
-                  @Mock
-                  private lateinit var myService: String
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  internal fun setUp() {
-                      mocks = MockitoAnnotations.openMocks(this)
-                  }
+                                    @BeforeEach
+                                    internal fun setUp() {
+                                        mocks = MockitoAnnotations.openMocks(this)
+                                    }
 
-                  @Test
-                  internal fun someTest() {
-                  }
+                                    @Test
+                                    internal fun someTest() {
+                                    }
 
-                  @AfterEach
-                  fun tearDown() {
-                      mocks.close()
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    fun tearDown() {
+                                        mocks.close()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -642,67 +644,67 @@ class ReplaceInitMockToOpenMockTest implements RewriteTest {
     @Test
     void annotatedAfterEachMethodIsAlreadyPresentKotlin() {
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.AfterEach
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                spec -> spec.parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.AfterEach
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
+                                class MyServiceTest {
 
-                  @Mock
-                  private lateinit var myService: String
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  internal fun setUp() {
-                      MockitoAnnotations.initMocks(this)
-                  }
+                                    @BeforeEach
+                                    internal fun setUp() {
+                                        MockitoAnnotations.initMocks(this)
+                                    }
 
-                  @AfterEach
-                  internal fun tearDown() {
-                      println("cleanup")
-                  }
+                                    @AfterEach
+                                    internal fun tearDown() {
+                                        println("cleanup")
+                                    }
 
-                  @Test
-                  internal fun someTest() {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                                    @Test
+                                    internal fun someTest() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
-                  private lateinit var mocks: AutoCloseable
+                                class MyServiceTest {
+                                    private lateinit var mocks: AutoCloseable
 
-                  @Mock
-                  private lateinit var myService: String
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  internal fun setUp() {
-                      mocks = MockitoAnnotations.openMocks(this)
-                  }
+                                    @BeforeEach
+                                    internal fun setUp() {
+                                        mocks = MockitoAnnotations.openMocks(this)
+                                    }
 
-                  @AfterEach
-                  internal fun tearDown() {
-                      println("cleanup")
-                      mocks.close()
-                  }
+                                    @AfterEach
+                                    internal fun tearDown() {
+                                        println("cleanup")
+                                        mocks.close()
+                                    }
 
-                  @Test
-                  internal fun someTest() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    internal fun someTest() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -710,100 +712,100 @@ class ReplaceInitMockToOpenMockTest implements RewriteTest {
     @Test
     void kotlinNestedInnerClassBacktickNamesAndExtensionFunctions() {
         rewriteRun(
-          spec -> spec.parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Nested
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                spec -> spec.parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "mockito-core-3")),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Nested
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
-                  @Mock
-                  private lateinit var myService: String
+                                class MyServiceTest {
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  fun setUp() {
-                      MockitoAnnotations.initMocks(this)
-                  }
+                                    @BeforeEach
+                                    fun setUp() {
+                                        MockitoAnnotations.initMocks(this)
+                                    }
 
-                  @Nested
-                  inner class WhenServiceIsCalled {
-                      @Test
-                      fun `returns a value`() {
-                      }
-                  }
+                                    @Nested
+                                    inner class WhenServiceIsCalled {
+                                        @Test
+                                        fun `returns a value`() {
+                                        }
+                                    }
 
-                  private fun String.twice() = this + this
-              }
-              """,
-            """
-              import org.junit.jupiter.api.AfterEach
-              import org.junit.jupiter.api.BeforeEach
-              import org.junit.jupiter.api.Nested
-              import org.junit.jupiter.api.Test
-              import org.mockito.Mock
-              import org.mockito.MockitoAnnotations
+                                    private fun String.twice() = this + this
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.AfterEach
+                                import org.junit.jupiter.api.BeforeEach
+                                import org.junit.jupiter.api.Nested
+                                import org.junit.jupiter.api.Test
+                                import org.mockito.Mock
+                                import org.mockito.MockitoAnnotations
 
-              class MyServiceTest {
-                  private lateinit var mocks: AutoCloseable
+                                class MyServiceTest {
+                                    private lateinit var mocks: AutoCloseable
 
-                  @Mock
-                  private lateinit var myService: String
+                                    @Mock
+                                    private lateinit var myService: String
 
-                  @BeforeEach
-                  fun setUp() {
-                      mocks = MockitoAnnotations.openMocks(this)
-                  }
+                                    @BeforeEach
+                                    fun setUp() {
+                                        mocks = MockitoAnnotations.openMocks(this)
+                                    }
 
-                  @Nested
-                  inner class WhenServiceIsCalled {
-                      @Test
-                      fun `returns a value`() {
-                      }
-                  }
+                                    @Nested
+                                    inner class WhenServiceIsCalled {
+                                        @Test
+                                        fun `returns a value`() {
+                                        }
+                                    }
 
-                  private fun String.twice() = this + this
+                                    private fun String.twice() = this + this
 
-                  @AfterEach
-                  fun tearDown() {
-                      mocks.close()
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    fun tearDown() {
+                                        mocks.close()
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void noChangesWithJunit4() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.mockito.MockitoAnnotations;
-              import org.junit.Before;
+                //language=java
+                java(
+                        """
+                                import org.mockito.MockitoAnnotations;
+                                import org.junit.Before;
 
-              class A {
+                                class A {
 
-                  @Before
-                  public void setUp() {
-                      test1();
-                      MockitoAnnotations.initMocks(this);
-                      test2();
-                  }
+                                    @Before
+                                    public void setUp() {
+                                        test1();
+                                        MockitoAnnotations.initMocks(this);
+                                        test2();
+                                    }
 
-                  public void test1() {
-                  }
+                                    public void test1() {
+                                    }
 
-                  public void test2() {
-                  }
-              }
-              """
-          )
+                                    public void test2() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 

@@ -31,17 +31,17 @@ class UpdateMockWebServerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "junit-jupiter-api-5",
-              "mockwebserver-3.14"))
-          .recipeQualityValidation(RecipeQualityValidation.builder()
-            .parserTypedTrees(true)
-            .compilableOutput(true)
-            .build())
-          .recipe(new UpdateMockWebServer());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "junit-jupiter-api-5",
+                                "mockwebserver-3.14"))
+                .recipeQualityValidation(RecipeQualityValidation.builder()
+                        .parserTypedTrees(true)
+                        .compilableOutput(true)
+                        .build())
+                .recipe(new UpdateMockWebServer());
     }
 
     @DocumentExample
@@ -49,31 +49,31 @@ class UpdateMockWebServerTest implements RewriteTest {
     void mockWebServerRuleUpdated() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.Rule;
-              class MyTest {
-                  @Rule
-                  public MockWebServer server = new MockWebServer();
-              }
-              """,
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.jupiter.api.AfterEach;
+                java(
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.Rule;
+                                class MyTest {
+                                    @Rule
+                                    public MockWebServer server = new MockWebServer();
+                                }
+                                """,
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.jupiter.api.AfterEach;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class MyTest {
-                  public MockWebServer server = new MockWebServer();
+                                class MyTest {
+                                    public MockWebServer server = new MockWebServer();
 
-                  @AfterEach
-                  void afterEachTest() throws IOException {
-                      server.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void afterEachTest() throws IOException {
+                                        server.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -81,36 +81,36 @@ class UpdateMockWebServerTest implements RewriteTest {
     void mockWebServerRuleUpdatedExistingAfterEachStatement() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.Rule;
-              import org.junit.jupiter.api.AfterEach;
+                java(
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.Rule;
+                                import org.junit.jupiter.api.AfterEach;
 
-              class MyTest {
-                  @Rule
-                  public MockWebServer server = new MockWebServer();
+                                class MyTest {
+                                    @Rule
+                                    public MockWebServer server = new MockWebServer();
 
-                  @AfterEach
-                  void afterEachTest() { }
-              }
-              """,
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.jupiter.api.AfterEach;
+                                    @AfterEach
+                                    void afterEachTest() { }
+                                }
+                                """,
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.jupiter.api.AfterEach;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class MyTest {
-                  public MockWebServer server = new MockWebServer();
+                                class MyTest {
+                                    public MockWebServer server = new MockWebServer();
 
-                  @AfterEach
-                  void afterEachTest() throws IOException {
-                      server.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void afterEachTest() throws IOException {
+                                        server.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -118,35 +118,35 @@ class UpdateMockWebServerTest implements RewriteTest {
     void twoRuleFieldsAreBothClosed() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.Rule;
-              class MyTest {
-                  @Rule
-                  public MockWebServer first = new MockWebServer();
-                  @Rule
-                  public MockWebServer second = new MockWebServer();
-              }
-              """,
-            """
-              import okhttp3.mockwebserver.MockWebServer;
-              import org.junit.jupiter.api.AfterEach;
+                java(
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.Rule;
+                                class MyTest {
+                                    @Rule
+                                    public MockWebServer first = new MockWebServer();
+                                    @Rule
+                                    public MockWebServer second = new MockWebServer();
+                                }
+                                """,
+                        """
+                                import okhttp3.mockwebserver.MockWebServer;
+                                import org.junit.jupiter.api.AfterEach;
 
-              import java.io.IOException;
+                                import java.io.IOException;
 
-              class MyTest {
-                  public MockWebServer first = new MockWebServer();
-                  public MockWebServer second = new MockWebServer();
+                                class MyTest {
+                                    public MockWebServer first = new MockWebServer();
+                                    public MockWebServer second = new MockWebServer();
 
-                  @AfterEach
-                  void afterEachTest() throws IOException {
-                      first.close();
-                      second.close();
-                  }
-              }
-              """
-          )
+                                    @AfterEach
+                                    void afterEachTest() throws IOException {
+                                        first.close();
+                                        second.close();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

@@ -33,100 +33,100 @@ class ThenThrowCheckedExceptionToRuntimeExceptionTest implements RewriteTest {
                 .classpathFromResources(new InMemoryExecutionContext(), "mockito-core-3")
                 //language=java
                 .dependsOn(
-                  """
-                    public class MyService {
-                        public String execute(String a, String b) {
-                            return "";
-                        }
-                        public String executeWithThrows(String a) throws java.io.IOException {
-                            return "";
-                        }
-                    }
-                    """
+                        """
+                                public class MyService {
+                                    public String execute(String a, String b) {
+                                        return "";
+                                    }
+                                    public String executeWithThrows(String a) throws java.io.IOException {
+                                        return "";
+                                    }
+                                }
+                                """
                 ))
-          .recipe(new ThenThrowCheckedExceptionToRuntimeException());
+                .recipe(new ThenThrowCheckedExceptionToRuntimeException());
     }
 
     @DocumentExample
     @Test
     void replacesUndeclaredCheckedExceptionWithRuntimeException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.Mockito.when;
+                //language=java
+                java(
+                        """
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(Exception.class);
-                  }
-              }
-              """,
-            """
-              import static org.mockito.Mockito.when;
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(Exception.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replacesOnlyUndeclaredExceptionInMultipleArgs() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.mockito.Mockito.when;
+                //language=java
+                java(
+                        """
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(Exception.class, RuntimeException.class);
-                  }
-              }
-              """,
-            """
-              import static org.mockito.Mockito.when;
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(Exception.class, RuntimeException.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(RuntimeException.class, RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(RuntimeException.class, RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void removesImportForReplacedCheckedException() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.io.IOException;
-              import static org.mockito.Mockito.when;
+                //language=java
+                java(
+                        """
+                                import java.io.IOException;
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(IOException.class);
-                  }
-              }
-              """,
-            """
-              import static org.mockito.Mockito.when;
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(IOException.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.mockito.Mockito.when;
 
-              class MyTest {
-                  void test(MyService service) {
-                      when(service.execute("a", "b")).thenThrow(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void test(MyService service) {
+                                        when(service.execute("a", "b")).thenThrow(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -136,60 +136,60 @@ class ThenThrowCheckedExceptionToRuntimeExceptionTest implements RewriteTest {
         @Test
         void doesNotReplaceDeclaredCheckedException() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.mockito.Mockito.when;
+                    //language=java
+                    java(
+                            """
+                                    import static org.mockito.Mockito.when;
 
-                  class MyTest {
-                      void test(MyService service) {
-                          when(service.executeWithThrows("a")).thenThrow(java.io.IOException.class);
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test(MyService service) {
+                                            when(service.executeWithThrows("a")).thenThrow(java.io.IOException.class);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotReplaceRuntimeException() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.mockito.Mockito.when;
+                    //language=java
+                    java(
+                            """
+                                    import static org.mockito.Mockito.when;
 
-                  class MyTest {
-                      void test(MyService service) {
-                          when(service.execute("a", "b")).thenThrow(RuntimeException.class);
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test(MyService service) {
+                                            when(service.execute("a", "b")).thenThrow(RuntimeException.class);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void keepsExceptionForMethodThrowingATypeVariable() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.mockito.Mockito.when;
+                    //language=java
+                    java(
+                            """
+                                    import static org.mockito.Mockito.when;
 
-                  class Executor {
-                      <E extends Exception> String run() throws E {
-                          return "";
-                      }
-                  }
+                                    class Executor {
+                                        <E extends Exception> String run() throws E {
+                                            return "";
+                                        }
+                                    }
 
-                  class MyTest {
-                      void test(Executor executor) {
-                          when(executor.<java.io.IOException>run()).thenThrow(java.io.IOException.class);
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void test(Executor executor) {
+                                            when(executor.<java.io.IOException>run()).thenThrow(java.io.IOException.class);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

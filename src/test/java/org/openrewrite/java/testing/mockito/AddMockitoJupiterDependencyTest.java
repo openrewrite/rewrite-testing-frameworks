@@ -32,116 +32,116 @@ class AddMockitoJupiterDependencyTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .beforeRecipe(withToolingApi())
-          .recipe(new AddMockitoJupiterDependency())
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-jupiter-api",
-              "mockito-core-3",
-              "mockito-junit-jupiter"));
+                .beforeRecipe(withToolingApi())
+                .recipe(new AddMockitoJupiterDependency())
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-jupiter-api",
+                                "mockito-core-3",
+                                "mockito-junit-jupiter"));
     }
 
     @DocumentExample
     @Test
     void addsMockitoJupiterDependencyWhenMockUsedInJUnit5() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.mockito.Mock;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.mockito.Mock;
 
-              class MyTest {
-                  @Mock
-                  Object myMock;
+                                class MyTest {
+                                    @Mock
+                                    Object myMock;
 
-                  @Test
-                  void someTest() {
-                  }
-              }
-              """
-          ),
-          //language=groovy
-          buildGradle(
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
-                  testImplementation("org.mockito:mockito-core:3.12.4")
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """,
-            """
-              plugins {
-                  id 'java-library'
-              }
-              repositories {
-                  mavenCentral()
-              }
-              dependencies {
-                  testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
-                  testImplementation("org.mockito:mockito-core:3.12.4")
-                  testImplementation "org.mockito:mockito-junit-jupiter:3.12.4"
-              }
-              test {
-                  useJUnitPlatform()
-              }
-              """
-          )
+                                    @Test
+                                    void someTest() {
+                                    }
+                                }
+                                """
+                ),
+                //language=groovy
+                buildGradle(
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
+                                    testImplementation("org.mockito:mockito-core:3.12.4")
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """,
+                        """
+                                plugins {
+                                    id 'java-library'
+                                }
+                                repositories {
+                                    mavenCentral()
+                                }
+                                dependencies {
+                                    testImplementation("org.junit.jupiter:junit-jupiter-api:5.11.4")
+                                    testImplementation("org.mockito:mockito-core:3.12.4")
+                                    testImplementation "org.mockito:mockito-junit-jupiter:3.12.4"
+                                }
+                                test {
+                                    useJUnitPlatform()
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotAddWhenMockitoExtensionAlreadyPresent() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import org.junit.jupiter.api.extension.ExtendWith;
-              import org.mockito.Mock;
-              import org.mockito.junit.jupiter.MockitoExtension;
+                //language=java
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import org.junit.jupiter.api.extension.ExtendWith;
+                                import org.mockito.Mock;
+                                import org.mockito.junit.jupiter.MockitoExtension;
 
-              @ExtendWith(MockitoExtension.class)
-              class MyTest {
-                  @Mock
-                  Object myMock;
+                                @ExtendWith(MockitoExtension.class)
+                                class MyTest {
+                                    @Mock
+                                    Object myMock;
 
-                  @Test
-                  void someTest() {
-                  }
-              }
-              """
-          ),
-          //language=xml
-          pomXml(
-            """
-              <project>
-                <groupId>org.example</groupId>
-                <artifactId>some-project</artifactId>
-                <version>1.0-SNAPSHOT</version>
-                <dependencies>
-                    <dependency>
-                        <groupId>org.junit.jupiter</groupId>
-                        <artifactId>junit-jupiter-api</artifactId>
-                        <version>5.11.4</version>
-                    </dependency>
-                    <dependency>
-                        <groupId>org.mockito</groupId>
-                        <artifactId>mockito-core</artifactId>
-                        <version>3.12.4</version>
-                    </dependency>
-                </dependencies>
-              </project>
-              """
-          )
+                                    @Test
+                                    void someTest() {
+                                    }
+                                }
+                                """
+                ),
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                  <groupId>org.example</groupId>
+                                  <artifactId>some-project</artifactId>
+                                  <version>1.0-SNAPSHOT</version>
+                                  <dependencies>
+                                      <dependency>
+                                          <groupId>org.junit.jupiter</groupId>
+                                          <artifactId>junit-jupiter-api</artifactId>
+                                          <version>5.11.4</version>
+                                      </dependency>
+                                      <dependency>
+                                          <groupId>org.mockito</groupId>
+                                          <artifactId>mockito-core</artifactId>
+                                          <version>3.12.4</version>
+                                      </dependency>
+                                  </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

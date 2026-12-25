@@ -30,15 +30,15 @@ class UseHamcrestAssertThatTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "mockito-all-1.10",
-              "hamcrest-3"))
-          .recipe(Environment.builder()
-        .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
-        .build()
-        .activateRecipes("org.openrewrite.java.testing.junit5.UseHamcrestAssertThat"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "mockito-all-1.10",
+                                "hamcrest-3"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing.junit5")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.junit5.UseHamcrestAssertThat"));
     }
 
     @DocumentExample
@@ -46,28 +46,28 @@ class UseHamcrestAssertThatTest implements RewriteTest {
     void assertAssertThatToHamcrestMatcherAssert() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.hamcrest.CoreMatchers.is;
-              import static org.junit.Assert.assertThat;
+                java(
+                        """
+                                import static org.hamcrest.CoreMatchers.is;
+                                import static org.junit.Assert.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(1 + 1, is(2));
-                  }
-              }
-              """,
-            """
-              import static org.hamcrest.CoreMatchers.is;
-              import static org.hamcrest.MatcherAssert.assertThat;
+                                class Test {
+                                    void test() {
+                                        assertThat(1 + 1, is(2));
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.hamcrest.CoreMatchers.is;
+                                import static org.hamcrest.MatcherAssert.assertThat;
 
-              class Test {
-                  void test() {
-                      assertThat(1 + 1, is(2));
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void test() {
+                                        assertThat(1 + 1, is(2));
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

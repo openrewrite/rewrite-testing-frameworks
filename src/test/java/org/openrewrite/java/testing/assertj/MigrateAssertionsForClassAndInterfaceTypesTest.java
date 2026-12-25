@@ -32,12 +32,12 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing.assertj")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.assertj.MigrateAssertionsForClassAndInterfaceTypes"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing.assertj")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.assertj.MigrateAssertionsForClassAndInterfaceTypes"));
     }
 
     @DocumentExample
@@ -48,34 +48,34 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
         // would no longer compile. Pin ObjectAssert via assertThatObject.
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForClassTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForClassTypes;
 
-              import java.util.Map;
-              import java.util.Set;
+                                import java.util.Map;
+                                import java.util.Set;
 
-              class Test {
-                  void method(Set<String> set, Map<String, Integer> map) {
-                      AssertionsForClassTypes.assertThat(set).hasNoNullFieldsOrProperties();
-                      AssertionsForClassTypes.assertThat(map).isNotNull();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    void method(Set<String> set, Map<String, Integer> map) {
+                                        AssertionsForClassTypes.assertThat(set).hasNoNullFieldsOrProperties();
+                                        AssertionsForClassTypes.assertThat(map).isNotNull();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import java.util.Map;
-              import java.util.Set;
+                                import java.util.Map;
+                                import java.util.Set;
 
-              class Test {
-                  void method(Set<String> set, Map<String, Integer> map) {
-                      Assertions.assertThatObject(set).hasNoNullFieldsOrProperties();
-                      Assertions.assertThatObject(map).isNotNull();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method(Set<String> set, Map<String, Integer> map) {
+                                        Assertions.assertThatObject(set).hasNoNullFieldsOrProperties();
+                                        Assertions.assertThatObject(map).isNotNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -83,26 +83,26 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     void plainObjectKeepsAssertThat() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForClassTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForClassTypes;
 
-              class Test {
-                  void method(Object o) {
-                      AssertionsForClassTypes.assertThat(o).isNotNull();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    void method(Object o) {
+                                        AssertionsForClassTypes.assertThat(o).isNotNull();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class Test {
-                  void method(Object o) {
-                      Assertions.assertThat(o).isNotNull();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method(Object o) {
+                                        Assertions.assertThat(o).isNotNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -111,28 +111,28 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
         // Assertions has a more specific assertThat(Comparable) overload; preserve the ObjectAssert binding.
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForClassTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForClassTypes;
 
-              class Test {
-                  enum Color { RED, GREEN }
-                  void method(Color color) {
-                      AssertionsForClassTypes.assertThat(color).isNotNull();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    enum Color { RED, GREEN }
+                                    void method(Color color) {
+                                        AssertionsForClassTypes.assertThat(color).isNotNull();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class Test {
-                  enum Color { RED, GREEN }
-                  void method(Color color) {
-                      Assertions.assertThatObject(color).isNotNull();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    enum Color { RED, GREEN }
+                                    void method(Color color) {
+                                        Assertions.assertThatObject(color).isNotNull();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -140,30 +140,30 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     void typedOverloadsOnlyRetarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForClassTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForClassTypes;
 
-              class Test {
-                  void method() {
-                      AssertionsForClassTypes.assertThat(true).isTrue();
-                      AssertionsForClassTypes.assertThat("value").isNotEmpty();
-                      AssertionsForClassTypes.assertThat(1).isPositive();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    void method() {
+                                        AssertionsForClassTypes.assertThat(true).isTrue();
+                                        AssertionsForClassTypes.assertThat("value").isNotEmpty();
+                                        AssertionsForClassTypes.assertThat(1).isPositive();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class Test {
-                  void method() {
-                      Assertions.assertThat(true).isTrue();
-                      Assertions.assertThat("value").isNotEmpty();
-                      Assertions.assertThat(1).isPositive();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        Assertions.assertThat(true).isTrue();
+                                        Assertions.assertThat("value").isNotEmpty();
+                                        Assertions.assertThat(1).isPositive();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -171,30 +171,30 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     void interfaceTypesAreAlwaysSafe() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForInterfaceTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForInterfaceTypes;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  void method(List<String> list) {
-                      AssertionsForInterfaceTypes.assertThat(list).hasSize(0);
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    void method(List<String> list) {
+                                        AssertionsForInterfaceTypes.assertThat(list).hasSize(0);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              import java.util.List;
+                                import java.util.List;
 
-              class Test {
-                  void method(List<String> list) {
-                      Assertions.assertThat(list).hasSize(0);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method(List<String> list) {
+                                        Assertions.assertThat(list).hasSize(0);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -202,32 +202,32 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     void nonAssertThatHelpersRetarget() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.assertj.core.api.AssertionsForClassTypes;
+                java(
+                        """
+                                import org.assertj.core.api.AssertionsForClassTypes;
 
-              class Test {
-                  void method() {
-                      Throwable thrown = AssertionsForClassTypes.catchThrowable(() -> {
-                          throw new IllegalStateException("boom");
-                      });
-                      AssertionsForClassTypes.assertThat(thrown).isInstanceOf(IllegalStateException.class);
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class Test {
+                                    void method() {
+                                        Throwable thrown = AssertionsForClassTypes.catchThrowable(() -> {
+                                            throw new IllegalStateException("boom");
+                                        });
+                                        AssertionsForClassTypes.assertThat(thrown).isInstanceOf(IllegalStateException.class);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class Test {
-                  void method() {
-                      Throwable thrown = Assertions.catchThrowable(() -> {
-                          throw new IllegalStateException("boom");
-                      });
-                      Assertions.assertThat(thrown).isInstanceOf(IllegalStateException.class);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method() {
+                                        Throwable thrown = Assertions.catchThrowable(() -> {
+                                            throw new IllegalStateException("boom");
+                                        });
+                                        Assertions.assertThat(thrown).isInstanceOf(IllegalStateException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -235,30 +235,30 @@ class MigrateAssertionsForClassAndInterfaceTypesTest implements RewriteTest {
     void staticImportCollisionForm() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.Set;
+                java(
+                        """
+                                import java.util.Set;
 
-              import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+                                import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-              class Test {
-                  void method(Set<String> set) {
-                      assertThat(set).hasNoNullFieldsOrProperties();
-                  }
-              }
-              """,
-            """
-              import java.util.Set;
+                                class Test {
+                                    void method(Set<String> set) {
+                                        assertThat(set).hasNoNullFieldsOrProperties();
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.Set;
 
-              import static org.assertj.core.api.Assertions.assertThatObject;
+                                import static org.assertj.core.api.Assertions.assertThatObject;
 
-              class Test {
-                  void method(Set<String> set) {
-                      assertThatObject(set).hasNoNullFieldsOrProperties();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void method(Set<String> set) {
+                                        assertThatObject(set).hasNoNullFieldsOrProperties();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

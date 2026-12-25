@@ -80,7 +80,7 @@ class JMockitBlockRewriter {
     private boolean hasSetupStatements = false;
 
     JMockitBlockRewriter(JavaVisitor<ExecutionContext> visitor, ExecutionContext ctx, J.Block methodBody,
-                         J.NewClass newExpectations, int bodyStatementIndex, JMockitBlockType blockType, int verificationsInOrderIdx) {
+            J.NewClass newExpectations, int bodyStatementIndex, JMockitBlockType blockType, int verificationsInOrderIdx) {
         this.visitor = visitor;
         this.ctx = ctx;
         this.methodBody = methodBody;
@@ -211,8 +211,8 @@ class JMockitBlockRewriter {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, p);
                 if (mi.getMethodType() == null && "verify".equals(mi.getSimpleName()) && mi.getSelect() instanceof J.Identifier &&
-                    ((J.Identifier) mi.getSelect()).getSimpleName().equals(inOrderName) &&
-                    fieldType.getType() instanceof JavaType.FullyQualified) {
+                        ((J.Identifier) mi.getSelect()).getSimpleName().equals(inOrderName) &&
+                        fieldType.getType() instanceof JavaType.FullyQualified) {
                     for (JavaType.Method candidate : ((JavaType.FullyQualified) fieldType.getType()).getMethods()) {
                         if ("verify".equals(candidate.getName()) && candidate.getParameterTypes().size() == mi.getArguments().size()) {
                             return mi.withMethodType(candidate).withName(mi.getName().withType(candidate));
@@ -588,7 +588,7 @@ class JMockitBlockRewriter {
     }
 
     private static void appendToTemplate(StringBuilder templateBuilder, boolean buildingResults, String templatePrefix,
-                                         String templateField) {
+            String templateField) {
         if (!buildingResults) {
             templateBuilder.append(templatePrefix);
         } else {

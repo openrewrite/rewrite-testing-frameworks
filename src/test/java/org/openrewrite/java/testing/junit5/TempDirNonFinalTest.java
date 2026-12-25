@@ -30,9 +30,9 @@ class TempDirNonFinalTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new TempDirNonFinal());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new TempDirNonFinal());
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241")
@@ -40,28 +40,28 @@ class TempDirNonFinalTest implements RewriteTest {
     void tempDirStaticFinalFile() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                java(
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  @TempDir
-                  static final File tempDir;
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                class MyTest {
+                                    @TempDir
+                                    static final File tempDir;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.io.File;
+                                import java.io.File;
 
-              class MyTest {
-                  @TempDir
-                  static File tempDir;
-              }
-              """
-          )
+                                class MyTest {
+                                    @TempDir
+                                    static File tempDir;
+                                }
+                                """
+                )
         );
     }
 
@@ -70,28 +70,28 @@ class TempDirNonFinalTest implements RewriteTest {
     void tempDirStaticFinalPath() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                java(
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.nio.file.Path;
+                                import java.nio.file.Path;
 
-              class MyTest {
-                  @TempDir
-                  static final Path tempDir;
-              }
-              """,
-            """
-              import org.junit.jupiter.api.io.TempDir;
+                                class MyTest {
+                                    @TempDir
+                                    static final Path tempDir;
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.io.TempDir;
 
-              import java.nio.file.Path;
+                                import java.nio.file.Path;
 
-              class MyTest {
-                  @TempDir
-                  static Path tempDir;
-              }
-              """
-          )
+                                class MyTest {
+                                    @TempDir
+                                    static Path tempDir;
+                                }
+                                """
+                )
         );
     }
 
@@ -103,21 +103,21 @@ class TempDirNonFinalTest implements RewriteTest {
         void tempDirFileParameter() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.File;
-                  import org.junit.jupiter.api.Test;
-                  import org.junit.jupiter.api.io.TempDir;
+                    java(
+                            """
+                                    import java.io.File;
+                                    import org.junit.jupiter.api.Test;
+                                    import org.junit.jupiter.api.io.TempDir;
 
-                  import java.nio.file.Path;
+                                    import java.nio.file.Path;
 
-                  class MyTest {
-                      @Test
-                      void fileTest(@TempDir final File tempDir) {
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        @Test
+                                        void fileTest(@TempDir final File tempDir) {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -126,18 +126,18 @@ class TempDirNonFinalTest implements RewriteTest {
         void tempDirStaticFile() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.io.TempDir;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.io.TempDir;
 
-                  import java.io.File;
+                                    import java.io.File;
 
-                  class MyTest {
-                      @TempDir
-                      static File tempDir;
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        @TempDir
+                                        static File tempDir;
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -146,18 +146,18 @@ class TempDirNonFinalTest implements RewriteTest {
         void tempDirStaticPath() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.io.TempDir;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.io.TempDir;
 
-                  import java.nio.file.Path;
+                                    import java.nio.file.Path;
 
-                  class MyTest {
-                      @TempDir
-                      static Path tempDir;
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        @TempDir
+                                        static Path tempDir;
+                                    }
+                                    """
+                    )
             );
         }
     }

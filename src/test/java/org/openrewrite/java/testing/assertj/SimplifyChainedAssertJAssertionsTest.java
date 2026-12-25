@@ -37,12 +37,12 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(Environment.builder()
-            .scanRuntimeClasspath("org.openrewrite.java.testing.assertj")
-            .build()
-            .activateRecipes("org.openrewrite.java.testing.assertj.SimplifyChainedAssertJAssertions"));
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(Environment.builder()
+                        .scanRuntimeClasspath("org.openrewrite.java.testing.assertj")
+                        .build()
+                        .activateRecipes("org.openrewrite.java.testing.assertj.SimplifyChainedAssertJAssertions"));
     }
 
     @Nested
@@ -51,47 +51,47 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         @Test
         void stringIsEmptyExample() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod() {
-                          String s = "hello world";
-                          assertThat(s.isEmpty()).isTrue();
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class MyTest {
+                                        void testMethod() {
+                                            String s = "hello world";
+                                            assertThat(s.isEmpty()).isTrue();
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod() {
-                          String s = "hello world";
-                          assertThat(s).isEmpty();
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod() {
+                                            String s = "hello world";
+                                            assertThat(s).isEmpty();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         private static Stream<Arguments> stringReplacements() {
             return Stream.of(
-              Arguments.arguments("isEmpty", "isTrue", "isEmpty", "", ""),
-              Arguments.arguments("equals", "isTrue", "isEqualTo", "expected", ""),
-              Arguments.arguments("equalsIgnoreCase", "isTrue", "isEqualToIgnoringCase", "expected", ""),
-              Arguments.arguments("contains", "isTrue", "contains", "expected", ""),
-              Arguments.arguments("startsWith", "isTrue", "startsWith", "expected", ""),
-              Arguments.arguments("startsWith", "isFalse", "doesNotStartWith", "expected", ""),
-              Arguments.arguments("endsWith", "isTrue", "endsWith", "expected", ""),
-              Arguments.arguments("endsWith", "isFalse", "doesNotEndWith", "expected", ""),
-              Arguments.arguments("matches", "isTrue", "matches", "expected", ""),
-              Arguments.arguments("matches", "isFalse", "doesNotMatch", "expected", ""),
-              Arguments.arguments("trim", "isEmpty", "isBlank", "", ""),
-              Arguments.arguments("length", "isEqualTo", "hasSize", "", "length"),
-              Arguments.arguments("isEmpty", "isFalse", "isNotEmpty", "", "")
+                    Arguments.arguments("isEmpty", "isTrue", "isEmpty", "", ""),
+                    Arguments.arguments("equals", "isTrue", "isEqualTo", "expected", ""),
+                    Arguments.arguments("equalsIgnoreCase", "isTrue", "isEqualToIgnoringCase", "expected", ""),
+                    Arguments.arguments("contains", "isTrue", "contains", "expected", ""),
+                    Arguments.arguments("startsWith", "isTrue", "startsWith", "expected", ""),
+                    Arguments.arguments("startsWith", "isFalse", "doesNotStartWith", "expected", ""),
+                    Arguments.arguments("endsWith", "isTrue", "endsWith", "expected", ""),
+                    Arguments.arguments("endsWith", "isFalse", "doesNotEndWith", "expected", ""),
+                    Arguments.arguments("matches", "isTrue", "matches", "expected", ""),
+                    Arguments.arguments("matches", "isFalse", "doesNotMatch", "expected", ""),
+                    Arguments.arguments("trim", "isEmpty", "isBlank", "", ""),
+                    Arguments.arguments("length", "isEqualTo", "hasSize", "", "length"),
+                    Arguments.arguments("isEmpty", "isFalse", "isNotEmpty", "", "")
             );
         }
 
@@ -100,17 +100,16 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void stringReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String firstArg, String secondArg) {
             //language=java
             var template = """
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              import static org.assertj.core.api.Assertions.assertThat;
-
-              class MyTest {
-                  void test() {
-                      int length = 5;
-                      String expected = "hello world";
-                      %s
-                  }
-              }
-              """;
+                    class MyTest {
+                        void test() {
+                            int length = 5;
+                            String expected = "hello world";
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(\"hello world\".%s(%s)).%s(%s);";
             var assertAfter = "assertThat(\"hello world\").%s(%s);";
 
@@ -123,7 +122,7 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(dedicatedAssertion, finalArgument));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
     }
@@ -132,19 +131,19 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     class FilesAndPaths {
         private static Stream<Arguments> fileReplacements() {
             return Stream.of(
-              Arguments.arguments("length", "isZero", "isEmpty", "", ""),
-              Arguments.arguments("length", "isEqualTo", "hasSize", "", "length"),
-              Arguments.arguments("canRead", "isTrue", "canRead", "", ""),
-              Arguments.arguments("canWrite", "isTrue", "canWrite", "", ""),
-              Arguments.arguments("exists", "isTrue", "exists", "", ""),
-              Arguments.arguments("getName", "isEqualTo", "hasName", "", "name"),
-              Arguments.arguments("getParent", "isEqualTo", "hasParent", "", "pathname"),
-              Arguments.arguments("getParentFile", "isNull", "hasNoParent", "", ""),
-              Arguments.arguments("isAbsolute", "isTrue", "isAbsolute", "", ""),
-              Arguments.arguments("isAbsolute", "isFalse", "isRelative", "", ""),
-              Arguments.arguments("isDirectory", "isTrue", "isDirectory", "", ""),
-              Arguments.arguments("isFile", "isTrue", "isFile", "", ""),
-              Arguments.arguments("list", "isEmpty", "isEmptyDirectory", "", "")
+                    Arguments.arguments("length", "isZero", "isEmpty", "", ""),
+                    Arguments.arguments("length", "isEqualTo", "hasSize", "", "length"),
+                    Arguments.arguments("canRead", "isTrue", "canRead", "", ""),
+                    Arguments.arguments("canWrite", "isTrue", "canWrite", "", ""),
+                    Arguments.arguments("exists", "isTrue", "exists", "", ""),
+                    Arguments.arguments("getName", "isEqualTo", "hasName", "", "name"),
+                    Arguments.arguments("getParent", "isEqualTo", "hasParent", "", "pathname"),
+                    Arguments.arguments("getParentFile", "isNull", "hasNoParent", "", ""),
+                    Arguments.arguments("isAbsolute", "isTrue", "isAbsolute", "", ""),
+                    Arguments.arguments("isAbsolute", "isFalse", "isRelative", "", ""),
+                    Arguments.arguments("isDirectory", "isTrue", "isDirectory", "", ""),
+                    Arguments.arguments("isFile", "isTrue", "isFile", "", ""),
+                    Arguments.arguments("list", "isEmpty", "isEmptyDirectory", "", "")
             );
         }
 
@@ -153,20 +152,20 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void fileReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String firstArg, String secondArg) {
             //language=java
             var template = """
-              import java.io.File;
+                    import java.io.File;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      int length = 5;
-                      String name = "hello world";
-                      String pathname = "pathname";
-                      File file = new File("");
-                      %s
-                  }
-              }
-              """;
+                    class MyTest {
+                        void test() {
+                            int length = 5;
+                            String name = "hello world";
+                            String pathname = "pathname";
+                            File file = new File("");
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(file.%s(%s)).%s(%s);";
             var assertAfter = "assertThat(file).%s(%s);";
 
@@ -179,18 +178,18 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(dedicatedAssertion, finalArgument));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
 
         private static Stream<Arguments> pathReplacements() {
             return Stream.of(
-              Arguments.arguments("startsWith", "isTrue", "startsWithRaw", "path", ""),
-              Arguments.arguments("endsWith", "isTrue", "endsWithRaw", "path", ""),
-              Arguments.arguments("getParent", "isEqualTo", "hasParentRaw", "", "path"),
-              Arguments.arguments("getParent", "isNull", "hasNoParentRaw", "", ""),
-              Arguments.arguments("isAbsolute", "isTrue", "isAbsolute", "", ""),
-              Arguments.arguments("isAbsolute", "isFalse", "isRelative", "", "")
+                    Arguments.arguments("startsWith", "isTrue", "startsWithRaw", "path", ""),
+                    Arguments.arguments("endsWith", "isTrue", "endsWithRaw", "path", ""),
+                    Arguments.arguments("getParent", "isEqualTo", "hasParentRaw", "", "path"),
+                    Arguments.arguments("getParent", "isNull", "hasNoParentRaw", "", ""),
+                    Arguments.arguments("isAbsolute", "isTrue", "isAbsolute", "", ""),
+                    Arguments.arguments("isAbsolute", "isFalse", "isRelative", "", "")
             );
         }
 
@@ -199,18 +198,18 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void pathReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String firstArg, String secondArg) {
             //language=java
             var template = """
-              import java.nio.file.Path;
-              import java.nio.file.Paths;
+                    import java.nio.file.Path;
+                    import java.nio.file.Paths;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      Path path = Paths.get("");
-                      %s
-                  }
-              }
-              """;
+                    class MyTest {
+                        void test() {
+                            Path path = Paths.get("");
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(path.%s(%s)).%s(%s);";
             var assertAfter = "assertThat(path).%s(%s);";
 
@@ -223,7 +222,7 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(dedicatedAssertion, finalArgument));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
     }
@@ -232,13 +231,13 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     class Collectionz {
         private static Stream<Arguments> collectionReplacements() {
             return Stream.of(
-              Arguments.arguments("isEmpty", "isTrue", "isEmpty", "", ""),
-              Arguments.arguments("isEmpty", "isFalse", "isNotEmpty", "", ""),
-              Arguments.arguments("size", "isZero", "isEmpty", "", ""),
-              Arguments.arguments("size", "isEqualTo", "hasSize", "", "5"),
-              Arguments.arguments("contains", "isTrue", "contains", "something", ""),
-              Arguments.arguments("contains", "isFalse", "doesNotContain", "something", ""),
-              Arguments.arguments("containsAll", "isTrue", "containsAll", "otherCollection", "")
+                    Arguments.arguments("isEmpty", "isTrue", "isEmpty", "", ""),
+                    Arguments.arguments("isEmpty", "isFalse", "isNotEmpty", "", ""),
+                    Arguments.arguments("size", "isZero", "isEmpty", "", ""),
+                    Arguments.arguments("size", "isEqualTo", "hasSize", "", "5"),
+                    Arguments.arguments("contains", "isTrue", "contains", "something", ""),
+                    Arguments.arguments("contains", "isFalse", "doesNotContain", "something", ""),
+                    Arguments.arguments("containsAll", "isTrue", "containsAll", "otherCollection", "")
             );
         }
 
@@ -247,17 +246,17 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void collectionReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String firstArg, String secondArg) {
             //language=java
             var template = """
-              import java.util.Collection;
+                    import java.util.Collection;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(Collection<String> collection, Collection<String> otherCollection) {
-                      String something = "";
-                      %s
-                  }
-              }
-              """;
+                    class A {
+                        void test(Collection<String> collection, Collection<String> otherCollection) {
+                            String something = "";
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(collection.%s(%s)).%s(%s);";
             var assertAfter = "assertThat(collection).%s(%s);";
 
@@ -269,19 +268,19 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(dedicatedAssertion, finalArgument));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
 
         private static Stream<Arguments> mapReplacements() {
             return Stream.of(
-              Arguments.arguments("size", "isEqualTo", "hasSize", "", "1"),
-              Arguments.arguments("containsKey", "isTrue", "containsKey", "key", ""),
-              Arguments.arguments("keySet", "contains", "containsKey", "", "key"),
-              Arguments.arguments("keySet", "containsOnly", "containsOnlyKeys", "", "key"),
-              Arguments.arguments("containsValue", "isTrue", "containsValue", "value", ""),
-              Arguments.arguments("values", "contains", "containsValue", "", "value"),
-              Arguments.arguments("get", "isEqualTo", "containsEntry", "key", "value")
+                    Arguments.arguments("size", "isEqualTo", "hasSize", "", "1"),
+                    Arguments.arguments("containsKey", "isTrue", "containsKey", "key", ""),
+                    Arguments.arguments("keySet", "contains", "containsKey", "", "key"),
+                    Arguments.arguments("keySet", "containsOnly", "containsOnlyKeys", "", "key"),
+                    Arguments.arguments("containsValue", "isTrue", "containsValue", "value", ""),
+                    Arguments.arguments("values", "contains", "containsValue", "", "value"),
+                    Arguments.arguments("get", "isEqualTo", "containsEntry", "key", "value")
             );
         }
 
@@ -290,21 +289,21 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void mapReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String firstArg, String secondArg) {
             //language=java
             var template = """
-              import java.util.Collections;
-              import java.util.Map;
+                    import java.util.Collections;
+                    import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      Map<String, String> otherMap = Collections.emptyMap();
-                      String key = "key";
-                      String value = "value";
-                      Map<String, String> map = Collections.emptyMap();
-                      %s
-                  }
-              }
-              """;
+                    class MyTest {
+                        void test() {
+                            Map<String, String> otherMap = Collections.emptyMap();
+                            String key = "key";
+                            String value = "value";
+                            Map<String, String> map = Collections.emptyMap();
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(map.%s(%s)).%s(%s);";
             String assertAfter = !"".equals(firstArg) && !"".equals(secondArg) ? "assertThat(map).%s(%s, %s);" : "assertThat(map).%s(%s);";
 
@@ -319,42 +318,42 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(formattedArgs.toArray()));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
 
         @Test
         void mapHasSameSizeAs() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import java.util.Map;
+                    //language=java
+                    java(
+                            """
+                                    import java.util.Map;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod() {
-                          Map<String, String> mapA = Map.of();
-                          Map<String, String> mapB = Map.of();
-                          assertThat(mapA.size()).isEqualTo(mapB.size());
-                      }
-                  }
-                  """,
-                """
-                  import java.util.Map;
+                                    class MyTest {
+                                        void testMethod() {
+                                            Map<String, String> mapA = Map.of();
+                                            Map<String, String> mapB = Map.of();
+                                            assertThat(mapA.size()).isEqualTo(mapB.size());
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import java.util.Map;
 
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod() {
-                          Map<String, String> mapA = Map.of();
-                          Map<String, String> mapB = Map.of();
-                          assertThat(mapA).hasSize(mapB.size());
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod() {
+                                            Map<String, String> mapA = Map.of();
+                                            Map<String, String> mapB = Map.of();
+                                            assertThat(mapA).hasSize(mapB.size());
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -363,9 +362,9 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     class Optionals {
         private static Stream<Arguments> optionalReplacements() {
             return Stream.of(
-              Arguments.arguments("isPresent", "isTrue", "isPresent", ""),
-              Arguments.arguments("get", "isEqualTo", "contains", "something"),
-              Arguments.arguments("get", "isSameAs", "containsSame", "something")
+                    Arguments.arguments("isPresent", "isTrue", "isPresent", ""),
+                    Arguments.arguments("get", "isEqualTo", "contains", "something"),
+                    Arguments.arguments("get", "isSameAs", "containsSame", "something")
             );
         }
 
@@ -374,18 +373,18 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void optionalReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion, String arg) {
             //language=java
             var template = """
-              import java.util.Optional;
+                    import java.util.Optional;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void test() {
-                      String something = "hello world";
-                      Optional<String> helloWorld = Optional.of("hello world");
-                      %s
-                  }
-              }
-              """;
+                    class MyTest {
+                        void test() {
+                            String something = "hello world";
+                            Optional<String> helloWorld = Optional.of("hello world");
+                            %s
+                        }
+                    }
+                    """;
 
             String assertBefore = "assertThat(helloWorld.%s()).%s(%s);".formatted(chainedAssertion, assertToReplace, arg);
             String assertAfter = "assertThat(helloWorld).%s(%s);".formatted(dedicatedAssertion, arg);
@@ -401,8 +400,8 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     class Iterators {
         private static Stream<Arguments> collectionReplacements() {
             return Stream.of(
-              Arguments.arguments("hasNext", "isTrue", "hasNext"),
-              Arguments.arguments("hasNext", "isFalse", "isExhausted")
+                    Arguments.arguments("hasNext", "isTrue", "hasNext"),
+                    Arguments.arguments("hasNext", "isFalse", "isExhausted")
             );
         }
 
@@ -411,17 +410,17 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         void collectionReplacements(String chainedAssertion, String assertToReplace, String dedicatedAssertion) {
             //language=java
             var template = """
-              import java.util.Iterator;
+                    import java.util.Iterator;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                    import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void test(Iterator<String> iterator, Iterator<String> otherIterator) {
-                      String something = "";
-                      %s
-                  }
-              }
-              """;
+                    class A {
+                        void test(Iterator<String> iterator, Iterator<String> otherIterator) {
+                            String something = "";
+                            %s
+                        }
+                    }
+                    """;
             var assertBefore = "assertThat(iterator.%s()).%s();";
             var assertAfter = "assertThat(iterator).%s();";
 
@@ -431,7 +430,7 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
             String after = template.formatted(assertAfter.formatted(dedicatedAssertion));
 
             rewriteRun(
-              java(before, after)
+                    java(before, after)
             );
         }
     }
@@ -441,29 +440,29 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
         @Test
         void objectoToStringReplacement() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod(Object argument) {
-                          String s = "hello world";
-                          assertThat(argument.toString()).isEqualTo("value");
-                      }
-                  }
-                  """,
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                                    class MyTest {
+                                        void testMethod(Object argument) {
+                                            String s = "hello world";
+                                            assertThat(argument.toString()).isEqualTo("value");
+                                        }
+                                    }
+                                    """,
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class MyTest {
-                      void testMethod(Object argument) {
-                          String s = "hello world";
-                          assertThat(argument).hasToString("value");
-                      }
-                  }
-                  """
-              )
+                                    class MyTest {
+                                        void testMethod(Object argument) {
+                                            String s = "hello world";
+                                            assertThat(argument).hasToString("value");
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
@@ -471,40 +470,40 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     @Test
     void keepsToStringComparedWithOtherThanString() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Map;
+                //language=java
+                java(
+                        """
+                                import java.util.Map;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class MyTest {
-                  void testMethod(Object argument, Map<String, Object> expected) {
-                      assertThat(argument.toString()).isEqualTo(expected.get("key"));
-                  }
-              }
-              """
-          )
+                                class MyTest {
+                                    void testMethod(Object argument, Map<String, Object> expected) {
+                                        assertThat(argument.toString()).isEqualTo(expected.get("key"));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void doesNotRewriteParameterizedByteArrayOutputStreamToString() {
         rewriteRun(
-          java(
-            """
-              import java.io.ByteArrayOutputStream;
-              import java.nio.charset.StandardCharsets;
+                java(
+                        """
+                                import java.io.ByteArrayOutputStream;
+                                import java.nio.charset.StandardCharsets;
 
-              import static org.assertj.core.api.Assertions.assertThat;
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class Test {
-                  void verify(ByteArrayOutputStream stdout, String expected) {
-                      assertThat(stdout.toString(StandardCharsets.UTF_8)).isEqualTo(expected);
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    void verify(ByteArrayOutputStream stdout, String expected) {
+                                        assertThat(stdout.toString(StandardCharsets.UTF_8)).isEqualTo(expected);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

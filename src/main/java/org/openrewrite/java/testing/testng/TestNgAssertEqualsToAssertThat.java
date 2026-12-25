@@ -39,7 +39,7 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
 
     @Getter
     final String description = "Convert TestNG-style `assertEquals()` to AssertJ's `assertThat().isEqualTo()`, " +
-                               "using element-wise assertions (`containsExactly`/`containsExactlyElementsOf`) for arrays and collections.";
+            "using element-wise assertions (`containsExactly`/`containsExactlyElementsOf`) for arrays and collections.";
 
     private static final String ASSERTJ = "org.assertj.core.api.Assertions";
     private static final MethodMatcher TESTNG_ASSERT_METHOD = new MethodMatcher("org.testng.Assert assertEquals(..)");

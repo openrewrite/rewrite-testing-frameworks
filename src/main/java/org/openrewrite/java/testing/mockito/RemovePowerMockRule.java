@@ -48,7 +48,7 @@ public class RemovePowerMockRule extends Recipe {
                 }
                 return b.withStatements(ListUtils.map(b.getStatements(), statement -> {
                     if (statement instanceof J.VariableDeclarations &&
-                        TypeUtils.isOfClassType(((J.VariableDeclarations) statement).getType(), POWER_MOCK_RULE)) {
+                            TypeUtils.isOfClassType(((J.VariableDeclarations) statement).getType(), POWER_MOCK_RULE)) {
                         maybeRemoveImport(POWER_MOCK_RULE);
                         maybeRemoveImport("org.junit.Rule");
                         return null;

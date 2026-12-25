@@ -28,122 +28,122 @@ class MigrateToOracleFreeTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .recipeFromResource("/META-INF/rewrite/testcontainers.yml",
-            "org.openrewrite.java.testing.testcontainers.MigrateToOracleFree")
-          .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.testcontainers.utility;
-                public class DockerImageName {
-                    public DockerImageName(String image) {}
-                    public static DockerImageName parse(String image) { return new DockerImageName(image); }
-                }
-                """,
-              """
-                package org.testcontainers.containers;
-                import org.testcontainers.utility.DockerImageName;
-                public class OracleContainer {
-                    public OracleContainer(String image) {}
-                    public OracleContainer(DockerImageName image) {}
-                }
-                """,
-              """
-                package org.testcontainers.oracle;
-                import org.testcontainers.utility.DockerImageName;
-                public class OracleContainer {
-                    public OracleContainer(String image) {}
-                    public OracleContainer(DockerImageName image) {}
-                }
-                """));
+                .recipeFromResource("/META-INF/rewrite/testcontainers.yml",
+                        "org.openrewrite.java.testing.testcontainers.MigrateToOracleFree")
+                .parser(JavaParser.fromJavaVersion()
+                        //language=java
+                        .dependsOn(
+                                """
+                                        package org.testcontainers.utility;
+                                        public class DockerImageName {
+                                            public DockerImageName(String image) {}
+                                            public static DockerImageName parse(String image) { return new DockerImageName(image); }
+                                        }
+                                        """,
+                                """
+                                        package org.testcontainers.containers;
+                                        import org.testcontainers.utility.DockerImageName;
+                                        public class OracleContainer {
+                                            public OracleContainer(String image) {}
+                                            public OracleContainer(DockerImageName image) {}
+                                        }
+                                        """,
+                                """
+                                        package org.testcontainers.oracle;
+                                        import org.testcontainers.utility.DockerImageName;
+                                        public class OracleContainer {
+                                            public OracleContainer(String image) {}
+                                            public OracleContainer(DockerImageName image) {}
+                                        }
+                                        """));
     }
 
     @DocumentExample
     @Test
     void changeTypeAndImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.OracleContainer;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.OracleContainer;
 
-              class A {
-                  private OracleContainer oracle = null;
-              }
-              """,
-            """
-              import org.testcontainers.oracle.OracleContainer;
+                                class A {
+                                    private OracleContainer oracle = null;
+                                }
+                                """,
+                        """
+                                import org.testcontainers.oracle.OracleContainer;
 
-              class A {
-                  private OracleContainer oracle = null;
-              }
-              """
-          )
+                                class A {
+                                    private OracleContainer oracle = null;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void replaceDockerImage() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.testcontainers.containers.OracleContainer;
-              import org.testcontainers.utility.DockerImageName;
+                //language=java
+                java(
+                        """
+                                import org.testcontainers.containers.OracleContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  OracleContainer oracle = new OracleContainer(DockerImageName.parse("gvenzl/oracle-xe:18.4.0-slim"));
-              }
-              """,
-            """
-              import org.testcontainers.oracle.OracleContainer;
-              import org.testcontainers.utility.DockerImageName;
+                                class A {
+                                    OracleContainer oracle = new OracleContainer(DockerImageName.parse("gvenzl/oracle-xe:18.4.0-slim"));
+                                }
+                                """,
+                        """
+                                import org.testcontainers.oracle.OracleContainer;
+                                import org.testcontainers.utility.DockerImageName;
 
-              class A {
-                  OracleContainer oracle = new OracleContainer(DockerImageName.parse("gvenzl/oracle-free:slim"));
-              }
-              """
-          )
+                                class A {
+                                    OracleContainer oracle = new OracleContainer(DockerImageName.parse("gvenzl/oracle-free:slim"));
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void changeDependency() {
         rewriteRun(
-          pomXml(
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>testcontainers</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.testcontainers</groupId>
-                          <artifactId>oracle-xe</artifactId>
-                          <version>1.20.6</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """,
-            //language=xml
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>org.openrewrite.example</groupId>
-                  <artifactId>testcontainers</artifactId>
-                  <version>1.0-SNAPSHOT</version>
-                  <dependencies>
-                      <dependency>
-                          <groupId>org.testcontainers</groupId>
-                          <artifactId>oracle-free</artifactId>
-                          <version>1.20.6</version>
-                      </dependency>
-                  </dependencies>
-              </project>
-              """
-          )
+                pomXml(
+                        //language=xml
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>testcontainers</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.testcontainers</groupId>
+                                            <artifactId>oracle-xe</artifactId>
+                                            <version>1.20.6</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """,
+                        //language=xml
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>org.openrewrite.example</groupId>
+                                    <artifactId>testcontainers</artifactId>
+                                    <version>1.0-SNAPSHOT</version>
+                                    <dependencies>
+                                        <dependency>
+                                            <groupId>org.testcontainers</groupId>
+                                            <artifactId>oracle-free</artifactId>
+                                            <version>1.20.6</version>
+                                        </dependency>
+                                    </dependencies>
+                                </project>
+                                """
+                )
         );
     }
 }

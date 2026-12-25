@@ -78,13 +78,13 @@ class JUnit3AssertionsVisitor extends JavaIsoVisitor<ExecutionContext> {
         J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
         JavaType.Method type = m.getMethodType();
         if (type == null || !retargets.test(getCursor()) || !SUPPORTED.contains(m.getSimpleName()) || !(JUNIT3_ASSERT_MATCHER.matches(m) || JUNIT3_TESTCASE_MATCHER.matches(m)) ||
-            !type.hasFlags(Flag.Static)) {
+                !type.hasFlags(Flag.Static)) {
             return m;
         }
         JavaType.FullyQualified declaring = type.getDeclaringType();
         String name = m.getSimpleName();
         if (!declaring.getFullyQualifiedName().startsWith("junit.") &&
-            declaring.getMethods().stream().anyMatch(declared -> declared.getName().equals(name))) {
+                declaring.getMethods().stream().anyMatch(declared -> declared.getName().equals(name))) {
             // a test base class of the project that declares its own assertion of that name
             return m;
         }
@@ -186,16 +186,16 @@ class JUnit3AssertionsVisitor extends JavaIsoVisitor<ExecutionContext> {
         Expression left = args.get(first);
         Expression right = args.get(first + 1);
         int cast = isBoxedFloatingPoint(right.getType()) && left.getType() instanceof JavaType.Primitive &&
-                   isNumeric((JavaType.Primitive) left.getType()) ? first :
+                isNumeric((JavaType.Primitive) left.getType()) ? first :
                 isBoxedFloatingPoint(left.getType()) && right.getType() instanceof JavaType.Primitive &&
-                isNumeric((JavaType.Primitive) right.getType()) ? first + 1 : -1;
+                        isNumeric((JavaType.Primitive) right.getType()) ? first + 1 : -1;
         if (cast < 0) {
             return m;
         }
         Expression arg = args.get(cast);
         if (!(arg instanceof J.Identifier || arg instanceof J.Literal || arg instanceof J.FieldAccess ||
-              arg instanceof J.MethodInvocation || arg instanceof J.NewClass || arg instanceof J.ArrayAccess ||
-              arg instanceof J.Parentheses || arg instanceof J.TypeCast)) {
+                arg instanceof J.MethodInvocation || arg instanceof J.NewClass || arg instanceof J.ArrayAccess ||
+                arg instanceof J.Parentheses || arg instanceof J.TypeCast)) {
             // a cast binds tighter than an operator: (Object) -1 would read as a subtraction
             arg = new J.Parentheses<>(randomId(), Space.EMPTY, Markers.EMPTY, JRightPadded.build(arg.withPrefix(Space.EMPTY)));
         }
@@ -215,7 +215,7 @@ class JUnit3AssertionsVisitor extends JavaIsoVisitor<ExecutionContext> {
 
     private static boolean isNumeric(JavaType.Primitive type) {
         return type != JavaType.Primitive.Boolean && type != JavaType.Primitive.String && type != JavaType.Primitive.Null &&
-               type != JavaType.Primitive.Void && type != JavaType.Primitive.None;
+                type != JavaType.Primitive.Void && type != JavaType.Primitive.None;
     }
 
     private static JavaType.@Nullable Primitive floatingPoint(@Nullable JavaType type) {

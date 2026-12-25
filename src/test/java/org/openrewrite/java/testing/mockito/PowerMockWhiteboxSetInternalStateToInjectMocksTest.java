@@ -29,15 +29,15 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "junit-4",
-              "mockito-core-3.12",
-              "powermock-core-1",
-              "powermock-reflect-1"
-            ))
-          .recipe(new PowerMockWhiteboxSetInternalStateToInjectMocks());
+                .parser(JavaParser.fromJavaVersion()
+                        .logCompilationWarningsAndErrors(true)
+                        .classpathFromResources(new InMemoryExecutionContext(),
+                                "junit-4",
+                                "mockito-core-3.12",
+                                "powermock-core-1",
+                                "powermock-reflect-1"
+                        ))
+                .recipe(new PowerMockWhiteboxSetInternalStateToInjectMocks());
     }
 
     @DocumentExample
@@ -45,56 +45,56 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
     void redundantCallOnAnAlreadyInjectedObjectIsRemoved() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Converter {
-              }
+                java(
+                        """
+                                class Converter {
+                                }
 
-              class Facade {
-                  private Converter converter;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Before;
-              import org.mockito.InjectMocks;
-              import org.mockito.Mock;
-              import org.powermock.reflect.Whitebox;
+                                class Facade {
+                                    private Converter converter;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.Before;
+                                import org.mockito.InjectMocks;
+                                import org.mockito.Mock;
+                                import org.powermock.reflect.Whitebox;
 
-              public class FacadeTest {
+                                public class FacadeTest {
 
-                  @InjectMocks
-                  private Facade testObj;
+                                    @InjectMocks
+                                    private Facade testObj;
 
-                  @Mock
-                  private Converter converter;
+                                    @Mock
+                                    private Converter converter;
 
-                  @Before
-                  public void setUp() {
-                      Whitebox.setInternalState(testObj, "converter", converter);
-                  }
-              }
-              """,
-            """
-              import org.junit.Before;
-              import org.mockito.InjectMocks;
-              import org.mockito.Mock;
+                                    @Before
+                                    public void setUp() {
+                                        Whitebox.setInternalState(testObj, "converter", converter);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Before;
+                                import org.mockito.InjectMocks;
+                                import org.mockito.Mock;
 
-              public class FacadeTest {
+                                public class FacadeTest {
 
-                  @InjectMocks
-                  private Facade testObj;
+                                    @InjectMocks
+                                    private Facade testObj;
 
-                  @Mock
-                  private Converter converter;
+                                    @Mock
+                                    private Converter converter;
 
-                  @Before
-                  public void setUp() {
-                  }
-              }
-              """
-          )
+                                    @Before
+                                    public void setUp() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -102,54 +102,54 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
     void objectUnderTestConstructedInTheFieldGainsInjectMocks() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Collaborator {
-              }
+                java(
+                        """
+                                class Collaborator {
+                                }
 
-              class Queue {
-                  private Collaborator collaborator;
-              }
-              """
-          ),
-          java(
-            """
-              import org.junit.Before;
-              import org.mockito.Mock;
-              import org.powermock.reflect.Whitebox;
+                                class Queue {
+                                    private Collaborator collaborator;
+                                }
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.Before;
+                                import org.mockito.Mock;
+                                import org.powermock.reflect.Whitebox;
 
-              public class QueueTest {
+                                public class QueueTest {
 
-                  private Queue queue = new Queue();
+                                    private Queue queue = new Queue();
 
-                  @Mock
-                  private Collaborator collaborator;
+                                    @Mock
+                                    private Collaborator collaborator;
 
-                  @Before
-                  public void setUp() {
-                      Whitebox.setInternalState(queue, "collaborator", collaborator);
-                  }
-              }
-              """,
-            """
-              import org.junit.Before;
-              import org.mockito.InjectMocks;
-              import org.mockito.Mock;
+                                    @Before
+                                    public void setUp() {
+                                        Whitebox.setInternalState(queue, "collaborator", collaborator);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Before;
+                                import org.mockito.InjectMocks;
+                                import org.mockito.Mock;
 
-              public class QueueTest {
+                                public class QueueTest {
 
-                  @InjectMocks
-                  private Queue queue;
+                                    @InjectMocks
+                                    private Queue queue;
 
-                  @Mock
-                  private Collaborator collaborator;
+                                    @Mock
+                                    private Collaborator collaborator;
 
-                  @Before
-                  public void setUp() {
-                  }
-              }
-              """
-          )
+                                    @Before
+                                    public void setUp() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -160,33 +160,33 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void leavesCallsWhoseValueIsNotAMock() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Facade {
-                      private String name;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.InjectMocks;
-                  import org.powermock.reflect.Whitebox;
+                    java(
+                            """
+                                    class Facade {
+                                        private String name;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.InjectMocks;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class FacadeTest {
+                                    public class FacadeTest {
 
-                      @InjectMocks
-                      private Facade testObj;
+                                        @InjectMocks
+                                        private Facade testObj;
 
-                      private String name = "x";
+                                        private String name = "x";
 
-                      @Before
-                      public void setUp() {
-                          Whitebox.setInternalState(testObj, "name", name);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            Whitebox.setInternalState(testObj, "name", name);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -194,34 +194,34 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void leavesCallsWhoseTargetIsItselfAMock() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Action {
-                      private String identity;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.Mock;
-                  import org.powermock.reflect.Whitebox;
+                    java(
+                            """
+                                    class Action {
+                                        private String identity;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.Mock;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class ActionTest {
+                                    public class ActionTest {
 
-                      @Mock
-                      private Action action;
+                                        @Mock
+                                        private Action action;
 
-                      @Mock
-                      private String identity;
+                                        @Mock
+                                        private String identity;
 
-                      @Before
-                      public void setUp() {
-                          Whitebox.setInternalState(action, "identity", identity);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            Whitebox.setInternalState(action, "identity", identity);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -229,39 +229,39 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void leavesCallsWhereTheMockNameDoesNotMatchTheField() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Collaborator {
-                  }
+                    java(
+                            """
+                                    class Collaborator {
+                                    }
 
-                  class Facade {
-                      private Collaborator first;
-                      private Collaborator second;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.InjectMocks;
-                  import org.mockito.Mock;
-                  import org.powermock.reflect.Whitebox;
+                                    class Facade {
+                                        private Collaborator first;
+                                        private Collaborator second;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.InjectMocks;
+                                    import org.mockito.Mock;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class FacadeTest {
+                                    public class FacadeTest {
 
-                      @InjectMocks
-                      private Facade testObj;
+                                        @InjectMocks
+                                        private Facade testObj;
 
-                      @Mock
-                      private Collaborator collaboratorMock;
+                                        @Mock
+                                        private Collaborator collaboratorMock;
 
-                      @Before
-                      public void setUp() {
-                          Whitebox.setInternalState(testObj, "second", collaboratorMock);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            Whitebox.setInternalState(testObj, "second", collaboratorMock);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -269,37 +269,37 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void leavesObjectUnderTestThatIsReassignedInSetUp() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Collaborator {
-                  }
+                    java(
+                            """
+                                    class Collaborator {
+                                    }
 
-                  class Queue {
-                      private Collaborator collaborator;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.Mock;
-                  import org.powermock.reflect.Whitebox;
+                                    class Queue {
+                                        private Collaborator collaborator;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.Mock;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class QueueTest {
+                                    public class QueueTest {
 
-                      private Queue queue = new Queue();
+                                        private Queue queue = new Queue();
 
-                      @Mock
-                      private Collaborator collaborator;
+                                        @Mock
+                                        private Collaborator collaborator;
 
-                      @Before
-                      public void setUp() {
-                          queue = new Queue();
-                          Whitebox.setInternalState(queue, "collaborator", collaborator);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            queue = new Queue();
+                                            Whitebox.setInternalState(queue, "collaborator", collaborator);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -307,45 +307,45 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void leavesObjectUnderTestMockitoWouldBuildWithAConstructor() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Collaborator {
-                  }
+                    java(
+                            """
+                                    class Collaborator {
+                                    }
 
-                  class Notifier {
-                  }
+                                    class Notifier {
+                                    }
 
-                  class Service {
-                      private Collaborator collaborator;
+                                    class Service {
+                                        private Collaborator collaborator;
 
-                      Service(Collaborator collaborator, Notifier notifier) {
-                          this.collaborator = collaborator;
-                      }
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.InjectMocks;
-                  import org.mockito.Mock;
-                  import org.powermock.reflect.Whitebox;
+                                        Service(Collaborator collaborator, Notifier notifier) {
+                                            this.collaborator = collaborator;
+                                        }
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.InjectMocks;
+                                    import org.mockito.Mock;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class ServiceTest {
+                                    public class ServiceTest {
 
-                      @InjectMocks
-                      private Service service;
+                                        @InjectMocks
+                                        private Service service;
 
-                      @Mock
-                      private Collaborator collaborator;
+                                        @Mock
+                                        private Collaborator collaborator;
 
-                      @Before
-                      public void setUp() {
-                          Whitebox.setInternalState(service, "collaborator", collaborator);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            Whitebox.setInternalState(service, "collaborator", collaborator);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -353,43 +353,43 @@ class PowerMockWhiteboxSetInternalStateToInjectMocksTest implements RewriteTest 
         void constructedObjectWithOtherFieldsMatchingMocksIsLeftAlone() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  class Collaborator {
-                  }
+                    java(
+                            """
+                                    class Collaborator {
+                                    }
 
-                  class Auditor {
-                  }
+                                    class Auditor {
+                                    }
 
-                  class Queue {
-                      private Collaborator collaborator;
-                      private Auditor auditor;
-                  }
-                  """
-              ),
-              java(
-                """
-                  import org.junit.Before;
-                  import org.mockito.Mock;
-                  import org.powermock.reflect.Whitebox;
+                                    class Queue {
+                                        private Collaborator collaborator;
+                                        private Auditor auditor;
+                                    }
+                                    """
+                    ),
+                    java(
+                            """
+                                    import org.junit.Before;
+                                    import org.mockito.Mock;
+                                    import org.powermock.reflect.Whitebox;
 
-                  public class QueueTest {
+                                    public class QueueTest {
 
-                      private Queue queue = new Queue();
+                                        private Queue queue = new Queue();
 
-                      @Mock
-                      private Collaborator collaborator;
+                                        @Mock
+                                        private Collaborator collaborator;
 
-                      @Mock
-                      private Auditor auditor;
+                                        @Mock
+                                        private Auditor auditor;
 
-                      @Before
-                      public void setUp() {
-                          Whitebox.setInternalState(queue, "collaborator", collaborator);
-                      }
-                  }
-                  """
-              )
+                                        @Before
+                                        public void setUp() {
+                                            Whitebox.setInternalState(queue, "collaborator", collaborator);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

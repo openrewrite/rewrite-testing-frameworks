@@ -164,7 +164,7 @@ public class JUnitParamsRunnerToParameterized extends Recipe {
                                 !identifier.getFieldType().hasFlags(Flag.Static) &&
                                 TypeUtils.isAssignableTo(TypeUtils.asFullyQualified(identifier.getFieldType().getOwner()), classType) &&
                                 !(getCursor().getParentTreeCursor().getValue() instanceof J.FieldAccess &&
-                                  ((J.FieldAccess) getCursor().getParentTreeCursor().getValue()).getName() == identifier)) {
+                                        ((J.FieldAccess) getCursor().getParentTreeCursor().getValue()).getName() == identifier)) {
                             instance[0] = true;
                         }
                         return identifier;
@@ -389,17 +389,17 @@ public class JUnitParamsRunnerToParameterized extends Recipe {
                 if (parameterizedTestArgument == null) {
                     return JavaTemplate.builder("@ParameterizedTest")
                             .javaParser(JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx,
-                                    "junit-jupiter-api-5",
-                                    "junit-jupiter-params-5"))
+                                    .classpathFromResources(ctx,
+                                            "junit-jupiter-api-5",
+                                            "junit-jupiter-params-5"))
                             .imports("org.junit.jupiter.params.ParameterizedTest").build()
                             .apply(anno, ((J.Annotation) anno.getValue()).getCoordinates().replace());
                 }
                 return JavaTemplate.builder("@ParameterizedTest(name = \"#{}\")")
                         .javaParser(JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx,
-                                "junit-jupiter-api-5",
-                                "junit-jupiter-params-5"))
+                                .classpathFromResources(ctx,
+                                        "junit-jupiter-api-5",
+                                        "junit-jupiter-params-5"))
                         .imports("org.junit.jupiter.params.ParameterizedTest").build()
                         .apply(anno, ((J.Annotation) anno.getValue()).getCoordinates().replace(),
                                 parameterizedTestArgument);
@@ -412,9 +412,9 @@ public class JUnitParamsRunnerToParameterized extends Recipe {
                 String initMethodName = junitParamsDefaultInitMethodName(methodName);
                 JavaTemplate methodSourceTemplate = JavaTemplate.builder("@MethodSource(#{})")
                         .javaParser(JavaParser.fromJavaVersion()
-                            .classpathFromResources(ctx,
-                                "junit-jupiter-api-5",
-                                "junit-jupiter-params-5"))
+                                .classpathFromResources(ctx,
+                                        "junit-jupiter-api-5",
+                                        "junit-jupiter-params-5"))
                         .imports("org.junit.jupiter.params.provider.MethodSource").build();
                 if (initMethods.contains(initMethodName)) {
                     return methodSourceTemplate.apply(anno, ((J.Annotation) anno.getValue()).getCoordinates().replace(), "\"" + initMethodName + "\"");

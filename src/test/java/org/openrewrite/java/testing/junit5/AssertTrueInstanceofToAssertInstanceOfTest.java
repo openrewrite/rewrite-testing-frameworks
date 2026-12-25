@@ -28,9 +28,9 @@ class AssertTrueInstanceofToAssertInstanceOfTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "junit-4"))
-          .recipe(new AssertTrueInstanceofToAssertInstanceOf());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "junit-4"))
+                .recipe(new AssertTrueInstanceofToAssertInstanceOf());
     }
 
     @DocumentExample
@@ -38,266 +38,266 @@ class AssertTrueInstanceofToAssertInstanceOfTest implements RewriteTest {
     void jUnit5() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertTrue(list instanceof List);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertTrue(list instanceof List);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertInstanceOf(List.class, list);
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertInstanceOf(List.class, list);
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void jUnit5WithReason() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertTrue(list instanceof Iterable, "Not instance of Iterable");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertTrue(list instanceof Iterable, "Not instance of Iterable");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertInstanceOf(Iterable.class, list, "Not instance of Iterable");
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertInstanceOf(Iterable.class, list, "Not instance of Iterable");
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void jUnit4() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.Assert.assertTrue;
+                                import static org.junit.Assert.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertTrue(list instanceof Iterable);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertTrue(list instanceof Iterable);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertInstanceOf(Iterable.class, list);
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertInstanceOf(Iterable.class, list);
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void jUnit4WithReason() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.Assert.assertTrue;
+                                import static org.junit.Assert.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertTrue("Not instance of Iterable", list instanceof Iterable);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertTrue("Not instance of Iterable", list instanceof Iterable);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertInstanceOf(Iterable.class, list, "Not instance of Iterable");
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertInstanceOf(Iterable.class, list, "Not instance of Iterable");
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void jUnit4GenericInstanceOf() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.Assert.assertTrue;
+                                import static org.junit.Assert.assertTrue;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertTrue(list instanceof List<?>);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.ArrayList;
-              import java.util.List;
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertTrue(list instanceof List<?>);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void testJUnit5() {
-                      List<String> list = new ArrayList<>();
-                      assertInstanceOf(List.class, list);
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void testJUnit5() {
+                                        List<String> list = new ArrayList<>();
+                                        assertInstanceOf(List.class, list);
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void customType() {
         //language=java
         rewriteRun(
-          java(
-            """
-              class Foo {}
-              """
-          ),
-          java(
-            """
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                class Foo {}
+                                """
+                ),
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              class ATest {
-                  @Test
-                  void test() {
-                      Object obj = new Foo();
-                      assertTrue(obj instanceof Foo);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void test() {
+                                        Object obj = new Foo();
+                                        assertTrue(obj instanceof Foo);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  @Test
-                  void test() {
-                      Object obj = new Foo();
-                      assertInstanceOf(Foo.class, obj);
-                  }
-              }
-              """
-          ));
+                                class ATest {
+                                    @Test
+                                    void test() {
+                                        Object obj = new Foo();
+                                        assertInstanceOf(Foo.class, obj);
+                                    }
+                                }
+                                """
+                ));
     }
 
     @Test
     void keepAssertionsQualifier() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              class ATest {
-                  static void assertInstanceOf(Class<?> type, Object value) {
-                      throw new AssertionError("wrong owner");
-                  }
+                                class ATest {
+                                    static void assertInstanceOf(Class<?> type, Object value) {
+                                        throw new AssertionError("wrong owner");
+                                    }
 
-                  void test(Object value) {
-                      Assertions.assertTrue(value instanceof String);
-                      Assertions.assertTrue(value instanceof String, "reason");
-                      org.junit.jupiter.api.Assertions.assertTrue(value instanceof String);
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                    void test(Object value) {
+                                        Assertions.assertTrue(value instanceof String);
+                                        Assertions.assertTrue(value instanceof String, "reason");
+                                        org.junit.jupiter.api.Assertions.assertTrue(value instanceof String);
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              class ATest {
-                  static void assertInstanceOf(Class<?> type, Object value) {
-                      throw new AssertionError("wrong owner");
-                  }
+                                class ATest {
+                                    static void assertInstanceOf(Class<?> type, Object value) {
+                                        throw new AssertionError("wrong owner");
+                                    }
 
-                  void test(Object value) {
-                      Assertions.assertInstanceOf(String.class, value);
-                      Assertions.assertInstanceOf(String.class, value, "reason");
-                      org.junit.jupiter.api.Assertions.assertInstanceOf(String.class, value);
-                  }
-              }
-              """
-          ));
+                                    void test(Object value) {
+                                        Assertions.assertInstanceOf(String.class, value);
+                                        Assertions.assertInstanceOf(String.class, value, "reason");
+                                        org.junit.jupiter.api.Assertions.assertInstanceOf(String.class, value);
+                                    }
+                                }
+                                """
+                ));
     }
 }

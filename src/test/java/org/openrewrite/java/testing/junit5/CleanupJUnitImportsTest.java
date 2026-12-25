@@ -31,95 +31,95 @@ class CleanupJUnitImportsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .parser(KotlinParser.builder()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new CleanupJUnitImports());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .parser(KotlinParser.builder()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new CleanupJUnitImports());
     }
 
     @DocumentExample
     @Test
     void removesUnusedImport() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.Test;
 
-              public class MyTest {}
-              """,
-            """
-              public class MyTest {}
-              """
-          ),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.Test
+                                public class MyTest {}
+                                """,
+                        """
+                                public class MyTest {}
+                                """
+                ),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.Test
 
-              class MyTest {}
-              """,
-            """
-              class MyTest {}
-              """
-          )
+                                class MyTest {}
+                                """,
+                        """
+                                class MyTest {}
+                                """
+                )
         );
     }
 
     @Test
     void leavesOtherImportsAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import java.util.Arrays;
-              import java.util.Collections;
-              import java.util.HashSet;
+                //language=java
+                java(
+                        """
+                                import java.util.Arrays;
+                                import java.util.Collections;
+                                import java.util.HashSet;
 
-              public class MyTest {
-              }
-              """
-          ),
-          //language=kotlin
-          kotlin(
-            """
-              import java.util.Arrays
-              import java.util.Collections
-              import java.util.HashSet
+                                public class MyTest {
+                                }
+                                """
+                ),
+                //language=kotlin
+                kotlin(
+                        """
+                                import java.util.Arrays
+                                import java.util.Collections
+                                import java.util.HashSet
 
-              class MyTest {
-              }
-              """
-          )
+                                class MyTest {
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void leavesUsedJUnitImportAlone() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.junit.Test;
+                //language=java
+                java(
+                        """
+                                import org.junit.Test;
 
-              public class MyTest {
-                  @Test
-                  public void foo() {}
-              }
-              """
-          ),
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.Test
+                                public class MyTest {
+                                    @Test
+                                    public void foo() {}
+                                }
+                                """
+                ),
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.Test
 
-              class MyTest {
-                  @Test
-                  fun foo() {}
-              }
-              """
-          )
+                                class MyTest {
+                                    @Test
+                                    fun foo() {}
+                                }
+                                """
+                )
         );
 
     }

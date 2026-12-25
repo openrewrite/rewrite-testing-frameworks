@@ -48,15 +48,15 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
 
     enum JHipsterMatcher {
         SAME_INSTANT("sameInstant", "ZonedDateTimeMatcher", "org.hamcrest.TypeSafeDiagnosingMatcher",
-                "java.time.ZonedDateTime", "String", "date.isEqual(ZonedDateTime.parse(item))",
-                "public static Consumer<String> sameInstant(ZonedDateTime %1$s) {\n" +
-                "    return item -> assertThat(ZonedDateTime.parse(item).toInstant()).isEqualTo(%1$s.toInstant());\n" +
-                "}"),
+            "java.time.ZonedDateTime", "String", "date.isEqual(ZonedDateTime.parse(item))",
+            "public static Consumer<String> sameInstant(ZonedDateTime %1$s) {\n" +
+                    "    return item -> assertThat(ZonedDateTime.parse(item).toInstant()).isEqualTo(%1$s.toInstant());\n" +
+                    "}"),
         SAME_NUMBER("sameNumber", "NumberMatcher", "org.hamcrest.TypeSafeMatcher",
                 "java.math.BigDecimal", "Number", "value.compareTo(bigDecimal)==0",
                 "public static Consumer<Number> sameNumber(BigDecimal %1$s) {\n" +
-                "    return item -> assertThat(asDecimal(item)).isEqualByComparingTo(%1$s);\n" +
-                "}");
+                        "    return item -> assertThat(asDecimal(item)).isEqualByComparingTo(%1$s);\n" +
+                        "}");
 
         final String factory;
         final String className;
@@ -76,7 +76,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
         final String requirement;
 
         JHipsterMatcher(String factory, String className, String superType, String parameterType, String valueType,
-                        String comparison, String requirement) {
+                String comparison, String requirement) {
             this.factory = factory;
             this.className = className;
             this.superType = superType;
@@ -99,8 +99,8 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
             }
             for (JHipsterMatcher matcher : values()) {
                 if (matcher.factory.equals(type.getName()) &&
-                    TypeUtils.isOfClassType(type.getParameterTypes().get(0), matcher.parameterType) &&
-                    TypeUtils.isOfClassType(type.getReturnType(), matcher.classIn(type.getDeclaringType()))) {
+                        TypeUtils.isOfClassType(type.getParameterTypes().get(0), matcher.parameterType) &&
+                        TypeUtils.isOfClassType(type.getReturnType(), matcher.classIn(type.getDeclaringType()))) {
                     return matcher;
                 }
             }
@@ -172,8 +172,8 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
                 }
                 for (JHipsterMatcher matcher : JHipsterMatcher.values()) {
                     if (matcher.className.equals(type.getClassName().substring(type.getClassName().lastIndexOf('.') + 1)) &&
-                        type.getFullyQualifiedName().equals(matcher.classIn(type.getOwningClass())) &&
-                        !isInDeclaration(getCursor(), matcher, type.getOwningClass())) {
+                            type.getFullyQualifiedName().equals(matcher.classIn(type.getOwningClass())) &&
+                            !isInDeclaration(getCursor(), matcher, type.getOwningClass())) {
                         acc.blocked.add(matcher.key(type.getOwningClass()));
                     }
                 }
@@ -189,21 +189,21 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
         J.ClassDeclaration matcherClass = matcherClass(owner, matcher);
         J.MethodDeclaration factory = factory(owner, matcher);
         if (matcherClass == null || factory == null || factory.getBody() == null ||
-            factory.getBody().getStatements().size() != 1 ||
-            !(factory.getBody().getStatements().get(0) instanceof J.Return)) {
+                factory.getBody().getStatements().size() != 1 ||
+                !(factory.getBody().getStatements().get(0) instanceof J.Return)) {
             return false;
         }
         Expression returned = ((J.Return) factory.getBody().getStatements().get(0)).getExpression();
         if (!(returned instanceof J.NewClass) ||
-            !TypeUtils.isOfClassType(((J.NewClass) returned).getType(), matcher.classIn(owner.getType()))) {
+                !TypeUtils.isOfClassType(((J.NewClass) returned).getType(), matcher.classIn(owner.getType()))) {
             return false;
         }
         for (Statement statement : matcherClass.getBody().getStatements()) {
             if (statement instanceof J.MethodDeclaration &&
-                "matchesSafely".equals(((J.MethodDeclaration) statement).getSimpleName())) {
+                    "matchesSafely".equals(((J.MethodDeclaration) statement).getSimpleName())) {
                 J.Block body = ((J.MethodDeclaration) statement).getBody();
                 return body != null && body.printTrimmed().replaceAll("\\s", "").contains(matcher.comparison) &&
-                       (matcher != JHipsterMatcher.SAME_NUMBER || asDecimal(matcherClass) != null);
+                        (matcher != JHipsterMatcher.SAME_NUMBER || asDecimal(matcherClass) != null);
             }
         }
         return false;
@@ -214,7 +214,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
             if (statement instanceof J.ClassDeclaration) {
                 J.ClassDeclaration nested = (J.ClassDeclaration) statement;
                 if (matcher.className.equals(nested.getSimpleName()) && nested.getExtends() != null &&
-                    TypeUtils.isOfClassType(nested.getExtends().getType(), matcher.superType)) {
+                        TypeUtils.isOfClassType(nested.getExtends().getType(), matcher.superType)) {
                     return nested;
                 }
             }
@@ -227,8 +227,8 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
             if (statement instanceof J.MethodDeclaration) {
                 J.MethodDeclaration method = (J.MethodDeclaration) statement;
                 if (matcher.factory.equals(method.getSimpleName()) && method.getMethodType() != null &&
-                    method.getMethodType().getParameterTypes().size() == 1 &&
-                    TypeUtils.isOfClassType(method.getMethodType().getParameterTypes().get(0), matcher.parameterType)) {
+                        method.getMethodType().getParameterTypes().size() == 1 &&
+                        TypeUtils.isOfClassType(method.getMethodType().getParameterTypes().get(0), matcher.parameterType)) {
                     return method;
                 }
             }
@@ -242,7 +242,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
     private static J.@Nullable MethodDeclaration asDecimal(J.ClassDeclaration numberMatcher) {
         for (Statement statement : numberMatcher.getBody().getStatements()) {
             if (statement instanceof J.MethodDeclaration && "asDecimal".equals(((J.MethodDeclaration) statement).getSimpleName()) &&
-                ((J.MethodDeclaration) statement).hasModifier(J.Modifier.Type.Static)) {
+                    ((J.MethodDeclaration) statement).hasModifier(J.Modifier.Type.Static)) {
                 return (J.MethodDeclaration) statement;
             }
         }
@@ -252,8 +252,8 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
     private static boolean isMatcherOfAnAssertion(J.MethodInvocation matcher, Cursor parent) {
         Object assertion = parent.getValue();
         return assertion instanceof J.MethodInvocation && ASSERT_THAT.matches((J.MethodInvocation) assertion) &&
-               ((J.MethodInvocation) assertion).getArguments().size() == 2 &&
-               ((J.MethodInvocation) assertion).getArguments().get(1) == matcher;
+                ((J.MethodInvocation) assertion).getArguments().size() == 2 &&
+                ((J.MethodInvocation) assertion).getArguments().get(1) == matcher;
     }
 
     /**
@@ -263,7 +263,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
         for (Cursor c = cursor; c != null; c = c.getParent()) {
             Object value = c.getValue();
             if (value instanceof J.ClassDeclaration &&
-                TypeUtils.isOfClassType(((J.ClassDeclaration) value).getType(), matcher.classIn(owner))) {
+                    TypeUtils.isOfClassType(((J.ClassDeclaration) value).getType(), matcher.classIn(owner))) {
                 return true;
             }
             if (value instanceof J.MethodDeclaration && matcher.factory.equals(((J.MethodDeclaration) value).getSimpleName())) {
@@ -314,7 +314,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
 
             private boolean isMoved(Statement statement) {
                 return statement instanceof J.MethodDeclaration &&
-                       moved.contains(((J.MethodDeclaration) statement).getSimpleName());
+                        moved.contains(((J.MethodDeclaration) statement).getSimpleName());
             }
 
             private J.ClassDeclaration replaceDeclarations(J.ClassDeclaration owner, JHipsterMatcher matcher) {
@@ -342,13 +342,13 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
                 J.MethodDeclaration md = (J.MethodDeclaration) super.visitMethodDeclaration(method, ctx);
                 J.ClassDeclaration owner = getCursor().firstEnclosing(J.ClassDeclaration.class);
                 if (owner == null || owner.getType() == null || md.getParameters().size() != 1 ||
-                    !(md.getParameters().get(0) instanceof J.VariableDeclarations)) {
+                        !(md.getParameters().get(0) instanceof J.VariableDeclarations)) {
                     return md;
                 }
                 for (JHipsterMatcher matcher : JHipsterMatcher.values()) {
                     if (matcher.factory.equals(md.getSimpleName()) && acc.migrates(matcher.key(owner.getType())) &&
-                        md.getMethodType() != null &&
-                        TypeUtils.isOfClassType(md.getMethodType().getParameterTypes().get(0), matcher.parameterType)) {
+                            md.getMethodType() != null &&
+                            TypeUtils.isOfClassType(md.getMethodType().getParameterTypes().get(0), matcher.parameterType)) {
                         String parameter = ((J.VariableDeclarations) md.getParameters().get(0)).getVariables().get(0).getSimpleName();
                         maybeAddImport("java.util.function.Consumer");
                         maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
@@ -390,12 +390,12 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
                     J.MethodInvocation satisfies = (J.MethodInvocation) l.getBody();
                     String parameter = parameterName(l.getParameters().getParameters().get(0));
                     if (parameter != null && "satisfies".equals(satisfies.getSimpleName()) &&
-                        satisfies.getArguments().size() == 1 && satisfies.getSelect() instanceof J.MethodInvocation &&
-                        "assertThat".equals(((J.MethodInvocation) satisfies.getSelect()).getSimpleName()) &&
-                        isRequirementCall(satisfies.getArguments().get(0))) {
+                            satisfies.getArguments().size() == 1 && satisfies.getSelect() instanceof J.MethodInvocation &&
+                            "assertThat".equals(((J.MethodInvocation) satisfies.getSelect()).getSimpleName()) &&
+                            isRequirementCall(satisfies.getArguments().get(0))) {
                         List<Expression> actual = ((J.MethodInvocation) satisfies.getSelect()).getArguments();
                         if (actual.size() == 1 && actual.get(0) instanceof J.Identifier &&
-                            parameter.equals(((J.Identifier) actual.get(0)).getSimpleName())) {
+                                parameter.equals(((J.Identifier) actual.get(0)).getSimpleName())) {
                             return satisfies.getArguments().get(0).withPrefix(l.getPrefix());
                         }
                     }
@@ -477,7 +477,7 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
         public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
             J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
             if (helper.getName().equals(mi.getSimpleName()) && mi.getSelect() == null &&
-                mi.getArguments().size() == helper.getParameterTypes().size()) {
+                    mi.getArguments().size() == helper.getParameterTypes().size()) {
                 return mi.withMethodType(helper).withName(mi.getName().withType(helper));
             }
             return mi;
@@ -519,8 +519,8 @@ public class JHipsterMatchersToAssertJ extends ScanningRecipe<JHipsterMatchersTo
         }
         for (JHipsterMatcher matcher : JHipsterMatcher.values()) {
             if (matcher.factory.equals(type.getName()) &&
-                TypeUtils.isOfClassType(type.getParameterTypes().get(0), matcher.parameterType) &&
-                TypeUtils.isOfClassType(type.getReturnType(), "java.util.function.Consumer")) {
+                    TypeUtils.isOfClassType(type.getParameterTypes().get(0), matcher.parameterType) &&
+                    TypeUtils.isOfClassType(type.getReturnType(), "java.util.function.Consumer")) {
                 return true;
             }
         }

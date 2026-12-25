@@ -32,9 +32,9 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "hamcrest-3"))
-          .recipe(new HamcrestInstanceOfToJUnit5());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "hamcrest-3"))
+                .recipe(new HamcrestInstanceOfToJUnit5());
     }
 
     @DocumentExample
@@ -42,44 +42,44 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
     void instanceOf() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.instanceOf;
-              import static org.hamcrest.Matchers.isA;
-              import static org.hamcrest.Matchers.not;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.instanceOf;
+                                import static org.hamcrest.Matchers.isA;
+                                import static org.hamcrest.Matchers.not;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertThat(list, instanceOf(Iterable.class));
-                      assertThat(list, not(instanceOf(Integer.class)));
-                      assertThat(list, isA(Iterable.class));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertThat(list, instanceOf(Iterable.class));
+                                        assertThat(list, not(instanceOf(Integer.class)));
+                                        assertThat(list, isA(Iterable.class));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertInstanceOf(Iterable.class, list);
-                      assertFalse(Integer.class.isAssignableFrom(list.getClass()));
-                      assertInstanceOf(Iterable.class, list);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertInstanceOf(Iterable.class, list);
+                                        assertFalse(Integer.class.isAssignableFrom(list.getClass()));
+                                        assertInstanceOf(Iterable.class, list);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -88,38 +88,38 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
     void notFromCoreMatchers() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.instanceOf;
-              import static org.hamcrest.CoreMatchers.not;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.CoreMatchers.instanceOf;
+                                import static org.hamcrest.CoreMatchers.not;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertThat(list, not(instanceOf(Integer.class)));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertThat(list, not(instanceOf(Integer.class)));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertFalse(Integer.class.isAssignableFrom(list.getClass()));
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertFalse(Integer.class.isAssignableFrom(list.getClass()));
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -127,40 +127,40 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
     void instanceOfAndIsAFromCoreMatchers() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                java(
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.CoreMatchers.instanceOf;
-              import static org.hamcrest.CoreMatchers.isA;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.CoreMatchers.instanceOf;
+                                import static org.hamcrest.CoreMatchers.isA;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertThat(list, instanceOf(Iterable.class));
-                      assertThat(list, isA(Iterable.class));
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
-              import java.util.List;
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertThat(list, instanceOf(Iterable.class));
+                                        assertThat(list, isA(Iterable.class));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
+                                import java.util.List;
 
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
-                  @Test
-                  void testInstance() {
-                      assertInstanceOf(Iterable.class, list);
-                      assertInstanceOf(Iterable.class, list);
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
+                                    @Test
+                                    void testInstance() {
+                                        assertInstanceOf(Iterable.class, list);
+                                        assertInstanceOf(Iterable.class, list);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -168,117 +168,117 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
     void assertionsWithReason() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.List;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import java.util.List;
+                                import org.junit.jupiter.api.Test;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.instanceOf;
-              import static org.hamcrest.Matchers.isA;
-              import static org.hamcrest.Matchers.not;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.instanceOf;
+                                import static org.hamcrest.Matchers.isA;
+                                import static org.hamcrest.Matchers.not;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
 
-                  @Test
-                  void testInstance() {
-                      assertThat("Examined object is not instance of Iterable", list, instanceOf(Iterable.class));
-                      assertThat("Examined object is not instance of Iterable", list, isA(Iterable.class));
-                      assertThat("Examined object must not be instance of Integer", list, not(instanceOf(Integer.class)));
-                  }
-              }
-              """,
-            """
-              import java.util.List;
-              import org.junit.jupiter.api.Test;
+                                    @Test
+                                    void testInstance() {
+                                        assertThat("Examined object is not instance of Iterable", list, instanceOf(Iterable.class));
+                                        assertThat("Examined object is not instance of Iterable", list, isA(Iterable.class));
+                                        assertThat("Examined object must not be instance of Integer", list, not(instanceOf(Integer.class)));
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.List;
+                                import org.junit.jupiter.api.Test;
 
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class ATest {
-                  private static final List<Integer> list = List.of();
+                                class ATest {
+                                    private static final List<Integer> list = List.of();
 
-                  @Test
-                  void testInstance() {
-                      assertInstanceOf(Iterable.class, list, "Examined object is not instance of Iterable");
-                      assertInstanceOf(Iterable.class, list, "Examined object is not instance of Iterable");
-                      assertFalse(Integer.class.isAssignableFrom(list.getClass()), "Examined object must not be instance of Integer");
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    void testInstance() {
+                                        assertInstanceOf(Iterable.class, list, "Examined object is not instance of Iterable");
+                                        assertInstanceOf(Iterable.class, list, "Examined object is not instance of Iterable");
+                                        assertFalse(Integer.class.isAssignableFrom(list.getClass()), "Examined object must not be instance of Integer");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void migrateSupportedMatchersBesideOpaqueMatcher() {
         rewriteRun(
-          java(
-            """
-              import org.hamcrest.Matcher;
+                java(
+                        """
+                                import org.hamcrest.Matcher;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.instanceOf;
-              import static org.hamcrest.Matchers.isA;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.instanceOf;
+                                import static org.hamcrest.Matchers.isA;
 
-              class Example {
-                  void test(String actual) {
-                      Matcher<Object> matcher = instanceOf(String.class);
-                      assertThat(actual, matcher);
-                      assertThat(actual, instanceOf(CharSequence.class));
-                      assertThat(actual, isA(String.class));
-                  }
-              }
-              """,
-            """
-              import org.hamcrest.Matcher;
+                                class Example {
+                                    void test(String actual) {
+                                        Matcher<Object> matcher = instanceOf(String.class);
+                                        assertThat(actual, matcher);
+                                        assertThat(actual, instanceOf(CharSequence.class));
+                                        assertThat(actual, isA(String.class));
+                                    }
+                                }
+                                """,
+                        """
+                                import org.hamcrest.Matcher;
 
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.instanceOf;
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.instanceOf;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Example {
-                  void test(String actual) {
-                      Matcher<Object> matcher = instanceOf(String.class);
-                      assertThat(actual, matcher);
-                      assertInstanceOf(CharSequence.class, actual);
-                      assertInstanceOf(String.class, actual);
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    void test(String actual) {
+                                        Matcher<Object> matcher = instanceOf(String.class);
+                                        assertThat(actual, matcher);
+                                        assertInstanceOf(CharSequence.class, actual);
+                                        assertInstanceOf(String.class, actual);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void preserveNestedDirectNotParity() {
         rewriteRun(
-          java(
-            """
-              import static org.hamcrest.MatcherAssert.assertThat;
-              import static org.hamcrest.Matchers.instanceOf;
-              import static org.hamcrest.Matchers.not;
+                java(
+                        """
+                                import static org.hamcrest.MatcherAssert.assertThat;
+                                import static org.hamcrest.Matchers.instanceOf;
+                                import static org.hamcrest.Matchers.not;
 
-              class Example {
-                  void test(String actual) {
-                      assertThat(actual, not(not(instanceOf(String.class))));
-                      assertThat("literal reason", actual, not(not(not(instanceOf(Integer.class)))));
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertFalse;
-              import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+                                class Example {
+                                    void test(String actual) {
+                                        assertThat(actual, not(not(instanceOf(String.class))));
+                                        assertThat("literal reason", actual, not(not(not(instanceOf(Integer.class)))));
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertFalse;
+                                import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
-              class Example {
-                  void test(String actual) {
-                      assertInstanceOf(String.class, actual);
-                      assertFalse(Integer.class.isAssignableFrom(actual.getClass()), "literal reason");
-                  }
-              }
-              """
-          )
+                                class Example {
+                                    void test(String actual) {
+                                        assertInstanceOf(String.class, actual);
+                                        assertFalse(Integer.class.isAssignableFrom(actual.getClass()), "literal reason");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -288,231 +288,231 @@ class HamcrestInstanceOfToJUnit5Test implements RewriteTest {
         @Test
         void retainMatcherIdentifier() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat(actual, matcher);
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat(actual, matcher);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainMatcherField() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      private final Matcher<Object> matcher = instanceOf(String.class);
+                                    class Example {
+                                        private final Matcher<Object> matcher = instanceOf(String.class);
 
-                      void test(Object actual) {
-                          assertThat(actual, this.matcher);
-                      }
-                  }
-                  """
-              )
+                                        void test(Object actual) {
+                                            assertThat(actual, this.matcher);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainParenthesizedMatcher() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat(actual, (matcher));
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat(actual, (matcher));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainCastMatcher() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat(actual, (Matcher<Object>) matcher);
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat(actual, (Matcher<Object>) matcher);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainNotWrappedMatcher() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
-                  import static org.hamcrest.Matchers.not;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.Matchers.not;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat(actual, not(matcher));
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat(actual, not(matcher));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainNestedNotWrappedMatcher() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
-                  import static org.hamcrest.Matchers.not;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.Matchers.not;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat(actual, not(not(matcher)));
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat(actual, not(not(matcher)));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainOpaqueMatcherWithLiteralReason() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      void test(Object actual) {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat("literal reason", actual, matcher);
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test(Object actual) {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat("literal reason", actual, matcher);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainNullMatcher() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      void test() {
-                          Matcher<Object> applicability = instanceOf(String.class);
-                          Matcher<Object> matcher = null;
-                          assertThat("value", matcher);
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test() {
+                                            Matcher<Object> applicability = instanceOf(String.class);
+                                            Matcher<Object> matcher = null;
+                                            assertThat("value", matcher);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainNullActualWithOpaqueNegation() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
-                  import static org.hamcrest.Matchers.not;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.Matchers.not;
 
-                  class Example {
-                      void test() {
-                          Matcher<Object> matcher = instanceOf(String.class);
-                          assertThat((Object) null, not(matcher));
-                      }
-                  }
-                  """
-              )
+                                    class Example {
+                                        void test() {
+                                            Matcher<Object> matcher = instanceOf(String.class);
+                                            assertThat((Object) null, not(matcher));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void retainObservableMatcherEvaluation() {
             rewriteRun(
-              java(
-                """
-                  import org.hamcrest.Matcher;
+                    java(
+                            """
+                                    import org.hamcrest.Matcher;
 
-                  import static org.hamcrest.MatcherAssert.assertThat;
-                  import static org.hamcrest.Matchers.instanceOf;
+                                    import static org.hamcrest.MatcherAssert.assertThat;
+                                    import static org.hamcrest.Matchers.instanceOf;
 
-                  class Example {
-                      private final StringBuilder trace = new StringBuilder();
+                                    class Example {
+                                        private final StringBuilder trace = new StringBuilder();
 
-                      void test() {
-                          assertThat(reason(), actual(), matcher());
-                      }
+                                        void test() {
+                                            assertThat(reason(), actual(), matcher());
+                                        }
 
-                      String reason() {
-                          trace.append("R");
-                          return "literal reason";
-                      }
+                                        String reason() {
+                                            trace.append("R");
+                                            return "literal reason";
+                                        }
 
-                      Object actual() {
-                          trace.append("A");
-                          return "value";
-                      }
+                                        Object actual() {
+                                            trace.append("A");
+                                            return "value";
+                                        }
 
-                      Matcher<Object> matcher() {
-                          trace.append("M");
-                          return instanceOf(String.class);
-                      }
-                  }
-                  """
-              )
+                                        Matcher<Object> matcher() {
+                                            trace.append("M");
+                                            return instanceOf(String.class);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

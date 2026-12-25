@@ -157,7 +157,7 @@ public class CloseUnclosedStaticMocks extends Recipe {
             String mockedClassName = getMockedClassName((J.MethodInvocation) namedVariable.getInitializer());
             if (mockedClassName != null) {
                 boolean isStatic = vd.hasModifier(J.Modifier.Type.Static) ||
-                                Boolean.TRUE.equals(getCursor().getNearestMessage("staticMethod"));
+                        Boolean.TRUE.equals(getCursor().getNearestMessage("staticMethod"));
                 J.MethodInvocation mockStatic = (J.MethodInvocation) namedVariable.getInitializer();
                 doAfterVisit(new DeclareMockVarAndClose(getScopedClassName(), varName, mockedClassName,
                         mockStatic.getType() instanceof JavaType.Parameterized ? (JavaType.Parameterized) mockStatic.getType() : null, isStatic));
@@ -345,8 +345,8 @@ public class CloseUnclosedStaticMocks extends Recipe {
                 public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
                     J.MethodInvocation mi = super.visitMethodInvocation(method, p);
                     if (mi.getMethodType() == null && mi.getSelect() instanceof J.Identifier &&
-                        ((J.Identifier) mi.getSelect()).getSimpleName().equals(varName) &&
-                        "closeOnDemand".equals(mi.getSimpleName()) && fieldType.getType() instanceof JavaType.FullyQualified) {
+                            ((J.Identifier) mi.getSelect()).getSimpleName().equals(varName) &&
+                            "closeOnDemand".equals(mi.getSimpleName()) && fieldType.getType() instanceof JavaType.FullyQualified) {
                         JavaType.Method closeOnDemand = findNoArgMethod((JavaType.FullyQualified) fieldType.getType(), "closeOnDemand");
                         if (closeOnDemand != null) {
                             return mi.withMethodType(closeOnDemand).withName(mi.getName().withType(closeOnDemand));

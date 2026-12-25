@@ -124,7 +124,7 @@ public class MockitoWhenOnStaticToMockStatic extends Recipe {
             }
 
             private List<Statement> maybeWrapStatementsInTryWithResourcesMockedStatic(J.Block block, List<Statement> statements, ExecutionContext ctx,
-                                                                                      Map<String, String> pendingResources) {
+                    Map<String, String> pendingResources) {
                 AtomicBoolean restInTry = new AtomicBoolean(false);
                 return ListUtils.map(statements, (index, statement) -> {
                     if (restInTry.get()) {
@@ -142,7 +142,7 @@ public class MockitoWhenOnStaticToMockStatic extends Recipe {
                             J.VariableDeclarations.NamedVariable staticMockedVariable = pending == null && !wrappingMockedStatic.isPresent() ?
                                     findMockedStaticVariable(getCursor(), invokedType) : null;
                             if ((pending != null || wrappingMockedStatic.isPresent() || staticMockedVariable != null) &&
-                                MockitoUtils.throwsCheckedException(whenArg.getMethodType())) {
+                                    MockitoUtils.throwsCheckedException(whenArg.getMethodType())) {
                                 return statement;
                             }
                             if (pending != null) {
@@ -165,8 +165,8 @@ public class MockitoWhenOnStaticToMockStatic extends Recipe {
             }
 
             private J.Try tryWithMockedStatic(J.Block block, List<Statement> statements, Integer index,
-                                              J.MethodInvocation statement, JavaType.Class invokedType, J.MethodInvocation whenArg, ExecutionContext ctx,
-                                              Map<String, String> pendingResources) {
+                    J.MethodInvocation statement, JavaType.Class invokedType, J.MethodInvocation whenArg, ExecutionContext ctx,
+                    Map<String, String> pendingResources) {
                 String className = invokedType.getClassName();
                 maybeAddImport(outermostClassName(invokedType), false);
                 String variableName = mockName(className, updateCursor(block), statements.subList(index + 1, statements.size()));
@@ -233,7 +233,7 @@ public class MockitoWhenOnStaticToMockStatic extends Recipe {
                 J.Block cursorBlock = (J.Block) getCursor().getValue();
                 List<Expression> stubbingArguments = stubbingArguments(statement);
                 Statement replacement = javaTemplateMockStatic(statement, String.format("%s.when(() -> #{any()}).%s(%s);",
-                                mockedStaticVariableTemplate, statement.getSimpleName(), argumentPlaceholders(stubbingArguments)), ctx)
+                        mockedStaticVariableTemplate, statement.getSimpleName(), argumentPlaceholders(stubbingArguments)), ctx)
                         .<J.Block>apply(getCursor(), cursorBlock.getCoordinates().firstStatement(), templateParameters(asList(variable, whenArg), stubbingArguments))
                         .getStatements().get(0);
                 return replacement.withPrefix(statement.getPrefix());
@@ -363,8 +363,8 @@ public class MockitoWhenOnStaticToMockStatic extends Recipe {
                 String returnTypeName = getReturnTypeName(whenArg);
                 List<Expression> stubbingArguments = stubbingArguments(m);
                 J.MethodInvocation rewritten = KotlinTemplate.builder(String.format(
-                                "%s.`when`<%s> { #{any()} }.%s(%s)",
-                                paramName, returnTypeName, m.getSimpleName(), argumentPlaceholders(stubbingArguments)))
+                        "%s.`when`<%s> { #{any()} }.%s(%s)",
+                        paramName, returnTypeName, m.getSimpleName(), argumentPlaceholders(stubbingArguments)))
                         .imports("org.mockito.MockedStatic")
                         .parser(KotlinParser.builder().classpathFromResources(ctx, "mockito-core-5"))
                         .build()

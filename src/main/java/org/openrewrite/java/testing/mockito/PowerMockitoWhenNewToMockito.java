@@ -43,22 +43,24 @@ public class PowerMockitoWhenNewToMockito extends Recipe {
     private static final String UNSUPPORTED = "";
     private static final MethodMatcher MATCHER = new MethodMatcher("org.mockito.ArgumentMatchers *(..)");
     private static final MethodMatcher LEGACY_MATCHER = new MethodMatcher("org.mockito.Matchers *(..)");
-    private static final Map<String, String> MATCHED_TYPES = new HashMap<String, String>() {{
-        put("anyString", "String");
-        put("anyInt", "Integer");
-        put("anyLong", "Long");
-        put("anyShort", "Short");
-        put("anyByte", "Byte");
-        put("anyChar", "Character");
-        put("anyBoolean", "Boolean");
-        put("anyDouble", "Double");
-        put("anyFloat", "Float");
-        put("anyList", "List");
-        put("anySet", "Set");
-        put("anyMap", "Map");
-        put("anyCollection", "Collection");
-        put("anyIterable", "Iterable");
-    }};
+    private static final Map<String, String> MATCHED_TYPES = new HashMap<String, String>() {
+        {
+            put("anyString", "String");
+            put("anyInt", "Integer");
+            put("anyLong", "Long");
+            put("anyShort", "Short");
+            put("anyByte", "Byte");
+            put("anyChar", "Character");
+            put("anyBoolean", "Boolean");
+            put("anyDouble", "Double");
+            put("anyFloat", "Float");
+            put("anyList", "List");
+            put("anySet", "Set");
+            put("anyMap", "Map");
+            put("anyCollection", "Collection");
+            put("anyIterable", "Iterable");
+        }
+    };
     private static final MethodMatcher VERIFY_NEW = new MethodMatcher("org.powermock.api.mockito.PowerMockito verifyNew(java.lang.Class, ..)");
     private static final MethodMatcher VERIFY_NEW_ARGUMENTS = new MethodMatcher("org.powermock.api.mockito.verification.ConstructorArgumentsVerification with*(..)");
     private static final MethodMatcher TIMES = new MethodMatcher("org.mockito.Mockito times(int)");
@@ -182,7 +184,7 @@ public class PowerMockitoWhenNewToMockito extends Recipe {
 
     private static @Nullable WhenNew whenNew(J tree) {
         if (!(tree instanceof J.MethodInvocation) || !THEN_RETURN.matches((J.MethodInvocation) tree) ||
-            ((J.MethodInvocation) tree).getArguments().size() != 1) {
+                ((J.MethodInvocation) tree).getArguments().size() != 1) {
             return null;
         }
         J.MethodInvocation thenReturn = (J.MethodInvocation) tree;
@@ -278,9 +280,9 @@ public class PowerMockitoWhenNewToMockito extends Recipe {
         J.MethodDeclaration method = sites.get(0).firstEnclosing(J.MethodDeclaration.class);
         for (WhenNew stubbing : stubbings) {
             if (!(stubbing.instance instanceof J.Identifier || stubbing.instance instanceof J.FieldAccess) ||
-                UNSUPPORTED.equals(constructionMatch(stubbing, contextName, new ArrayList<>())) ||
-                !captureable(stubbing.instance, method) ||
-                !stubbing.with.getArguments().stream().allMatch(argument -> captureable(argument, method))) {
+                    UNSUPPORTED.equals(constructionMatch(stubbing, contextName, new ArrayList<>())) ||
+                    !captureable(stubbing.instance, method) ||
+                    !stubbing.with.getArguments().stream().allMatch(argument -> captureable(argument, method))) {
                 return false;
             }
         }
@@ -476,7 +478,7 @@ public class PowerMockitoWhenNewToMockito extends Recipe {
 
         private J.MethodInvocation mockConstructionWithAnswer(Statement stubbing, WhenNew whenNew, ExecutionContext ctx) {
             return JavaTemplate.builder(
-                            "Mockito.mockConstructionWithAnswer(#{any(java.lang.Class)}, AdditionalAnswers.delegatesTo(#{any()}))")
+                    "Mockito.mockConstructionWithAnswer(#{any(java.lang.Class)}, AdditionalAnswers.delegatesTo(#{any()}))")
                     .imports("org.mockito.AdditionalAnswers", "org.mockito.Mockito")
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core-3.12"))
                     .build()

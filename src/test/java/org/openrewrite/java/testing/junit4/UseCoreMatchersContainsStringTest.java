@@ -31,71 +31,71 @@ class UseCoreMatchersContainsStringTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-core-1.3"))
-          .recipeFromResources("org.openrewrite.java.testing.junit4.UseCoreMatchersContainsString");
+                .recipeFromResources("org.openrewrite.java.testing.junit4.UseCoreMatchersContainsString");
     }
 
     private static final String TEST_BEFORE = """
-      import static org.junit.Assert.assertThat;
-      import static org.junit.matchers.JUnitMatchers.containsString;
+            import static org.junit.Assert.assertThat;
+            import static org.junit.matchers.JUnitMatchers.containsString;
 
-      public class FooTest {
-          public void testIt() {
-              assertThat("abc", containsString("b"));
-          }
-      }
-      """;
+            public class FooTest {
+                public void testIt() {
+                    assertThat("abc", containsString("b"));
+                }
+            }
+            """;
 
     private static String pom(String junitVersion) {
         return """
-          <project>
-            <groupId>com.example</groupId>
-            <artifactId>app</artifactId>
-            <version>1.0</version>
-            <dependencies>
-              <dependency>
-                <groupId>junit</groupId>
-                <artifactId>junit</artifactId>
-                <version>%s</version>
-                <scope>test</scope>
-              </dependency>
-            </dependencies>
-          </project>
-          """.formatted(junitVersion);
+                <project>
+                  <groupId>com.example</groupId>
+                  <artifactId>app</artifactId>
+                  <version>1.0</version>
+                  <dependencies>
+                    <dependency>
+                      <groupId>junit</groupId>
+                      <artifactId>junit</artifactId>
+                      <version>%s</version>
+                      <scope>test</scope>
+                    </dependency>
+                  </dependencies>
+                </project>
+                """.formatted(junitVersion);
     }
 
     @Test
     void movesToCoreMatchersOnJUnit4_11OrLater() {
         rewriteRun(
-          mavenProject("app",
-            //language=java
-            srcTestJava(java(
-              TEST_BEFORE,
-              """
-                import static org.hamcrest.CoreMatchers.containsString;
-                import static org.junit.Assert.assertThat;
+                mavenProject("app",
+                        //language=java
+                        srcTestJava(java(
+                                TEST_BEFORE,
+                                """
+                                        import static org.hamcrest.CoreMatchers.containsString;
+                                        import static org.junit.Assert.assertThat;
 
-                public class FooTest {
-                    public void testIt() {
-                        assertThat("abc", containsString("b"));
-                    }
-                }
-                """
-            )),
-            //language=xml
-            pomXml(pom("4.12"))
-          )
+                                        public class FooTest {
+                                            public void testIt() {
+                                                assertThat("abc", containsString("b"));
+                                            }
+                                        }
+                                        """
+                        )),
+                        //language=xml
+                        pomXml(pom("4.12"))
+                )
         );
     }
 
     @Test
     void leavesBeforeJUnit4_11AsItsHamcrestLacksIt() {
         rewriteRun(
-          mavenProject("app",
-            //language=java
-            srcTestJava(java(TEST_BEFORE)),
-            //language=xml
-            pomXml(pom("4.10"))
-          )
+                mavenProject("app",
+                        //language=java
+                        srcTestJava(java(TEST_BEFORE)),
+                        //language=xml
+                        pomXml(pom("4.10"))
+                )
         );
     }
 }

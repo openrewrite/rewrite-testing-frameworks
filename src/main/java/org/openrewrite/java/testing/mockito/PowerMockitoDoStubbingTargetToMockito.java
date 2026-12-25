@@ -94,7 +94,7 @@ public class PowerMockitoDoStubbingTargetToMockito extends Recipe {
             private boolean stubsMemberOrClass(J.MethodInvocation when) {
                 List<Expression> arguments = when.getArguments();
                 return arguments.size() >= 2 || (arguments.size() == 1 && arguments.get(0) instanceof J.FieldAccess &&
-                                                 "class".equals(((J.FieldAccess) arguments.get(0)).getSimpleName()));
+                        "class".equals(((J.FieldAccess) arguments.get(0)).getSimpleName()));
             }
         });
     }

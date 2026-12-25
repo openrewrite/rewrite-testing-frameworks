@@ -69,10 +69,10 @@ public class ExpectedSystemExitToCatchSystemExit extends Recipe {
                     public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations field, Integer p) {
                         JavaType.Variable variable = field.getVariables().get(0).getVariableType();
                         if (variable != null && EXPECTED_SYSTEM_EXIT.equals(fieldTypeName(field)) && isRuleField(field) &&
-                            getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof J.ClassDeclaration) {
+                                getCursor().getParentTreeCursor().getParentTreeCursor().getValue() instanceof J.ClassDeclaration) {
                             List<Cursor> references = references(cu, root, variable);
                             if (mayBeUsedElsewhere(field, getCursor()) ||
-                                references.isEmpty() && !field.hasModifier(J.Modifier.Type.Private)) {
+                                    references.isEmpty() && !field.hasModifier(J.Modifier.Type.Private)) {
                                 todos.put(variable, MAY_BE_USED_ELSEWHERE_COMMENT);
                                 return field;
                             }
@@ -175,7 +175,7 @@ public class ExpectedSystemExitToCatchSystemExit extends Recipe {
                 List<NameTree> thrown = m.getThrows() == null ? emptyList() : m.getThrows();
                 for (NameTree exception : thrown) {
                     if (TypeUtils.isOfClassType(exception.getType(), "java.lang.Exception") ||
-                        TypeUtils.isOfClassType(exception.getType(), "java.lang.Throwable")) {
+                            TypeUtils.isOfClassType(exception.getType(), "java.lang.Throwable")) {
                         return m;
                     }
                 }

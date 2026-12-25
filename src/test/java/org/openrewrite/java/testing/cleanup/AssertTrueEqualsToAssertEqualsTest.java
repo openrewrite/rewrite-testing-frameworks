@@ -30,8 +30,8 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertTrueEqualsToAssertEquals());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertTrueEqualsToAssertEquals());
     }
 
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/206")
@@ -40,32 +40,32 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
     void assertTrueToAssertEquals() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "b";
-                      assertTrue(a.equals(b));
-                      assertTrue(a.equals(b), "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertEquals;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String b = "b";
+                                        assertTrue(a.equals(b));
+                                        assertTrue(a.equals(b), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertEquals;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "b";
-                      assertEquals(a, b);
-                      assertEquals(a, b, "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String b = "b";
+                                        assertEquals(a, b);
+                                        assertEquals(a, b, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,32 +75,32 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "b";
-                      Assertions.assertTrue(a.equals(b));
-                      Assertions.assertTrue(a.equals(b), "message");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String b = "b";
+                                        Assertions.assertTrue(a.equals(b));
+                                        Assertions.assertTrue(a.equals(b), "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = "a";
-                      String b = "b";
-                      Assertions.assertEquals(a, b);
-                      Assertions.assertEquals(a, b, "message");
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        String a = "a";
+                                        String b = "b";
+                                        Assertions.assertEquals(a, b);
+                                        Assertions.assertEquals(a, b, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -113,20 +113,20 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
         void retainArraysEquals() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import org.junit.jupiter.api.Assertions;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import org.junit.jupiter.api.Assertions;
 
-                  public class Test {
-                      void test() {
-                          int[] a = {1, 2, 3};
-                          int[] b = {1, 2, 3};
-                          Assertions.assertTrue(Arrays.equals(a, b));
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            int[] a = {1, 2, 3};
+                                            int[] b = {1, 2, 3};
+                                            Assertions.assertTrue(Arrays.equals(a, b));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -135,20 +135,20 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
         void retainEqualsAndedWithSomethingElse() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.util.Arrays;
-                  import org.junit.jupiter.api.Assertions;
+                    java(
+                            """
+                                    import java.util.Arrays;
+                                    import org.junit.jupiter.api.Assertions;
 
-                  public class Test {
-                      void test() {
-                          String a = "a";
-                          String b = "b";
-                          Assertions.assertTrue(a.equals(b) && a.length() > 0);
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            String a = "a";
+                                            String b = "b";
+                                            Assertions.assertTrue(a.equals(b) && a.length() > 0);
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -158,22 +158,22 @@ class AssertTrueEqualsToAssertEqualsTest implements RewriteTest {
         void retainEqualsNull() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Assertions;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Assertions;
 
-                  import static org.junit.jupiter.api.Assertions.assertTrue;
+                                    import static org.junit.jupiter.api.Assertions.assertTrue;
 
-                  public class Test {
-                      void test() {
-                          String a = "a";
-                          assertTrue(a.equals(null));
-                          assertTrue(a.equals(null), "message");
-                          Assertions.assertTrue(a.equals((Object) null));
-                      }
-                  }
-                  """
-              )
+                                    public class Test {
+                                        void test() {
+                                            String a = "a";
+                                            assertTrue(a.equals(null));
+                                            assertTrue(a.equals(null), "message");
+                                            Assertions.assertTrue(a.equals((Object) null));
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

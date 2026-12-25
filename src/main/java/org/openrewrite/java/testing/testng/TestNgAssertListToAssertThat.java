@@ -37,8 +37,8 @@ public class TestNgAssertListToAssertThat extends Recipe {
 
     @Getter
     final String description = "Convert TestNG-style `assertListContainsObject`/`assertListNotContainsObject` to " +
-                               "AssertJ's `assertThat().contains()`/`.doesNotContain()`, and " +
-                               "`assertListContains`/`assertListNotContains` (predicate-based) to `.anyMatch()`/`.noneMatch()`.";
+            "AssertJ's `assertThat().contains()`/`.doesNotContain()`, and " +
+            "`assertListContains`/`assertListNotContains` (predicate-based) to `.anyMatch()`/`.noneMatch()`.";
 
     private static final String ASSERTJ = "org.assertj.core.api.Assertions";
     private static final MethodMatcher CONTAINS_OBJECT = new MethodMatcher("org.testng.Assert assertListContainsObject(..)");

@@ -52,7 +52,7 @@ class TestCaseClassVisitor extends JUnit3MigrationVisitor {
         }
         cd = super.visitClassDeclaration(cd, ctx);
         if (cd.getExtends() != null && cd.getExtends().getType() != null &&
-            JUnit3MigrationPlan.TEST_CASE.equals(TypeUtils.asFullyQualified(cd.getExtends().getType()).getFullyQualifiedName())) {
+                JUnit3MigrationPlan.TEST_CASE.equals(TypeUtils.asFullyQualified(cd.getExtends().getType()).getFullyQualifiedName())) {
             cd = cd.withExtends(null);
         }
         return withoutTestCaseSupertype(cd);
@@ -61,7 +61,7 @@ class TestCaseClassVisitor extends JUnit3MigrationVisitor {
     @Override
     public J.@Nullable MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
         if ((SET_UP.matches(method) || TEAR_DOWN.matches(method)) && inMigratedClass() &&
-            getCursor().getParentTreeCursor().getValue() instanceof J.Block) {
+                getCursor().getParentTreeCursor().getValue() instanceof J.Block) {
             return null;
         }
         if (isTestCaseGetName(method) && inMigratedClass()) {

@@ -32,40 +32,40 @@ class AssertTrueNullToAssertNullTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
-          .recipe(new AssertTrueNullToAssertNull());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .parser(KotlinParser.builder().classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5"))
+                .recipe(new AssertTrueNullToAssertNull());
     }
 
     @DocumentExample
     @Test
     void simplifyToAssertNullKotlin() {
         rewriteRun(
-          //language=kotlin
-          kotlin(
-            """
-              import org.junit.jupiter.api.Assertions.assertTrue
+                //language=kotlin
+                kotlin(
+                        """
+                                import org.junit.jupiter.api.Assertions.assertTrue
 
-              class FooTest {
-                  fun test(foundCreditLine: Any?) {
-                      assertTrue(foundCreditLine == null)
-                      assertTrue(foundCreditLine == null, "message")
-                      assertTrue(null == foundCreditLine)
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions.assertNull
+                                class FooTest {
+                                    fun test(foundCreditLine: Any?) {
+                                        assertTrue(foundCreditLine == null)
+                                        assertTrue(foundCreditLine == null, "message")
+                                        assertTrue(null == foundCreditLine)
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions.assertNull
 
-              class FooTest {
-                  fun test(foundCreditLine: Any?) {
-                      assertNull(foundCreditLine)
-                      assertNull(foundCreditLine, "message")
-                      assertNull(foundCreditLine)
-                  }
-              }
-              """
-          )
+                                class FooTest {
+                                    fun test(foundCreditLine: Any?) {
+                                        assertNull(foundCreditLine)
+                                        assertNull(foundCreditLine, "message")
+                                        assertNull(foundCreditLine)
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -75,38 +75,38 @@ class AssertTrueNullToAssertNullTest implements RewriteTest {
     void simplifyToAssertNull() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      String a = null;
-                      assertTrue(a == null);
-                      assertTrue(a == null, "message");
+                                public class Test {
+                                    void test() {
+                                        String a = null;
+                                        assertTrue(a == null);
+                                        assertTrue(a == null, "message");
 
-                      String b = null;
-                      assertTrue(null == b);
-                      assertTrue(null == b, "message");
-                  }
-              }
-              """,
-            """
-              import static org.junit.jupiter.api.Assertions.assertNull;
+                                        String b = null;
+                                        assertTrue(null == b);
+                                        assertTrue(null == b, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertNull;
 
-              public class Test {
-                  void test() {
-                      String a = null;
-                      assertNull(a);
-                      assertNull(a, "message");
+                                public class Test {
+                                    void test() {
+                                        String a = null;
+                                        assertNull(a);
+                                        assertNull(a, "message");
 
-                      String b = null;
-                      assertNull(b);
-                      assertNull(b, "message");
-                  }
-              }
-              """
-          )
+                                        String b = null;
+                                        assertNull(b);
+                                        assertNull(b, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -116,57 +116,57 @@ class AssertTrueNullToAssertNullTest implements RewriteTest {
     void preserveStyleOfStaticImportOrNot() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.jupiter.api.Assertions;
+                java(
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = null;
-                      Assertions.assertTrue(a == null);
-                      Assertions.assertTrue(a == null, "message");
+                                public class Test {
+                                    void test() {
+                                        String a = null;
+                                        Assertions.assertTrue(a == null);
+                                        Assertions.assertTrue(a == null, "message");
 
-                      String b = null;
-                      Assertions.assertTrue(null == b);
-                      Assertions.assertTrue(null == b, "message");
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Assertions;
+                                        String b = null;
+                                        Assertions.assertTrue(null == b);
+                                        Assertions.assertTrue(null == b, "message");
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Assertions;
 
-              public class Test {
-                  void test() {
-                      String a = null;
-                      Assertions.assertNull(a);
-                      Assertions.assertNull(a, "message");
+                                public class Test {
+                                    void test() {
+                                        String a = null;
+                                        Assertions.assertNull(a);
+                                        Assertions.assertNull(a, "message");
 
-                      String b = null;
-                      Assertions.assertNull(b);
-                      Assertions.assertNull(b, "message");
-                  }
-              }
-              """
-          )
+                                        String b = null;
+                                        Assertions.assertNull(b);
+                                        Assertions.assertNull(b, "message");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void comparableComparedToZero() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.junit.jupiter.api.Assertions.assertTrue;
+                //language=java
+                java(
+                        """
+                                import static org.junit.jupiter.api.Assertions.assertTrue;
 
-              public class Test {
-                  void test() {
-                      Integer a = 0;
-                      assertTrue(a.compareTo(0) == 0);
-                  }
-              }
-              """
-          )
+                                public class Test {
+                                    void test() {
+                                        Integer a = 0;
+                                        assertTrue(a.compareTo(0) == 0);
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

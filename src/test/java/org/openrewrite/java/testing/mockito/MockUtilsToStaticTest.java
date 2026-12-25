@@ -29,9 +29,9 @@ class MockUtilsToStaticTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "mockito-all-1.10"))
-          .recipe(new MockUtilsToStatic());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "mockito-all-1.10"))
+                .recipe(new MockUtilsToStatic());
     }
 
     @DocumentExample
@@ -39,30 +39,30 @@ class MockUtilsToStaticTest implements RewriteTest {
     void basicInstanceToStaticSwap() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package mockito.example;
+                java(
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  public void isMockExample() {
-                      new MockUtil().isMock("I am a real String");
-                  }
-              }
-              """,
-            """
-              package mockito.example;
+                                public class MockitoMockUtils {
+                                    public void isMockExample() {
+                                        new MockUtil().isMock("I am a real String");
+                                    }
+                                }
+                                """,
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  public void isMockExample() {
-                      MockUtil.isMock("I am a real String");
-                  }
-              }
-              """
-          )
+                                public class MockitoMockUtils {
+                                    public void isMockExample() {
+                                        MockUtil.isMock("I am a real String");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -70,31 +70,31 @@ class MockUtilsToStaticTest implements RewriteTest {
     void mockUtilsVariableToStatic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package mockito.example;
+                java(
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  public void isMockExample() {
-                      MockUtil util = new MockUtil();
-                      util.isMock("I am a real String");
-                  }
-              }
-              """,
-            """
-              package mockito.example;
+                                public class MockitoMockUtils {
+                                    public void isMockExample() {
+                                        MockUtil util = new MockUtil();
+                                        util.isMock("I am a real String");
+                                    }
+                                }
+                                """,
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  public void isMockExample() {
-                      MockUtil.isMock("I am a real String");
-                  }
-              }
-              """
-          )
+                                public class MockitoMockUtils {
+                                    public void isMockExample() {
+                                        MockUtil.isMock("I am a real String");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -102,31 +102,31 @@ class MockUtilsToStaticTest implements RewriteTest {
     void mockUtilsFieldToStatic() {
         //language=java
         rewriteRun(
-          java(
-            """
-              package mockito.example;
+                java(
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  MockUtil util = new MockUtil();
-                  public void isMockExample() {
-                      util.isMock("I am a real String");
-                  }
-              }
-              """,
-            """
-              package mockito.example;
+                                public class MockitoMockUtils {
+                                    MockUtil util = new MockUtil();
+                                    public void isMockExample() {
+                                        util.isMock("I am a real String");
+                                    }
+                                }
+                                """,
+                        """
+                                package mockito.example;
 
-              import org.mockito.internal.util.MockUtil;
+                                import org.mockito.internal.util.MockUtil;
 
-              public class MockitoMockUtils {
-                  public void isMockExample() {
-                      MockUtil.isMock("I am a real String");
-                  }
-              }
-              """
-          )
+                                public class MockitoMockUtils {
+                                    public void isMockExample() {
+                                        MockUtil.isMock("I am a real String");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

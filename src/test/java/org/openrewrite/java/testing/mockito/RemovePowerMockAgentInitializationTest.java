@@ -28,19 +28,19 @@ class RemovePowerMockAgentInitializationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-                package org.powermock.modules.agent;
-                public class PowerMockAgent {
-                    public static void initializeIfNeeded() {
-                    }
-                }
-                """
-            )
-            .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
-          .recipe(new RemovePowerMockAgentInitialization());
+                .parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.powermock.modules.agent;
+                                        public class PowerMockAgent {
+                                            public static void initializeIfNeeded() {
+                                            }
+                                        }
+                                        """
+                        )
+                        .classpathFromResources(new InMemoryExecutionContext(), "junit-4"))
+                .recipe(new RemovePowerMockAgentInitialization());
     }
 
     @DocumentExample
@@ -48,37 +48,37 @@ class RemovePowerMockAgentInitializationTest implements RewriteTest {
     void removesStaticInitializerThatOnlyStartsTheAgent() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.junit.Test;
-              import org.powermock.modules.agent.PowerMockAgent;
+                java(
+                        """
+                                import org.junit.Test;
+                                import org.powermock.modules.agent.PowerMockAgent;
 
-              public class TranslationKeyTest {
+                                public class TranslationKeyTest {
 
-                  static {
-                      PowerMockAgent.initializeIfNeeded();
-                  }
+                                    static {
+                                        PowerMockAgent.initializeIfNeeded();
+                                    }
 
-                  private String name;
+                                    private String name;
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """,
-            """
-              import org.junit.Test;
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.Test;
 
-              public class TranslationKeyTest {
+                                public class TranslationKeyTest {
 
-                  private String name;
+                                    private String name;
 
-                  @Test
-                  public void test() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -86,34 +86,34 @@ class RemovePowerMockAgentInitializationTest implements RewriteTest {
     void keepsRestOfStaticInitializer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.util.ArrayList;
-              import java.util.List;
-              import org.powermock.modules.agent.PowerMockAgent;
+                java(
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
+                                import org.powermock.modules.agent.PowerMockAgent;
 
-              public class MyTest {
-                  static final List<String> NAMES = new ArrayList<>();
+                                public class MyTest {
+                                    static final List<String> NAMES = new ArrayList<>();
 
-                  static {
-                      PowerMockAgent.initializeIfNeeded();
-                      NAMES.add("a");
-                  }
-              }
-              """,
-            """
-              import java.util.ArrayList;
-              import java.util.List;
+                                    static {
+                                        PowerMockAgent.initializeIfNeeded();
+                                        NAMES.add("a");
+                                    }
+                                }
+                                """,
+                        """
+                                import java.util.ArrayList;
+                                import java.util.List;
 
-              public class MyTest {
-                  static final List<String> NAMES = new ArrayList<>();
+                                public class MyTest {
+                                    static final List<String> NAMES = new ArrayList<>();
 
-                  static {
-                      NAMES.add("a");
-                  }
-              }
-              """
-          )
+                                    static {
+                                        NAMES.add("a");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -121,29 +121,29 @@ class RemovePowerMockAgentInitializationTest implements RewriteTest {
     void leavesAnAlreadyEmptyStaticInitializer() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.powermock.modules.agent.PowerMockAgent;
+                java(
+                        """
+                                import org.powermock.modules.agent.PowerMockAgent;
 
-              public class MyTest {
-                  static {
-                  }
+                                public class MyTest {
+                                    static {
+                                    }
 
-                  void test() {
-                      PowerMockAgent.initializeIfNeeded();
-                  }
-              }
-              """,
-            """
-              public class MyTest {
-                  static {
-                  }
+                                    void test() {
+                                        PowerMockAgent.initializeIfNeeded();
+                                    }
+                                }
+                                """,
+                        """
+                                public class MyTest {
+                                    static {
+                                    }
 
-                  void test() {
-                  }
-              }
-              """
-          )
+                                    void test() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

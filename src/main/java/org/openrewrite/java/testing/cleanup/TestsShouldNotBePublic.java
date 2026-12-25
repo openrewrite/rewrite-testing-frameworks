@@ -241,7 +241,7 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
             }
 
             if ((m.hasModifier(J.Modifier.Type.Public) || (orProtected && m.hasModifier(J.Modifier.Type.Protected))) &&
-                hasJUnit5MethodAnnotation(m)) {
+                    hasJUnit5MethodAnnotation(m)) {
                 // remove public modifier
                 doAfterVisit(new ChangeMethodAccessLevelVisitor<>(new MethodMatcher(method), null));
             }

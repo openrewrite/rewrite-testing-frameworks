@@ -53,8 +53,8 @@ public class RemoveJUnit4DependenciesUnlessJUnit3Used extends ScanningRecipe<Rem
 
     @Getter
     String description = "Removes the `junit:junit` and `junit-vintage-engine` dependencies from each module, unless a source file of that module still uses `junit.framework` " +
-                         "or the other JUnit 3 packages, such as test classes that extend a base class from a library. " +
-                         "Then both stay, and the vintage engine is added if it is missing, so that Jupiter runs those tests.";
+            "or the other JUnit 3 packages, such as test classes that extend a base class from a library. " +
+            "Then both stay, and the vintage engine is added if it is missing, so that Jupiter runs those tests.";
 
     @Value
     public static class Accumulator {

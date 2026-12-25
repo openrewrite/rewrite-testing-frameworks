@@ -34,44 +34,44 @@ class SystemRulesTest {
     void scanOnlyRecordsRuleTypedFields() {
         @Language("java")
         String base = """
-          import org.junit.Rule;
-          import org.junit.contrib.java.lang.system.RestoreSystemProperties;
-          import org.junit.contrib.java.lang.system.SystemOutRule;
-          import org.junit.rules.TestRule;
+                import org.junit.Rule;
+                import org.junit.contrib.java.lang.system.RestoreSystemProperties;
+                import org.junit.contrib.java.lang.system.SystemOutRule;
+                import org.junit.rules.TestRule;
 
-          public class BaseTest {
-              @Rule
-              public final SystemOutRule out = new SystemOutRule().enableLog();
-              @Rule
-              public final TestRule restore = new RestoreSystemProperties();
-              protected String name = "base";
-          }
-          """;
+                public class BaseTest {
+                    @Rule
+                    public final SystemOutRule out = new SystemOutRule().enableLog();
+                    @Rule
+                    public final TestRule restore = new RestoreSystemProperties();
+                    protected String name = "base";
+                }
+                """;
         @Language("java")
         String sub = """
-          import org.junit.Test;
+                import org.junit.Test;
 
-          public class SubTest extends BaseTest {
-              @Test
-              public void logs() {
-                  String greeting = "hi " + name;
-                  System.out.println(greeting);
-                  out.getLog();
-              }
-          }
-          """;
+                public class SubTest extends BaseTest {
+                    @Test
+                    public void logs() {
+                        String greeting = "hi " + name;
+                        System.out.println(greeting);
+                        out.getLog();
+                    }
+                }
+                """;
         InMemoryExecutionContext ctx = new InMemoryExecutionContext();
         Map<String, Set<Path>> usages = new HashMap<>();
         JavaParser.fromJavaVersion()
-          .classpathFromResources(ctx, "junit-4", "system-rules-1")
-          .build()
-          .parse(ctx, base, sub)
-          .map(J.CompilationUnit.class::cast)
-          .forEach(cu -> SystemRules.scanFieldUsages(cu, usages));
+                .classpathFromResources(ctx, "junit-4", "system-rules-1")
+                .build()
+                .parse(ctx, base, sub)
+                .map(J.CompilationUnit.class::cast)
+                .forEach(cu -> SystemRules.scanFieldUsages(cu, usages));
 
         assertThat(usages)
-          .containsOnlyKeys("BaseTest#out", "BaseTest#restore")
-          .containsEntry("BaseTest#out", Set.of(Path.of("BaseTest.java"), Path.of("SubTest.java")))
-          .containsEntry("BaseTest#restore", Set.of(Path.of("BaseTest.java")));
+                .containsOnlyKeys("BaseTest#out", "BaseTest#restore")
+                .containsEntry("BaseTest#out", Set.of(Path.of("BaseTest.java"), Path.of("SubTest.java")))
+                .containsEntry("BaseTest#restore", Set.of(Path.of("BaseTest.java")));
     }
 }

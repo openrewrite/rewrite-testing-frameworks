@@ -89,12 +89,12 @@ public class EnvironmentVariables extends Recipe {
                     return variableDecls;
                 }
                 J.VariableDeclarations vd = (J.VariableDeclarations) new Annotated.Matcher("@org.junit.*Rule").asVisitor(a ->
-                                new JavaIsoVisitor<ExecutionContext>() {
-                                    @Override
-                                    public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
-                                        return systemStubsTemplate(ctx).apply(updateCursor(annotation), annotation.getCoordinates().replace());
-                                    }
-                                }.visit(a.getTree(), ctx, a.getCursor().getParentOrThrow()))
+                        new JavaIsoVisitor<ExecutionContext>() {
+                            @Override
+                            public J.Annotation visitAnnotation(J.Annotation annotation, ExecutionContext ctx) {
+                                return systemStubsTemplate(ctx).apply(updateCursor(annotation), annotation.getCoordinates().replace());
+                            }
+                        }.visit(a.getTree(), ctx, a.getCursor().getParentOrThrow()))
                         .visit(variableDecls, ctx, getCursor().getParentOrThrow());
 
                 if (variableDecls != vd) {
@@ -131,7 +131,7 @@ public class EnvironmentVariables extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
                 if (ENV_VAR_CLEAR.matches(method) && method.getArguments().size() == 1 &&
-                    method.getArguments().get(0).getType() instanceof JavaType.Array) {
+                        method.getArguments().get(0).getType() instanceof JavaType.Array) {
                     found.set(true);
                 }
                 return super.visitMethodInvocation(method, found);

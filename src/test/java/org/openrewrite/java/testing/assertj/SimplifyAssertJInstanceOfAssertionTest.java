@@ -32,144 +32,144 @@ class SimplifyAssertJInstanceOfAssertionTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
-          .recipe(new SimplifyAssertJInstanceOfAssertion());
+                .parser(JavaParser.fromJavaVersion()
+                        .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3"))
+                .recipe(new SimplifyAssertJInstanceOfAssertion());
     }
 
     @DocumentExample
     @Test
     void isTrueToIsInstanceOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error instanceof RuntimeException).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error instanceof RuntimeException).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error).isInstanceOf(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error).isInstanceOf(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void parenthesizedInstanceOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat((error instanceof RuntimeException)).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat((error instanceof RuntimeException)).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error).isInstanceOf(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error).isInstanceOf(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void negatedInstanceOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(!(error instanceof RuntimeException)).isFalse();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(!(error instanceof RuntimeException)).isFalse();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error).isInstanceOf(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error).isInstanceOf(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void fullyQualifiedAssertThat() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import org.assertj.core.api.Assertions;
+                //language=java
+                java(
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  void foo(Object error) {
-                      Assertions.assertThat(error instanceof RuntimeException).isTrue();
-                  }
-              }
-              """,
-            """
-              import org.assertj.core.api.Assertions;
+                                class A {
+                                    void foo(Object error) {
+                                        Assertions.assertThat(error instanceof RuntimeException).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import org.assertj.core.api.Assertions;
 
-              class A {
-                  void foo(Object error) {
-                      Assertions.assertThat(error).isInstanceOf(RuntimeException.class);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(Object error) {
+                                        Assertions.assertThat(error).isInstanceOf(RuntimeException.class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void arrayInstanceOf() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                //language=java
+                java(
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error instanceof String[]).isTrue();
-                  }
-              }
-              """,
-            """
-              import static org.assertj.core.api.Assertions.assertThat;
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error instanceof String[]).isTrue();
+                                    }
+                                }
+                                """,
+                        """
+                                import static org.assertj.core.api.Assertions.assertThat;
 
-              class A {
-                  void foo(Object error) {
-                      assertThat(error).isInstanceOf(String[].class);
-                  }
-              }
-              """
-          )
+                                class A {
+                                    void foo(Object error) {
+                                        assertThat(error).isInstanceOf(String[].class);
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -179,56 +179,56 @@ class SimplifyAssertJInstanceOfAssertionTest implements RewriteTest {
         @Test
         void doesNotChangeNotInstanceOfAsItFailsOnNull() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Object error) {
-                          assertThat(error instanceof RuntimeException).isFalse();
-                          assertThat(!(error instanceof RuntimeException)).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(Object error) {
+                                            assertThat(error instanceof RuntimeException).isFalse();
+                                            assertThat(!(error instanceof RuntimeException)).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotChangeNonInstanceOf() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(boolean condition) {
-                          assertThat(condition).isTrue();
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(boolean condition) {
+                                            assertThat(condition).isTrue();
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
         @Test
         void doesNotChangePatternInstanceOf() {
             rewriteRun(
-              //language=java
-              java(
-                """
-                  import static org.assertj.core.api.Assertions.assertThat;
+                    //language=java
+                    java(
+                            """
+                                    import static org.assertj.core.api.Assertions.assertThat;
 
-                  class A {
-                      void foo(Object error) {
-                          assertThat(error instanceof String s).isTrue();
-                          String value = error instanceof String s ? s : "";
-                      }
-                  }
-                  """
-              )
+                                    class A {
+                                        void foo(Object error) {
+                                            assertThat(error instanceof String s).isTrue();
+                                            String value = error instanceof String s ? s : "";
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }

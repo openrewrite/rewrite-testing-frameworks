@@ -28,27 +28,27 @@ class RemovePowerMockObjectFactoryTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion()
-            .dependsOn(
-              //language=java
-              """
-                package org.powermock.modules.testng;
-                public class PowerMockObjectFactory implements org.testng.IObjectFactory {
-                    public Object newInstance(java.lang.reflect.Constructor constructor, Object... params) {
-                        return null;
-                    }
-                }
-                """,
-              //language=java
-              """
-                package org.testng;
-                public interface IObjectFactory {
-                    Object newInstance(java.lang.reflect.Constructor constructor, Object... params);
-                }
-                """
-            )
-            .classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
-          .recipe(new RemovePowerMockObjectFactory());
+                .parser(JavaParser.fromJavaVersion()
+                        .dependsOn(
+                                //language=java
+                                """
+                                        package org.powermock.modules.testng;
+                                        public class PowerMockObjectFactory implements org.testng.IObjectFactory {
+                                            public Object newInstance(java.lang.reflect.Constructor constructor, Object... params) {
+                                                return null;
+                                            }
+                                        }
+                                        """,
+                                //language=java
+                                """
+                                        package org.testng;
+                                        public interface IObjectFactory {
+                                            Object newInstance(java.lang.reflect.Constructor constructor, Object... params);
+                                        }
+                                        """
+                        )
+                        .classpathFromResources(new InMemoryExecutionContext(), "testng-7"))
+                .recipe(new RemovePowerMockObjectFactory());
     }
 
     @DocumentExample
@@ -56,45 +56,45 @@ class RemovePowerMockObjectFactoryTest implements RewriteTest {
     void removesObjectFactoryMethod() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.testng.IObjectFactory;
-              import org.testng.annotations.BeforeClass;
-              import org.testng.annotations.ObjectFactory;
-              import org.testng.annotations.Test;
+                java(
+                        """
+                                import org.testng.IObjectFactory;
+                                import org.testng.annotations.BeforeClass;
+                                import org.testng.annotations.ObjectFactory;
+                                import org.testng.annotations.Test;
 
-              public class PermissionManagerServiceTest {
+                                public class PermissionManagerServiceTest {
 
-                  @ObjectFactory
-                  public IObjectFactory getObjectFactory() {
-                      return new org.powermock.modules.testng.PowerMockObjectFactory();
-                  }
+                                    @ObjectFactory
+                                    public IObjectFactory getObjectFactory() {
+                                        return new org.powermock.modules.testng.PowerMockObjectFactory();
+                                    }
 
-                  @BeforeClass
-                  public void init() {
-                  }
+                                    @BeforeClass
+                                    public void init() {
+                                    }
 
-                  @Test
-                  public void testCreatePermission() {
-                  }
-              }
-              """,
-            """
-              import org.testng.annotations.BeforeClass;
-              import org.testng.annotations.Test;
+                                    @Test
+                                    public void testCreatePermission() {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.testng.annotations.BeforeClass;
+                                import org.testng.annotations.Test;
 
-              public class PermissionManagerServiceTest {
+                                public class PermissionManagerServiceTest {
 
-                  @BeforeClass
-                  public void init() {
-                  }
+                                    @BeforeClass
+                                    public void init() {
+                                    }
 
-                  @Test
-                  public void testCreatePermission() {
-                  }
-              }
-              """
-          )
+                                    @Test
+                                    public void testCreatePermission() {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -102,24 +102,24 @@ class RemovePowerMockObjectFactoryTest implements RewriteTest {
     void importedObjectFactoryLeavesNoImportsBehind() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.powermock.modules.testng.PowerMockObjectFactory;
-              import org.testng.IObjectFactory;
-              import org.testng.annotations.ObjectFactory;
+                java(
+                        """
+                                import org.powermock.modules.testng.PowerMockObjectFactory;
+                                import org.testng.IObjectFactory;
+                                import org.testng.annotations.ObjectFactory;
 
-              public class MyTest {
-                  @ObjectFactory
-                  public IObjectFactory objectFactory() {
-                      return new PowerMockObjectFactory();
-                  }
-              }
-              """,
-            """
-              public class MyTest {
-              }
-              """
-          )
+                                public class MyTest {
+                                    @ObjectFactory
+                                    public IObjectFactory objectFactory() {
+                                        return new PowerMockObjectFactory();
+                                    }
+                                }
+                                """,
+                        """
+                                public class MyTest {
+                                }
+                                """
+                )
         );
     }
 
@@ -127,21 +127,21 @@ class RemovePowerMockObjectFactoryTest implements RewriteTest {
     void keepsObjectFactoryThatDoesMore() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import org.powermock.modules.testng.PowerMockObjectFactory;
-              import org.testng.IObjectFactory;
-              import org.testng.annotations.ObjectFactory;
+                java(
+                        """
+                                import org.powermock.modules.testng.PowerMockObjectFactory;
+                                import org.testng.IObjectFactory;
+                                import org.testng.annotations.ObjectFactory;
 
-              public class MyTest {
-                  @ObjectFactory
-                  public IObjectFactory objectFactory() {
-                      System.setProperty("a", "b");
-                      return new PowerMockObjectFactory();
-                  }
-              }
-              """
-          )
+                                public class MyTest {
+                                    @ObjectFactory
+                                    public IObjectFactory objectFactory() {
+                                        System.setProperty("a", "b");
+                                        return new PowerMockObjectFactory();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

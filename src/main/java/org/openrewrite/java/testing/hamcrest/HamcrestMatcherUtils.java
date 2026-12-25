@@ -40,23 +40,23 @@ final class HamcrestMatcherUtils {
         JavaType argument = invocation.getArguments().get(0).getType();
         JavaType parameter = method.getParameterTypes().get(0);
         if (argument == null || argument instanceof JavaType.Unknown || parameter == null ||
-            parameter instanceof JavaType.Unknown) {
+                parameter instanceof JavaType.Unknown) {
             return true;
         }
         if (!TypeUtils.isOfClassType(argument, "java.lang.Class") &&
-            !TypeUtils.isOfClassType(parameter, "java.lang.Class")) {
+                !TypeUtils.isOfClassType(parameter, "java.lang.Class")) {
             return false;
         }
         if (TypeUtils.isOfClassType(parameter, "java.lang.Class") &&
-            (!(parameter instanceof JavaType.Parameterized) || !(argument instanceof JavaType.Parameterized) ||
-             !TypeUtils.isOfType(parameter, argument))) {
+                (!(parameter instanceof JavaType.Parameterized) || !(argument instanceof JavaType.Parameterized) ||
+                        !TypeUtils.isOfType(parameter, argument))) {
             return true;
         }
         // is(Class<T>) returns Matcher<T>; value equality is(T) returns Matcher<T>
         // whose value type matches its parameter, including a Class-valued T.
         if (parameter instanceof JavaType.GenericTypeVariable ||
-            !(method.getReturnType() instanceof JavaType.Parameterized) ||
-            !TypeUtils.isOfClassType(method.getReturnType(), "org.hamcrest.Matcher")) {
+                !(method.getReturnType() instanceof JavaType.Parameterized) ||
+                !TypeUtils.isOfClassType(method.getReturnType(), "org.hamcrest.Matcher")) {
             return true;
         }
         JavaType.Parameterized matcher = (JavaType.Parameterized) method.getReturnType();
@@ -70,8 +70,8 @@ final class HamcrestMatcherUtils {
      */
     static boolean fitsMapTypes(Expression matcher, Expression actual) {
         if (!(matcher instanceof J.MethodInvocation) ||
-            !(actual.getType() instanceof JavaType.Parameterized) ||
-            !TypeUtils.isAssignableTo("java.util.Map", actual.getType())) {
+                !(actual.getType() instanceof JavaType.Parameterized) ||
+                !TypeUtils.isAssignableTo("java.util.Map", actual.getType())) {
             return true;
         }
         J.MethodInvocation m = (J.MethodInvocation) matcher;
@@ -102,7 +102,7 @@ final class HamcrestMatcherUtils {
     private static boolean fits(Expression argument, JavaType type) {
         JavaType argumentType = argument.getType();
         if (argumentType == null || argumentType instanceof JavaType.Unknown || argumentType instanceof JavaType.Primitive ||
-            !(type instanceof JavaType.FullyQualified) || TypeUtils.isAssignableTo("org.hamcrest.Matcher", argumentType)) {
+                !(type instanceof JavaType.FullyQualified) || TypeUtils.isAssignableTo("org.hamcrest.Matcher", argumentType)) {
             return true;
         }
         return TypeUtils.isAssignableTo(type, argumentType);
@@ -127,7 +127,7 @@ final class HamcrestMatcherUtils {
                 }
                 for (Expression arg : method.getArguments()) {
                     if (!(arg instanceof J.Empty) && !(arg instanceof J.Lambda) && !(arg instanceof J.MemberReference) &&
-                        (arg.getType() == null || arg.getType() instanceof JavaType.Unknown)) {
+                            (arg.getType() == null || arg.getType() instanceof JavaType.Unknown)) {
                         t.set(false);
                     }
                 }
@@ -150,7 +150,7 @@ final class HamcrestMatcherUtils {
     static boolean importsHamcrestAssertThat(J.CompilationUnit cu) {
         for (J.Import anImport : cu.getImports()) {
             if (anImport.isStatic() && "org.hamcrest.MatcherAssert".equals(anImport.getTypeName()) &&
-                ("assertThat".equals(anImport.getQualid().getSimpleName()) || "*".equals(anImport.getQualid().getSimpleName()))) {
+                    ("assertThat".equals(anImport.getQualid().getSimpleName()) || "*".equals(anImport.getQualid().getSimpleName()))) {
                 return true;
             }
         }

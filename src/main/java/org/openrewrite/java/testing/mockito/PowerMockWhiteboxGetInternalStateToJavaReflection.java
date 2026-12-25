@@ -61,8 +61,9 @@ public class PowerMockWhiteboxGetInternalStateToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
-                                       JavaType.@Nullable Method resolvedMethod) {
+        @Nullable
+        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+                JavaType.@Nullable Method resolvedMethod) {
             String fieldName = extractStringLiteral(mi.getArguments().get(1));
             if (fieldName == null) {
                 return null;
@@ -104,7 +105,8 @@ public class PowerMockWhiteboxGetInternalStateToJavaReflection extends Recipe {
         }
 
         @Override
-        @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
+        @Nullable
+        Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             JavaType.FullyQualified owner = lookupOwner(mi, null);
             if (owner == null) {
                 return null;

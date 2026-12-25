@@ -232,7 +232,7 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
         ResolvedPom pom = mrr.getPom();
         for (Dependency dependency : pom.getRequested().getDependencies()) {
             if ("org.mockito".equals(pom.getValue(dependency.getGroupId())) &&
-                mockitoArtifact.equals(pom.getValue(dependency.getArtifactId()))) {
+                    mockitoArtifact.equals(pom.getValue(dependency.getArtifactId()))) {
                 return true;
             }
         }
@@ -247,8 +247,8 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
         ResolvedPom pom = mrr.getPom();
         for (ManagedDependency managed : pom.getRequested().getDependencyManagement()) {
             if (managed instanceof ManagedDependency.Defined &&
-                "org.mockito".equals(pom.getValue(managed.getGroupId())) &&
-                mockitoArtifact.equals(pom.getValue(managed.getArtifactId()))) {
+                    "org.mockito".equals(pom.getValue(managed.getGroupId())) &&
+                    mockitoArtifact.equals(pom.getValue(managed.getArtifactId()))) {
                 return true;
             }
         }
@@ -267,6 +267,6 @@ public class ReplacePowerMockDependencies extends ScanningRecipe<ReplacePowerMoc
         }
         MavenResolutionResult mrr = tree.getMarkers().findFirst(MavenResolutionResult.class).map(model -> MavenExecutionContextView.view(ctx).getResolutionResult(model)).orElse(null);
         return !acc.withJavaSources.contains(project) ||
-               mrr != null && (mrr.getParent() != null || !mrr.getModules().isEmpty());
+                mrr != null && (mrr.getParent() != null || !mrr.getModules().isEmpty());
     }
 }

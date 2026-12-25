@@ -29,9 +29,9 @@ class SimplifyTestThrowsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec
-          .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
-            "junit-jupiter-api-5", "junit-jupiter-params-5"))
-          .recipe(new SimplifyTestThrows());
+                .parser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(),
+                        "junit-jupiter-api-5", "junit-jupiter-params-5"))
+                .recipe(new SimplifyTestThrows());
     }
 
     @DocumentExample
@@ -39,27 +39,27 @@ class SimplifyTestThrowsTest implements RewriteTest {
     void simplifyExceptions() {
         //language=java
         rewriteRun(
-          java(
-            """
-              import java.io.IOException;
-              import org.junit.jupiter.api.Test;
+                java(
+                        """
+                                import java.io.IOException;
+                                import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void throwsMultiple() throws IOException, ArrayIndexOutOfBoundsException, ClassCastException {
-                  }
-              }
-              """,
-            """
-              import org.junit.jupiter.api.Test;
+                                class ATest {
+                                    @Test
+                                    void throwsMultiple() throws IOException, ArrayIndexOutOfBoundsException, ClassCastException {
+                                    }
+                                }
+                                """,
+                        """
+                                import org.junit.jupiter.api.Test;
 
-              class ATest {
-                  @Test
-                  void throwsMultiple() throws Exception {
-                  }
-              }
-              """
-          )
+                                class ATest {
+                                    @Test
+                                    void throwsMultiple() throws Exception {
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -70,17 +70,17 @@ class SimplifyTestThrowsTest implements RewriteTest {
         void normalMethodNoChanges() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import java.io.IOException;
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import java.io.IOException;
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      void noTest() throws IOException {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        void noTest() throws IOException {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -88,17 +88,17 @@ class SimplifyTestThrowsTest implements RewriteTest {
         void noThrowsDeclaration() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void noThrows() {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void noThrows() {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -106,17 +106,17 @@ class SimplifyTestThrowsTest implements RewriteTest {
         void usesGeneralExceptionAlready() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void throwsEx() throws Exception {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void throwsEx() throws Exception {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
 
@@ -125,17 +125,17 @@ class SimplifyTestThrowsTest implements RewriteTest {
         void retainThrowable() {
             //language=java
             rewriteRun(
-              java(
-                """
-                  import org.junit.jupiter.api.Test;
+                    java(
+                            """
+                                    import org.junit.jupiter.api.Test;
 
-                  class ATest {
-                      @Test
-                      void throwsMultiple() throws Throwable {
-                      }
-                  }
-                  """
-              )
+                                    class ATest {
+                                        @Test
+                                        void throwsMultiple() throws Throwable {
+                                        }
+                                    }
+                                    """
+                    )
             );
         }
     }
