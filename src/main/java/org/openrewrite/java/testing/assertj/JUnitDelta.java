@@ -21,13 +21,13 @@ import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
-final class JUnitDelta {
+public final class JUnitDelta {
 
     private JUnitDelta() {
     }
 
-    static JavaType.@Nullable Primitive floatingPointDeltaType(J.MethodInvocation mi) {
-        // The resolved parameter, not the argument type, tells a delta from a message: JUnit widens an `int` delta
+    public static JavaType.@Nullable Primitive floatingPointDeltaType(J.MethodInvocation mi) {
+        // The resolved parameter, not the argument type, tells a delta from a message: JUnit and TestNG widen an `int` delta
         JavaType.Method methodType = mi.getMethodType();
         if (methodType == null || methodType.getParameterTypes().size() < 3) {
             return null;
@@ -36,19 +36,19 @@ final class JUnitDelta {
         return primitive == JavaType.Primitive.Double || primitive == JavaType.Primitive.Float ? primitive : null;
     }
 
-    static boolean isIntegralType(Expression expression) {
+    public static boolean isIntegralType(Expression expression) {
         JavaType.Primitive primitive = TypeUtils.asPrimitive(expression.getType());
         return primitive == JavaType.Primitive.Long || primitive == JavaType.Primitive.Int;
     }
 
-    static boolean isLiteralZero(Expression expression) {
+    public static boolean isLiteralZero(Expression expression) {
         Expression unwrapped = expression.unwrap();
         Object value = unwrapped instanceof J.Literal ? ((J.Literal) unwrapped).getValue() : null;
         return value instanceof Number && ((Number) value).doubleValue() == 0;
     }
 
-    static String widenedTo(JavaType.Primitive type, Expression argument) {
-        // Cast where JUnit widened the argument, so AssertJ picks the `float` or `double` assert and `Offset<T>`
+    public static String widenedTo(JavaType.Primitive type, Expression argument) {
+        // Cast where JUnit or TestNG widened the argument, so AssertJ picks the `float` or `double` assert and `Offset<T>`
         if (hasType(argument, type)) {
             return "#{any()}";
         }

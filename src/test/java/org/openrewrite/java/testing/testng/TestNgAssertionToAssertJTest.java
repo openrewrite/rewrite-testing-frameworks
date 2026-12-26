@@ -19,8 +19,10 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.test.RecipeQualityValidation;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 
@@ -238,6 +240,107 @@ class TestNgAssertionToAssertJTest implements RewriteTest {
                   private final Assertion assertion = new Assertion();
                   void test() {
                       assertThat("a").isEqualTo("b");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void deltaTypeFollowsResolvedOverload() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.testng.asserts.Assertion;
+
+              class Test {
+                  void test(Assertion assertion, double d, long elapsed, int count, Integer boxed) {
+                      assertion.assertEquals(d, 1.0, 0);
+                      assertion.assertEquals(d, 1.0, 0, "msg");
+                      assertion.assertEquals(d, 1.0, boxed);
+                      assertion.assertEquals(elapsed, 100, 10);
+                      assertion.assertEquals(count, 5, 0);
+                      assertion.assertNotEquals(d, 1.0, count + 1);
+                      assertion.assertNotEquals(count, 5, 1.0, "msg");
+                  }
+              }
+              """,
+            """
+              import org.testng.asserts.Assertion;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+
+              class Test {
+                  void test(Assertion assertion, double d, long elapsed, int count, Integer boxed) {
+                      assertThat(d).isCloseTo(1.0, within((double) 0));
+                      assertThat(d).as("msg").isCloseTo(1.0, within((double) 0));
+                      assertThat(d).isCloseTo(1.0, within((double) boxed));
+                      assertThat((float) elapsed).isCloseTo(100, within((float) 10));
+                      assertThat((float) count).isCloseTo(5, within((float) 0));
+                      assertThat(d).isNotCloseTo(1.0, within((double) (count + 1)));
+                      assertThat((double) count).as("msg").isNotCloseTo(5, within(1.0));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void floatActualWithDoubleDelta() {
+        rewriteRun(
+          // AssertJ has no `isCloseTo` for a `float` with an `Offset<Double>`
+          spec -> spec
+            .afterParser(JavaParser.fromJavaVersion().classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3", "testng-7"))
+            .recipeQualityValidation(RecipeQualityValidation.builder().compilableOutput(true).build()),
+          //language=java
+          java(
+            """
+              import org.testng.asserts.Assertion;
+
+              class Test {
+                  void test(Assertion assertion, float actual) {
+                      assertion.assertEquals(actual, 1.0f, 0.001);
+                      assertion.assertNotEquals(actual, 1.0f, 0.001, "msg");
+                  }
+              }
+              """,
+            """
+              import org.testng.asserts.Assertion;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+
+              class Test {
+                  void test(Assertion assertion, float actual) {
+                      assertThat((double) actual).isCloseTo(1.0f, within(0.001));
+                      assertThat((double) actual).as("msg").isNotCloseTo(1.0f, within(0.001));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void unresolvedOverloadIsNotChanged() {
+        rewriteRun(
+          // No overload takes these arguments, so the invocations have no method type to tell a delta from a message.
+          spec -> spec.typeValidationOptions(TypeValidation.all().methodInvocations(false)),
+          //language=java
+          java(
+            """
+              import org.testng.asserts.Assertion;
+
+              import java.math.BigDecimal;
+
+              class Test {
+                  void test(Assertion assertion, BigDecimal actual, BigDecimal expected, BigDecimal tolerance) {
+                      assertion.assertEquals(actual, expected, tolerance);
+                      assertion.assertNotEquals(actual, expected, tolerance, "msg");
                   }
               }
               """
