@@ -149,7 +149,7 @@ public class FindTestClassesWithoutTests extends ScanningRecipe<FindTestClassesW
                 // Only top-level classes; `@Nested` classes count towards their enclosing class
                 if (isTestClass(classDecl) && !acc.extendedInSources.contains(classDecl.getType().getFullyQualifiedName()) &&
                         !containsTests(classDecl.getType(), acc, new HashSet<>())) {
-                    return classDecl.withName(SearchResult.found(classDecl.getName(), "Test class contains no tests"));
+                    return classDecl.withName(SearchResult.found(classDecl.getName(), "This test class contains no tests."));
                 }
                 return classDecl;
             }

@@ -72,8 +72,8 @@ public class RemoveJreOther extends Recipe {
                         value = assignment.getAssignment();
                     }
                     if (containsJreOther(value)) {
-                        return SearchResult.found(a, "JRE.OTHER is deprecated and has no mechanical replacement; " +
-                                "removing it would change which JREs match");
+                        return SearchResult.found(a, "`JRE.OTHER` is deprecated. Removing it would change which JREs " +
+                                "this condition matches, so replace it by hand.");
                     }
                 }
                 return a;

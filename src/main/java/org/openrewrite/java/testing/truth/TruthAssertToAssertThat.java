@@ -46,7 +46,7 @@ public class TruthAssertToAssertThat extends Recipe {
                 if (ASSERT_MATCHER.matches(mi)) {
                     // Truth's assert_() returns a StandardSubjectBuilder which is used differently
                     // For now, we'll mark this as needing manual review
-                    return SearchResult.found(mi, "Truth's assert_() requires manual review for migration to AssertJ");
+                    return SearchResult.found(mi, "Truth's `assert_()` is not converted automatically. Migrate this assertion to AssertJ by hand.");
                 }
 
                 return mi;

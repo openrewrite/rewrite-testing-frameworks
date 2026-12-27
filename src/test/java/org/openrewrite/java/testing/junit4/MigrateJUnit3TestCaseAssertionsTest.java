@@ -462,7 +462,7 @@ class MigrateJUnit3TestCaseAssertionsTest implements RewriteTest {
                   import junit.framework.TestCase;
                   import junit.framework.TestResult;
 
-                  /*~~(Not migrated from JUnit 3: overrides TestCase.run())~~>*/public class FooTest extends TestCase {
+                  /*~~(This class was not migrated from JUnit 3 because it overrides `TestCase.run()`.)~~>*/public class FooTest extends TestCase {
                       public void run(TestResult result) {
                           assertTrue(true);
                       }

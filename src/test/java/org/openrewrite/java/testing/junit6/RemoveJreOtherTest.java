@@ -59,7 +59,7 @@ class RemoveJreOtherTest implements RewriteTest {
 
               class MyTest {
                   @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
+                  /*~~(`JRE.OTHER` is deprecated. Removing it would change which JREs this condition matches, so replace it by hand.)~~>*/@EnabledOnJre({JRE.JAVA_21, JRE.OTHER})
                   void test() {
                   }
               }
@@ -92,7 +92,7 @@ class RemoveJreOtherTest implements RewriteTest {
 
               class MyTest {
                   @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
+                  /*~~(`JRE.OTHER` is deprecated. Removing it would change which JREs this condition matches, so replace it by hand.)~~>*/@DisabledOnJre(value = {JRE.JAVA_17, JRE.OTHER})
                   void test() {
                   }
               }
@@ -125,7 +125,7 @@ class RemoveJreOtherTest implements RewriteTest {
 
               class MyTest {
                   @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre({JRE.OTHER})
+                  /*~~(`JRE.OTHER` is deprecated. Removing it would change which JREs this condition matches, so replace it by hand.)~~>*/@EnabledOnJre({JRE.OTHER})
                   void test() {
                   }
               }
@@ -158,7 +158,7 @@ class RemoveJreOtherTest implements RewriteTest {
 
               class MyTest {
                   @Test
-                  /*~~(JRE.OTHER is deprecated and has no mechanical replacement; removing it would change which JREs match)~~>*/@EnabledOnJre(JRE.OTHER)
+                  /*~~(`JRE.OTHER` is deprecated. Removing it would change which JREs this condition matches, so replace it by hand.)~~>*/@EnabledOnJre(JRE.OTHER)
                   void test() {
                   }
               }

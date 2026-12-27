@@ -103,7 +103,8 @@ class JUnit3TestCaseVisitor extends JavaIsoVisitor<ExecutionContext> {
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 J.ClassDeclaration cd = super.visitClassDeclaration(classDecl, ctx);
                 String fqn = fqn(cd);
-                return plan.isUnmigrated(fqn) ? SearchResult.found(cd, "Not migrated from JUnit 3: " + plan.pinReasonByFqn.get(fqn)) : cd;
+                return plan.isUnmigrated(fqn) ? SearchResult.found(cd,
+                        "This class was not migrated from JUnit 3 because " + plan.pinReasonByFqn.get(fqn) + ".") : cd;
             }
         }.visitNonNull(c, ctx, parent);
     }

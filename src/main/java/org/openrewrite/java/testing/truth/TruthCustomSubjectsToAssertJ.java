@@ -47,7 +47,8 @@ public class TruthCustomSubjectsToAssertJ extends Recipe {
                     // Truth's assertAbout() is used for custom subjects
                     // AssertJ uses a different pattern with custom assertion classes
                     // This requires manual migration to create custom AssertJ assertion classes
-                    return SearchResult.found(mi, "Truth's assertAbout() with custom subjects requires manual migration to AssertJ custom assertions");
+                    return SearchResult.found(mi, "`assertAbout()` can't be converted automatically. " +
+                            "Write a custom AssertJ assertion class to replace the Truth subject.");
                 }
 
                 return mi;
