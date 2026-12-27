@@ -103,7 +103,7 @@ public class JUnit3MigrationPlan {
         }
         resolved = true;
         for (String fqn : passedAsJUnit3TypeFqns) {
-            pin(fqn, "instances are passed where a junit.framework type is expected");
+            pin(fqn, "an instance of it is passed where a `junit.framework` type is expected");
         }
         boolean pinnedMore = true;
         while (pinnedMore) {
@@ -117,12 +117,12 @@ public class JUnit3MigrationPlan {
             int before = pinReasonByFqn.size();
             classLiteralFqnById.forEach((id, fqn) -> {
                 if (!consumedIds.contains(id)) {
-                    pin(fqn, "its class is passed to a JUnit 3 API without a JUnit 4 equivalent");
+                    pin(fqn, "its class literal is passed to a JUnit 3 API that has no JUnit 4 equivalent");
                 }
             });
             suiteCallFqnById.forEach((id, fqn) -> {
                 if (!consumedIds.contains(id)) {
-                    pin(fqn, "its suite() method is called");
+                    pin(fqn, "its `suite()` method is called");
                 }
             });
             pinnedMore = pinReasonByFqn.size() != before;
@@ -130,7 +130,7 @@ public class JUnit3MigrationPlan {
         for (String fqn : unsafeNameArgumentFqns) {
             ClassInfo info = testCasesByFqn.get(fqn);
             if (info != null && info.nameConstructor) {
-                pin(fqn, "a constructor call passes an argument with effects that dropping the test name would lose");
+                pin(fqn, "removing the test name from its constructor calls could change what they do");
             }
         }
         boolean changed = true;
@@ -140,19 +140,19 @@ public class JUnit3MigrationPlan {
                 ClassInfo superInfo = testCasesByFqn.get(info.superclass);
                 if (!pinReasonByFqn.containsKey(info.fqn)) {
                     if (superInfo == null && !TEST_CASE.equals(info.superclass)) {
-                        pin(info.fqn, "extends " + info.superclass + ", which is not a test class in source");
+                        pin(info.fqn, "it extends `" + info.superclass + "`, whose source was not found in this repository");
                         changed = true;
                     } else if (superInfo != null && pinReasonByFqn.containsKey(superInfo.fqn)) {
-                        pin(info.fqn, "extends " + superInfo.fqn + ", which is not migrated: " + pinReasonByFqn.get(superInfo.fqn));
+                        pin(info.fqn, "it extends `" + superInfo.fqn + "`, which was not migrated because " + pinReasonByFqn.get(superInfo.fqn));
                         changed = true;
                     } else if (superInfo != null && info.callsSuperWithName && !superInfo.nameConstructor) {
-                        pin(info.fqn, "passes the test name to a constructor of " + superInfo.fqn + " that stays");
+                        pin(info.fqn, "it passes the test name to a constructor of `" + superInfo.fqn + "` that keeps that parameter");
                         changed = true;
                     }
                 }
                 // a subclass that stays a JUnit 3 test needs its superclass to stay one
                 if (pinReasonByFqn.containsKey(info.fqn) && superInfo != null && !pinReasonByFqn.containsKey(superInfo.fqn)) {
-                    pin(superInfo.fqn, "its subclass " + info.fqn + " is not migrated: " + pinReasonByFqn.get(info.fqn));
+                    pin(superInfo.fqn, "its subclass `" + info.fqn + "` was not migrated because " + pinReasonByFqn.get(info.fqn));
                     changed = true;
                 }
             }

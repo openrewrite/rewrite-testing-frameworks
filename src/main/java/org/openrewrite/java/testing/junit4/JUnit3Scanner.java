@@ -61,7 +61,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                  !TEST_RUNNERS.contains(name)) ||
                 "junit.framework.TestResult".equals(name) || "junit.framework.TestListener".equals(name) ||
                 "junit.framework.Protectable".equals(name) || "junit.framework.TestFailure".equals(name)) {
-                fileReason = "uses " + name + ", which has no JUnit 4 equivalent";
+                fileReason = "its file uses `" + name + "`, which has no JUnit 4 equivalent";
                 break;
             }
         }
@@ -84,7 +84,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             analyzeConstructors(classDecl, info);
             pinIfTestCaseImplementsInterfaceMethod(type, info);
             if (classDecl.getLeadingAnnotations().stream().anyMatch(a -> "RunWith".equals(a.getSimpleName()))) {
-                plan.pin(info.fqn, "a runner chosen with @RunWith decides which methods run, whereas the TestCase conventions do not apply to it");
+                plan.pin(info.fqn, "its `@RunWith` runner decides which methods run, so the `TestCase` conventions don't apply to it");
             }
         }
         return super.visitClassDeclaration(classDecl, ctx);
@@ -115,7 +115,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             }
             for (JavaType.Method m : iface.getMethods()) {
                 if (m.hasFlags(Flag.Abstract) && testCaseMethods.contains(m.getName() + "/" + m.getParameterTypes().size())) {
-                    plan.pin(info.fqn, "TestCase provides " + m.getName() + "(), which " + iface.getClassName() + " asks for");
+                    plan.pin(info.fqn, "`" + iface.getClassName() + "` needs `" + m.getName() + "()`, which `TestCase` provides");
                 }
             }
             interfaces.addAll(iface.getInterfaces());
@@ -151,7 +151,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                        TypeUtils.isString(((J.VariableDeclarations) params.get(0)).getType())) {
                 nameConstructor = ctor;
             } else {
-                plan.pin(info.fqn, "declares a constructor with parameters, which JUnit 4 cannot supply");
+                plan.pin(info.fqn, "it has a constructor with parameters that JUnit 4 can't supply");
             }
         }
         if (nameConstructor == null || nameConstructor.getBody() == null) {
@@ -167,19 +167,19 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                 if (args.size() == 1 && args.get(0) instanceof J.Identifier && name.equals(((J.Identifier) args.get(0)).getSimpleName())) {
                     info.callsSuperWithName = true;
                 } else if (!(args.size() == 1 && args.get(0) instanceof J.Empty)) {
-                    plan.pin(info.fqn, "its (String) constructor passes something other than the test name to super");
+                    plan.pin(info.fqn, "its `(String)` constructor passes something other than the test name to `super`");
                     return;
                 }
                 rest = body.subList(1, body.size());
             } else if ("this".equals(first.getSimpleName())) {
-                plan.pin(info.fqn, "its (String) constructor delegates to another constructor");
+                plan.pin(info.fqn, "its `(String)` constructor calls another constructor");
                 return;
             }
         }
         if (usesIdentifier(rest, name)) {
-            plan.pin(info.fqn, "its (String) constructor uses the test name");
+            plan.pin(info.fqn, "its `(String)` constructor uses the test name");
         } else if (hasNoArgConstructor && !rest.isEmpty()) {
-            plan.pin(info.fqn, "it declares a (String) and a no-argument constructor that differ");
+            plan.pin(info.fqn, "it has a no-argument constructor as well as a `(String)` constructor with code of its own");
         } else {
             info.nameConstructor = true;
         }
@@ -236,7 +236,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                 SuiteShape shape = SuiteShape.analyze(method, declaringFqn);
                 if (shape == null) {
                     if (testCase) {
-                        plan.pin(declaringFqn, "its suite() method builds a suite that has no JUnit 4 equivalent");
+                        plan.pin(declaringFqn, "its `suite()` method builds a suite that has no JUnit 4 equivalent");
                     }
                 } else {
                     plan.suiteMethodIds.add(method.getId());
@@ -244,7 +244,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                     plan.consumedIds.addAll(shape.consumedIds);
                     plan.consumedIdsBySuiteFqn.computeIfAbsent(declaringFqn, k -> new HashSet<>()).addAll(shape.consumedIds);
                     if (testCase && shape.kind == SuiteShape.Kind.AGGREGATE) {
-                        plan.pin(declaringFqn, "its suite() method collects other test classes");
+                        plan.pin(declaringFqn, "its `suite()` method collects other test classes");
                     }
                 }
             } else if (testCase && !method.isConstructor() && !"setUp".equals(method.getSimpleName()) &&
@@ -252,7 +252,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                 for (JavaType.Method overridden = TypeUtils.findOverriddenMethod(method.getMethodType()).orElse(null);
                      overridden != null; overridden = TypeUtils.findOverriddenMethod(overridden).orElse(null)) {
                     if (JUnit3MigrationPlan.TEST_CASE.equals(overridden.getDeclaringType().getFullyQualifiedName())) {
-                        plan.pin(declaringFqn, "overrides TestCase." + method.getSimpleName() + "()");
+                        plan.pin(declaringFqn, "it overrides `TestCase." + method.getSimpleName() + "()`");
                         break;
                     }
                 }
@@ -270,14 +270,14 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             String enclosing = enclosingTestCase();
             if (TEST_RUNNERS.contains(declaring)) {
                 if (!recognizedTestRunnerCall(method)) {
-                    fileReason = "calls " + declaring + "." + method.getSimpleName() + ", which has no JUnit 4 equivalent here";
+                    fileReason = "its file calls `" + declaring + "." + method.getSimpleName() + "` in a way that has no JUnit 4 equivalent";
                 }
             } else if (JUnit3MigrationPlan.TEST_CASE.equals(declaring) && enclosing != null && !type.hasFlags(Flag.Static)) {
                 boolean ownOrSuper = method.getSelect() == null || isThisOrSuper(method.getSelect());
                 // calls on some other object only need the type TestCase, which is still there
                 if (ownOrSuper && !("setUp".equals(type.getName()) || "tearDown".equals(type.getName()) || "getName".equals(type.getName()) ||
                                     "<constructor>".equals(type.getName()))) {
-                    plan.pin(enclosing, "calls TestCase." + type.getName() + "()");
+                    plan.pin(enclosing, "it calls `TestCase." + type.getName() + "()`");
                 }
             } else if ("suite".equals(type.getName()) && method.getArguments().stream().allMatch(J.Empty.class::isInstance)) {
                 plan.suiteCallFqnById.put(method.getId(), declaring);
@@ -374,7 +374,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             boolean directlyUsed = parent instanceof J.Block ||
                                    parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getSelect() == newClass;
             if (!directlyUsed) {
-                plan.pin(fqn, "instances are used as junit.framework.Test");
+                plan.pin(fqn, "an instance of it may be used as a `junit.framework.Test`");
             }
         }
         return super.visitNewClass(newClass, ctx);

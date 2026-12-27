@@ -623,7 +623,7 @@ class JUnit3to4MigrationTest implements RewriteTest {
                   import junit.framework.AssertionFailedError;
                   import junit.framework.TestCase;
 
-                  /*~~(Not migrated from JUnit 3: declares a constructor with parameters, which JUnit 4 cannot supply)~~>*/public class PinnedTest extends TestCase {
+                  /*~~(This class was not migrated from JUnit 3 because it has a constructor with parameters that JUnit 4 can't supply.)~~>*/public class PinnedTest extends TestCase {
                       public PinnedTest(int x) {
                       }
 
