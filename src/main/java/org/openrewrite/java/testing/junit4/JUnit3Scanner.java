@@ -268,13 +268,17 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             recordArgumentsOfJUnit3Types(type, method.getArguments());
             String declaring = type.getDeclaringType().getFullyQualifiedName();
             String enclosing = enclosingTestCase();
+            if (JUnit3MigrationPlan.TEST_CASE.equals(declaring) && !type.hasFlags(Flag.Static) &&
+                method.getSelect() != null && !isThisOrSuper(method.getSelect())) {
+                pinIfInstanceNeedsTestCase(method.getSelect(), type);
+            }
             if (TEST_RUNNERS.contains(declaring)) {
                 if (!recognizedTestRunnerCall(method)) {
                     fileReason = "its file calls `" + declaring + "." + method.getSimpleName() + "` in a way that has no JUnit 4 equivalent";
                 }
             } else if (JUnit3MigrationPlan.TEST_CASE.equals(declaring) && enclosing != null && !type.hasFlags(Flag.Static)) {
                 boolean ownOrSuper = method.getSelect() == null || isThisOrSuper(method.getSelect());
-                // calls on some other object only need the type TestCase, which is still there
+                // calls on an object of type TestCase only need that type, which is still there
                 if (ownOrSuper && !("setUp".equals(type.getName()) || "tearDown".equals(type.getName()) || "getName".equals(type.getName()) ||
                                     "<constructor>".equals(type.getName()))) {
                     plan.pin(enclosing, "it calls `TestCase." + type.getName() + "()`");
@@ -290,16 +294,73 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
         return super.visitMethodInvocation(method, ctx);
     }
 
+    private void pinIfInstanceNeedsTestCase(Expression instance, JavaType.Method testCaseMethod) {
+        JavaType.FullyQualified type = TypeUtils.asFullyQualified(instance.getType());
+        if (type != null && isTestCaseClass(type) && !OBJECT_METHODS.contains(testCaseMethod.getName())) {
+            plan.pin(type.getFullyQualifiedName(), "`TestCase." + testCaseMethod.getName() + "()` is called on an instance of it");
+        }
+    }
+
     private void recordArgumentsOfJUnit3Types(JavaType.Method type, List<Expression> args) {
         List<JavaType> parameters = type.getParameterTypes();
         for (int i = 0; i < args.size() && i < parameters.size(); i++) {
-            JavaType.FullyQualified parameter = TypeUtils.asFullyQualified(parameters.get(i));
-            JavaType.FullyQualified argument = TypeUtils.asFullyQualified(args.get(i).getType());
-            if (parameter != null && argument != null && parameter.getFullyQualifiedName().startsWith("junit.framework.") &&
-                !argument.getFullyQualifiedName().startsWith("junit.framework.")) {
-                plan.passedAsJUnit3TypeFqns.add(argument.getFullyQualifiedName());
+            recordUseAsJUnit3Type(parameters.get(i), args.get(i));
+        }
+    }
+
+    private void recordUseAsJUnit3Type(@Nullable JavaType expected, Expression value) {
+        Expression v = value.unwrap();
+        if (v instanceof J.Ternary) {
+            recordUseAsJUnit3Type(expected, ((J.Ternary) v).getTruePart());
+            recordUseAsJUnit3Type(expected, ((J.Ternary) v).getFalsePart());
+            return;
+        }
+        JavaType.FullyQualified needed = TypeUtils.asFullyQualified(expected);
+        JavaType.FullyQualified given = TypeUtils.asFullyQualified(v.getType());
+        if (needed != null && given != null && needed.getFullyQualifiedName().startsWith("junit.framework.") &&
+            !given.getFullyQualifiedName().startsWith("junit.framework.")) {
+            plan.passedAsJUnit3TypeFqns.add(given.getFullyQualifiedName());
+        }
+    }
+
+    @Override
+    public J.VariableDeclarations.NamedVariable visitVariable(J.VariableDeclarations.NamedVariable variable, ExecutionContext ctx) {
+        if (variable.getInitializer() != null) {
+            recordUseAsJUnit3Type(variable.getType(), variable.getInitializer());
+        }
+        return super.visitVariable(variable, ctx);
+    }
+
+    @Override
+    public J.Assignment visitAssignment(J.Assignment assignment, ExecutionContext ctx) {
+        recordUseAsJUnit3Type(assignment.getVariable().getType(), assignment.getAssignment());
+        return super.visitAssignment(assignment, ctx);
+    }
+
+    @Override
+    public J.Return visitReturn(J.Return _return, ExecutionContext ctx) {
+        Object enclosing = getCursor().dropParentUntil(p -> p instanceof J.MethodDeclaration || p instanceof J.Lambda ||
+                                                            p instanceof J.ClassDeclaration || p == Cursor.ROOT_VALUE).getValue();
+        if (_return.getExpression() != null && enclosing instanceof J.MethodDeclaration && ((J.MethodDeclaration) enclosing).getMethodType() != null) {
+            recordUseAsJUnit3Type(((J.MethodDeclaration) enclosing).getMethodType().getReturnType(), _return.getExpression());
+        }
+        return super.visitReturn(_return, ctx);
+    }
+
+    @Override
+    public J.TypeCast visitTypeCast(J.TypeCast typeCast, ExecutionContext ctx) {
+        recordUseAsJUnit3Type(typeCast.getType(), typeCast.getExpression());
+        return super.visitTypeCast(typeCast, ctx);
+    }
+
+    @Override
+    public J.NewArray visitNewArray(J.NewArray newArray, ExecutionContext ctx) {
+        if (newArray.getType() instanceof JavaType.Array && newArray.getInitializer() != null) {
+            for (Expression element : newArray.getInitializer()) {
+                recordUseAsJUnit3Type(((JavaType.Array) newArray.getType()).getElemType(), element);
             }
         }
+        return super.visitNewArray(newArray, ctx);
     }
 
     /**
@@ -370,14 +431,39 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             if (newClass.getArguments().size() == 1 && !isSafeNameArgument(newClass.getArguments().get(0))) {
                 plan.unsafeNameArgumentFqns.add(fqn);
             }
-            Object parent = getCursor().getParentTreeCursor().getValue();
-            boolean directlyUsed = parent instanceof J.Block ||
-                                   parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getSelect() == newClass;
-            if (!directlyUsed) {
+            if (!isUsedAsItsOwnType(newClass)) {
                 plan.pin(fqn, "an instance of it may be used as a `junit.framework.Test`");
             }
         }
         return super.visitNewClass(newClass, ctx);
+    }
+
+    /**
+     * Whether the new instance is only used through a class that is migrated along with it. A variable of such a type
+     * can still become a {@code Test} later, which {@link #recordUseAsJUnit3Type} finds.
+     */
+    private boolean isUsedAsItsOwnType(J.NewClass newClass) {
+        Cursor cursor = getCursor().getParentTreeCursor();
+        while (cursor.getValue() instanceof J.Parentheses) {
+            cursor = cursor.getParentTreeCursor();
+        }
+        Object parent = cursor.getValue();
+        if (parent instanceof J.MethodInvocation) {
+            Expression select = ((J.MethodInvocation) parent).getSelect();
+            return select != null && select.unwrap() == newClass;
+        }
+        if (parent instanceof J.VariableDeclarations.NamedVariable) {
+            return isTestCaseClass(((J.VariableDeclarations.NamedVariable) parent).getType());
+        }
+        if (parent instanceof J.Assignment) {
+            return isTestCaseClass(((J.Assignment) parent).getVariable().getType());
+        }
+        return parent instanceof J.Block || parent instanceof J.FieldAccess;
+    }
+
+    private static boolean isTestCaseClass(@Nullable JavaType type) {
+        JavaType.FullyQualified fq = TypeUtils.asFullyQualified(type);
+        return fq != null && isStrictTestCaseSubclass(fq);
     }
 
     @Override

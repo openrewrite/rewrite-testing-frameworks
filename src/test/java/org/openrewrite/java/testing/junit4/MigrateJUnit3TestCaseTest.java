@@ -286,6 +286,60 @@ class MigrateJUnit3TestCaseTest implements RewriteTest {
     }
 
     @Test
+    void classWhoseInstancesAreNotUsedAsTestsIsMigrated() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import junit.framework.TestCase;
+
+              public class MathTest extends TestCase {
+                  static MathTest shared;
+                  int calls;
+
+                  public MathTest(String testName) {
+                      super(testName);
+                  }
+
+                  public static void main(String[] args) {
+                      MathTest test = new MathTest("testAdd");
+                      test.testAdd();
+                      shared = new MathTest("testAdd");
+                      (new MathTest("testAdd")).testAdd();
+                      System.out.println(new MathTest("testAdd").calls);
+                  }
+
+                  public void testAdd() {
+                      calls++;
+                  }
+              }
+              """,
+            """
+              import org.junit.Test;
+
+              public class MathTest {
+                  static MathTest shared;
+                  int calls;
+
+                  public static void main(String[] args) {
+                      MathTest test = new MathTest();
+                      test.testAdd();
+                      shared = new MathTest();
+                      (new MathTest()).testAdd();
+                      System.out.println(new MathTest().calls);
+                  }
+
+                  @Test
+                  public void testAdd() {
+                      calls++;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void nameConstructorWithInitializationBecomesNoArgument() {
         rewriteRun(
           //language=java
@@ -1422,6 +1476,200 @@ class MigrateJUnit3TestCaseTest implements RewriteTest {
 
                   class Util {
                       static void run(TestCase test) {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveClassWhoseInstancesBecomeJUnit3TestsLater() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  public class AssignedTest extends TestCase {
+                      static Test create() {
+                          AssignedTest instance = new AssignedTest();
+                          Test test = instance;
+                          return test;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because an instance of it is passed where a `junit.framework` type is expected.)~~>*/public class AssignedTest extends TestCase {
+                      static Test create() {
+                          AssignedTest instance = new AssignedTest();
+                          Test test = instance;
+                          return test;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  public class ReturnedTest extends TestCase {
+                      static Test create() {
+                          ReturnedTest instance = new ReturnedTest();
+                          return instance;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because an instance of it is passed where a `junit.framework` type is expected.)~~>*/public class ReturnedTest extends TestCase {
+                      static Test create() {
+                          ReturnedTest instance = new ReturnedTest();
+                          return instance;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  public class ListedTest extends TestCase {
+                      static Test[] create() {
+                          ListedTest instance = new ListedTest();
+                          return new Test[]{instance};
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because an instance of it is passed where a `junit.framework` type is expected.)~~>*/public class ListedTest extends TestCase {
+                      static Test[] create() {
+                          ListedTest instance = new ListedTest();
+                          return new Test[]{instance};
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  public class CastTest extends TestCase {
+                      static Object create() {
+                          CastTest instance = new CastTest();
+                          return (Test) instance;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.Test;
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because an instance of it is passed where a `junit.framework` type is expected.)~~>*/public class CastTest extends TestCase {
+                      static Object create() {
+                          CastTest instance = new CastTest();
+                          return (Test) instance;
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveClassWhoseInstancesRunAsJUnit3Tests() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.TestCase;
+
+                  public class VariableTest extends TestCase {
+                      public static void main(String[] args) {
+                          VariableTest test = new VariableTest();
+                          test.run();
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because `TestCase.run()` is called on an instance of it.)~~>*/public class VariableTest extends TestCase {
+                      public static void main(String[] args) {
+                          VariableTest test = new VariableTest();
+                          test.run();
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """
+              ),
+              //language=java
+              java(
+                """
+                  import junit.framework.TestCase;
+
+                  public class DirectTest extends TestCase {
+                      public static void main(String[] args) throws Throwable {
+                          new DirectTest().runBare();
+                      }
+
+                      public void testIt() {
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because `TestCase.runBare()` is called on an instance of it.)~~>*/public class DirectTest extends TestCase {
+                      public static void main(String[] args) throws Throwable {
+                          new DirectTest().runBare();
+                      }
+
+                      public void testIt() {
                       }
                   }
                   """
