@@ -303,8 +303,12 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
 
     private void recordArgumentsOfJUnit3Types(JavaType.Method type, List<Expression> args) {
         List<JavaType> parameters = type.getParameterTypes();
-        for (int i = 0; i < args.size() && i < parameters.size(); i++) {
-            recordUseAsJUnit3Type(parameters.get(i), args.get(i));
+        for (int i = 0; i < args.size() && !parameters.isEmpty(); i++) {
+            JavaType parameter = parameters.get(Math.min(i, parameters.size() - 1));
+            Expression arg = args.get(i);
+            // An array parameter only takes something else when it is a varargs one
+            recordUseAsJUnit3Type(parameter instanceof JavaType.Array && !(arg.getType() instanceof JavaType.Array) ?
+                    ((JavaType.Array) parameter).getElemType() : parameter, arg);
         }
     }
 
@@ -432,33 +436,69 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
                 plan.unsafeNameArgumentFqns.add(fqn);
             }
             if (!isUsedAsItsOwnType(newClass)) {
-                plan.pin(fqn, "an instance of it may be used as a `junit.framework.Test`");
+                plan.pin(fqn, JUnit3MigrationPlan.MAY_BE_USED_AS_TEST);
+            } else if (user() instanceof J.VariableDeclarations.NamedVariable || user() instanceof J.Assignment) {
+                plan.keptInVariableFqns.add(fqn);
             }
         }
         return super.visitNewClass(newClass, ctx);
     }
 
+    @Override
+    public Expression visitExpression(Expression expression, ExecutionContext ctx) {
+        if (!(expression instanceof J.NewClass) && isValue(expression) && isTestCaseClass(expression.getType()) &&
+            !isUsedAsItsOwnType(expression)) {
+            plan.usedOtherwiseFqns.add(TypeUtils.asFullyQualified(expression.getType()).getFullyQualifiedName());
+        }
+        return (Expression) super.visitExpression(expression, ctx);
+    }
+
     /**
-     * Whether the new instance is only used through a class that is migrated along with it. A variable of such a type
-     * can still become a {@code Test} later, which {@link #recordUseAsJUnit3Type} finds.
+     * Whether the expression is an object rather than the name of its class.
      */
-    private boolean isUsedAsItsOwnType(J.NewClass newClass) {
+    private static boolean isValue(Expression e) {
+        if (e instanceof J.Identifier) {
+            return ((J.Identifier) e).getFieldType() != null || isThisOrSuper(e);
+        }
+        if (e instanceof J.FieldAccess) {
+            return isValue(((J.FieldAccess) e).getName());
+        }
+        return !(e instanceof TypeTree || e instanceof J.ControlParentheses || e instanceof J.Parentheses);
+    }
+
+    /**
+     * Whether the use of an instance keeps working once its class no longer extends {@code TestCase}. A variable of the
+     * same class leads to other uses, which {@link #visitExpression} looks at.
+     */
+    private boolean isUsedAsItsOwnType(Expression instance) {
+        Object user = user();
+        if (user instanceof J.MethodInvocation) {
+            J.MethodInvocation call = (J.MethodInvocation) user;
+            return call.getSelect() != null && call.getSelect().unwrap() == instance || call.getName() == instance;
+        }
+        if (user instanceof J.VariableDeclarations.NamedVariable) {
+            J.VariableDeclarations.NamedVariable variable = (J.VariableDeclarations.NamedVariable) user;
+            return variable.getName() == instance || isSameClass(variable.getType(), instance.getType());
+        }
+        if (user instanceof J.Assignment) {
+            Expression variable = ((J.Assignment) user).getVariable();
+            return variable.unwrap() == instance || isSameClass(variable.getType(), instance.getType());
+        }
+        return user instanceof J.Block || user instanceof J.FieldAccess;
+    }
+
+    private Object user() {
         Cursor cursor = getCursor().getParentTreeCursor();
         while (cursor.getValue() instanceof J.Parentheses) {
             cursor = cursor.getParentTreeCursor();
         }
-        Object parent = cursor.getValue();
-        if (parent instanceof J.MethodInvocation) {
-            Expression select = ((J.MethodInvocation) parent).getSelect();
-            return select != null && select.unwrap() == newClass;
-        }
-        if (parent instanceof J.VariableDeclarations.NamedVariable) {
-            return isTestCaseClass(((J.VariableDeclarations.NamedVariable) parent).getType());
-        }
-        if (parent instanceof J.Assignment) {
-            return isTestCaseClass(((J.Assignment) parent).getVariable().getType());
-        }
-        return parent instanceof J.Block || parent instanceof J.FieldAccess;
+        return cursor.getValue();
+    }
+
+    private static boolean isSameClass(@Nullable JavaType a, @Nullable JavaType b) {
+        JavaType.FullyQualified aClass = TypeUtils.asFullyQualified(a);
+        JavaType.FullyQualified bClass = TypeUtils.asFullyQualified(b);
+        return aClass != null && bClass != null && aClass.getFullyQualifiedName().equals(bClass.getFullyQualifiedName());
     }
 
     private static boolean isTestCaseClass(@Nullable JavaType type) {

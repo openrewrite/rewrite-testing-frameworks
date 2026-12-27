@@ -28,6 +28,7 @@ import java.util.*;
 public class JUnit3MigrationPlan {
 
     static final String TEST_CASE = "junit.framework.TestCase";
+    static final String MAY_BE_USED_AS_TEST = "an instance of it may be used as a `junit.framework.Test`";
 
     final Map<String, ClassInfo> testCasesByFqn = new LinkedHashMap<>();
     /**
@@ -63,6 +64,15 @@ public class JUnit3MigrationPlan {
      * Classes of arguments passed where a {@code junit.framework} type is asked for.
      */
     final Set<String> passedAsJUnit3TypeFqns = new HashSet<>();
+    /**
+     * Classes with an instance that is created for a variable of that same class.
+     */
+    final Set<String> keptInVariableFqns = new HashSet<>();
+    /**
+     * Classes of instances that are used for more than calling their methods, reading their fields or assigning them to
+     * a variable of their own class. Such a use may need a {@code junit.framework.Test}.
+     */
+    final Set<String> usedOtherwiseFqns = new HashSet<>();
     /**
      * Classes whose {@code (String name)} constructor goes, so that callers in any source file stop passing the name.
      */
@@ -104,6 +114,13 @@ public class JUnit3MigrationPlan {
         resolved = true;
         for (String fqn : passedAsJUnit3TypeFqns) {
             pin(fqn, "an instance of it is passed where a `junit.framework` type is expected");
+        }
+        for (String fqn : keptInVariableFqns) {
+            for (ClassInfo info = testCasesByFqn.get(fqn); info != null; info = testCasesByFqn.get(info.superclass)) {
+                if (usedOtherwiseFqns.contains(info.fqn)) {
+                    pin(fqn, MAY_BE_USED_AS_TEST);
+                }
+            }
         }
         boolean pinnedMore = true;
         while (pinnedMore) {
