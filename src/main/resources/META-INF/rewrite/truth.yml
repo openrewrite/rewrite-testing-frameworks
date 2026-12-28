@@ -52,7 +52,7 @@ tags:
   - truth
   - assertj
 recipeList:
-  # Handle Truth's assert_() static method
+  # Mark Truth's assert_() static method, which is not converted
   - org.openrewrite.java.testing.truth.TruthAssertToAssertThat
   # Handle assertWithMessage conversions
   - org.openrewrite.java.testing.truth.TruthAssertWithMessageToAssertJ

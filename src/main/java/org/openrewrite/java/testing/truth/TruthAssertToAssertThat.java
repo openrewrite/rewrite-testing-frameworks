@@ -31,10 +31,10 @@ public class TruthAssertToAssertThat extends Recipe {
     private static final MethodMatcher ASSERT_MATCHER = new MethodMatcher("com.google.common.truth.Truth assert_()");
 
     @Getter
-    final String displayName = "Convert Truth `assert_()` to AssertJ";
+    final String displayName = "Find Truth `assert_()` calls to migrate by hand";
 
     @Getter
-    final String description = "Converts Google Truth's `assert_()` method to AssertJ's standard assertion pattern.";
+    final String description = "Marks calls to Google Truth's `assert_()`, which the migration to AssertJ does not convert.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -44,8 +44,7 @@ public class TruthAssertToAssertThat extends Recipe {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
 
                 if (ASSERT_MATCHER.matches(mi)) {
-                    // Truth's assert_() returns a StandardSubjectBuilder which is used differently
-                    // For now, we'll mark this as needing manual review
+                    // `assert_()` returns a `StandardSubjectBuilder`, which AssertJ has no counterpart for
                     return SearchResult.found(mi, "Truth's `assert_()` is not converted automatically. Migrate this assertion to AssertJ by hand.");
                 }
 
