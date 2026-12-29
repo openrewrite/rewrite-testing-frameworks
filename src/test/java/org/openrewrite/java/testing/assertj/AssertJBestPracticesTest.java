@@ -30,9 +30,7 @@ import org.openrewrite.test.RewriteTest;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.params.provider.Arguments.arguments;
-import static org.openrewrite.java.Assertions.java;
-import static org.openrewrite.java.Assertions.srcMainJava;
-import static org.openrewrite.java.Assertions.srcTestJava;
+import static org.openrewrite.java.Assertions.*;
 
 class AssertJBestPracticesTest implements RewriteTest {
 
