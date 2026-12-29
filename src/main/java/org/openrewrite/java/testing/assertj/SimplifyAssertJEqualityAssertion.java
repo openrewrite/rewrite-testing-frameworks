@@ -29,7 +29,6 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.java.tree.JavaType.Primitive;
 
-import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -37,6 +36,7 @@ import java.util.Set;
 import static java.util.Arrays.asList;
 import static java.util.Collections.singleton;
 import static java.util.Collections.singletonList;
+import static java.util.Objects.requireNonNull;
 
 /**
  * Routing a primitive comparison to `isEqualTo` rather than `isSameAs` is what keeps the assertion meaningful:
@@ -84,10 +84,8 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                 // Look past any description, as in `assertThat(x == null).as("x").isTrue()`, to the `assertThat`
-                List<J.MethodInvocation> descriptions = new ArrayList<>();
                 Expression select = mi.getSelect();
                 while (select instanceof J.MethodInvocation && isDescription((J.MethodInvocation) select)) {
-                    descriptions.add(0, (J.MethodInvocation) select);
                     select = ((J.MethodInvocation) select).getSelect();
                 }
                 if (!ASSERT_THAT_MATCHER.matches(select)) {
@@ -97,7 +95,7 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
                 // but only later in the same cycle, once we have already visited. Handling them here is what lets the
                 // enclosing Assertj recipe converge in a single run.
                 Boolean assertsTrue = booleanAssertion(mi);
-                if (assertsTrue == null) {
+                if (assertsTrue == null || isFollowedByAnotherCall(method)) {
                     return mi;
                 }
 
@@ -122,44 +120,45 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
                 Expression right = binary.getRight();
                 boolean leftIsNull = J.Literal.isLiteralValue(left, null);
                 if (leftIsNull || J.Literal.isLiteralValue(right, null)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isNull" : "isNotNull", leftIsNull ? right : left, null, descriptions, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isNull" : "isNotNull", leftIsNull ? right : left, null, ctx);
                 }
                 if (comparesValues(left, right)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isEqualTo" : "isNotEqualTo", left, right, descriptions, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isEqualTo" : "isNotEqualTo", left, right, ctx);
                 }
                 if (isReferenceOperand(left) && isReferenceOperand(right)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isSameAs" : "isNotSameAs", left, right, descriptions, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isSameAs" : "isNotSameAs", left, right, ctx);
                 }
                 return mi;
             }
 
             private J.MethodInvocation dedicated(J.MethodInvocation mi, J.MethodInvocation assertThat,
                                                  String assertion, Expression actual, @Nullable Expression expected,
-                                                 List<J.MethodInvocation> descriptions, ExecutionContext ctx) {
+                                                 ExecutionContext ctx) {
                 // Reuse the original `assertThat` select, so a static import or qualified call is preserved as it was
                 J.MethodInvocation newAssertThat = assertThat.withArguments(singletonList(actual.withPrefix(Space.EMPTY)));
-                List<Object> parameters = new ArrayList<>();
-                parameters.add(newAssertThat);
-                StringBuilder code = new StringBuilder("#{any()}");
-                // Descriptions go through the template too, rather than being reused, so their types follow the new
-                // subject: `as` on `assertThat(x)` returns an `ObjectAssert`, no longer the `BooleanAssert` it did
-                for (J.MethodInvocation description : descriptions) {
-                    code.append('.').append(description.getSimpleName()).append('(');
-                    List<Expression> arguments = description.getArguments();
-                    for (int i = 0; i < arguments.size(); i++) {
-                        code.append(i == 0 ? "#{any()}" : ", #{any()}");
-                        parameters.add(arguments.get(i).withPrefix(Space.EMPTY));
-                    }
-                    code.append(')');
-                }
-                code.append('.').append(assertion).append(expected == null ? "()" : "(#{any()})");
-                if (expected != null) {
-                    parameters.add(expected.withPrefix(Space.EMPTY));
-                }
-                return JavaTemplate.builder(code.toString())
+                J.MethodInvocation replacement = JavaTemplate.builder("#{any()}." + assertion + (expected == null ? "()" : "(#{any()})"))
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .build()
-                        .apply(getCursor(), mi.getCoordinates().replace(), parameters.toArray());
+                        .apply(getCursor(), mi.getCoordinates().replace(), expected == null ?
+                                new Object[]{newAssertThat} : new Object[]{newAssertThat, expected.withPrefix(Space.EMPTY)});
+                return replacement.getPadding().withSelect(replaceAssertThat(mi, assertThat, newAssertThat));
+            }
+
+            private JRightPadded<Expression> replaceAssertThat(J.MethodInvocation call, J.MethodInvocation assertThat,
+                                                               J.MethodInvocation newAssertThat) {
+                JRightPadded<Expression> select = requireNonNull(call.getPadding().getSelect());
+                if (select.getElement() == assertThat) {
+                    return select.withElement(newAssertThat);
+                }
+                J.MethodInvocation description = (J.MethodInvocation) select.getElement();
+                return select.withElement(description.getPadding()
+                        .withSelect(replaceAssertThat(description, assertThat, newAssertThat)));
+            }
+
+            /** A following call, such as another `isTrue()`, may not exist on the assertion for the new subject. */
+            private boolean isFollowedByAnotherCall(J.MethodInvocation method) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                return parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getSelect() == method;
             }
 
             private boolean isDescription(J.MethodInvocation method) {
