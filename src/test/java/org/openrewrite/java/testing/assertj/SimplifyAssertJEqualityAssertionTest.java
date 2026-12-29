@@ -21,11 +21,13 @@ import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
 
@@ -481,6 +483,232 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
                           assertThat(condition).isTrue();
                           assertThat(a > b).isTrue();
                           assertThat(a == b).isEqualTo(1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+    }
+
+    @Nested
+    class Descriptions {
+
+        @Test
+        void descriptionIsKept() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, Object y, long a, long b) {
+                          assertThat(x != null).as("x is required").isTrue();
+                          assertThat(a == b).as("a matches b").isTrue();
+                          assertThat(x == y).as("same instance").isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, Object y, long a, long b) {
+                          assertThat(x).as("x is required").isNotNull();
+                          assertThat(a).as("a matches b").isEqualTo(b);
+                          assertThat(x).as("same instance").isSameAs(y);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void isFalseWithDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x == null).as("x is required").isFalse();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x).as("x is required").isNotNull();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void otherDescriptionMethodsAndFormatArguments() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, int a, int b) {
+                          assertThat(x != null).describedAs("%s is required", "x").isTrue();
+                          assertThat(a == b).withFailMessage("expected %d but was %d", b, a).isTrue();
+                          assertThat(x == null).overridingErrorMessage("x must be null").isTrue();
+                          assertThat(a != b).as("a").withFailMessage("a differs").isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, int a, int b) {
+                          assertThat(x).describedAs("%s is required", "x").isNotNull();
+                          assertThat(a).withFailMessage("expected %d but was %d", b, a).isEqualTo(b);
+                          assertThat(x).overridingErrorMessage("x must be null").isNull();
+                          assertThat(a).as("a").withFailMessage("a differs").isNotEqualTo(b);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void lineBreaksAndCommentsAreKept() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x != null) // set by the caller
+                                  .as(
+                                          "%s is required",
+                                          "x")
+                                  .isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x) // set by the caller
+                                  .as(
+                                          "%s is required",
+                                          "x")
+                                  .isNotNull();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void suppliedDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x != null).as(() -> "x is required").isTrue();
+                          assertThat(x != null).withFailMessage(() -> "no x").isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x).as(() -> "x is required").isNotNull();
+                          assertThat(x).withFailMessage(() -> "no x").isNotNull();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void kotlinKeepsBackticksAndTrailingLambda() {
+            rewriteRun(
+              spec -> spec.parser(KotlinParser.builder()
+                .classpathFromResources(new InMemoryExecutionContext(), "assertj-core-3")),
+              //language=kotlin
+              kotlin(
+                """
+                  import org.assertj.core.api.Assertions.assertThat
+
+                  class A {
+                      fun test(x: Any?) {
+                          assertThat(x != null).`as`("x is required").isTrue()
+                          assertThat(x != null).withFailMessage { "no x" }.isTrue()
+                      }
+                  }
+                  """,
+                """
+                  import org.assertj.core.api.Assertions.assertThat
+
+                  class A {
+                      fun test(x: Any?) {
+                          assertThat(x).`as`("x is required").isNotNull()
+                          assertThat(x).withFailMessage { "no x" }.isNotNull()
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void assertionFollowedByAnotherCallIsLeftAlone() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x != null).as("x").isTrue().isEqualTo(true);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void chainWithAnotherAssertionIsLeftAlone() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x != null).isNotNull().as("x").isTrue();
                       }
                   }
                   """
