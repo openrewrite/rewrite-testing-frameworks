@@ -168,7 +168,7 @@ public class CastAmbiguousActualValue extends Recipe {
      * Whether the method returns a type variable it declares itself, and is called without a type argument, so
      * that the overload it is passed to determines its type.
      */
-    static boolean returnsItsOwnTypeVariable(J.MethodInvocation invocation) {
+    public static boolean returnsItsOwnTypeVariable(J.MethodInvocation invocation) {
         JavaType.Method type = invocation.getMethodType();
         if (invocation.getTypeParameters() != null || type == null) {
             return false;

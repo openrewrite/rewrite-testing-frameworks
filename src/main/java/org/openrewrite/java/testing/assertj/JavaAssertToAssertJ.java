@@ -39,6 +39,8 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+import static org.openrewrite.java.testing.hamcrest.CastAmbiguousActualValue.returnsItsOwnTypeVariable;
+
 public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulator> {
     private static final String ASSERTIONS = "org.assertj.core.api.Assertions";
 
@@ -99,25 +101,17 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
             }
 
             maybeAddImport(ASSERTIONS, "assertThat");
-            JavaParser.Builder<?, ?> parser = JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3");
             Expression condition = an.getCondition().unwrap();
-
-            if (an.getDetail() == null) {
-                return JavaTemplate.builder("assertThat(#{any(boolean)}).isTrue();")
-                        .staticImports(ASSERTIONS + ".assertThat")
-                        .javaParser(parser)
-                        .build()
-                        .apply(getCursor(), an.getCoordinates().replace(), condition);
-            }
-
-            Expression detail = an.getDetail().getElement();
+            Expression detail = an.getDetail() == null ? null : an.getDetail().getElement();
             // `as(String, Object...)` takes a String; any other detail is converted the way `assert` would
-            String description = TypeUtils.isString(detail.getType()) ? "#{any(String)}" : "String.valueOf(#{any()})";
-            return JavaTemplate.builder("assertThat(#{any(boolean)}).as(" + description + ").isTrue();")
+            String as = detail == null ? "" :
+                    TypeUtils.isString(detail.getType()) ? ".as(#{any(String)})" : ".as(String.valueOf(#{any()}))";
+            Object[] parameters = detail == null ? new Object[]{condition} : new Object[]{condition, detail};
+            return JavaTemplate.builder("assertThat(#{any(boolean)})" + as + ".isTrue();")
                     .staticImports(ASSERTIONS + ".assertThat")
-                    .javaParser(parser)
+                    .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                     .build()
-                    .apply(getCursor(), an.getCoordinates().replace(), condition, detail);
+                    .apply(getCursor(), an.getCoordinates().replace(), parameters);
         }
     }
 
@@ -129,6 +123,11 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     private static boolean hasConvertibleAssert(Tree tree) {
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
+            public @Nullable J visit(@Nullable Tree t, AtomicBoolean found) {
+                return found.get() ? (J) t : super.visit(t, found);
+            }
+
+            @Override
             public J.Assert visitAssert(J.Assert _assert, AtomicBoolean found) {
                 if (isConvertible(_assert, getCursor())) {
                     found.set(true);
@@ -139,7 +138,10 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     }
 
     private static boolean isConvertible(J.Assert _assert, Cursor cursor) {
-        if (returnsOwnTypeParameter(_assert.getCondition().unwrap()) || hidesAssertThat(cursor)) {
+        Expression condition = _assert.getCondition().unwrap();
+        // The result of `<T> T read()` fits several overloads of `assertThat`, which does not compile
+        if (condition instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) condition) ||
+                hidesAssertThat(cursor)) {
             return false;
         }
         if (_assert.getDetail() == null) {
@@ -150,29 +152,6 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         return detail.getType() != JavaType.Primitive.Null &&
                 !(detail.getType() instanceof JavaType.Array) &&
                 isSafeToEvaluateEagerly(detail);
-    }
-
-    /**
-     * The result of {@code <T> T read()} fits several overloads of {@code assertThat}, which does not compile.
-     */
-    private static boolean returnsOwnTypeParameter(Expression condition) {
-        if (!(condition instanceof J.MethodInvocation)) {
-            return false;
-        }
-        JavaType.Method call = ((J.MethodInvocation) condition).getMethodType();
-        if (call == null) {
-            return false;
-        }
-        // The type of the call has the type parameter filled in, so look at the declaration
-        for (JavaType.Method declared : call.getDeclaringType().getMethods()) {
-            if (declared.getName().equals(call.getName()) &&
-                    declared.getParameterTypes().size() == call.getParameterTypes().size() &&
-                    declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
-                    call.getDeclaringType().getTypeParameters().stream().noneMatch(declared.getReturnType()::equals)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
