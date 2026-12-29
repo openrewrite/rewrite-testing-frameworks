@@ -488,4 +488,117 @@ class SimplifyAssertJEqualityAssertionTest implements RewriteTest {
             );
         }
     }
+
+    @Nested
+    class Descriptions {
+
+        @Test
+        void descriptionIsKept() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, Object y, long a, long b) {
+                          assertThat(x != null).as("x is required").isTrue();
+                          assertThat(a == b).as("a matches b").isTrue();
+                          assertThat(x == y).as("same instance").isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, Object y, long a, long b) {
+                          assertThat(x).as("x is required").isNotNull();
+                          assertThat(a).as("a matches b").isEqualTo(b);
+                          assertThat(x).as("same instance").isSameAs(y);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void isFalseWithDescription() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x == null).as("x is required").isFalse();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x).as("x is required").isNotNull();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void otherDescriptionMethodsAndFormatArguments() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, int a, int b) {
+                          assertThat(x != null).describedAs("%s is required", "x").isTrue();
+                          assertThat(a == b).withFailMessage("expected %d but was %d", b, a).isTrue();
+                          assertThat(x == null).overridingErrorMessage("x must be null").isTrue();
+                          assertThat(a != b).as("a").withFailMessage("a differs").isTrue();
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x, int a, int b) {
+                          assertThat(x).describedAs("%s is required", "x").isNotNull();
+                          assertThat(a).withFailMessage("expected %d but was %d", b, a).isEqualTo(b);
+                          assertThat(x).overridingErrorMessage("x must be null").isNull();
+                          assertThat(a).as("a").withFailMessage("a differs").isNotEqualTo(b);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void chainWithAnotherAssertionIsLeftAlone() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void test(Object x) {
+                          assertThat(x != null).isNotNull().as("x").isTrue();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+    }
 }

@@ -29,6 +29,7 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.java.tree.JavaType.Primitive;
 
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
@@ -48,6 +49,12 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
     private static final MethodMatcher IS_TRUE_MATCHER = new MethodMatcher("org.assertj.core.api.* isTrue()");
     private static final MethodMatcher IS_FALSE_MATCHER = new MethodMatcher("org.assertj.core.api.* isFalse()");
     private static final MethodMatcher IS_EQUAL_TO_MATCHER = new MethodMatcher("org.assertj.core.api.* isEqualTo(..)");
+    /** Calls that only describe the assertion, and so carry over unchanged to whichever assertion replaces it. */
+    private static final List<MethodMatcher> DESCRIPTION_MATCHERS = asList(
+            new MethodMatcher("org.assertj.core.api.* as(..)"),
+            new MethodMatcher("org.assertj.core.api.* describedAs(..)"),
+            new MethodMatcher("org.assertj.core.api.* withFailMessage(..)"),
+            new MethodMatcher("org.assertj.core.api.* overridingErrorMessage(..)"));
 
     private static final Set<Primitive> VALUE_TYPES = EnumSet.of(Primitive.Boolean, Primitive.Char,
             Primitive.Byte, Primitive.Short, Primitive.Int, Primitive.Long);
@@ -66,8 +73,9 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
     final String description = "Replace `assertThat(x == y).isTrue()` and its variants with the dedicated assertion " +
             "for whatever `==` actually compares: `assertThat(x).isNull()` against the `null` literal, " +
             "`assertThat(x).isEqualTo(y)` when either operand is a primitive and the comparison is therefore by " +
-            "value, and `assertThat(x).isSameAs(y)` when both operands are reference types. Floating point operands " +
-            "are left alone, as `==` and `isEqualTo` disagree on `NaN` and `-0.0`.";
+            "value, and `assertThat(x).isSameAs(y)` when both operands are reference types. A description such as " +
+            "`as(..)` is kept. Floating point operands are left alone, as `==` and `isEqualTo` disagree on `NaN` and " +
+            "`-0.0`.";
 
     @Override
     public TreeVisitor<?, ExecutionContext> getVisitor() {
@@ -75,7 +83,14 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                if (!ASSERT_THAT_MATCHER.matches(mi.getSelect())) {
+                // Look past any description, as in `assertThat(x == null).as("x").isTrue()`, to the `assertThat`
+                List<J.MethodInvocation> descriptions = new ArrayList<>();
+                Expression select = mi.getSelect();
+                while (select instanceof J.MethodInvocation && isDescription((J.MethodInvocation) select)) {
+                    descriptions.add(0, (J.MethodInvocation) select);
+                    select = ((J.MethodInvocation) select).getSelect();
+                }
+                if (!ASSERT_THAT_MATCHER.matches(select)) {
                     return mi;
                 }
                 // Also accept isEqualTo(true|false): AssertJBooleanRulesRecipes normalizes those to isTrue()/isFalse(),
@@ -86,7 +101,7 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
                     return mi;
                 }
 
-                J.MethodInvocation assertThat = (J.MethodInvocation) mi.getSelect();
+                J.MethodInvocation assertThat = (J.MethodInvocation) select;
                 Expression argument = assertThat.getArguments().get(0).unwrap();
                 boolean expectTrue = assertsTrue;
                 while (argument instanceof J.Unary && ((J.Unary) argument).getOperator() == J.Unary.Type.Not) {
@@ -107,29 +122,53 @@ public class SimplifyAssertJEqualityAssertion extends Recipe {
                 Expression right = binary.getRight();
                 boolean leftIsNull = J.Literal.isLiteralValue(left, null);
                 if (leftIsNull || J.Literal.isLiteralValue(right, null)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isNull" : "isNotNull", leftIsNull ? right : left, null, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isNull" : "isNotNull", leftIsNull ? right : left, null, descriptions, ctx);
                 }
                 if (comparesValues(left, right)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isEqualTo" : "isNotEqualTo", left, right, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isEqualTo" : "isNotEqualTo", left, right, descriptions, ctx);
                 }
                 if (isReferenceOperand(left) && isReferenceOperand(right)) {
-                    return dedicated(mi, assertThat, expectEqual ? "isSameAs" : "isNotSameAs", left, right, ctx);
+                    return dedicated(mi, assertThat, expectEqual ? "isSameAs" : "isNotSameAs", left, right, descriptions, ctx);
                 }
                 return mi;
             }
 
             private J.MethodInvocation dedicated(J.MethodInvocation mi, J.MethodInvocation assertThat,
                                                  String assertion, Expression actual, @Nullable Expression expected,
-                                                 ExecutionContext ctx) {
+                                                 List<J.MethodInvocation> descriptions, ExecutionContext ctx) {
                 // Reuse the original `assertThat` select, so a static import or qualified call is preserved as it was
                 J.MethodInvocation newAssertThat = assertThat.withArguments(singletonList(actual.withPrefix(Space.EMPTY)));
-                JavaTemplate template = JavaTemplate
-                        .builder("#{any()}." + assertion + (expected == null ? "()" : "(#{any()})"))
+                List<Object> parameters = new ArrayList<>();
+                parameters.add(newAssertThat);
+                StringBuilder code = new StringBuilder("#{any()}");
+                // Descriptions go through the template too, rather than being reused, so their types follow the new
+                // subject: `as` on `assertThat(x)` returns an `ObjectAssert`, no longer the `BooleanAssert` it did
+                for (J.MethodInvocation description : descriptions) {
+                    code.append('.').append(description.getSimpleName()).append('(');
+                    List<Expression> arguments = description.getArguments();
+                    for (int i = 0; i < arguments.size(); i++) {
+                        code.append(i == 0 ? "#{any()}" : ", #{any()}");
+                        parameters.add(arguments.get(i).withPrefix(Space.EMPTY));
+                    }
+                    code.append(')');
+                }
+                code.append('.').append(assertion).append(expected == null ? "()" : "(#{any()})");
+                if (expected != null) {
+                    parameters.add(expected.withPrefix(Space.EMPTY));
+                }
+                return JavaTemplate.builder(code.toString())
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
-                        .build();
-                return expected == null ?
-                        template.apply(getCursor(), mi.getCoordinates().replace(), newAssertThat) :
-                        template.apply(getCursor(), mi.getCoordinates().replace(), newAssertThat, expected.withPrefix(Space.EMPTY));
+                        .build()
+                        .apply(getCursor(), mi.getCoordinates().replace(), parameters.toArray());
+            }
+
+            private boolean isDescription(J.MethodInvocation method) {
+                for (MethodMatcher matcher : DESCRIPTION_MATCHERS) {
+                    if (matcher.matches(method)) {
+                        return true;
+                    }
+                }
+                return false;
             }
 
             private @Nullable Boolean booleanAssertion(J.MethodInvocation mi) {
