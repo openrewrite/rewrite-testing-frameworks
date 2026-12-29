@@ -15,6 +15,7 @@
  */
 package org.openrewrite.java.testing.assertj;
 
+import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
@@ -22,7 +23,12 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.groovy.Assertions.groovy;
+import static org.openrewrite.groovy.Assertions.srcTestGroovy;
 import static org.openrewrite.java.Assertions.*;
+import static org.openrewrite.maven.Assertions.pomXml;
 
 @SuppressWarnings({"ConstantConditions", "ConstantValue", "PointlessBooleanExpression"})
 class JavaAssertToAssertJTest implements RewriteTest {
@@ -213,15 +219,24 @@ class JavaAssertToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void mainSourceUnchanged() {
+    void concatenatedDetail() {
         rewriteRun(
-          srcMainJava(
+          srcTestJava(
             //language=java
             java(
               """
-                class Service {
-                    void run(String s) {
-                        assert s != null : "s must not be null";
+                class MyTest {
+                    void test(boolean ready, int count) {
+                        assert ready : "not ready after " + count;
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(boolean ready, int count) {
+                        assertThat(ready).as("not ready after " + count).isTrue();
                     }
                 }
                 """
@@ -231,18 +246,174 @@ class JavaAssertToAssertJTest implements RewriteTest {
     }
 
     @Test
-    void noSourceSetOutsideTestDirectoryUnchanged() {
+    void addsAssertJWhenMissing() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              class Service {
-                  void run(String s) {
-                      assert s != null;
-                  }
-              }
+          mavenProject("example",
+            //language=xml
+            pomXml(
               """
+                <project>
+                    <groupId>org.example</groupId>
+                    <artifactId>example</artifactId>
+                    <version>1.0</version>
+                </project>
+                """,
+              spec -> spec.after(pom -> assertThat(pom)
+                .containsPattern("<artifactId>assertj-core</artifactId>\\s*<version>3\\.[^<]+</version>\\s*<scope>test</scope>")
+                .actual())
+            ),
+            srcTestJava(
+              //language=java
+              java(
+                """
+                  class MyTest {
+                      void test(boolean ready) {
+                          assert ready;
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test(boolean ready) {
+                          assertThat(ready).isTrue();
+                      }
+                  }
+                  """
+              )
+            )
           )
         );
+    }
+
+    @Nested
+    class NoChange {
+        @Test
+        void mainSourceUnchanged() {
+            rewriteRun(
+              srcMainJava(
+                //language=java
+                java(
+                  """
+                    class Service {
+                        void run(String s) {
+                            assert s != null : "s must not be null";
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void noSourceSetOutsideTestDirectoryUnchanged() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  class Service {
+                      void run(String s) {
+                          assert s != null;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void detailThatOnlyWorksWhenTheConditionIsFalse() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class MyTest {
+                        void test(Exception e) {
+                            assert e == null : e.getMessage();
+                            assert e == null : "Unexpected " + e.getMessage();
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void nullAndArrayDetail() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class MyTest {
+                        void test(boolean ready, char[] state) {
+                            assert ready : null;
+                            assert ready : state;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void groovyAssert() {
+            rewriteRun(
+              srcTestGroovy(
+                //language=groovy
+                groovy(
+                  """
+                    class MyTest {
+                        void test(List<String> list) {
+                            assert list
+                        }
+                    }
+                    """
+                )
+              ),
+              //language=groovy
+              buildGradle(
+                """
+                  plugins { id 'java' }
+                  assert project.name != null
+                  """
+              )
+            );
+        }
+
+        @Test
+        void addsNoDependencyWhenNothingIsConverted() {
+            rewriteRun(
+              mavenProject("example",
+                //language=xml
+                pomXml(
+                  """
+                    <project>
+                        <groupId>org.example</groupId>
+                        <artifactId>example</artifactId>
+                        <version>1.0</version>
+                    </project>
+                    """
+                ),
+                srcMainJava(
+                  //language=java
+                  java(
+                    """
+                      class Service {
+                          void run(boolean ready) {
+                              assert ready;
+                          }
+                      }
+                      """
+                  )
+                )
+              )
+            );
+        }
     }
 }
