@@ -40,6 +40,14 @@ recipeList:
   - org.openrewrite.java.testing.assertj.FestToAssertj
   - org.openrewrite.java.testing.assertj.JUnitToAssertj
   - org.openrewrite.java.testing.testng.TestNgToAssertj
+  # Runs before the simplifications below, so `assertThat(x == y).isTrue()` becomes `assertThat(x).isEqualTo(y)`
+  - org.openrewrite.java.testing.assertj.JavaAssertToAssertJ
+  - org.openrewrite.java.dependencies.AddDependency:
+      groupId: org.assertj
+      artifactId: assertj-core
+      version: 3.x
+      onlyIfUsing: org.assertj.core.api.Assertions
+      acceptTransitive: true
   - org.openrewrite.java.testing.assertj.AdoptAssertJDurationAssertions
   - org.openrewrite.java.testing.assertj.IsEqualToIgnoringMillisToIsCloseToRecipe
   # Decompose compound conditions first, so each conjunct can be simplified by the recipes below
