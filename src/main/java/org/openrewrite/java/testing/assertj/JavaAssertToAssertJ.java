@@ -17,6 +17,7 @@ package org.openrewrite.java.testing.assertj;
 
 import lombok.Getter;
 import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.ScanningRecipe;
 import org.openrewrite.Tree;
@@ -93,7 +94,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         @Override
         public J visitAssert(J.Assert _assert, ExecutionContext ctx) {
             J.Assert an = (J.Assert) super.visitAssert(_assert, ctx);
-            if (!isConvertible(an)) {
+            if (!isConvertible(an, getCursor())) {
                 return an;
             }
 
@@ -129,7 +130,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
             public J.Assert visitAssert(J.Assert _assert, AtomicBoolean found) {
-                if (isConvertible(_assert)) {
+                if (isConvertible(_assert, getCursor())) {
                     found.set(true);
                 }
                 return super.visitAssert(_assert, found);
@@ -137,7 +138,10 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         }.reduce(tree, new AtomicBoolean()).get();
     }
 
-    private static boolean isConvertible(J.Assert _assert) {
+    private static boolean isConvertible(J.Assert _assert, Cursor cursor) {
+        if (returnsOwnTypeParameter(_assert.getCondition().unwrap()) || hidesAssertThat(cursor)) {
+            return false;
+        }
         if (_assert.getDetail() == null) {
             return true;
         }
@@ -146,6 +150,47 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         return detail.getType() != JavaType.Primitive.Null &&
                 !(detail.getType() instanceof JavaType.Array) &&
                 isSafeToEvaluateEagerly(detail);
+    }
+
+    /**
+     * The result of {@code <T> T read()} fits several overloads of {@code assertThat}, which does not compile.
+     */
+    private static boolean returnsOwnTypeParameter(Expression condition) {
+        if (!(condition instanceof J.MethodInvocation)) {
+            return false;
+        }
+        JavaType.Method call = ((J.MethodInvocation) condition).getMethodType();
+        if (call == null) {
+            return false;
+        }
+        // The type of the call has the type parameter filled in, so look at the declaration
+        for (JavaType.Method declared : call.getDeclaringType().getMethods()) {
+            if (declared.getName().equals(call.getName()) &&
+                    declared.getParameterTypes().size() == call.getParameterTypes().size() &&
+                    declared.getReturnType() instanceof JavaType.GenericTypeVariable &&
+                    call.getDeclaringType().getTypeParameters().stream().noneMatch(declared.getReturnType()::equals)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * A method that a class declares or inherits hides a static import of the same name.
+     */
+    private static boolean hidesAssertThat(Cursor cursor) {
+        return cursor.getPathAsStream(J.ClassDeclaration.class::isInstance)
+                .map(c -> ((J.ClassDeclaration) c).getType())
+                .anyMatch(JavaAssertToAssertJ::hasAssertThat);
+    }
+
+    private static boolean hasAssertThat(JavaType.@Nullable FullyQualified type) {
+        for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
+            if (t.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName()))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean isSafeToEvaluateEagerly(Expression expression) {

@@ -219,6 +219,37 @@ class JavaAssertToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void conditionThatReadsTheTypeParameterOfAClass() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                import java.util.Map;
+
+                class MyTest {
+                    void test(Map<String, Boolean> flags) {
+                        assert flags.get("ready");
+                    }
+                }
+                """,
+              """
+                import java.util.Map;
+
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(Map<String, Boolean> flags) {
+                        assertThat(flags.get("ready")).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
     void concatenatedDetail() {
         rewriteRun(
           srcTestJava(
@@ -353,6 +384,51 @@ class JavaAssertToAssertJTest implements RewriteTest {
                         void test(boolean ready, char[] state) {
                             assert ready : null;
                             assert ready : state;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void conditionThatFitsSeveralOverloads() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class MyTest {
+                        void test() {
+                            assert read();
+                        }
+
+                        static <T> T read() {
+                            return null;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void inheritedAssertThat() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class Base {
+                        void assertThat(String s) {
+                        }
+                    }
+
+                    class MyTest extends Base {
+                        void test(boolean ready) {
+                            assert ready;
                         }
                     }
                     """
