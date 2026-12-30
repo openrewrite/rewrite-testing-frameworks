@@ -35,9 +35,7 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.nio.file.Path;
-import java.util.Arrays;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
@@ -48,9 +46,6 @@ import static org.openrewrite.java.testing.hamcrest.CastAmbiguousActualValue.ret
 public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulator> {
     private static final String ASSERTIONS = "org.assertj.core.api.Assertions";
     private static final String WITH_ASSERTIONS = "org.assertj.core.api.WithAssertions";
-    private static final List<String> BOXED_TYPES = Arrays.asList(
-            "java.lang.Boolean", "java.lang.Byte", "java.lang.Character", "java.lang.Short",
-            "java.lang.Integer", "java.lang.Long", "java.lang.Float", "java.lang.Double");
 
     @Getter
     final String displayName = "Java `assert` statement to AssertJ";
@@ -183,7 +178,6 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
             }
             if (t instanceof J.NewClass && ((J.NewClass) t).getBody() != null) {
                 J.NewClass newClass = (J.NewClass) t;
-                //noinspection DataFlowIssue
                 return newClass.getBody().getStatements().stream().anyMatch(s ->
                         s instanceof J.MethodDeclaration && "assertThat".equals(((J.MethodDeclaration) s).getSimpleName())) ||
                         newClass.getClazz() != null &&
@@ -341,7 +335,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     private static boolean isPrimitiveStringOrBoxed(@Nullable JavaType type) {
         return type instanceof JavaType.Primitive ||
                 type instanceof JavaType.FullyQualified &&
-                        (TypeUtils.isString(type) || BOXED_TYPES.contains(((JavaType.FullyQualified) type).getFullyQualifiedName()));
+                        JavaType.Primitive.fromClassName(((JavaType.FullyQualified) type).getFullyQualifiedName()) != null;
     }
 
     private static boolean isTestSource(JavaSourceFile sourceFile) {
