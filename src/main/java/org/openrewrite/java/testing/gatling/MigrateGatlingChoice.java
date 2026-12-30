@@ -83,12 +83,11 @@ public class MigrateGatlingChoice extends Recipe {
                         if (!importsCoreDslMember(replacement)) {
                             maybeAddImport(CORE_DSL, replacement);
                         }
-                        J.MethodInvocation replaced = JavaTemplate.builder(code.toString())
+                        return JavaTemplate.builder(code.toString())
                                 .staticImports(CORE_DSL + "." + replacement)
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "gatling-core-3.16", "gatling-core-java-3.16"))
                                 .build()
                                 .apply(getCursor(), m.getCoordinates().replace(), arguments.toArray());
-                        return replaced.withPrefix(m.getPrefix());
                     }
 
                     private boolean importsChoiceExplicitly() {
