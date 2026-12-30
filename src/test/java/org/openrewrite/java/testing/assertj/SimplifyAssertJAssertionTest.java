@@ -60,6 +60,36 @@ class SimplifyAssertJAssertionTest implements RewriteTest {
     }
 
     @Test
+    void keepLineBreakAndCommentBeforeAssertion() {
+        rewriteRun(
+          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
+          // language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              class Test {
+                  void test(String a) {
+                      assertThat(a)
+                          // must be absent
+                          .isEqualTo(null);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              class Test {
+                  void test(String a) {
+                      assertThat(a)
+                          // must be absent
+                          .isNull();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void primitiveBooleanIsFalse() {
         rewriteRun(
           spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "boolean")),
