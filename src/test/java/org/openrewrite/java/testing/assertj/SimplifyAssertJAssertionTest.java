@@ -90,6 +90,38 @@ class SimplifyAssertJAssertionTest implements RewriteTest {
     }
 
     @Test
+    void assertionNestedInActual() {
+        rewriteRun(
+          spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "null", "isNull", "java.lang.Object")),
+          // language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              class Test {
+                  void test(String a) {
+                      assertThat(run(() -> assertThat(a).isEqualTo(null))).isEqualTo(null);
+                  }
+                  String run(Runnable r) {
+                      return null;
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              class Test {
+                  void test(String a) {
+                      assertThat(run(() -> assertThat(a).isNull())).isNull();
+                  }
+                  String run(Runnable r) {
+                      return null;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void primitiveBooleanIsFalse() {
         rewriteRun(
           spec -> spec.recipe(new SimplifyAssertJAssertion("isEqualTo", "false", "isFalse", "boolean")),

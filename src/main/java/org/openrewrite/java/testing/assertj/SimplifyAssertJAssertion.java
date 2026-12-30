@@ -97,7 +97,7 @@ public class SimplifyAssertJAssertion extends Recipe {
                         .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .build()
-                        .apply(getCursor(), mi.getCoordinates().replaceMethod());
+                        .apply(updateCursor(mi), mi.getCoordinates().replaceMethod());
             }
         });
     }
