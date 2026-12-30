@@ -321,7 +321,11 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         Expression e = expression.unwrap();
         if (e instanceof J.Binary) {
             J.Binary binary = (J.Binary) e;
+            // Adding boxed numbers unboxes them, which fails on null
             return binary.getOperator() == J.Binary.Type.Addition &&
+                    (TypeUtils.isString(binary.getType()) ||
+                            binary.getLeft().getType() instanceof JavaType.Primitive &&
+                                    binary.getRight().getType() instanceof JavaType.Primitive) &&
                     isSafeToEvaluateEagerly(binary.getLeft()) &&
                     isSafeToEvaluateEagerly(binary.getRight());
         }

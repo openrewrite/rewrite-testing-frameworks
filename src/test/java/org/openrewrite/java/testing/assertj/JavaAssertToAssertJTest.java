@@ -338,6 +338,37 @@ class JavaAssertToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void sumOfBoxedNumbersOnlyEvaluatedOnFailure() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                class MyTest {
+                    void test(boolean ready, Integer a, Integer b, int c, int d) {
+                        assert ready : "sum is " + (a + b);
+                        assert ready : a + b;
+                        assert ready : "sum is " + (c + d);
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(boolean ready, Integer a, Integer b, int c, int d) {
+                        assertThat(ready).as(() -> "sum is " + (a + b)).isTrue();
+                        assertThat(ready).as(() -> String.valueOf(a + b)).isTrue();
+                        assertThat(ready).as("sum is " + (c + d)).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
     void detailThatReadsALocalAssignedInALoop() {
         rewriteRun(
           srcTestJava(
