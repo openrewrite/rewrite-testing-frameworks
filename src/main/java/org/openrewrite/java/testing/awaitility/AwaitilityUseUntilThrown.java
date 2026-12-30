@@ -25,9 +25,11 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.marker.OmitParentheses;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JContainer;
 import org.openrewrite.java.tree.Statement;
 
 import java.util.List;
@@ -77,13 +79,19 @@ public class AwaitilityUseUntilThrown extends Recipe {
                 String assertions = thrownBy.getMethodType().getDeclaringType().getFullyQualifiedName();
                 maybeRemoveImport(assertions + ".assertThatThrownBy");
                 maybeRemoveImport(assertions);
-                return JavaTemplate.builder("#{any(org.awaitility.core.ConditionFactory)}." +
-                                (exact ? "untilThrownExactly" : "untilThrown") +
+                return JavaTemplate.builder((exact ? "untilThrownExactly" : "untilThrown") +
                                 "(#{any(org.awaitility.core.ThrowingRunnable)}, #{any(java.lang.Class)})")
+                        .contextSensitive()
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "awaitility-4"))
                         .build()
-                        .apply(updateCursor(m), m.getCoordinates().replace(),
-                                m.getSelect(), thrownBy.getArguments().get(0), check.getArguments().get(0));
+                        .apply(updateCursor(withParentheses(m)), m.getCoordinates().replaceMethod(),
+                                thrownBy.getArguments().get(0), check.getArguments().get(0));
+            }
+
+            // `untilAsserted { .. }` has no parentheses, and the two arguments of its replacement need them
+            private J.MethodInvocation withParentheses(J.MethodInvocation m) {
+                JContainer<Expression> arguments = m.getPadding().getArguments();
+                return m.getPadding().withArguments(arguments.withMarkers(arguments.getMarkers().removeByType(OmitParentheses.class)));
             }
 
             private @Nullable Expression unwrapLambdaBody(J.Lambda lambda) {

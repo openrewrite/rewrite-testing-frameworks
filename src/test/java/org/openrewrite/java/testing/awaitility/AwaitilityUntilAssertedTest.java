@@ -83,6 +83,44 @@ class AwaitilityUntilAssertedTest implements RewriteTest {
     }
 
     @Test
+    void keepLineBreakAndCommentBeforeUntil() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test(List<String> list) {
+                      await()
+                          .atMost(java.time.Duration.ofSeconds(5))
+                          // wait for the list
+                          .until(() -> list.size() == 3);
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test(List<String> list) {
+                      await()
+                          .atMost(java.time.Duration.ofSeconds(5))
+                          // wait for the list
+                          .untilAsserted(() -> assertThat(list).hasSize(3));
+                  }
+              }
+              """,
+            WITH_ASSERTJ
+          )
+        );
+    }
+
+    @Test
     void emptinessNullAndPrimitives() {
         rewriteRun(
           //language=java

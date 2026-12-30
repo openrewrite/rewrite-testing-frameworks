@@ -75,6 +75,44 @@ class AwaitilityUseUntilThrownTest implements RewriteTest {
     }
 
     @Test
+    void keepLineBreakAndCommentBeforeUntilAsserted() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThatThrownBy;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await()
+                          .atMost(java.time.Duration.ofSeconds(5))
+                          // until it fails
+                          .untilAsserted(() -> assertThatThrownBy(() -> run()).isInstanceOf(IllegalStateException.class));
+                  }
+                  void run() {
+                  }
+              }
+              """,
+            """
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test() {
+                      await()
+                          .atMost(java.time.Duration.ofSeconds(5))
+                          // until it fails
+                          .untilThrown(() -> run(), IllegalStateException.class);
+                  }
+                  void run() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void isExactlyInstanceOfToUntilThrownExactly() {
         rewriteRun(
           //language=java
