@@ -69,15 +69,13 @@ public class AwaitilityUntilAsserted extends Recipe {
                 if (assertion == null || !assertJAvailable()) {
                     return m;
                 }
-                List<Object> params = new ArrayList<>();
-                params.add(m.getSelect());
-                params.addAll(assertion.arguments);
                 maybeAddImport(ASSERT_THAT, "assertThat");
-                return JavaTemplate.builder("#{any(org.awaitility.core.ConditionFactory)}.untilAsserted(() -> assertThat(" + assertion.template)
+                return JavaTemplate.builder("untilAsserted(() -> assertThat(" + assertion.template)
+                        .contextSensitive()
                         .staticImports(ASSERT_THAT + ".assertThat")
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "awaitility-4", "hamcrest-3", "assertj-core-3"))
                         .build()
-                        .apply(updateCursor(m), m.getCoordinates().replace(), params.toArray());
+                        .apply(updateCursor(m), m.getCoordinates().replaceMethod(), assertion.arguments.toArray());
             }
 
             private boolean assertJAvailable() {
