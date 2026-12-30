@@ -31,6 +31,8 @@ import java.util.stream.Stream;
 
 import static org.junit.jupiter.params.provider.Arguments.arguments;
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.java.Assertions.srcMainJava;
+import static org.openrewrite.java.Assertions.srcTestJava;
 
 class AssertJBestPracticesTest implements RewriteTest {
 
@@ -747,4 +749,46 @@ class AssertJBestPracticesTest implements RewriteTest {
         }
     }
 
+    @Test
+    void javaAssertInTestSourceBecomesAssertJ() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                class MyTest {
+                    void test(int x, int y, String s) {
+                        assert(x == y);
+                        assert s != null;
+                        assert s.isEmpty() : "s should be empty";
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(int x, int y, String s) {
+                        assertThat(x).isEqualTo(y);
+                        assertThat(s).isNotNull();
+                        assertThat(s).as("s should be empty").isEmpty();
+                    }
+                }
+                """
+            )
+          ),
+          srcMainJava(
+            //language=java
+            java(
+              """
+                class Service {
+                    void run(int x, int y) {
+                        assert(x == y);
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
 }
