@@ -42,6 +42,7 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.openrewrite.java.testing.hamcrest.CastAmbiguousActualValue.returnsItsOwnTypeVariable;
+import static org.openrewrite.java.testing.mockito.MockitoUtils.throwsCheckedException;
 
 public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulator> {
     private static final String ASSERTIONS = "org.assertj.core.api.Assertions";
@@ -235,7 +236,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
 
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
-                if (throwsCheckedException(method.getMethodType())) {
+                if (method.getMethodType() == null || throwsCheckedException(method.getMethodType())) {
                     unsafe.set(true);
                 }
                 return super.visitMethodInvocation(method, p);
@@ -243,7 +244,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
 
             @Override
             public J.NewClass visitNewClass(J.NewClass newClass, Integer p) {
-                if (newClass.getBody() != null || throwsCheckedException(newClass.getMethodType())) {
+                if (newClass.getBody() != null || newClass.getMethodType() == null || throwsCheckedException(newClass.getMethodType())) {
                     unsafe.set(true);
                 }
                 return super.visitNewClass(newClass, p);
@@ -298,19 +299,6 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
                 return super.visitUnary(unary, reassigned);
             }
         }.reduce(scope, new AtomicBoolean()).get();
-    }
-
-    private static boolean throwsCheckedException(JavaType.@Nullable Method method) {
-        if (method == null) {
-            return true;
-        }
-        for (JavaType thrown : method.getThrownExceptions()) {
-            if (!TypeUtils.isAssignableTo("java.lang.RuntimeException", thrown) &&
-                    !TypeUtils.isAssignableTo("java.lang.Error", thrown)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private static boolean isSafeToEvaluateEagerly(Expression expression) {
