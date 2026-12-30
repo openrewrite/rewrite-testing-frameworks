@@ -655,6 +655,29 @@ class JavaAssertToAssertJTest implements RewriteTest {
         }
 
         @Test
+        void detailThatFitsSeveralOverloads() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class MyTest {
+                        void test(boolean ready) {
+                            assert ready : read();
+                            assert ready : (read());
+                        }
+
+                        static <T> T read() {
+                            return null;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
         void conditionThatFitsSeveralOverloads() {
             rewriteRun(
               srcTestJava(

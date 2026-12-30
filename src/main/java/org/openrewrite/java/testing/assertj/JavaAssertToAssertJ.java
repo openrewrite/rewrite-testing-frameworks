@@ -163,9 +163,11 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
             return true;
         }
         Expression detail = _assert.getDetail().getElement();
-        // `String.valueOf(null)` and `String.valueOf(char[])` pick the overload that throws on null
+        // `String.valueOf(null)` and `String.valueOf(char[])` pick the overload that throws on null,
+        // and so does the result of `<T> T read()`, as it fits `char[]` too
         return detail.getType() != JavaType.Primitive.Null &&
                 !(detail.getType() instanceof JavaType.Array) &&
+                !(detail.unwrap() instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) detail.unwrap())) &&
                 (isSafeToEvaluateEagerly(detail) || isSafeToEvaluateLazily(detail, cursor));
     }
 
