@@ -66,10 +66,13 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                if (!(tree instanceof J.CompilationUnit)) {
+                // Not `JavaSourceFile`, as that includes the Gradle build scripts that `AddDependency` has to see
+                if (tree instanceof J.CompilationUnit) {
+                    if (isTestSource((JavaSourceFile) tree) && hasConvertibleAssert(tree)) {
+                        convertedSources.visit(tree, ctx);
+                    }
+                } else {
                     buildFiles.visit(tree, ctx);
-                } else if (isTestSource((JavaSourceFile) tree) && hasConvertibleAssert(tree)) {
-                    convertedSources.visit(tree, ctx);
                 }
                 return tree;
             }
@@ -83,11 +86,11 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         return new TreeVisitor<Tree, ExecutionContext>() {
             @Override
             public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
-                // Groovy has an `assert` of its own, which takes any value and is also used in Gradle build scripts
-                if (!(tree instanceof J.CompilationUnit)) {
-                    return addAssertJ.visit(tree, ctx);
+                // Only Java, as Groovy's `assert` takes any value and Kotlin's is a function call
+                if (tree instanceof J.CompilationUnit) {
+                    return isTestSource((JavaSourceFile) tree) ? assertToAssertThat.visit(tree, ctx) : tree;
                 }
-                return isTestSource((JavaSourceFile) tree) ? assertToAssertThat.visit(tree, ctx) : tree;
+                return addAssertJ.visit(tree, ctx);
             }
         };
     }

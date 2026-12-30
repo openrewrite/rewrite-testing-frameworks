@@ -25,6 +25,7 @@ import org.openrewrite.test.RewriteTest;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.openrewrite.gradle.Assertions.buildGradle;
+import static org.openrewrite.gradle.toolingapi.Assertions.withToolingApi;
 import static org.openrewrite.groovy.Assertions.groovy;
 import static org.openrewrite.groovy.Assertions.srcTestGroovy;
 import static org.openrewrite.java.Assertions.*;
@@ -291,6 +292,50 @@ class JavaAssertToAssertJTest implements RewriteTest {
                 """,
               spec -> spec.after(pom -> assertThat(pom)
                 .containsPattern("<artifactId>assertj-core</artifactId>\\s*<version>3\\.[^<]+</version>\\s*<scope>test</scope>")
+                .actual())
+            ),
+            srcTestJava(
+              //language=java
+              java(
+                """
+                  class MyTest {
+                      void test(boolean ready) {
+                          assert ready;
+                      }
+                  }
+                  """,
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test(boolean ready) {
+                          assertThat(ready).isTrue();
+                      }
+                  }
+                  """
+              )
+            )
+          )
+        );
+    }
+
+    @Test
+    void addsAssertJToGradleWhenMissing() {
+        rewriteRun(
+          spec -> spec.beforeRecipe(withToolingApi()),
+          mavenProject("example",
+            //language=groovy
+            buildGradle(
+              """
+                plugins {
+                    id 'java'
+                }
+                repositories {
+                    mavenCentral()
+                }
+                """,
+              spec -> spec.after(gradle -> assertThat(gradle)
+                .containsPattern("testImplementation \"org.assertj:assertj-core:3\\.[^\"]+\"")
                 .actual())
             ),
             srcTestJava(
