@@ -731,6 +731,26 @@ class JavaAssertToAssertJTest implements RewriteTest {
         }
 
         @Test
+        void softAssertThatInheritedFromAssertJ() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    import org.assertj.core.api.SoftAssertions;
+
+                    class MyTest extends SoftAssertions {
+                        void test(boolean ready) {
+                            assert ready;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
         void inheritedAssertThat() {
             rewriteRun(
               srcTestJava(

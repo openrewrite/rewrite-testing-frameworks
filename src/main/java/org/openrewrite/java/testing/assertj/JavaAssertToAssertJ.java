@@ -47,6 +47,7 @@ import static org.openrewrite.java.testing.hamcrest.CastAmbiguousActualValue.ret
 
 public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulator> {
     private static final String ASSERTIONS = "org.assertj.core.api.Assertions";
+    private static final String WITH_ASSERTIONS = "org.assertj.core.api.WithAssertions";
     private static final List<String> BOXED_TYPES = Arrays.asList(
             "java.lang.Boolean", "java.lang.Byte", "java.lang.Character", "java.lang.Short",
             "java.lang.Integer", "java.lang.Long", "java.lang.Float", "java.lang.Double");
@@ -196,8 +197,9 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         if (type == null || !visited.add(type.getFullyQualifiedName())) {
             return false;
         }
-        // AssertJ's own `assertThat`, as in `WithAssertions`, takes a boolean just like the static import
-        if (!type.getFullyQualifiedName().startsWith("org.assertj.") &&
+        // These take a boolean just like the static import, unlike that of `SoftAssertions`, which doesn't fail right away
+        if (!ASSERTIONS.equals(type.getFullyQualifiedName()) &&
+                !WITH_ASSERTIONS.equals(type.getFullyQualifiedName()) &&
                 type.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName()))) {
             return true;
         }
