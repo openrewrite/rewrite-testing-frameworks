@@ -17,7 +17,10 @@ package org.openrewrite.java.testing.cleanup;
 
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
+import org.openrewrite.java.template.Matcher;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
+import org.openrewrite.java.tree.Expression;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -29,12 +32,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AssertLiteralBooleanRemoved {
 
     @BeforeTemplate
-    void assertFalseBefore(String message) {
+    void assertFalseBefore(@Matches(WithoutSideEffects.class) String message) {
         assertFalse(false, message);
     }
 
     @BeforeTemplate
-    void assertTrueBefore(String message) {
+    void assertTrueBefore(@Matches(WithoutSideEffects.class) String message) {
         assertTrue(true, message);
     }
 
@@ -50,5 +53,15 @@ public class AssertLiteralBooleanRemoved {
 
     @AfterTemplate
     void after() {
+    }
+
+    /**
+     * Removing the assertion removes its message too, so what computes the message must do nothing else.
+     */
+    public static class WithoutSideEffects implements Matcher<Expression> {
+        @Override
+        public boolean matches(Expression message) {
+            return message.getSideEffects().isEmpty();
+        }
     }
 }

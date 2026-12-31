@@ -108,4 +108,56 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepMessageWithSideEffects() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  int n;
+
+                  String next() {
+                      return "n" + n++;
+                  }
+
+                  void test() {
+                      assertTrue(true, next());
+                      assertTrue(true, "n" + n++);
+                      assertFalse(false, "n is " + next());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void messageWithoutSideEffects() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  void test(String s) {
+                      assertTrue(true, s);
+                      assertTrue(true, "s is " + s);
+                  }
+              }
+              """,
+            """
+              class Test {
+                  void test(String s) {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
