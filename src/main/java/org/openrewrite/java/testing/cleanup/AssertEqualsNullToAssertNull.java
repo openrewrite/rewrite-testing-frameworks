@@ -53,8 +53,10 @@ public class AssertEqualsNullToAssertNull extends Recipe {
                     return mi;
                 }
 
+                // Drop one `null` only: the other argument may be `null` too
+                Expression droppedNull = arguments.get(isNullLiteral(arguments.get(0)) ? 0 : 1);
                 List<Expression> newArguments = ListUtils.mapFirst(
-                        ListUtils.filter(arguments, arg -> !isNullLiteral(arg)),
+                        ListUtils.filter(arguments, arg -> arg != droppedNull),
                         arg -> arg.withPrefix(Space.EMPTY));
 
                 if (mi.getSelect() == null) {
