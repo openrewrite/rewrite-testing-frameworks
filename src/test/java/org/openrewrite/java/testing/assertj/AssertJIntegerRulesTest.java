@@ -205,4 +205,55 @@ class AssertJIntegerRulesTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepAssertionWithItsOwnComparator() {
+        // `isEqualTo` uses the comparator, and `isZero`, `isNotZero` and `isOne` ignore it
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Comparator;
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(int n, Comparator<Integer> lastDigit) {
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(0);
+                      Assertions.assertThat(n).usingComparator(lastDigit, "last digit").as("n").isNotEqualTo(0);
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(1);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void defaultComparatorSetAgain() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Comparator;
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(int n, Comparator<Integer> lastDigit) {
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(10).usingDefaultComparator().isEqualTo(0);
+                  }
+              }
+              """,
+            """
+              import java.util.Comparator;
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(int n, Comparator<Integer> lastDigit) {
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(10).usingDefaultComparator().isZero();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

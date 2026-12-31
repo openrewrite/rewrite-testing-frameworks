@@ -19,6 +19,7 @@ import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractBigIntegerAssert;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import java.math.BigInteger;
@@ -39,7 +40,8 @@ public class AssertJBigIntegerRules {
   )
   static final class AbstractBigIntegerAssertIsEqualTo {
     @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+    AbstractBigIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
       return Refaster.anyOf(
           bigIntegerAssert.isCloseTo(n, offset(BigInteger.ZERO)),
           bigIntegerAssert.isCloseTo(n, withPercentage(0)));
@@ -57,7 +59,8 @@ public class AssertJBigIntegerRules {
   )
   static final class AbstractBigIntegerAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
+    AbstractBigIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractBigIntegerAssert<?> bigIntegerAssert, BigInteger n) {
       return Refaster.anyOf(
           bigIntegerAssert.isNotCloseTo(n, offset(BigInteger.ZERO)),
           bigIntegerAssert.isNotCloseTo(n, withPercentage(0)));
@@ -75,7 +78,8 @@ public class AssertJBigIntegerRules {
   )
   static final class AbstractBigIntegerAssertIsZero {
     @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+    AbstractBigIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractBigIntegerAssert<?> bigIntegerAssert) {
       return Refaster.anyOf(
           bigIntegerAssert.isEqualTo(0),
           bigIntegerAssert.isEqualTo(BigInteger.ZERO));
@@ -93,7 +97,8 @@ public class AssertJBigIntegerRules {
   )
   static final class AbstractBigIntegerAssertIsNotZero {
     @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+    AbstractBigIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractBigIntegerAssert<?> bigIntegerAssert) {
       return Refaster.anyOf(
           bigIntegerAssert.isNotEqualTo(0),
           bigIntegerAssert.isNotEqualTo(BigInteger.ZERO));
@@ -111,7 +116,8 @@ public class AssertJBigIntegerRules {
   )
   static final class AbstractBigIntegerAssertIsOne {
     @BeforeTemplate
-    AbstractBigIntegerAssert<?> before(AbstractBigIntegerAssert<?> bigIntegerAssert) {
+    AbstractBigIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractBigIntegerAssert<?> bigIntegerAssert) {
       return Refaster.anyOf(
           bigIntegerAssert.isEqualTo(1),
           bigIntegerAssert.isEqualTo(BigInteger.ONE));

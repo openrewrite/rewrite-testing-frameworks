@@ -19,6 +19,7 @@ import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractIntegerAssert;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -37,7 +38,8 @@ public class AssertJIntegerRules {
   )
   static final class AbstractIntegerAssertIsEqualTo {
     @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
+    AbstractIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractIntegerAssert<?> intAssert, int n) {
       return Refaster.anyOf(
           intAssert.isCloseTo(n, offset(0)), intAssert.isCloseTo(n, withPercentage(0)));
     }
@@ -54,7 +56,8 @@ public class AssertJIntegerRules {
   )
   static final class AbstractIntegerAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert, int n) {
+    AbstractIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractIntegerAssert<?> intAssert, int n) {
       return Refaster.anyOf(
           intAssert.isNotCloseTo(n, offset(0)), intAssert.isNotCloseTo(n, withPercentage(0)));
     }
@@ -71,7 +74,8 @@ public class AssertJIntegerRules {
   )
   static final class AbstractIntegerAssertIsZero {
     @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+    AbstractIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractIntegerAssert<?> intAssert) {
       return Refaster.anyOf(intAssert.isEqualTo(0), intAssert.isSameAs(0));
     }
 
@@ -87,7 +91,8 @@ public class AssertJIntegerRules {
   )
   static final class AbstractIntegerAssertIsNotZero {
     @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+    AbstractIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractIntegerAssert<?> intAssert) {
       return Refaster.anyOf(intAssert.isNotEqualTo(0), intAssert.isNotSameAs(0));
     }
 
@@ -103,7 +108,8 @@ public class AssertJIntegerRules {
   )
   static final class AbstractIntegerAssertIsOne {
     @BeforeTemplate
-    AbstractIntegerAssert<?> before(AbstractIntegerAssert<?> intAssert) {
+    AbstractIntegerAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractIntegerAssert<?> intAssert) {
       return Refaster.anyOf(intAssert.isEqualTo(1), intAssert.isSameAs(1));
     }
 

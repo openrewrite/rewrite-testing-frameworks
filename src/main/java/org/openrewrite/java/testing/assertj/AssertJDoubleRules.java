@@ -20,6 +20,7 @@ import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractDoubleAssert;
 import org.assertj.core.data.Offset;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -62,7 +63,8 @@ public class AssertJDoubleRules {
   )
   static final class AbstractDoubleAssertIsEqualTo {
     @BeforeTemplate
-    AbstractDoubleAssert<?> before(AbstractDoubleAssert<?> doubleAssert, double n) {
+    AbstractDoubleAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractDoubleAssert<?> doubleAssert, double n) {
       return Refaster.anyOf(
           doubleAssert.isCloseTo(n, offset(0.0)),
           doubleAssert.isCloseTo(n, offset(0d)),
@@ -84,7 +86,8 @@ public class AssertJDoubleRules {
   )
   static final class AbstractDoubleAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractDoubleAssert<?> before(AbstractDoubleAssert<?> doubleAssert, double n) {
+    AbstractDoubleAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractDoubleAssert<?> doubleAssert, double n) {
       return Refaster.anyOf(
           doubleAssert.isNotCloseTo(n, offset(0.0)),
           doubleAssert.isNotCloseTo(n, offset(0d)),
@@ -106,7 +109,8 @@ public class AssertJDoubleRules {
   )
   static final class AbstractDoubleAssertIsZero {
     @BeforeTemplate
-    AbstractDoubleAssert<?> before(AbstractDoubleAssert<?> doubleAssert) {
+    AbstractDoubleAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrderOfPrimitive.class) AbstractDoubleAssert<?> doubleAssert) {
       return Refaster.anyOf(
           doubleAssert.isEqualTo(0),
           doubleAssert.isEqualTo(0.0),
@@ -126,7 +130,8 @@ public class AssertJDoubleRules {
   )
   static final class AbstractDoubleAssertIsNotZero {
     @BeforeTemplate
-    AbstractDoubleAssert<?> before(AbstractDoubleAssert<?> doubleAssert) {
+    AbstractDoubleAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrderOfPrimitive.class) AbstractDoubleAssert<?> doubleAssert) {
       return Refaster.anyOf(
           doubleAssert.isNotEqualTo(0),
           doubleAssert.isNotEqualTo(0.0),
@@ -149,7 +154,8 @@ public class AssertJDoubleRules {
   )
   static final class AbstractDoubleAssertIsOne {
     @BeforeTemplate
-    AbstractDoubleAssert<?> before(AbstractDoubleAssert<?> doubleAssert) {
+    AbstractDoubleAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractDoubleAssert<?> doubleAssert) {
       return Refaster.anyOf(
           doubleAssert.isEqualTo(1),
           doubleAssert.isEqualTo(1.0),

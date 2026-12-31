@@ -19,6 +19,7 @@ import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractLongAssert;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -37,7 +38,8 @@ public class AssertJLongRules {
   )
   static final class AbstractLongAssertIsEqualTo {
     @BeforeTemplate
-    AbstractLongAssert<?> before(AbstractLongAssert<?> longAssert, long n) {
+    AbstractLongAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert, long n) {
       return Refaster.anyOf(
           longAssert.isCloseTo(n, offset(0L)), longAssert.isCloseTo(n, withPercentage(0)));
     }
@@ -54,7 +56,8 @@ public class AssertJLongRules {
   )
   static final class AbstractLongAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractLongAssert<?> before(AbstractLongAssert<?> longAssert, long n) {
+    AbstractLongAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert, long n) {
       return Refaster.anyOf(
           longAssert.isNotCloseTo(n, offset(0L)), longAssert.isNotCloseTo(n, withPercentage(0)));
     }
@@ -71,7 +74,8 @@ public class AssertJLongRules {
   )
   static final class AbstractLongAssertIsZero {
     @BeforeTemplate
-    AbstractLongAssert<?> before(AbstractLongAssert<?> longAssert) {
+    AbstractLongAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
       return Refaster.anyOf(longAssert.isEqualTo(0), longAssert.isSameAs(0));
     }
 
@@ -87,7 +91,8 @@ public class AssertJLongRules {
   )
   static final class AbstractLongAssertIsNotZero {
     @BeforeTemplate
-    AbstractLongAssert<?> before(AbstractLongAssert<?> longAssert) {
+    AbstractLongAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
       return Refaster.anyOf(longAssert.isNotEqualTo(0), longAssert.isNotSameAs(0));
     }
 
@@ -103,7 +108,8 @@ public class AssertJLongRules {
   )
   static final class AbstractLongAssertIsOne {
     @BeforeTemplate
-    AbstractLongAssert<?> before(AbstractLongAssert<?> longAssert) {
+    AbstractLongAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
       return Refaster.anyOf(longAssert.isEqualTo(1), longAssert.isSameAs(1));
     }
 

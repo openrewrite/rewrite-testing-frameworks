@@ -264,4 +264,75 @@ class AssertJDoubleRulesTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepBoxedNegativeZero() {
+        // `isEqualTo(0)` passes on a boxed `-0.0`, and `isZero()` fails
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Double boxed) {
+                      Assertions.assertThat(boxed).isEqualTo(0);
+                      Assertions.assertThat(boxed).isEqualTo(0.0);
+                      Assertions.assertThat(boxed).isNotEqualTo(0);
+                      Assertions.assertThat(boxed).as("number").isNotEqualTo(0.0);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void boxedOne() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Double boxed) {
+                      Assertions.assertThat(boxed).isEqualTo(1);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Double boxed) {
+                      Assertions.assertThat(boxed).isOne();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepAssertionWithItsOwnComparator() {
+        // `isEqualTo` uses the comparator, and `isZero`, `isNotZero` and `isOne` ignore it
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.Comparator;
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(double n, Comparator<Double> lastDigit) {
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(0.0);
+                      Assertions.assertThat(n).usingComparator(lastDigit, "last digit").as("n").isNotEqualTo(0.0);
+                      Assertions.assertThat(n).usingComparator(lastDigit).isEqualTo(1.0);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

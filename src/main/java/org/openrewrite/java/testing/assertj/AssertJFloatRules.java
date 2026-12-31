@@ -20,6 +20,7 @@ import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractFloatAssert;
 import org.assertj.core.data.Offset;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -62,7 +63,8 @@ public class AssertJFloatRules {
   )
   static final class AbstractFloatAssertIsEqualTo {
     @BeforeTemplate
-    AbstractFloatAssert<?> before(AbstractFloatAssert<?> floatAssert, float n) {
+    AbstractFloatAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractFloatAssert<?> floatAssert, float n) {
       return Refaster.anyOf(
           floatAssert.isCloseTo(n, offset(0f)),
           floatAssert.isCloseTo(n, withPercentage(0)),
@@ -83,7 +85,8 @@ public class AssertJFloatRules {
   )
   static final class AbstractFloatAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractFloatAssert<?> before(AbstractFloatAssert<?> floatAssert, float n) {
+    AbstractFloatAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractFloatAssert<?> floatAssert, float n) {
       return Refaster.anyOf(
           floatAssert.isNotCloseTo(n, offset(0f)),
           floatAssert.isNotCloseTo(n, withPercentage(0)),
@@ -104,7 +107,8 @@ public class AssertJFloatRules {
   )
   static final class AbstractFloatAssertIsZero {
     @BeforeTemplate
-    AbstractFloatAssert<?> before(AbstractFloatAssert<?> floatAssert) {
+    AbstractFloatAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrderOfPrimitive.class) AbstractFloatAssert<?> floatAssert) {
       return Refaster.anyOf(
           floatAssert.isEqualTo(0),
           floatAssert.isEqualTo(0f)
@@ -123,7 +127,8 @@ public class AssertJFloatRules {
   )
   static final class AbstractFloatAssertIsNotZero {
     @BeforeTemplate
-    AbstractFloatAssert<?> before(AbstractFloatAssert<?> floatAssert) {
+    AbstractFloatAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrderOfPrimitive.class) AbstractFloatAssert<?> floatAssert) {
       return Refaster.anyOf(
           floatAssert.isNotEqualTo(0),
           floatAssert.isNotEqualTo(0f),
@@ -144,7 +149,8 @@ public class AssertJFloatRules {
   )
   static final class AbstractFloatAssertIsOne {
     @BeforeTemplate
-    AbstractFloatAssert<?> before(AbstractFloatAssert<?> floatAssert) {
+    AbstractFloatAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractFloatAssert<?> floatAssert) {
       return Refaster.anyOf(
           floatAssert.isEqualTo(1),
           floatAssert.isEqualTo(1f)

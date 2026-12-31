@@ -19,6 +19,7 @@ import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractShortAssert;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -37,7 +38,8 @@ public class AssertJShortRules {
   )
   static final class AbstractShortAssertIsEqualTo {
     @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
+    AbstractShortAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractShortAssert<?> shortAssert, short n) {
       return Refaster.anyOf(
           shortAssert.isCloseTo(n, offset((short) 0)), shortAssert.isCloseTo(n, withPercentage(0)));
     }
@@ -54,7 +56,8 @@ public class AssertJShortRules {
   )
   static final class AbstractShortAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert, short n) {
+    AbstractShortAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractShortAssert<?> shortAssert, short n) {
       return Refaster.anyOf(
           shortAssert.isNotCloseTo(n, offset((short) 0)),
           shortAssert.isNotCloseTo(n, withPercentage(0)));
@@ -72,7 +75,8 @@ public class AssertJShortRules {
   )
   static final class AbstractShortAssertIsZero {
     @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+    AbstractShortAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractShortAssert<?> shortAssert) {
       return Refaster.anyOf(shortAssert.isEqualTo((short) 0), shortAssert.isSameAs((short) 0));
     }
 
@@ -88,7 +92,8 @@ public class AssertJShortRules {
   )
   static final class AbstractShortAssertIsNotZero {
     @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+    AbstractShortAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractShortAssert<?> shortAssert) {
       return Refaster.anyOf(shortAssert.isNotEqualTo((short) 0), shortAssert.isNotSameAs((short) 0));
     }
 
@@ -104,7 +109,8 @@ public class AssertJShortRules {
   )
   static final class AbstractShortAssertIsOne {
     @BeforeTemplate
-    AbstractShortAssert<?> before(AbstractShortAssert<?> shortAssert) {
+    AbstractShortAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractShortAssert<?> shortAssert) {
       return Refaster.anyOf(shortAssert.isEqualTo((short) 1), shortAssert.isSameAs((short) 1));
     }
 

@@ -258,4 +258,53 @@ class AssertJFloatRulesTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepBoxedNegativeZero() {
+        // `isEqualTo(0)` passes on a boxed `-0.0`, and `isZero()` fails
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Float boxed) {
+                      Assertions.assertThat(boxed).isEqualTo(0);
+                      Assertions.assertThat(boxed).isEqualTo(0f);
+                      Assertions.assertThat(boxed).isNotEqualTo(0);
+                      Assertions.assertThat(boxed).as("number").isNotEqualTo(0f);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void boxedOne() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Float boxed) {
+                      Assertions.assertThat(boxed).isEqualTo(1);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.Assertions;
+
+              class A {
+                  public void test(Float boxed) {
+                      Assertions.assertThat(boxed).isOne();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
