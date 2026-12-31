@@ -111,19 +111,21 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
             maybeAddImport(ASSERTIONS, "assertThat");
             Expression condition = an.getCondition().unwrap();
             Expression detail = an.getDetail() == null ? null : an.getDetail().getElement();
-            // `as(String, Object...)` takes a String; any other detail is converted the way `assert` would.
-            // A detail that could fail, have side effects or take time goes in a `Supplier`, so it is only evaluated on failure
-            String as = "";
-            if (detail != null) {
-                String text = TypeUtils.isString(detail.getType()) ? "#{any(String)}" : "String.valueOf(#{any()})";
-                as = isSafeToEvaluateEagerly(detail) ? ".as(" + text + ")" : ".as(() -> " + text + ")";
-            }
             Object[] parameters = detail == null ? new Object[]{condition} : new Object[]{condition, detail};
-            return JavaTemplate.builder("assertThat(#{any(boolean)})" + as + ".isTrue();")
+            return JavaTemplate.builder("assertThat(#{any(boolean)})" + describedAs(detail) + ".isTrue();")
                     .staticImports(ASSERTIONS + ".assertThat")
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                     .build()
                     .apply(getCursor(), an.getCoordinates().replace(), parameters);
+        }
+
+        private static String describedAs(@Nullable Expression detail) {
+            if (detail == null) {
+                return "";
+            }
+            // `as(String, Object...)` takes a String; any other detail is converted the way `assert` would
+            String text = TypeUtils.isString(detail.getType()) ? "#{any(String)}" : "String.valueOf(#{any()})";
+            return ".as(" + (isSafeToEvaluateEagerly(detail) ? "" : "() -> ") + text + ")";
         }
     }
 
@@ -150,10 +152,8 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     }
 
     private static boolean isConvertible(J.Assert _assert, Cursor cursor) {
-        Expression condition = _assert.getCondition().unwrap();
         // The result of `<T> T read()` fits several overloads of `assertThat`, which does not compile
-        if (condition instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) condition) ||
-                hidesAssertThat(cursor)) {
+        if (fitsSeveralOverloads(_assert.getCondition()) || hidesAssertThat(cursor)) {
             return false;
         }
         if (_assert.getDetail() == null) {
@@ -164,8 +164,13 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
         // and so does the result of `<T> T read()`, as it fits `char[]` too
         return detail.getType() != JavaType.Primitive.Null &&
                 !(detail.getType() instanceof JavaType.Array) &&
-                !(detail.unwrap() instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) detail.unwrap())) &&
+                !fitsSeveralOverloads(detail) &&
                 (isSafeToEvaluateEagerly(detail) || isSafeToEvaluateLazily(detail, cursor));
+    }
+
+    private static boolean fitsSeveralOverloads(Expression expression) {
+        Expression e = expression.unwrap();
+        return e instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) e);
     }
 
     /**
@@ -173,40 +178,29 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
      * and so does one that an anonymous class declares or inherits.
      */
     private static boolean hidesAssertThat(Cursor cursor) {
-        return cursor.getPathAsStream().anyMatch(t -> {
-            if (t instanceof J.ClassDeclaration) {
-                return hasAssertThat(((J.ClassDeclaration) t).getType(), new HashSet<>());
-            }
-            if (t instanceof J.NewClass && ((J.NewClass) t).getBody() != null) {
-                J.NewClass newClass = (J.NewClass) t;
-                return newClass.getBody().getStatements().stream().anyMatch(s ->
-                        s instanceof J.MethodDeclaration && "assertThat".equals(((J.MethodDeclaration) s).getSimpleName())) ||
-                        newClass.getClazz() != null &&
-                        hasAssertThat(TypeUtils.asFullyQualified(newClass.getClazz().getType()), new HashSet<>());
-            }
-            return false;
-        });
+        return cursor.getPathAsStream().anyMatch(t ->
+                t instanceof J.ClassDeclaration && hasAssertThat(((J.ClassDeclaration) t).getType()) ||
+                t instanceof J.NewClass && anonymousClassHasAssertThat((J.NewClass) t));
     }
 
-    private static boolean hasAssertThat(JavaType.@Nullable FullyQualified type, Set<String> visited) {
-        if (type == null || !visited.add(type.getFullyQualifiedName())) {
+    private static boolean anonymousClassHasAssertThat(J.NewClass newClass) {
+        if (newClass.getBody() == null) {
+            return false;
+        }
+        return newClass.getClazz() != null && hasAssertThat(TypeUtils.asFullyQualified(newClass.getClazz().getType())) ||
+                newClass.getBody().getStatements().stream().anyMatch(s ->
+                        s instanceof J.MethodDeclaration && "assertThat".equals(((J.MethodDeclaration) s).getSimpleName()));
+    }
+
+    private static boolean hasAssertThat(JavaType.@Nullable FullyQualified type) {
+        if (type == null) {
             return false;
         }
         // These take a boolean just like the static import, unlike that of `SoftAssertions`, which doesn't fail right away
-        if (!ASSERTIONS.equals(type.getFullyQualifiedName()) &&
-                !WITH_ASSERTIONS.equals(type.getFullyQualifiedName()) &&
-                type.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName()))) {
-            return true;
-        }
-        if (hasAssertThat(type.getSupertype(), visited)) {
-            return true;
-        }
-        for (JavaType.FullyQualified i : type.getInterfaces()) {
-            if (hasAssertThat(i, visited)) {
-                return true;
-            }
-        }
-        return false;
+        boolean sameAsStaticImport = ASSERTIONS.equals(type.getFullyQualifiedName()) || WITH_ASSERTIONS.equals(type.getFullyQualifiedName());
+        return !sameAsStaticImport && type.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName())) ||
+                hasAssertThat(type.getSupertype()) ||
+                type.getInterfaces().stream().anyMatch(JavaAssertToAssertJ::hasAssertThat);
     }
 
     /**
@@ -256,22 +250,21 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
                 return memberRef;
             }
         }.visit(detail, 0, cursor);
-        if (unsafe.get()) {
-            return false;
-        }
-        if (locals.isEmpty()) {
-            return true;
-        }
+        return !unsafe.get() && (locals.isEmpty() || !reassignsAny(locals, cursor));
+    }
 
+    private static boolean reassignsAny(Set<JavaType.Variable> locals, Cursor cursor) {
         // A local of an enclosing method that the assertion's own scope captures is already effectively final
         J scope = cursor.firstEnclosing(J.MethodDeclaration.class);
         if (scope == null) {
-            scope = cursor.firstEnclosing(J.ClassDeclaration.class);
+            scope = cursor.firstEnclosingOrThrow(J.ClassDeclaration.class);
         }
-        if (scope == null) {
-            return false;
-        }
-        return !new JavaIsoVisitor<AtomicBoolean>() {
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public @Nullable J visit(@Nullable Tree t, AtomicBoolean reassigned) {
+                return reassigned.get() ? (J) t : super.visit(t, reassigned);
+            }
+
             private void check(Expression target, AtomicBoolean reassigned) {
                 Expression t = target.unwrap();
                 if (t instanceof J.Identifier && locals.contains(((J.Identifier) t).getFieldType())) {

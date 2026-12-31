@@ -380,7 +380,7 @@ class JavaAssertToAssertJTest implements RewriteTest {
                 class MyTest {
                     void test(List<Object> items) {
                         for (Object item : items) {
-                            assert item != null : "null after " + items.get(0);
+                            assert item != null : "null at " + items.indexOf(item);
                         }
                     }
                 }
@@ -393,7 +393,7 @@ class JavaAssertToAssertJTest implements RewriteTest {
                 class MyTest {
                     void test(List<Object> items) {
                         for (Object item : items) {
-                            assertThat(item != null).as(() -> "null after " + items.get(0)).isTrue();
+                            assertThat(item != null).as(() -> "null at " + items.indexOf(item)).isTrue();
                         }
                     }
                 }
