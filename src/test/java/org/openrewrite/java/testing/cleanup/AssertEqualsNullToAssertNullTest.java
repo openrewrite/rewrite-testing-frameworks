@@ -142,4 +142,46 @@ class AssertEqualsNullToAssertNullTest implements RewriteTest {
             )
         );
     }
+
+    @Test
+    void keepOneOfTwoNulls() {
+        rewriteRun(
+          // JUnit Jupiter 5.0 to 5.3 accept these calls. Later versions have more overloads, and the calls are ambiguous.
+          spec -> spec.parser(JavaParser.fromJavaVersion().dependsOn(
+            """
+              package org.junit.jupiter.api;
+
+              public class Assertions {
+                  public static void assertEquals(Object expected, Object actual) {}
+                  public static void assertEquals(Object expected, Object actual, String message) {}
+                  public static void assertNull(Object actual) {}
+                  public static void assertNull(Object actual, String message) {}
+              }
+              """
+          )),
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              public class Test {
+                  void test() {
+                      assertEquals(null, null);
+                      assertEquals(null, null, "message");
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertNull;
+
+              public class Test {
+                  void test() {
+                      assertNull(null);
+                      assertNull(null, "message");
+                  }
+              }
+              """
+          )
+        );
+    }
 }
