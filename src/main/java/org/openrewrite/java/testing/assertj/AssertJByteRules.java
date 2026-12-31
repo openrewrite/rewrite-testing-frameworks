@@ -19,6 +19,7 @@ import com.google.errorprone.refaster.Refaster;
 import com.google.errorprone.refaster.annotation.AfterTemplate;
 import com.google.errorprone.refaster.annotation.BeforeTemplate;
 import org.assertj.core.api.AbstractByteAssert;
+import org.openrewrite.java.template.Matches;
 import org.openrewrite.java.template.RecipeDescriptor;
 
 import static org.assertj.core.data.Offset.offset;
@@ -37,7 +38,8 @@ public class AssertJByteRules {
   )
   static final class AbstractByteAssertIsEqualTo {
     @BeforeTemplate
-    AbstractByteAssert<?> before(AbstractByteAssert<?> byteAssert, byte n) {
+    AbstractByteAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractByteAssert<?> byteAssert, byte n) {
       return Refaster.anyOf(
           byteAssert.isCloseTo(n, offset((byte) 0)), byteAssert.isCloseTo(n, withPercentage(0)));
     }
@@ -54,7 +56,8 @@ public class AssertJByteRules {
   )
   static final class AbstractByteAssertIsNotEqualTo {
     @BeforeTemplate
-    AbstractByteAssert<?> before(AbstractByteAssert<?> byteAssert, byte n) {
+    AbstractByteAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractByteAssert<?> byteAssert, byte n) {
       return Refaster.anyOf(
           byteAssert.isNotCloseTo(n, offset((byte) 0)),
           byteAssert.isNotCloseTo(n, withPercentage(0)));
@@ -72,7 +75,8 @@ public class AssertJByteRules {
   )
   static final class AbstractByteAssertIsZero {
     @BeforeTemplate
-    AbstractByteAssert<?> before(AbstractByteAssert<?> byteAssert) {
+    AbstractByteAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractByteAssert<?> byteAssert) {
       return Refaster.anyOf(byteAssert.isEqualTo((byte) 0), byteAssert.isSameAs((byte) 0));
     }
 
@@ -88,7 +92,8 @@ public class AssertJByteRules {
   )
   static final class AbstractByteAssertIsNotZero {
     @BeforeTemplate
-    AbstractByteAssert<?> before(AbstractByteAssert<?> byteAssert) {
+    AbstractByteAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractByteAssert<?> byteAssert) {
       return Refaster.anyOf(byteAssert.isNotEqualTo((byte) 0), byteAssert.isNotSameAs((byte) 0));
     }
 
@@ -104,7 +109,8 @@ public class AssertJByteRules {
   )
   static final class AbstractByteAssertIsOne {
     @BeforeTemplate
-    AbstractByteAssert<?> before(AbstractByteAssert<?> byteAssert) {
+    AbstractByteAssert<?> before(
+        @Matches(NumberAssertions.NaturalOrder.class) AbstractByteAssert<?> byteAssert) {
       return Refaster.anyOf(byteAssert.isEqualTo((byte) 1), byteAssert.isSameAs((byte) 1));
     }
 
