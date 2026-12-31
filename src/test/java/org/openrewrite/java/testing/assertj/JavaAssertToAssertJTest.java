@@ -278,6 +278,163 @@ class JavaAssertToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void detailThatOnlyWorksWhenTheConditionIsFalse() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                class MyTest {
+                    void test(Exception e) {
+                        assert e == null : e.getMessage();
+                        assert e == null : "Unexpected " + e.getMessage();
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(Exception e) {
+                        assertThat(e == null).as(() -> e.getMessage()).isTrue();
+                        assertThat(e == null).as(() -> "Unexpected " + e.getMessage()).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void objectDetailOnlyConvertedToTextOnFailure() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                class MyTest {
+                    void test(Object state, Integer count) {
+                        assert state == null : state;
+                        assert state == null : "Unexpected " + state;
+                        assert count > 0 : "count is " + count;
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(Object state, Integer count) {
+                        assertThat(state == null).as(() -> String.valueOf(state)).isTrue();
+                        assertThat(state == null).as(() -> "Unexpected " + state).isTrue();
+                        assertThat(count > 0).as("count is " + count).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void sumOfBoxedNumbersOnlyEvaluatedOnFailure() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                class MyTest {
+                    void test(boolean ready, Integer a, Integer b, int c, int d) {
+                        assert ready : "sum is " + (a + b);
+                        assert ready : a + b;
+                        assert ready : "sum is " + (c + d);
+                    }
+                }
+                """,
+              """
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(boolean ready, Integer a, Integer b, int c, int d) {
+                        assertThat(ready).as(() -> "sum is " + (a + b)).isTrue();
+                        assertThat(ready).as(() -> String.valueOf(a + b)).isTrue();
+                        assertThat(ready).as("sum is " + (c + d)).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void detailThatReadsALocalAssignedInALoop() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                import java.util.List;
+
+                class MyTest {
+                    void test(List<Object> items) {
+                        for (Object item : items) {
+                            assert item != null : "null at " + items.indexOf(item);
+                        }
+                    }
+                }
+                """,
+              """
+                import java.util.List;
+
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest {
+                    void test(List<Object> items) {
+                        for (Object item : items) {
+                            assertThat(item != null).as(() -> "null at " + items.indexOf(item)).isTrue();
+                        }
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
+    void assertJsOwnInheritedAssertThat() {
+        rewriteRun(
+          srcTestJava(
+            //language=java
+            java(
+              """
+                import org.assertj.core.api.WithAssertions;
+
+                class MyTest implements WithAssertions {
+                    void test(boolean ready) {
+                        assert ready;
+                    }
+                }
+                """,
+              """
+                import org.assertj.core.api.WithAssertions;
+
+                import static org.assertj.core.api.Assertions.assertThat;
+
+                class MyTest implements WithAssertions {
+                    void test(boolean ready) {
+                        assertThat(ready).isTrue();
+                    }
+                }
+                """
+            )
+          )
+        );
+    }
+
+    @Test
     void addsAssertJWhenMissing() {
         rewriteRun(
           mavenProject("example",
@@ -400,16 +557,107 @@ class JavaAssertToAssertJTest implements RewriteTest {
         }
 
         @Test
-        void detailThatOnlyWorksWhenTheConditionIsFalse() {
+        void detailThatThrowsACheckedException() {
             rewriteRun(
               srcTestJava(
                 //language=java
                 java(
                   """
                     class MyTest {
-                        void test(Exception e) {
-                            assert e == null : e.getMessage();
-                            assert e == null : "Unexpected " + e.getMessage();
+                        void test(boolean ready) {
+                            assert ready : describe();
+                        }
+
+                        String describe() throws Exception {
+                            return "state";
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void detailThatReadsAReassignedLocal() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    import java.util.List;
+
+                    class MyTest {
+                        void test(List<String> items) {
+                            for (int i = 0; i < items.size(); i++) {
+                                assert !items.get(i).isEmpty() : "empty at " + items.get(i);
+                            }
+                            Object last = null;
+                            for (String item : items) {
+                                last = item;
+                            }
+                            assert last != null : last;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void assertThatInheritedByAnAnonymousClass() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class Base {
+                        void assertThat(String s) {
+                        }
+                    }
+
+                    class MyTest {
+                        void test(boolean ready) {
+                            new Base() {
+                                void run() {
+                                    assert ready;
+                                }
+                            };
+                            new Object() {
+                                void assertThat(String s) {
+                                }
+
+                                void run() {
+                                    assert ready;
+                                }
+                            };
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void assertThatInheritedFromAnInterface() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    interface Checks {
+                        default void assertThat(String s) {
+                        }
+                    }
+
+                    interface MoreChecks extends Checks {
+                    }
+
+                    class MyTest implements MoreChecks {
+                        void test(boolean ready) {
+                            assert ready;
                         }
                     }
                     """
@@ -438,6 +686,29 @@ class JavaAssertToAssertJTest implements RewriteTest {
         }
 
         @Test
+        void detailThatFitsSeveralOverloads() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    class MyTest {
+                        void test(boolean ready) {
+                            assert ready : read();
+                            assert ready : (read());
+                        }
+
+                        static <T> T read() {
+                            return null;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
         void conditionThatFitsSeveralOverloads() {
             rewriteRun(
               srcTestJava(
@@ -451,6 +722,26 @@ class JavaAssertToAssertJTest implements RewriteTest {
 
                         static <T> T read() {
                             return null;
+                        }
+                    }
+                    """
+                )
+              )
+            );
+        }
+
+        @Test
+        void softAssertThatInheritedFromAssertJ() {
+            rewriteRun(
+              srcTestJava(
+                //language=java
+                java(
+                  """
+                    import org.assertj.core.api.SoftAssertions;
+
+                    class MyTest extends SoftAssertions {
+                        void test(boolean ready) {
+                            assert ready;
                         }
                     }
                     """

@@ -35,14 +35,18 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.openrewrite.java.testing.hamcrest.CastAmbiguousActualValue.returnsItsOwnTypeVariable;
+import static org.openrewrite.java.testing.mockito.MockitoUtils.throwsCheckedException;
 
 public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulator> {
     private static final String ASSERTIONS = "org.assertj.core.api.Assertions";
+    private static final String WITH_ASSERTIONS = "org.assertj.core.api.WithAssertions";
 
     @Getter
     final String displayName = "Java `assert` statement to AssertJ";
@@ -51,7 +55,8 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     final String description = "Convert Java `assert` statements in test sources to AssertJ's `assertThat(..).isTrue()`, and add AssertJ where it is missing. " +
             "Unlike `assert`, which only runs when the JVM is started with `-ea`, the AssertJ assertion always runs. " +
             "Main sources are left unchanged, as `assert` there documents invariants rather than test expectations. " +
-            "So are statements with a detail message that calls a method or could otherwise fail, as `assert` only evaluates the message when the condition is false.";
+            "As `assert` only evaluates its detail message when the condition is false, a message that calls a method or converts an object to text is passed as a lambda, so it too is only evaluated on failure. " +
+            "Statements whose message cannot be put in a lambda, because it throws a checked exception or reads a local variable that is reassigned, are left unchanged.";
 
     @Override
     public AddDependency.Accumulator getInitialValue(ExecutionContext ctx) {
@@ -106,15 +111,21 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
             maybeAddImport(ASSERTIONS, "assertThat");
             Expression condition = an.getCondition().unwrap();
             Expression detail = an.getDetail() == null ? null : an.getDetail().getElement();
-            // `as(String, Object...)` takes a String; any other detail is converted the way `assert` would
-            String as = detail == null ? "" :
-                    TypeUtils.isString(detail.getType()) ? ".as(#{any(String)})" : ".as(String.valueOf(#{any()}))";
             Object[] parameters = detail == null ? new Object[]{condition} : new Object[]{condition, detail};
-            return JavaTemplate.builder("assertThat(#{any(boolean)})" + as + ".isTrue();")
+            return JavaTemplate.builder("assertThat(#{any(boolean)})" + describedAs(detail) + ".isTrue();")
                     .staticImports(ASSERTIONS + ".assertThat")
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                     .build()
                     .apply(getCursor(), an.getCoordinates().replace(), parameters);
+        }
+
+        private static String describedAs(@Nullable Expression detail) {
+            if (detail == null) {
+                return "";
+            }
+            // `as(String, Object...)` takes a String; any other detail is converted the way `assert` would
+            String text = TypeUtils.isString(detail.getType()) ? "#{any(String)}" : "String.valueOf(#{any()})";
+            return ".as(" + (isSafeToEvaluateEagerly(detail) ? "" : "() -> ") + text + ")";
         }
     }
 
@@ -141,49 +152,171 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
     }
 
     private static boolean isConvertible(J.Assert _assert, Cursor cursor) {
-        Expression condition = _assert.getCondition().unwrap();
         // The result of `<T> T read()` fits several overloads of `assertThat`, which does not compile
-        if (condition instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) condition) ||
-                hidesAssertThat(cursor)) {
+        if (fitsSeveralOverloads(_assert.getCondition()) || hidesAssertThat(cursor)) {
             return false;
         }
         if (_assert.getDetail() == null) {
             return true;
         }
         Expression detail = _assert.getDetail().getElement();
-        // `String.valueOf(null)` and `String.valueOf(char[])` pick the overload that throws on null
+        // `String.valueOf(null)` and `String.valueOf(char[])` pick the overload that throws on null,
+        // and so does the result of `<T> T read()`, as it fits `char[]` too
         return detail.getType() != JavaType.Primitive.Null &&
                 !(detail.getType() instanceof JavaType.Array) &&
-                isSafeToEvaluateEagerly(detail);
+                !fitsSeveralOverloads(detail) &&
+                (isSafeToEvaluateEagerly(detail) || isSafeToEvaluateLazily(detail, cursor));
+    }
+
+    private static boolean fitsSeveralOverloads(Expression expression) {
+        Expression e = expression.unwrap();
+        return e instanceof J.MethodInvocation && returnsItsOwnTypeVariable((J.MethodInvocation) e);
     }
 
     /**
-     * A method that a class declares or inherits hides a static import of the same name.
+     * A method that a class declares or inherits hides a static import of the same name,
+     * and so does one that an anonymous class declares or inherits.
      */
     private static boolean hidesAssertThat(Cursor cursor) {
-        return cursor.getPathAsStream(J.ClassDeclaration.class::isInstance)
-                .map(c -> ((J.ClassDeclaration) c).getType())
-                .anyMatch(JavaAssertToAssertJ::hasAssertThat);
+        return cursor.getPathAsStream().anyMatch(t ->
+                t instanceof J.ClassDeclaration && hasAssertThat(((J.ClassDeclaration) t).getType()) ||
+                t instanceof J.NewClass && anonymousClassHasAssertThat((J.NewClass) t));
+    }
+
+    private static boolean anonymousClassHasAssertThat(J.NewClass newClass) {
+        if (newClass.getBody() == null) {
+            return false;
+        }
+        return newClass.getClazz() != null && hasAssertThat(TypeUtils.asFullyQualified(newClass.getClazz().getType())) ||
+                newClass.getBody().getStatements().stream().anyMatch(s ->
+                        s instanceof J.MethodDeclaration && "assertThat".equals(((J.MethodDeclaration) s).getSimpleName()));
     }
 
     private static boolean hasAssertThat(JavaType.@Nullable FullyQualified type) {
-        for (JavaType.FullyQualified t = type; t != null; t = t.getSupertype()) {
-            if (t.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName()))) {
-                return true;
-            }
+        if (type == null) {
+            return false;
         }
-        return false;
+        // These take a boolean just like the static import, unlike that of `SoftAssertions`, which doesn't fail right away
+        boolean sameAsStaticImport = ASSERTIONS.equals(type.getFullyQualifiedName()) || WITH_ASSERTIONS.equals(type.getFullyQualifiedName());
+        return !sameAsStaticImport && type.getMethods().stream().anyMatch(m -> "assertThat".equals(m.getName())) ||
+                hasAssertThat(type.getSupertype()) ||
+                type.getInterfaces().stream().anyMatch(JavaAssertToAssertJ::hasAssertThat);
+    }
+
+    /**
+     * Whether the detail can be moved into a {@code Supplier<String>} lambda: it may throw no checked exception,
+     * and every local variable it reads must be effectively final.
+     */
+    private static boolean isSafeToEvaluateLazily(Expression detail, Cursor cursor) {
+        Set<JavaType.Variable> locals = new HashSet<>();
+        AtomicBoolean unsafe = new AtomicBoolean();
+        new JavaIsoVisitor<Integer>() {
+            @Override
+            public J.Identifier visitIdentifier(J.Identifier identifier, Integer p) {
+                Object parent = getCursor().getParentTreeCursor().getValue();
+                boolean isMemberName = parent instanceof J.MethodInvocation && ((J.MethodInvocation) parent).getName() == identifier ||
+                        parent instanceof J.FieldAccess && ((J.FieldAccess) parent).getName() == identifier;
+                JavaType.Variable variable = identifier.getFieldType();
+                if (variable != null) {
+                    if (variable.getOwner() instanceof JavaType.Method) {
+                        locals.add(variable);
+                    }
+                } else if (!isMemberName && !(identifier.getType() instanceof JavaType.FullyQualified)) {
+                    // Without type attribution there is no telling whether this is a local variable
+                    unsafe.set(true);
+                }
+                return identifier;
+            }
+
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Integer p) {
+                if (method.getMethodType() == null || throwsCheckedException(method.getMethodType())) {
+                    unsafe.set(true);
+                }
+                return super.visitMethodInvocation(method, p);
+            }
+
+            @Override
+            public J.NewClass visitNewClass(J.NewClass newClass, Integer p) {
+                if (newClass.getBody() != null || newClass.getMethodType() == null || throwsCheckedException(newClass.getMethodType())) {
+                    unsafe.set(true);
+                }
+                return super.visitNewClass(newClass, p);
+            }
+
+            @Override
+            public J.MemberReference visitMemberReference(J.MemberReference memberRef, Integer p) {
+                unsafe.set(true);
+                return memberRef;
+            }
+        }.visit(detail, 0, cursor);
+        return !unsafe.get() && (locals.isEmpty() || !reassignsAny(locals, cursor));
+    }
+
+    private static boolean reassignsAny(Set<JavaType.Variable> locals, Cursor cursor) {
+        // A local of an enclosing method that the assertion's own scope captures is already effectively final
+        J scope = cursor.firstEnclosing(J.MethodDeclaration.class);
+        if (scope == null) {
+            scope = cursor.firstEnclosingOrThrow(J.ClassDeclaration.class);
+        }
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public @Nullable J visit(@Nullable Tree t, AtomicBoolean reassigned) {
+                return reassigned.get() ? (J) t : super.visit(t, reassigned);
+            }
+
+            private void check(Expression target, AtomicBoolean reassigned) {
+                Expression t = target.unwrap();
+                if (t instanceof J.Identifier && locals.contains(((J.Identifier) t).getFieldType())) {
+                    reassigned.set(true);
+                }
+            }
+
+            @Override
+            public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean reassigned) {
+                check(assignment.getVariable(), reassigned);
+                return super.visitAssignment(assignment, reassigned);
+            }
+
+            @Override
+            public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignOp, AtomicBoolean reassigned) {
+                check(assignOp.getVariable(), reassigned);
+                return super.visitAssignmentOperation(assignOp, reassigned);
+            }
+
+            @Override
+            public J.Unary visitUnary(J.Unary unary, AtomicBoolean reassigned) {
+                if (unary.getOperator().isModifying()) {
+                    check(unary.getExpression(), reassigned);
+                }
+                return super.visitUnary(unary, reassigned);
+            }
+        }.reduce(scope, new AtomicBoolean()).get();
     }
 
     private static boolean isSafeToEvaluateEagerly(Expression expression) {
         Expression e = expression.unwrap();
         if (e instanceof J.Binary) {
             J.Binary binary = (J.Binary) e;
+            // Adding boxed numbers unboxes them, which fails on null
             return binary.getOperator() == J.Binary.Type.Addition &&
+                    (TypeUtils.isString(binary.getType()) ||
+                            binary.getLeft().getType() instanceof JavaType.Primitive &&
+                                    binary.getRight().getType() instanceof JavaType.Primitive) &&
                     isSafeToEvaluateEagerly(binary.getLeft()) &&
                     isSafeToEvaluateEagerly(binary.getRight());
         }
-        return e instanceof J.Literal || e instanceof J.Identifier;
+        if (e instanceof J.Literal) {
+            return true;
+        }
+        // Turning any other object into text calls its `toString()`, which could fail or take time
+        return e instanceof J.Identifier && isPrimitiveStringOrBoxed(e.getType());
+    }
+
+    private static boolean isPrimitiveStringOrBoxed(@Nullable JavaType type) {
+        return type instanceof JavaType.Primitive ||
+                type instanceof JavaType.FullyQualified &&
+                        JavaType.Primitive.fromClassName(((JavaType.FullyQualified) type).getFullyQualifiedName()) != null;
     }
 
     private static boolean isTestSource(JavaSourceFile sourceFile) {
