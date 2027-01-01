@@ -74,6 +74,49 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
     }
 
     @Test
+    void exceptionsThatTheCatchLetsThrough() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import java.io.IOException;
+
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+              import static org.junit.jupiter.api.Assertions.fail;
+              import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+              class MyTest {
+                  @Test
+                  void aborts() {
+                      try {
+                          assumeTrue(available());
+                      } catch (IOException e) {
+                          fail("not available");
+                      }
+                  }
+
+                  @Test
+                  void expects() {
+                      assertThrows(IllegalStateException.class, () -> {
+                          try {
+                              available();
+                          } catch (IOException e) {
+                              fail("not available");
+                          }
+                      });
+                  }
+
+                  boolean available() throws IOException {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void removeStaticImportFail() {
         //language=java
         rewriteRun(

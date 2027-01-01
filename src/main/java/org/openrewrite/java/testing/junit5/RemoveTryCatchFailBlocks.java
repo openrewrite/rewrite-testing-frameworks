@@ -24,6 +24,8 @@ import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 
+import java.util.Arrays;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -35,6 +37,15 @@ public class RemoveTryCatchFailBlocks extends Recipe {
     private static final MethodMatcher ASSERT_FAIL_NO_ARG = new MethodMatcher("org.junit.jupiter.api.Assertions fail()");
     private static final MethodMatcher ASSERT_FAIL_STRING_ARG = new MethodMatcher("org.junit.jupiter.api.Assertions fail(String)");
     private static final MethodMatcher ASSERT_FAIL_THROWABLE_ARG = new MethodMatcher("org.junit.jupiter.api.Assertions fail(.., Throwable)");
+    private static final List<MethodMatcher> ABORTS_TEST = Arrays.asList(
+            new MethodMatcher("org.junit.jupiter.api.Assumptions assume*(..)"),
+            new MethodMatcher("org.junit.jupiter.api.Assumptions abort(..)"),
+            new MethodMatcher("org.junit.Assume assume*(..)"),
+            new MethodMatcher("org.assertj.core.api.Assumptions assume*(..)"));
+    private static final List<MethodMatcher> EXPECTS_EXCEPTION = Arrays.asList(
+            new MethodMatcher("org.junit.jupiter.api.Assertions assertThrows*(..)"),
+            new MethodMatcher("org.assertj.core.api.Assertions assertThatThrownBy(..)"),
+            new MethodMatcher("org.assertj.core.api.ThrowableTypeAssert isThrownBy(..)"));
     private static final MethodMatcher GET_MESSAGE_MATCHER = new MethodMatcher("java.lang.Throwable getMessage()");
 
     @Getter
@@ -90,6 +101,10 @@ public class RemoveTryCatchFailBlocks extends Recipe {
             if (!ASSERT_FAIL_NO_ARG.matches(failCall) &&
                     !ASSERT_FAIL_STRING_ARG.matches(failCall) &&
                     !ASSERT_FAIL_THROWABLE_ARG.matches(failCall)) {
+                return try_;
+            }
+
+            if (letsExpectedExceptionPass(try_)) {
                 return try_;
             }
 
@@ -156,6 +171,32 @@ public class RemoveTryCatchFailBlocks extends Recipe {
                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
                     .build()
                     .apply(getCursor(), try_.getCoordinates().replace(), try_.getBody(), failCallArgument);
+        }
+
+        // `assertDoesNotThrow` turns every exception into a failure, where the `try` lets those through that it doesn't catch
+        private boolean letsExpectedExceptionPass(J.Try try_) {
+            JavaType caught = try_.getCatches().get(0).getParameter().getTree().getType();
+            if (TypeUtils.isOfClassType(caught, "java.lang.Throwable")) {
+                return false;
+            }
+            J.Lambda lambda = getCursor().firstEnclosing(J.Lambda.class);
+            J.MethodInvocation call = getCursor().firstEnclosing(J.MethodInvocation.class);
+            if (lambda != null && call != null && call.getArguments().stream().anyMatch(a -> a.getId().equals(lambda.getId())) &&
+                    EXPECTS_EXCEPTION.stream().anyMatch(m -> m.matches(call))) {
+                return true;
+            }
+            if (TypeUtils.isOfClassType(caught, "java.lang.Exception") || TypeUtils.isOfClassType(caught, "java.lang.RuntimeException")) {
+                return false;
+            }
+            return new JavaIsoVisitor<AtomicBoolean>() {
+                @Override
+                public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                    if (ABORTS_TEST.stream().anyMatch(m -> m.matches(method))) {
+                        found.set(true);
+                    }
+                    return super.visitMethodInvocation(method, found);
+                }
+            }.reduce(try_.getBody(), new AtomicBoolean(false)).get();
         }
     }
 }
