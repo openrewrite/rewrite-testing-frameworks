@@ -489,6 +489,25 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
     }
 
     @Test
+    void arrayEqualsIsIdentity() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.testing.assertj.SimplifyChainedAssertJAssertions"),
+          //language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test {
+                  void test(int[] actual, int[] expected) {
+                      assertThat(actual.equals(expected)).isTrue();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doesNotRewriteParameterizedByteArrayOutputStreamToString() {
         rewriteRun(
           java(

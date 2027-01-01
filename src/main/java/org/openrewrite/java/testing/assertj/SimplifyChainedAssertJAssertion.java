@@ -139,6 +139,11 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     return mi;
                 }
 
+                // An array equals only itself, where `isEqualTo` compares the elements
+                if ("equals".equals(chainedAssertion) && TypeUtils.asArray(actual.getType()) != null) {
+                    return mi;
+                }
+
                 // Skip transformation when actual type has wildcard type parameters and the
                 // dedicated assertion takes arguments (e.g. containsEntry on Map<?, ?>, contains on Optional<?>).
                 // When both arguments are empty the dedicated assertion has no parameters, so wildcards are not an issue.
