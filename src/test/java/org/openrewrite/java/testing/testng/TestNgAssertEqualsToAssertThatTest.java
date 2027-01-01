@@ -218,6 +218,40 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void widenBoxedActualAsTestNgDoes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(Integer count, Long total, Float ratio, Integer expected) {
+                      assertEquals(count, 10.0, 2.0);
+                      assertEquals(total, 10.0, 2.0, "message");
+                      assertEquals(ratio, 1.0, 0.1);
+                      assertEquals(count, expected, 2.0);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+
+              class MyTest {
+                  void test(Integer count, Long total, Float ratio, Integer expected) {
+                      assertThat((double) count).isCloseTo(10.0, within(2.0));
+                      assertThat((double) total).as("message").isCloseTo(10.0, within(2.0));
+                      assertThat((double) ratio).isCloseTo(1.0, within(0.1));
+                      assertThat((double) count).isCloseTo(expected, within(2.0));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void widenActualAsTestNgDoes() {
         //language=java
         rewriteRun(

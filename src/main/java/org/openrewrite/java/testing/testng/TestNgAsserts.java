@@ -17,6 +17,7 @@ package org.openrewrite.java.testing.testng;
 
 import org.openrewrite.Cursor;
 import org.openrewrite.java.trait.Scope;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
@@ -81,7 +82,7 @@ final class TestNgAsserts {
      */
     static String widened(J.MethodInvocation mi, int index) {
         Expression argument = mi.getArguments().get(index);
-        JavaType.Primitive type = TypeUtils.asPrimitive(argument.getType());
+        JavaType.Primitive type = unboxed(argument);
         JavaType.Method methodType = mi.getMethodType();
         JavaType.Primitive parameter = methodType == null ? null : TypeUtils.asPrimitive(methodType.getParameterTypes().get(index));
         if (type == null || parameter == null || parameter == type || parameter == JavaType.Primitive.String) {
@@ -90,6 +91,14 @@ final class TestNgAsserts {
         boolean bindsLooserThanCast = argument instanceof J.Binary || argument instanceof J.Ternary ||
                 argument instanceof J.Assignment || argument instanceof J.AssignmentOperation;
         return "(" + parameter.getKeyword() + ") " + (bindsLooserThanCast ? "(#{any()})" : "#{any()}");
+    }
+
+    /**
+     * The primitive type of an expression, also where it is boxed. Java casts a boxed value to a wider primitive type too.
+     */
+    static JavaType.@Nullable Primitive unboxed(Expression expression) {
+        JavaType.FullyQualified boxed = TypeUtils.asFullyQualified(expression.getType());
+        return boxed == null ? TypeUtils.asPrimitive(expression.getType()) : JavaType.Primitive.fromClassName(boxed.getFullyQualifiedName());
     }
 
     static boolean isLiteralZero(Expression expression) {
