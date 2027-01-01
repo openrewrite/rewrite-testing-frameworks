@@ -77,6 +77,63 @@ class PowerMockWhiteboxInvokeMethodToJavaReflectionTest implements RewriteTest {
     }
 
     @Test
+    void keepsCallWhoseExceptionTheTestExpects() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3", "powermock-core-1", "powermock-reflect-1")),
+          java(
+            """
+              class MyService {
+                  private MyService(int limit) {
+                      throw new IllegalArgumentException();
+                  }
+
+                  private void fail() {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+              import org.powermock.reflect.Whitebox;
+
+              public class MyServiceTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  MyService service;
+
+                  @Test(expected = IllegalStateException.class)
+                  public void attribute() throws Exception {
+                      Whitebox.invokeMethod(service, "fail");
+                  }
+
+                  @Test
+                  public void rule() throws Exception {
+                      thrown.expect(IllegalStateException.class);
+                      Whitebox.invokeMethod(service, "fail");
+                  }
+
+                  @Test
+                  public void caught() throws Exception {
+                      try {
+                          Whitebox.invokeMethod(service, "fail");
+                      } catch (IllegalStateException e) {
+                          System.out.println("expected");
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void invokeMethodWithArgs() {
         //language=java
         rewriteRun(
@@ -648,6 +705,55 @@ class PowerMockWhiteboxInvokeMethodToJavaReflectionTest implements RewriteTest {
                       Method joinMethod = Joiner.class.getDeclaredMethod("join", String[].class);
                       joinMethod.setAccessible(true);
                       String joined = (String) joinMethod.invoke(joiner, (Object) new String[]{});
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsCallWhoseMethodIsNotCertain() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class MyService {
+                  private void over(int i) {
+                  }
+
+                  private void over(String s) {
+                  }
+
+                  private void single(String s) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.powermock.reflect.Whitebox;
+
+              class MyServiceTest {
+                  void test(MyService service, Object o) throws Exception {
+                      Whitebox.invokeMethod(service, "over", o);
+                      Whitebox.invokeMethod(service, "over", new Class[]{String.class}, "a");
+                      Whitebox.invokeMethod(service, "single", o);
+                  }
+              }
+              """,
+            """
+              import org.powermock.reflect.Whitebox;
+
+              import java.lang.reflect.Method;
+
+              class MyServiceTest {
+                  void test(MyService service, Object o) throws Exception {
+                      Whitebox.invokeMethod(service, "over", o);
+                      Whitebox.invokeMethod(service, "over", new Class[]{String.class}, "a");
+                      Method singleMethod = MyService.class.getDeclaredMethod("single", String.class);
+                      singleMethod.setAccessible(true);
+                      singleMethod.invoke(service, o);
                   }
               }
               """

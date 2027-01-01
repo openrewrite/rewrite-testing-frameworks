@@ -130,7 +130,18 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         return methodStatement;
                     }
 
-                    // TODO Check to see if last line in lambda does not use a non-final variable
+                    if (returnsFromLambda(moving)) {
+                        return methodStatement;
+                    }
+
+                    List<Statement> variableAssignments = new ArrayList<>();
+                    Space prefix = methodStatement.getPrefix().withComments(emptyList());
+                    Statement lastStatement = lambdaStatements.get(lambdaStatements.size() - 1);
+                    Statement newLambdaStatement = extractExpressionArguments(body, lastStatement, mustStayInLambda, variableAssignments, prefix);
+                    if (getCursor().firstEnclosing(K.CompilationUnit.class) == null &&
+                            !Scope.lambdaCanCapture(stayingInLambda(Scope.cursorTo(statementCursor, body), lastStatement, newLambdaStatement))) {
+                        return methodStatement;
+                    }
 
                     // move all the statements from the body into before the method invocation, except last one
                     return ListUtils.flatMap(lambdaStatements, (idx, lambdaStatement) -> {
@@ -141,9 +152,6 @@ public class AssertThrowsOnLastStatement extends Recipe {
                                     ListUtils.map(lambdaStatement.getPrefix().getComments(), c -> c.withSuffix(whitespace))));
                         }
 
-                        List<Statement> variableAssignments = new ArrayList<>();
-                        Space prefix = methodStatement.getPrefix().withComments(emptyList());
-                        final Statement newLambdaStatement = extractExpressionArguments(body, lambdaStatement, mustStayInLambda, variableAssignments, prefix);
                         J.MethodInvocation newAssertThrows = methodInvocation.withArguments(
                                 ListUtils.map(arguments, (argIdx, argument) -> {
                                     // The second argument is the lambda which is tested.
@@ -168,6 +176,52 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         return variableAssignments;
                     });
                 })));
+            }
+
+            private boolean returnsFromLambda(J.Block block) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Return visitReturn(J.Return return_, AtomicBoolean found) {
+                        found.set(true);
+                        return return_;
+                    }
+
+                    @Override
+                    public J.Lambda visitLambda(J.Lambda lambda, AtomicBoolean found) {
+                        return lambda;
+                    }
+
+                    @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, AtomicBoolean found) {
+                        return classDecl;
+                    }
+
+                    @Override
+                    public J.NewClass visitNewClass(J.NewClass newClass, AtomicBoolean found) {
+                        return newClass;
+                    }
+                }.reduce(block, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The parts of the last statement that are not extracted to a variable.
+             */
+            private List<Cursor> stayingInLambda(Cursor body, Statement before, Statement after) {
+                Cursor statement = new Cursor(body, before);
+                if (!(before instanceof J.MethodInvocation)) {
+                    return singletonList(statement);
+                }
+                J.MethodInvocation call = (J.MethodInvocation) before;
+                List<Cursor> staying = new ArrayList<>();
+                if (call.getSelect() != null) {
+                    staying.add(new Cursor(statement, call.getSelect()));
+                }
+                for (int i = 0; i < call.getArguments().size(); i++) {
+                    if (call.getArguments().get(i) == ((J.MethodInvocation) after).getArguments().get(i)) {
+                        staying.add(new Cursor(statement, call.getArguments().get(i)));
+                    }
+                }
+                return staying;
             }
 
             private Statement extractExpressionArguments(J.Block body, Statement lambdaStatement, Predicate<JavaType> mustStayInLambda, List<Statement> precedingVars, Space varPrefix) {
@@ -236,7 +290,8 @@ public class AssertThrowsOnLastStatement extends Recipe {
                 JavaType expected = classType != null && classType.getTypeParameters().size() == 1 ? classType.getTypeParameters().get(0) : null;
                 boolean kotlin = getCursor().firstEnclosing(K.CompilationUnit.class) != null;
                 List<NameTree> handled = testMethod.getThrows() == null ? emptyList() : testMethod.getThrows();
-                return thrown -> expected == null ||
+                // Kotlin's `X::class.java` has the type `Class<T>`, which doesn't tell the exception
+                return thrown -> !(expected instanceof JavaType.FullyQualified) ||
                         TypeUtils.isAssignableTo(expected, thrown) ||
                         TypeUtils.isAssignableTo(thrown, expected) ||
                         !kotlin && isChecked(thrown) && handled.stream().noneMatch(h -> TypeUtils.isAssignableTo(h.getType(), thrown));
@@ -256,10 +311,66 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         } else if (t instanceof J.MethodInvocation || t instanceof J.NewClass) {
                             JavaType.Method methodType = ((MethodCall) t).getMethodType();
                             found.set(methodType == null || methodType.getThrownExceptions().stream().anyMatch(mustStayInLambda));
+                        } else {
+                            JavaType thrown = thrownBy(t);
+                            found.set(thrown != null && mustStayInLambda.test(thrown));
                         }
                         return t;
                     }
                 }.reduce(tree, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The exception of code that throws without a call
+             */
+            private @Nullable JavaType thrownBy(J tree) {
+                if (tree instanceof J.Throw) {
+                    return ((J.Throw) tree).getException().getType();
+                }
+                if (tree instanceof J.Assert) {
+                    return exceptionType("java.lang.AssertionError", "java.lang.Error");
+                }
+                if (tree instanceof J.ArrayAccess) {
+                    return exceptionType("java.lang.ArrayIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.NewArray && ((J.NewArray) tree).getDimensions().stream().anyMatch(d -> !(d.getIndex() instanceof J.Literal))) {
+                    return exceptionType("java.lang.NegativeArraySizeException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.TypeCast && !(((J.TypeCast) tree).getType() instanceof JavaType.Primitive) &&
+                    !TypeUtils.isAssignableTo(((J.TypeCast) tree).getType(), ((J.TypeCast) tree).getExpression().getType())) {
+                    return exceptionType("java.lang.ClassCastException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.Binary) {
+                    J.Binary binary = (J.Binary) tree;
+                    if (binary.getOperator() == J.Binary.Type.Division || binary.getOperator() == J.Binary.Type.Modulo) {
+                        return thrownByDivision(binary.getType(), binary.getRight());
+                    }
+                }
+                if (tree instanceof J.AssignmentOperation) {
+                    J.AssignmentOperation assignment = (J.AssignmentOperation) tree;
+                    if (assignment.getOperator() == J.AssignmentOperation.Type.Division || assignment.getOperator() == J.AssignmentOperation.Type.Modulo) {
+                        return thrownByDivision(assignment.getType(), assignment.getAssignment());
+                    }
+                }
+                return null;
+            }
+
+            /**
+             * The type of an exception with its superclasses below `Throwable`, from the nearest one on
+             */
+            private JavaType.Class exceptionType(String className, String... superclasses) {
+                JavaType.Class type = JavaType.ShallowClass.build("java.lang.Throwable");
+                for (int i = superclasses.length - 1; i >= 0; i--) {
+                    type = JavaType.ShallowClass.build(superclasses[i]).withSupertype(type);
+                }
+                return JavaType.ShallowClass.build(className).withSupertype(type);
+            }
+
+            private @Nullable JavaType thrownByDivision(@Nullable JavaType type, Expression divisor) {
+                boolean nonZero = divisor.unwrap() instanceof J.Literal && ((J.Literal) divisor.unwrap()).getValue() instanceof Number &&
+                        ((Number) ((J.Literal) divisor.unwrap()).getValue()).doubleValue() != 0;
+                return nonZero || type == JavaType.Primitive.Double || type == JavaType.Primitive.Float ? null :
+                        exceptionType("java.lang.ArithmeticException", "java.lang.RuntimeException", "java.lang.Exception");
             }
 
             private void maybeAddImports(JavaType type) {

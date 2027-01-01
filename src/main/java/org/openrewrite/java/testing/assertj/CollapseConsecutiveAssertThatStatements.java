@@ -29,6 +29,7 @@ import org.openrewrite.java.tree.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Collections.emptyList;
 import static java.util.Collections.singletonList;
@@ -105,7 +106,7 @@ public class CollapseConsecutiveAssertThatStatements extends Recipe {
                     J.MethodInvocation assertThat = (J.MethodInvocation) assertion.getSelect();
                     if (assertThat != null) {
                         Expression assertThatArgument = assertThat.getArguments().get(0);
-                        if (!(assertThatArgument instanceof MethodCall)) {
+                        if (!(assertThatArgument instanceof MethodCall) && !mayHaveSideEffects(assertThatArgument)) {
                             JavaType assertThatType = assertThat.getType();
                             JavaType assertionType = assertion.getType();
 
@@ -148,6 +149,52 @@ public class CollapseConsecutiveAssertThatStatements extends Recipe {
                     }
                 }
                 return false;
+            }
+
+            /**
+             * Whether computing this expression once may differ from computing it again for each assertion.
+             */
+            private boolean mayHaveSideEffects(Expression expression) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
+                        found.set(true);
+                        return method;
+                    }
+
+                    @Override
+                    public J.NewClass visitNewClass(J.NewClass newClass, AtomicBoolean found) {
+                        found.set(true);
+                        return newClass;
+                    }
+
+                    @Override
+                    public J.Assignment visitAssignment(J.Assignment assignment, AtomicBoolean found) {
+                        found.set(true);
+                        return assignment;
+                    }
+
+                    @Override
+                    public J.AssignmentOperation visitAssignmentOperation(J.AssignmentOperation assignOp, AtomicBoolean found) {
+                        found.set(true);
+                        return assignOp;
+                    }
+
+                    @Override
+                    public J.Unary visitUnary(J.Unary unary, AtomicBoolean found) {
+                        if (unary.getOperator().isModifying()) {
+                            found.set(true);
+                            return unary;
+                        }
+                        return super.visitUnary(unary, found);
+                    }
+
+                    @Override
+                    public J.Lambda visitLambda(J.Lambda lambda, AtomicBoolean found) {
+                        // The body does not run when the lambda is created
+                        return lambda;
+                    }
+                }.reduce(expression, new AtomicBoolean()).get();
             }
 
             private J.MethodInvocation getCollapsedAssertThat(List<Statement> consecutiveAssertThatStatement) {

@@ -176,4 +176,27 @@ class SimplifyArrayLengthAssertionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepWhatArrayAssertionsDoNotHave() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test {
+                  void test(String[] array, int[][] matrix, long expected, Byte boxed) {
+                      assertThat(array.length).isEqualTo(3).isNotEqualTo(4);
+                      assertThat(array.length).isGreaterThan(1).isLessThan(5);
+                      assertThat(array.length).isEqualTo(expected);
+                      assertThat(array.length).isEqualTo(boxed);
+                      assertThat(matrix.length).isEqualTo(2);
+                      assertThat(matrix.length).isZero();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

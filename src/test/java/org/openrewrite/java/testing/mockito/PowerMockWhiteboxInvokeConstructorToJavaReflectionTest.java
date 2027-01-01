@@ -81,6 +81,63 @@ class PowerMockWhiteboxInvokeConstructorToJavaReflectionTest implements RewriteT
     }
 
     @Test
+    void keepsCallWhoseExceptionTheTestExpects() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3", "powermock-core-1", "powermock-reflect-1")),
+          java(
+            """
+              class MyService {
+                  private MyService(int limit) {
+                      throw new IllegalArgumentException();
+                  }
+
+                  private void fail() {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+              import org.powermock.reflect.Whitebox;
+
+              public class MyServiceTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  MyService service;
+
+                  @Test(expected = IllegalArgumentException.class)
+                  public void attribute() throws Exception {
+                      Whitebox.invokeConstructor(MyService.class, 1);
+                  }
+
+                  @Test
+                  public void rule() throws Exception {
+                      thrown.expect(IllegalArgumentException.class);
+                      Whitebox.invokeConstructor(MyService.class, 1);
+                  }
+
+                  @Test
+                  public void caught() throws Exception {
+                      try {
+                          Whitebox.invokeConstructor(MyService.class, 1);
+                      } catch (IllegalArgumentException e) {
+                          System.out.println("expected");
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void invokeConstructorWithResolvedParamTypes() {
         //language=java
         rewriteRun(
@@ -213,6 +270,59 @@ class PowerMockWhiteboxInvokeConstructorToJavaReflectionTest implements RewriteT
               class MyServiceTest {
                   void test() throws Exception {
                       MyService s = Whitebox.invokeConstructor(MyService.class, new Object[]{"a", "b"});
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void argumentsDecideBetweenOverloads() {
+        //language=java
+        rewriteRun(
+          spec -> spec.recipeQualityValidation(RecipeQualityValidation.all().types(TypeValidation.all().identifiers(false).methodInvocations(false))),
+          java(
+            """
+              class MyService {
+                  private MyService(int i) {
+                  }
+
+                  private MyService(String s) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.powermock.reflect.Whitebox;
+
+              class MyServiceTest {
+                  void test(Integer boxed, int i, String s, Object o) throws Exception {
+                      MyService a = Whitebox.invokeConstructor(MyService.class, boxed);
+                      MyService b = Whitebox.invokeConstructor(MyService.class, i);
+                      MyService c = Whitebox.invokeConstructor(MyService.class, s);
+                      MyService d = Whitebox.invokeConstructor(MyService.class, o);
+                  }
+              }
+              """,
+            """
+              import org.powermock.reflect.Whitebox;
+
+              import java.lang.reflect.Constructor;
+
+              class MyServiceTest {
+                  void test(Integer boxed, int i, String s, Object o) throws Exception {
+                      Constructor<MyService> myServiceConstructor2 = MyService.class.getDeclaredConstructor(int.class);
+                      myServiceConstructor2.setAccessible(true);
+                      MyService a = myServiceConstructor2.newInstance(boxed);
+                      Constructor<MyService> myServiceConstructor1 = MyService.class.getDeclaredConstructor(int.class);
+                      myServiceConstructor1.setAccessible(true);
+                      MyService b = myServiceConstructor1.newInstance(i);
+                      Constructor<MyService> myServiceConstructor = MyService.class.getDeclaredConstructor(String.class);
+                      myServiceConstructor.setAccessible(true);
+                      MyService c = myServiceConstructor.newInstance(s);
+                      MyService d = Whitebox.invokeConstructor(MyService.class, o);
                   }
               }
               """

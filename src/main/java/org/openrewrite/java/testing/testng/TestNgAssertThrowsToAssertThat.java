@@ -60,6 +60,11 @@ public class TestNgAssertThrowsToAssertThat extends Recipe {
                         }
 
                         List<Expression> args = mi.getArguments();
+                        Expression runnable = args.get(args.size() - 1).unwrap();
+                        if (!(runnable instanceof J.Lambda || runnable instanceof J.MemberReference)) {
+                            // A `ThrowingRunnable` is not a `ThrowingCallable`
+                            return mi;
+                        }
 
                         // assertThrows(ThrowingRunnable) — no exception type, so no chained type assertion possible.
                         if (args.size() == 1) {

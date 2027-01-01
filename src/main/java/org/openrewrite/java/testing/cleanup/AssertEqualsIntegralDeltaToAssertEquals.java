@@ -54,6 +54,9 @@ public class AssertEqualsIntegralDeltaToAssertEquals extends Recipe {
                 }
 
                 List<Expression> args = mi.getArguments();
+                if (args.size() < 3 || isBoxedIntegerWithLong(args.get(0), args.get(1)) || isBoxedIntegerWithLong(args.get(1), args.get(0))) {
+                    return mi;
+                }
                 if (args.size() == 3 && isIntegralType(args.get(0)) && isIntegralType(args.get(1)) && isLiteralZero(args.get(2))) {
                     // assertEquals(expected, actual, delta) -> assertEquals(expected, actual)
                     StringBuilder sb = new StringBuilder();
@@ -109,6 +112,12 @@ public class AssertEqualsIntegralDeltaToAssertEquals extends Recipe {
                 }
                 JavaType.Primitive p = TypeUtils.asPrimitive(expression.getType());
                 return p == JavaType.Primitive.Long || p == JavaType.Primitive.Int;
+            }
+
+            private boolean isBoxedIntegerWithLong(Expression a, Expression b) {
+                // Without a delta these either don't compile, or compare an `Integer` with a `Long`, which are never equal
+                return TypeUtils.isOfClassType(a.getType(), "java.lang.Integer") &&
+                       (b.getType() == JavaType.Primitive.Long || TypeUtils.isOfClassType(b.getType(), "java.lang.Long"));
             }
 
             private boolean isLiteralZero(Expression expression) {

@@ -534,4 +534,87 @@ class CloseUnclosedStaticMocksTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepMockThatLaterStatementsMayNeed() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import org.mockito.MockedStatic;
+
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+              import static org.mockito.Mockito.mockStatic;
+
+              class TestClass {
+                  static String name() {
+                      return "real";
+                  }
+
+                  @Test
+                  void test() {
+                      if (name() != null) {
+                          MockedStatic<TestClass> mocked = mockStatic(TestClass.class);
+                          mocked.when(TestClass::name).thenReturn("mocked");
+                      }
+                      assertEquals("mocked", name());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void closeMockInLastBlockOfTest() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import org.mockito.MockedStatic;
+
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+              import static org.mockito.Mockito.mockStatic;
+
+              class TestClass {
+                  static String name() {
+                      return "real";
+                  }
+
+                  @Test
+                  void test() {
+                      if (name() != null) {
+                          MockedStatic<TestClass> mocked = mockStatic(TestClass.class);
+                          assertEquals(null, name());
+                      }
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Test;
+              import org.mockito.MockedStatic;
+
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+              import static org.mockito.Mockito.mockStatic;
+
+              class TestClass {
+                  static String name() {
+                      return "real";
+                  }
+
+                  @Test
+                  void test() {
+                      if (name() != null) {
+                          try (MockedStatic<TestClass> mocked = mockStatic(TestClass.class)) {
+                              assertEquals(null, name());
+                          }
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
 }

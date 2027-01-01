@@ -123,6 +123,37 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
                 return id;
             }
 
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                J.MethodInvocation m = super.visitMethodInvocation(method, ctx);
+                addMethodOfOtherPackage(m.getMethodType());
+                return m;
+            }
+
+            @Override
+            public J.MemberReference visitMemberReference(J.MemberReference memberRef, ExecutionContext ctx) {
+                J.MemberReference m = super.visitMemberReference(memberRef, ctx);
+                addMethodOfOtherPackage(m.getMethodType());
+                return m;
+            }
+
+            private void addMethodOfOtherPackage(JavaType.@Nullable Method method) {
+                JavaSourceFile cu = getCursor().firstEnclosing(JavaSourceFile.class);
+                if (method != null && cu != null) {
+                    String packageName = cu.getPackageDeclaration() == null ? "" :
+                            cu.getPackageDeclaration().getPackageName();
+                    JavaType.FullyQualified declaring = method.getDeclaringType();
+                    if (!packageName.equals(declaring.getPackageName())) {
+                        acc.calledFromOtherPackages.add(signature(method));
+                        Set<String> seen = new HashSet<>();
+                        while (declaring != null && seen.add(declaring.getFullyQualifiedName())) {
+                            acc.referencedFromOtherPackages.add(declaring.getFullyQualifiedName().replace('$', '.'));
+                            declaring = declaring.getOwningClass();
+                        }
+                    }
+                }
+            }
+
             private void addExtendedClasses(@Nullable JavaType type) {
                 JavaType.FullyQualified superclass = TypeUtils.asFullyQualified(type);
                 if (superclass == null) {
@@ -146,6 +177,14 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
     public static class Accumulator {
         Set<String> extendedClasses = new HashSet<>();
         Set<String> referencedFromOtherPackages = new HashSet<>();
+        Set<String> calledFromOtherPackages = new HashSet<>();
+    }
+
+    /**
+     * Without the types of the parameters, as a call of a generic method has other ones than its declaration.
+     */
+    private static String signature(JavaType.Method method) {
+        return method.getDeclaringType().getFullyQualifiedName() + '#' + method.getName() + '/' + method.getParameterTypes().size();
     }
 
     private static String className(@Nullable JavaType type) {
@@ -236,7 +275,8 @@ public class TestsShouldNotBePublic extends ScanningRecipe<TestsShouldNotBePubli
                 return m;
             }
 
-            if (m.hasModifier(J.Modifier.Type.Abstract) || TypeUtils.isOverride(method.getMethodType())) {
+            if (m.hasModifier(J.Modifier.Type.Abstract) || TypeUtils.isOverride(method.getMethodType()) ||
+                    acc.calledFromOtherPackages.contains(signature(method.getMethodType()))) {
                 return m;
             }
 

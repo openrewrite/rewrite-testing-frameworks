@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
@@ -117,18 +118,22 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
             private J.MethodInvocation equals(J.MethodInvocation method, ExecutionContext ctx, Expression select,
                                               List<Expression> args, String terminal, String closeToTerminal) {
                 Expression actual = args.get(0);
+                // AssertJ has an `isEqualTo(long)` for an `int`
+                boolean intAsLong = TypeUtils.asPrimitive(actual.getType()) == JavaType.Primitive.Int &&
+                        method.getMethodType() != null && TypeUtils.asPrimitive(method.getMethodType().getParameterTypes().get(0)) == JavaType.Primitive.Long;
+                String assertThat = intAsLong ? SELECT : SELECT.replace("assertThat(#{any()})", "assertThat(" + TestNgAsserts.widened(method, 0) + ")");
                 Expression expected = args.get(1);
                 if (args.size() == 2) {
-                    return apply(method, ctx, SELECT + "." + terminal, false, select, actual, expected);
+                    return apply(method, ctx, assertThat + "." + terminal, false, select, actual, expected);
                 }
                 if (args.size() == 3 && !TestNgAsserts.isFloatingPointType(args.get(2))) {
-                    return apply(method, ctx, SELECT + ".as(#{any(String)})." + terminal, false, select, actual, args.get(2), expected);
+                    return apply(method, ctx, assertThat + ".as(#{any(String)})." + terminal, false, select, actual, args.get(2), expected);
                 }
                 if (args.size() == 3) {
-                    return apply(method, ctx, SELECT + "." + closeToTerminal, true, select, actual, expected, args.get(2));
+                    return apply(method, ctx, assertThat + "." + closeToTerminal.replace("within(#{any()})", "within(" + TestNgAsserts.widened(method, 2) + ")"), true, select, actual, expected, args.get(2));
                 }
                 // 4 args: (actual, expected, delta, message)
-                return apply(method, ctx, SELECT + ".as(#{any(String)})." + closeToTerminal, true, select, actual, args.get(3), expected, args.get(2));
+                return apply(method, ctx, assertThat + ".as(#{any(String)})." + closeToTerminal.replace("within(#{any()})", "within(" + TestNgAsserts.widened(method, 2) + ")"), true, select, actual, args.get(3), expected, args.get(2));
             }
 
             private J.MethodInvocation apply(J.MethodInvocation method, ExecutionContext ctx, String template,
