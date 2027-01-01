@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.testng;
 
 import org.openrewrite.java.tree.Expression;
+import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
@@ -37,5 +38,27 @@ final class TestNgAsserts {
 
         JavaType.Primitive parameterType = TypeUtils.asPrimitive(expression.getType());
         return parameterType == JavaType.Primitive.Double || parameterType == JavaType.Primitive.Float;
+    }
+
+    /**
+     * The template for the argument at this index as TestNG compares it, cast to the type of the primitive parameter that
+     * it is widened to. AssertJ would compare a {@code Byte} with an {@code Integer}, which are never equal.
+     */
+    static String widened(J.MethodInvocation mi, int index) {
+        Expression argument = mi.getArguments().get(index);
+        JavaType.Primitive type = TypeUtils.asPrimitive(argument.getType());
+        JavaType.Method methodType = mi.getMethodType();
+        JavaType.Primitive parameter = methodType == null ? null : TypeUtils.asPrimitive(methodType.getParameterTypes().get(index));
+        if (type == null || parameter == null || parameter == type || parameter == JavaType.Primitive.String) {
+            return "#{any()}";
+        }
+        boolean bindsLooserThanCast = argument instanceof J.Binary || argument instanceof J.Ternary ||
+                argument instanceof J.Assignment || argument instanceof J.AssignmentOperation;
+        return "(" + parameter.getKeyword() + ") " + (bindsLooserThanCast ? "(#{any()})" : "#{any()}");
+    }
+
+    static boolean isLiteralZero(Expression expression) {
+        Object value = expression.unwrap() instanceof J.Literal ? ((J.Literal) expression.unwrap()).getValue() : null;
+        return value instanceof Number && ((Number) value).doubleValue() == 0;
     }
 }
