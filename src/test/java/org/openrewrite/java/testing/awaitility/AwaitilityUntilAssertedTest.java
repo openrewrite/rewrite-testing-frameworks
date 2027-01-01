@@ -275,6 +275,44 @@ class AwaitilityUntilAssertedTest implements RewriteTest {
         );
     }
 
+    @Test
+    void elementsOfTheCollectionsType() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test(List<Integer> integers, List<Object> objects, List<CharSequence> texts, int i, Integer boxed) {
+                      await().until(() -> integers.contains(i));
+                      await().until(() -> !integers.contains(boxed));
+                      await().until(() -> objects.contains(1));
+                      await().until(() -> texts.contains("a"));
+                  }
+              }
+              """,
+            """
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.awaitility.Awaitility.await;
+
+              class A {
+                  void test(List<Integer> integers, List<Object> objects, List<CharSequence> texts, int i, Integer boxed) {
+                      await().untilAsserted(() -> assertThat(integers).contains(i));
+                      await().untilAsserted(() -> assertThat(integers).doesNotContain(boxed));
+                      await().untilAsserted(() -> assertThat(objects).contains(1));
+                      await().untilAsserted(() -> assertThat(texts).contains("a"));
+                  }
+              }
+              """,
+            WITH_ASSERTJ
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -314,6 +352,30 @@ class AwaitilityUntilAssertedTest implements RewriteTest {
                           await().until(() -> flag.get() && boxed > 3);
                           await().until(() -> boxed == other);
                           await().until(() -> { return boxed != null; });
+                      }
+                  }
+                  """,
+                WITH_ASSERTJ
+              )
+            );
+        }
+
+        @Test
+        void elementsOfAnotherType() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+                  import static org.awaitility.Awaitility.await;
+
+                  class A {
+                      void test(List<Integer> integers, List<Long> longs, List<?> any, Object o, long l) {
+                          await().until(() -> integers.contains(o));
+                          await().until(() -> integers.contains(l));
+                          await().until(() -> longs.contains(1));
+                          await().until(() -> !any.contains("a"));
+                          await().until(() -> integers.contains(null));
                       }
                   }
                   """,
