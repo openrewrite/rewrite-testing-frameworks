@@ -180,7 +180,7 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
                     }
 
                     Replacement replacement = Replacement.of(matcherInvocation);
-                    if (replacement == null) {
+                    if (replacement == null || !hasOperators(replacement, examinedObject)) {
                         return mi;
                     }
                     boolean kotlin = getCursor().firstEnclosing(K.CompilationUnit.class) != null;
@@ -221,6 +221,24 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
                 }
             }
             return mi;
+        }
+    }
+
+    private static boolean hasOperators(Replacement replacement, Expression examinedObject) {
+        switch (replacement) {
+            case CLOSETO:
+            case GREATERTHAN:
+            case GREATERTHANOREQUALTO:
+            case LESSTHAN:
+            case LESSTHANOREQUALTO:
+                // Hamcrest also compares a `BigDecimal` or any other `Comparable`, which have no `-`, `<` or `>`
+                JavaType type = examinedObject.getType();
+                JavaType.Primitive primitive = type instanceof JavaType.Primitive ? (JavaType.Primitive) type :
+                        type instanceof JavaType.FullyQualified ? JavaType.Primitive.fromClassName(((JavaType.FullyQualified) type).getFullyQualifiedName()) : null;
+                return type == null || type instanceof JavaType.Unknown ||
+                       primitive != null && primitive.isNumeric() || primitive == JavaType.Primitive.Char;
+            default:
+                return true;
         }
     }
 
