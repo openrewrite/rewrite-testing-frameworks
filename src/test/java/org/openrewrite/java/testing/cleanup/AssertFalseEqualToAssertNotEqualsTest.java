@@ -68,6 +68,69 @@ class AssertFalseEqualToAssertNotEqualsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepWhereAssertNotEqualsComparesOtherwise() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+
+              class Test {
+                  boolean equals(String name) {
+                      return !name.isEmpty();
+                  }
+
+                  @Override
+                  public boolean equals(Object o) {
+                      assertFalse(super.equals(o));
+                      return false;
+                  }
+
+                  void test(Long boxed, Byte small, Double floating, int i, Test other, Object o) {
+                      assertFalse(boxed.equals(5));
+                      assertFalse(small.equals(i));
+                      assertFalse(floating.equals(i));
+                      assertFalse(other.equals("name"));
+                      assertFalse(equals(o));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void wrapperAndItsOwnPrimitive() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+
+              class Test {
+                  void test(Integer boxed, Object o, int i, Long l) {
+                      assertFalse(boxed.equals(i));
+                      assertFalse(boxed.equals(l));
+                      assertFalse(o.equals(i));
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+              class Test {
+                  void test(Integer boxed, Object o, int i, Long l) {
+                      assertNotEquals(boxed, i);
+                      assertNotEquals(boxed, l);
+                      assertNotEquals(o, i);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/206")
     @SuppressWarnings({"ConstantConditions", "SimplifiableAssertion"})
     @Test
