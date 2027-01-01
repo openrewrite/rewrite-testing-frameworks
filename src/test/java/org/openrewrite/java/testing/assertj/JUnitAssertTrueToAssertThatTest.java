@@ -291,4 +291,63 @@ class JUnitAssertTrueToAssertThatTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepWhereInheritedMethodHidesAssertThat() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static Base assertThat(boolean actual) {
+                      return new Base();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test extends Base {
+                  void test(boolean b) {
+                      assertTrue(b);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void convertWhereAssertThatIsInheritedFromAssertJ() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
+          java(
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test implements WithAssertions {
+                  void test(boolean b) {
+                      assertTrue(b);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test implements WithAssertions {
+                  void test(boolean b) {
+                      assertThat(b).isTrue();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -101,16 +101,12 @@ public class MinimumJreConditions extends Recipe {
                     }
                     Optional<Annotated> annotated = ENABLED_JRE_MATCHER.get(annotationCursor);
                     if (annotated.isPresent()) {
-                        enabledOnJre = annotated.map(a -> getDefaultAttribute(a).map(this::extractVersionsFromAnnotationArgument)
-                                        .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
-                                .orElse(null);
+                        enabledOnJre = versionsOf(annotated.get());
                         prefix = ann.getPrefix();
                     }
                     annotated = DISABLED_JRE_MATCHER.get(annotationCursor);
                     if (annotated.isPresent()) {
-                        disabledOnJre = annotated.map(a -> getDefaultAttribute(a).map(this::extractVersionsFromAnnotationArgument)
-                                        .orElseGet(() -> a.getAttribute("versions").map(Literal::getStrings).orElse(null)))
-                                .orElse(null);
+                        disabledOnJre = versionsOf(annotated.get());
                         prefix = ann.getPrefix();
                     }
                     annotated = ENABLED_JRE_RANGE_MATCHER.get(annotationCursor);
@@ -299,6 +295,13 @@ public class MinimumJreConditions extends Recipe {
                     }
                     return ann;
                 }));
+            }
+
+            private @Nullable List<String> versionsOf(Annotated annotated) {
+                // JUnit combines the versions of both attributes
+                List<String> value = getDefaultAttribute(annotated).map(this::extractVersionsFromAnnotationArgument).orElse(null);
+                List<String> versions = annotated.getAttribute("versions").map(Literal::getStrings).orElse(null);
+                return value == null ? versions : ListUtils.concatAll(value, versions);
             }
 
             private List<String> extractVersionsFromAnnotationArgument(Expression expression) {

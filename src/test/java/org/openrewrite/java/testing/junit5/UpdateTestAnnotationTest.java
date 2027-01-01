@@ -722,6 +722,49 @@ class UpdateTestAnnotationTest implements RewriteTest {
     }
 
     @Test
+    void noTimeoutForZero() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.Test;
+
+              public class MyTest {
+
+                  @Test(timeout = 0)
+                  public void noTimeout() {
+                  }
+
+                  @Test(timeout = 0L, expected = IllegalStateException.class)
+                  public void onlyExpected() {
+                      throw new IllegalStateException();
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Test;
+
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              public class MyTest {
+
+                  @Test
+                  public void noTimeout() {
+                  }
+
+                  @Test
+                  public void onlyExpected() {
+                      assertThrows(IllegalStateException.class, () -> {
+                          throw new IllegalStateException();
+                      });
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void timeoutWithoutThreadModeWhenJupiterPredatesIt() {
         // Jupiter before 5.9 has `@Timeout` but no `Timeout.ThreadMode`
         var jupiter57 = new JavaSourceSet(randomId(), "test", List.of(
