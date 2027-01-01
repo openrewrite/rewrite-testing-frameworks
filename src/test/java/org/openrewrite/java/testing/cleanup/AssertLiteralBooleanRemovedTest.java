@@ -160,4 +160,70 @@ class AssertLiteralBooleanRemovedTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepMessageThatMayThrow() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  String name;
+
+                  void test(String[] names, Object o, int a, int b, Integer boxed, Boolean flag, Test other) {
+                      assertTrue(true, names[0]);
+                      assertTrue(true, other.name);
+                      assertTrue(true, (String) o);
+                      assertTrue(true, "o is " + o);
+                      assertFalse(false, "quotient " + a / b);
+                      assertFalse(false, "remainder " + a % b);
+                      assertFalse(false, "next " + (boxed + 1));
+                      assertFalse(false, "negative " + -boxed);
+                      assertFalse(false, "one " + (boxed == 1));
+                      assertFalse(false, flag ? "yes" : "no");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void messageThatNeverThrows() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.io.File;
+
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  String name;
+
+                  void test(Object o, int a, double d, Integer boxed, boolean flag) {
+                      assertTrue(true, this.name);
+                      assertTrue(true, File.separator);
+                      assertTrue(true, (String) null);
+                      assertTrue(true, "a is " + a + ", boxed is " + boxed);
+                      assertTrue(true, "sum " + (a + 1) + " quotient " + d / 2);
+                      assertTrue(true, flag ? "yes" : null);
+                      assertTrue(true, "null " + (o == null) + (o instanceof String) + !flag);
+                  }
+              }
+              """,
+            """
+              class Test {
+                  String name;
+
+                  void test(Object o, int a, double d, Integer boxed, boolean flag) {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
