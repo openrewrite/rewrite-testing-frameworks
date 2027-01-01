@@ -15,13 +15,48 @@
  */
 package org.openrewrite.java.testing.testng;
 
+import org.openrewrite.Cursor;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
+import static java.util.Collections.singletonList;
+
 final class TestNgAsserts {
 
     private TestNgAsserts() {
+    }
+
+    /**
+     * AssertJ's element assertions take expected elements of the actual value's element type, where TestNG takes elements
+     * of any type. They take an {@code Iterable}, so an expected {@code Iterator} has to go into a lambda.
+     */
+    static boolean canAssertElements(Expression actual, Expression expected, Cursor invocation) {
+        JavaType actualType = actual.getType();
+        JavaType.Array actualArray = TypeUtils.asArray(actualType);
+        JavaType.Array expectedArray = TypeUtils.asArray(expected.getType());
+        if (actualArray != null && expectedArray != null) {
+            return TypeUtils.isAssignableTo(actualArray.getElemType(), expectedArray.getElemType());
+        }
+
+        boolean iterator = TypeUtils.isAssignableTo("java.util.Iterator", actualType);
+        if (iterator && !Scope.lambdaCanCapture(singletonList(new Cursor(invocation, expected)))) {
+            return false;
+        }
+
+        JavaType.Parameterized actualIterable = TypeUtils.asParameterized(actualType);
+        if (!iterator && !TypeUtils.isAssignableTo("java.lang.Iterable", actualType) ||
+            actualIterable == null || actualIterable.getTypeParameters().size() != 1) {
+            return true;
+        }
+        JavaType element = actualIterable.getTypeParameters().get(0);
+        if (element instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) element).getName())) {
+            return false;
+        }
+        JavaType.Parameterized expectedIterable = TypeUtils.asParameterized(expected.getType());
+        return expectedIterable == null || expectedIterable.getTypeParameters().size() != 1 ||
+               TypeUtils.isAssignableTo(element, expectedIterable.getTypeParameters().get(0));
     }
 
     /**

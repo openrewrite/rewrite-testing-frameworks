@@ -118,10 +118,14 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
               import static org.testng.Assert.assertEquals;
 
               class MyTest {
-                  void test(List<? extends Number> numbers, List<Integer> integers, List<String> strings, Collection<Object> objects, int[][][] cube, int[][][] otherCube) {
+                  void test(List<? extends Number> numbers, List<Integer> integers, List<String> strings, Collection<Object> objects, int[][][] cube, int[][][] otherCube, String[] array, Object[] otherArray) {
                       assertEquals(numbers, integers);
                       assertEquals(strings, objects);
                       assertEquals(cube, otherCube);
+                      assertEquals(array, otherArray);
+                      Iterator<String> iterator = strings.iterator();
+                      iterator = strings.iterator();
+                      assertEquals(strings.iterator(), iterator);
                   }
               }
               """
