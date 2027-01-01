@@ -82,6 +82,26 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void keepArrays() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class MyTest {
+                  void test(int[] expected, int[] actual, Object object) {
+                      assertEquals(expected, actual);
+                      assertEquals(expected, actual, "message");
+                      assertEquals(object, actual);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void singleStaticMethodWithMessage() {
         //language=java
         rewriteRun(
