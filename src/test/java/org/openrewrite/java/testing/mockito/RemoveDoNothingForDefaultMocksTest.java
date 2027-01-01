@@ -1035,4 +1035,35 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepBeforeVerifyNoMoreInteractions() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.Test;
+              import org.junit.runner.RunWith;
+              import org.mockito.Mock;
+              import org.mockito.junit.MockitoJUnitRunner;
+
+              import static org.mockito.Mockito.doNothing;
+              import static org.mockito.Mockito.verifyNoMoreInteractions;
+
+              @RunWith(MockitoJUnitRunner.StrictStubs.class)
+              public class MyTest {
+                  @Mock
+                  Runnable task;
+
+                  @Test
+                  public void test() {
+                      doNothing().when(task).run();
+                      task.run();
+                      verifyNoMoreInteractions(task);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

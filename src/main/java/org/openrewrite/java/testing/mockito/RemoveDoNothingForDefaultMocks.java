@@ -47,6 +47,8 @@ public class RemoveDoNothingForDefaultMocks extends Recipe {
     private static final MethodMatcher BDD_STUBBER_GIVEN_MATCHER = new MethodMatcher("org.mockito.BDDMockito$BDDStubber given(..)");
     private static final MethodMatcher CAPTURE_MATCHER = new MethodMatcher("org.mockito.ArgumentCaptor capture()");
     private static final MethodMatcher SPY_MATCHER = new MethodMatcher("org.mockito.Mockito spy(..)");
+    private static final MethodMatcher VERIFY_NO_MORE_INTERACTIONS_MATCHER = new MethodMatcher("org.mockito.Mockito verifyNoMoreInteractions(..)");
+    private static final MethodMatcher SHOULD_HAVE_NO_MORE_INTERACTIONS_MATCHER = new MethodMatcher("org.mockito.BDDMockito$Then shouldHaveNoMoreInteractions()");
     private static final AnnotationMatcher MOCK_ANNOTATION_MATCHER = new AnnotationMatcher("@org.mockito.Mock");
     private static final String CALLS_REAL_METHODS = "CALLS_REAL_METHODS";
 
@@ -72,6 +74,7 @@ public class RemoveDoNothingForDefaultMocks extends Recipe {
                         }
                         if (!mockFields.isEmpty()) {
                             mockFields.removeAll(variablesAssignedFromSpy(classDecl));
+                            mockFields.removeAll(variablesVerifiedForNoMoreInteractions(classDecl));
                         }
                         getCursor().putMessage("mockFields", mockFields);
                         getCursor().putMessage("otherStubbings", otherStubbings(classDecl));
@@ -167,6 +170,30 @@ public class RemoveDoNothingForDefaultMocks extends Recipe {
                      * Resolve `mock` or `this.mock` to the variable it declares or references, such that a field and a
                      * local shadowing it are told apart by {@link JavaType.Variable} owner rather than by name.
                      */
+                    /**
+                     * With strict stubs, a call that matches a stubbing counts as verified. Without the stubbing,
+                     * `verifyNoMoreInteractions(mock)` would fail on that call.
+                     */
+                    private Set<JavaType.Variable> variablesVerifiedForNoMoreInteractions(J.ClassDeclaration classDecl) {
+                        return new JavaIsoVisitor<Set<JavaType.Variable>>() {
+                            @Override
+                            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, Set<JavaType.Variable> acc) {
+                                if (VERIFY_NO_MORE_INTERACTIONS_MATCHER.matches(method) || SHOULD_HAVE_NO_MORE_INTERACTIONS_MATCHER.matches(method)) {
+                                    new JavaIsoVisitor<Set<JavaType.Variable>>() {
+                                        @Override
+                                        public J.Identifier visitIdentifier(J.Identifier identifier, Set<JavaType.Variable> verified) {
+                                            if (identifier.getFieldType() != null) {
+                                                verified.add(identifier.getFieldType());
+                                            }
+                                            return identifier;
+                                        }
+                                    }.visit(method, acc);
+                                }
+                                return super.visitMethodInvocation(method, acc);
+                            }
+                        }.reduce(classDecl.getBody(), new HashSet<>());
+                    }
+
                     private JavaType.@Nullable Variable variableType(Expression expression) {
                         if (expression instanceof J.FieldAccess) {
                             return ((J.FieldAccess) expression).getName().getFieldType();
