@@ -1481,6 +1481,80 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
+    void codeThatThrowsSubclassOfExpectedExceptionStaysInLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array, int count, Object object) throws Exception {
+                      assertThrows(RuntimeException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                      assertThrows(IndexOutOfBoundsException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                      assertThrows(Exception.class, () -> {
+                          int i = 1 / count;
+                          use(i);
+                      });
+                      assertThrows(Throwable.class, () -> {
+                          Integer i = (Integer) object;
+                          use(i);
+                      });
+                      assertThrows(Error.class, () -> {
+                          assert count > 0;
+                          use(1);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void codeThatThrowsOtherExceptionMovesOutOfLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array) {
+                      int i = array[5];
+                      assertThrows(IllegalStateException.class, () -> use(i));
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void codeThatThrowsExpectedExceptionStaysInLambda() {
         //language=java
         rewriteRun(

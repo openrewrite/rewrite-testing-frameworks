@@ -273,17 +273,17 @@ public class AssertThrowsOnLastStatement extends Recipe {
                     return ((J.Throw) tree).getException().getType();
                 }
                 if (tree instanceof J.Assert) {
-                    return JavaType.ShallowClass.build("java.lang.AssertionError");
+                    return exceptionType("java.lang.AssertionError", "java.lang.Error");
                 }
                 if (tree instanceof J.ArrayAccess) {
-                    return JavaType.ShallowClass.build("java.lang.ArrayIndexOutOfBoundsException");
+                    return exceptionType("java.lang.ArrayIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException", "java.lang.RuntimeException", "java.lang.Exception");
                 }
                 if (tree instanceof J.NewArray && ((J.NewArray) tree).getDimensions().stream().anyMatch(d -> !(d.getIndex() instanceof J.Literal))) {
-                    return JavaType.ShallowClass.build("java.lang.NegativeArraySizeException");
+                    return exceptionType("java.lang.NegativeArraySizeException", "java.lang.RuntimeException", "java.lang.Exception");
                 }
                 if (tree instanceof J.TypeCast && !(((J.TypeCast) tree).getType() instanceof JavaType.Primitive) &&
                     !TypeUtils.isAssignableTo(((J.TypeCast) tree).getType(), ((J.TypeCast) tree).getExpression().getType())) {
-                    return JavaType.ShallowClass.build("java.lang.ClassCastException");
+                    return exceptionType("java.lang.ClassCastException", "java.lang.RuntimeException", "java.lang.Exception");
                 }
                 if (tree instanceof J.Binary) {
                     J.Binary binary = (J.Binary) tree;
@@ -300,11 +300,22 @@ public class AssertThrowsOnLastStatement extends Recipe {
                 return null;
             }
 
+            /**
+             * The type of an exception with its superclasses below `Throwable`, from the nearest one on
+             */
+            private JavaType.Class exceptionType(String className, String... superclasses) {
+                JavaType.Class type = JavaType.ShallowClass.build("java.lang.Throwable");
+                for (int i = superclasses.length - 1; i >= 0; i--) {
+                    type = JavaType.ShallowClass.build(superclasses[i]).withSupertype(type);
+                }
+                return JavaType.ShallowClass.build(className).withSupertype(type);
+            }
+
             private @Nullable JavaType thrownByDivision(@Nullable JavaType type, Expression divisor) {
                 boolean nonZero = divisor.unwrap() instanceof J.Literal && ((J.Literal) divisor.unwrap()).getValue() instanceof Number &&
                         ((Number) ((J.Literal) divisor.unwrap()).getValue()).doubleValue() != 0;
                 return nonZero || type == JavaType.Primitive.Double || type == JavaType.Primitive.Float ? null :
-                        JavaType.ShallowClass.build("java.lang.ArithmeticException");
+                        exceptionType("java.lang.ArithmeticException", "java.lang.RuntimeException", "java.lang.Exception");
             }
 
             private void maybeAddImports(JavaType type) {
