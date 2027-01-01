@@ -242,6 +242,125 @@ class ExpectedExceptionToAssertThrowsTest implements RewriteTest {
     }
 
     @Test
+    void leavesExpectationInBeforeEachMethodAlone() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .logCompilationWarningsAndErrors(true)
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3", "junit-jupiter-api-5")),
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.jupiter.api.BeforeEach;
+              import org.junit.jupiter.api.Test;
+              import org.junit.rules.ExpectedException;
+
+              class MyTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  @BeforeEach
+                  public void setUp() {
+                      thrown.expect(IllegalStateException.class);
+                  }
+
+                  @Test
+                  public void t() {
+                      foo();
+                  }
+
+                  void foo() {
+                  }
+              }
+              """,
+            """
+              import org.junit.Rule;
+              import org.junit.jupiter.api.BeforeEach;
+              import org.junit.jupiter.api.Test;
+              import org.junit.rules.ExpectedException;
+
+              class MyTest {
+                  // TODO Migrate by hand and remove this rule: a setup or teardown method sets an expectation, which applies to the test as a whole and can not be wrapped in `assertThrows(..)`.
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  @BeforeEach
+                  public void setUp() {
+                      thrown.expect(IllegalStateException.class);
+                  }
+
+                  @Test
+                  public void t() {
+                      foo();
+                  }
+
+                  void foo() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void leavesExpectationInHelperMethodAlone() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+
+              class MyTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  @Test
+                  public void t() {
+                      expectFailure("message");
+                      foo();
+                  }
+
+                  private void expectFailure(String message) {
+                      thrown.expect(IllegalStateException.class);
+                      thrown.expectMessage(message);
+                  }
+
+                  void foo() {
+                  }
+              }
+              """,
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+
+              class MyTest {
+                  // TODO Migrate by hand and remove this rule: a method sets an expectation for the test that calls it, which can not be wrapped in `assertThrows(..)`.
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  @Test
+                  public void t() {
+                      expectFailure("message");
+                      foo();
+                  }
+
+                  private void expectFailure(String message) {
+                      thrown.expect(IllegalStateException.class);
+                      thrown.expectMessage(message);
+                  }
+
+                  void foo() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void leavesExpectationInBeforeMethodAlone() {
         //language=java
         rewriteRun(

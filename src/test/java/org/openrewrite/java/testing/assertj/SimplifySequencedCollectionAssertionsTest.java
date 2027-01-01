@@ -201,6 +201,31 @@ class SimplifySequencedCollectionAssertionsTest implements RewriteTest {
     }
 
     @Test
+    void retainsComparisonsThatConvertTheExpectedValue() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import java.math.BigDecimal;
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void verify(List<Long> longs, List<Integer> ints, List<Double> doubles, List<BigDecimal> decimals, long l) {
+                      assertThat(longs.getFirst()).isEqualTo(1);
+                      assertThat(longs.getLast()).isNotEqualTo(1);
+                      assertThat(ints.getFirst()).isEqualTo(l);
+                      assertThat(doubles.getFirst()).isEqualTo(0.0);
+                      assertThat(decimals.getFirst()).isEqualTo("1.0");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void doNotChangeUnqualifiedCallInsideCollectionSubclass() {
         rewriteRun(
           //language=java
