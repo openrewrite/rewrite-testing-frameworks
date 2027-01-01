@@ -253,10 +253,55 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         } else if (t instanceof J.MethodInvocation || t instanceof J.NewClass) {
                             JavaType.Method methodType = ((MethodCall) t).getMethodType();
                             found.set(methodType == null || methodType.getThrownExceptions().stream().anyMatch(mustStayInLambda));
+                        } else {
+                            JavaType thrown = thrownBy(t);
+                            found.set(thrown != null && mustStayInLambda.test(thrown));
                         }
                         return t;
                     }
                 }.reduce(tree, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The exception of code that throws without a call
+             */
+            private @Nullable JavaType thrownBy(J tree) {
+                if (tree instanceof J.Throw) {
+                    return ((J.Throw) tree).getException().getType();
+                }
+                if (tree instanceof J.Assert) {
+                    return JavaType.ShallowClass.build("java.lang.AssertionError");
+                }
+                if (tree instanceof J.ArrayAccess) {
+                    return JavaType.ShallowClass.build("java.lang.ArrayIndexOutOfBoundsException");
+                }
+                if (tree instanceof J.NewArray && ((J.NewArray) tree).getDimensions().stream().anyMatch(d -> !(d.getIndex() instanceof J.Literal))) {
+                    return JavaType.ShallowClass.build("java.lang.NegativeArraySizeException");
+                }
+                if (tree instanceof J.TypeCast && !(((J.TypeCast) tree).getType() instanceof JavaType.Primitive) &&
+                    !TypeUtils.isAssignableTo(((J.TypeCast) tree).getType(), ((J.TypeCast) tree).getExpression().getType())) {
+                    return JavaType.ShallowClass.build("java.lang.ClassCastException");
+                }
+                if (tree instanceof J.Binary) {
+                    J.Binary binary = (J.Binary) tree;
+                    if (binary.getOperator() == J.Binary.Type.Division || binary.getOperator() == J.Binary.Type.Modulo) {
+                        return thrownByDivision(binary.getType(), binary.getRight());
+                    }
+                }
+                if (tree instanceof J.AssignmentOperation) {
+                    J.AssignmentOperation assignment = (J.AssignmentOperation) tree;
+                    if (assignment.getOperator() == J.AssignmentOperation.Type.Division || assignment.getOperator() == J.AssignmentOperation.Type.Modulo) {
+                        return thrownByDivision(assignment.getType(), assignment.getAssignment());
+                    }
+                }
+                return null;
+            }
+
+            private @Nullable JavaType thrownByDivision(@Nullable JavaType type, Expression divisor) {
+                boolean nonZero = divisor.unwrap() instanceof J.Literal && ((J.Literal) divisor.unwrap()).getValue() instanceof Number &&
+                        ((Number) ((J.Literal) divisor.unwrap()).getValue()).doubleValue() != 0;
+                return nonZero || type == JavaType.Primitive.Double || type == JavaType.Primitive.Float ? null :
+                        JavaType.ShallowClass.build("java.lang.ArithmeticException");
             }
 
             private void maybeAddImports(JavaType type) {
