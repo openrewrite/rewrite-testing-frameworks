@@ -31,6 +31,7 @@ import org.openrewrite.java.tree.Statement;
 
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.*;
@@ -75,7 +76,27 @@ public class DecomposeConjunctionAssertion extends Recipe {
                     return false;
                 }
                 Expression argument = ((J.MethodInvocation) mi.getSelect()).getArguments().get(0).unwrap();
-                return argument instanceof J.Binary && ((J.Binary) argument).getOperator() == J.Binary.Type.And;
+                return argument instanceof J.Binary && ((J.Binary) argument).getOperator() == J.Binary.Type.And &&
+                       !declaresVariableForLaterConjunct(flattenConjuncts(argument));
+            }
+
+            /**
+             * A pattern variable of an `instanceof` is in scope in the conjuncts after it, but not in later statements.
+             */
+            private boolean declaresVariableForLaterConjunct(List<Expression> conjuncts) {
+                AtomicBoolean declares = new AtomicBoolean();
+                for (Expression conjunct : conjuncts.subList(0, conjuncts.size() - 1)) {
+                    new JavaIsoVisitor<AtomicBoolean>() {
+                        @Override
+                        public J.InstanceOf visitInstanceOf(J.InstanceOf instanceOf, AtomicBoolean found) {
+                            if (instanceOf.getPattern() != null) {
+                                found.set(true);
+                            }
+                            return super.visitInstanceOf(instanceOf, found);
+                        }
+                    }.visit(conjunct, declares);
+                }
+                return declares.get();
             }
 
             private List<Expression> decompose(J.MethodInvocation isTrue) {
