@@ -18,6 +18,7 @@ package org.openrewrite.java.testing.assertj;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
@@ -40,6 +41,8 @@ import static java.util.Objects.requireNonNull;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SimplifyChainedAssertJAssertion extends Recipe {
+    private static final List<String> SUPERTYPES_OF_BOXES = Arrays.asList(
+            "java.lang.Object", "java.lang.Number", "java.lang.Comparable", "java.lang.CharSequence", "java.io.Serializable");
 
     @Option(displayName = "AssertJ chained assertion",
             description = "The chained AssertJ assertion to move to dedicated assertion.",
@@ -169,6 +172,12 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     return mi;
                 }
 
+                // `Collection.contains(Object)`, `Map.get(Object)` and `isEqualTo(Object)` take anything, where the assertions take
+                // elements, keys and values of the type that the collection, map or optional has
+                if (!takesArguments(actual.getType(), assertThatArg.getArguments().get(0).getType(), mi.getArguments().get(0).getType())) {
+                    return mi;
+                }
+
                 List<Expression> arguments = new ArrayList<>();
                 arguments.add(actual);
 
@@ -195,6 +204,49 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     result = result.withSelect(chain);
                 }
                 return result;
+            }
+
+            private boolean takesArguments(@Nullable JavaType actual, @Nullable JavaType chainedArgument, @Nullable JavaType replacedArgument) {
+                JavaType.Parameterized parameterized = TypeUtils.asParameterized(actual);
+                if (parameterized == null) {
+                    return true;
+                }
+                List<JavaType> types = parameterized.getTypeParameters();
+                if (types.size() == 1 && TypeUtils.isAssignableTo("java.util.Collection", actual)) {
+                    if ("contains".equals(chainedAssertion)) {
+                        // A `null` would be the array of the assertion's varargs
+                        return chainedArgument != JavaType.Primitive.Null && takes(types.get(0), chainedArgument);
+                    }
+                    JavaType.Parameterized elements = TypeUtils.asParameterized(chainedArgument);
+                    return !"containsAll".equals(chainedAssertion) || elements == null || elements.getTypeParameters().size() != 1 ||
+                           TypeUtils.isAssignableTo(types.get(0), elements.getTypeParameters().get(0));
+                }
+                if (types.size() == 1 && TypeUtils.isOfClassType(actual, "java.util.Optional")) {
+                    return !"get".equals(chainedAssertion) || takes(types.get(0), replacedArgument);
+                }
+                if (types.size() == 2 && TypeUtils.isAssignableTo("java.util.Map", actual)) {
+                    switch (chainedAssertion) {
+                        case "containsKey":
+                            return takes(types.get(0), chainedArgument);
+                        case "containsValue":
+                            return takes(types.get(1), chainedArgument);
+                        case "get":
+                            return takes(types.get(0), chainedArgument) && takes(types.get(1), replacedArgument);
+                        default:
+                            return true;
+                    }
+                }
+                return true;
+            }
+
+            private boolean takes(JavaType parameter, @Nullable JavaType argument) {
+                if (argument == null || argument == JavaType.Primitive.Null || TypeUtils.isAssignableTo(parameter, argument)) {
+                    return true;
+                }
+                JavaType.FullyQualified parameterClass = TypeUtils.asFullyQualified(parameter);
+                return argument instanceof JavaType.Primitive && parameterClass != null &&
+                       (parameterClass.getFullyQualifiedName().equals(((JavaType.Primitive) argument).getClassName()) ||
+                        SUPERTYPES_OF_BOXES.contains(parameterClass.getFullyQualifiedName()));
             }
 
             private boolean isIntermediate(J.MethodInvocation method) {

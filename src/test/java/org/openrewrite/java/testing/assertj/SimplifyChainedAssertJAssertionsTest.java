@@ -526,4 +526,57 @@ class SimplifyChainedAssertJAssertionsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void elementsOfAnotherType() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.testing.assertj.SimplifyChainedAssertJAssertions"),
+          //language=java
+          java(
+            """
+              import java.util.Collection;
+              import java.util.List;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test {
+                  void test(List<String> list, Object element, Collection<Object> elements) {
+                      assertThat(list.contains(element)).isTrue();
+                      assertThat(list.contains(element)).isFalse();
+                      assertThat(list.containsAll(elements)).isTrue();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keysAndValuesOfAnotherType() {
+        rewriteRun(
+          spec -> spec.recipeFromResources("org.openrewrite.java.testing.assertj.SimplifyChainedAssertJAssertions"),
+          //language=java
+          java(
+            """
+              import java.util.List;
+              import java.util.Map;
+              import java.util.Optional;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test {
+                  void test(List<Long> list, Map<Long, String> map, Optional<Long> optional, Object object) {
+                      assertThat(list.contains(1)).isFalse();
+                      assertThat(list.contains(null)).isFalse();
+                      assertThat(map.containsKey(1)).isTrue();
+                      assertThat(map.containsValue(object)).isTrue();
+                      assertThat(map.get(object)).isEqualTo("a");
+                      assertThat(map.get(1L)).isEqualTo(object);
+                      assertThat(optional.get()).isEqualTo(1);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
