@@ -187,6 +187,35 @@ class ReturnActualTest implements RewriteTest {
         }
 
         @Test
+        void noChangeWhenChainMovesToAnotherObject() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      Throwable cause(Throwable t) {
+                          assertThat(t).cause().hasMessage("x");
+                          return t;
+                      }
+
+                      Throwable rootCause(Throwable t) {
+                          assertThat(t).rootCause().isNotNull();
+                          return t;
+                      }
+
+                      String[] filtered(String[] values) {
+                          assertThat(values).filteredOn(String::isEmpty).hasSize(1);
+                          return values;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void noChangeWhenDifferentVariable() {
             //language=java
             rewriteRun(
