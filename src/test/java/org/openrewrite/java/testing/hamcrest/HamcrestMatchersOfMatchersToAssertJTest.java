@@ -1060,4 +1060,31 @@ class HamcrestMatchersOfMatchersToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void listOfMatchersIsNoElement() {
+        rewriteRun(
+          spec -> spec.expectedCyclesThatMakeChanges(0),
+          //language=java
+          java(
+            """
+              import org.hamcrest.Matcher;
+
+              import java.util.Collection;
+              import java.util.List;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.contains;
+              import static org.hamcrest.Matchers.containsInAnyOrder;
+
+              class ATest {
+                  void test(List<String> list, List<Matcher<? super String>> matchers, Collection<Matcher<? super String>> others) {
+                      assertThat(list, contains(matchers));
+                      assertThat(list, containsInAnyOrder(others));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -27,6 +27,7 @@ import org.openrewrite.java.tree.*;
 import java.util.ArrayList;
 import java.util.List;
 
+import static java.util.Collections.emptyList;
 import static org.openrewrite.java.VariableNameUtils.GenerationStrategy.INCREMENT_NUMBER;
 import static org.openrewrite.java.VariableNameUtils.generateVariableName;
 
@@ -106,6 +107,9 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
             if (methodName == null) {
                 return null;
             }
+            if (isUncertain(mi, resolvedMethod)) {
+                return null;
+            }
             boolean isStatic = isStaticOverload(mi);
             JavaType.FullyQualified lookupOwner = lookupOwner(mi, resolvedMethod);
             if (isStatic && lookupOwner == null) {
@@ -144,7 +148,7 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
         @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             JavaType.Method resolvedMethod = resolve(mi);
             JavaType.FullyQualified owner = lookupOwner(mi, resolvedMethod);
-            if (resolvedMethod == null || owner == null) {
+            if (resolvedMethod == null || owner == null || passesParameterTypes(mi)) {
                 return null;
             }
             List<String> parameterTypes = new ArrayList<>();
@@ -212,7 +216,7 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
 
         @Override
         boolean fallsBackToRuntimeClass(J.MethodInvocation mi) {
-            return !isStaticOverload(mi) && lookupOwner(mi, resolve(mi)) == null;
+            return !isStaticOverload(mi) && lookupOwner(mi, resolve(mi)) == null && !isUncertain(mi, resolve(mi));
         }
 
         // `Whitebox` searches the hierarchy, so a lookup on the target's runtime class goes through the
@@ -257,14 +261,50 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
          * where the method cannot be unambiguously resolved (not found, overloaded, or missing type information).
          */
         private JavaType.@Nullable Method resolveTargetMethod(J.MethodInvocation mi) {
+            List<JavaType.Method> candidates = candidates(mi);
+            return candidates.size() == 1 ? candidates.get(0) : null;
+        }
+
+        private boolean isUncertain(J.MethodInvocation mi, JavaType.@Nullable Method resolvedMethod) {
+            return passesParameterTypes(mi) || resolvedMethod == null && isOverloadedWithoutExactMatch(mi);
+        }
+
+        /// The overload `invokeMethod(Object, String, Class[], Object...)`, which names the parameter types itself
+        private boolean passesParameterTypes(J.MethodInvocation mi) {
+            List<JavaType> parameterTypes = mi.getMethodType() == null ? emptyList() : mi.getMethodType().getParameterTypes();
+            return parameterTypes.size() > 2 && parameterTypes.get(2) instanceof JavaType.Array &&
+                   TypeUtils.isOfClassType(((JavaType.Array) parameterTypes.get(2)).getElemType(), "java.lang.Class");
+        }
+
+        /// Several methods can take the arguments, and none has their compile-time types as its parameter types
+        private boolean isOverloadedWithoutExactMatch(J.MethodInvocation mi) {
+            List<JavaType.Method> candidates = candidates(mi);
+            if (candidates.size() < 2) {
+                return false;
+            }
+            List<Expression> args = mi.getArguments();
+            for (JavaType.Method candidate : candidates) {
+                boolean exact = candidate.getParameterTypes().size() == args.size() - 2;
+                for (int i = 0; exact && i < args.size() - 2; i++) {
+                    String literal = classLiteralFromType(args.get(i + 2).getType());
+                    exact = literal == null || literal.equals(classLiteralFromType(candidate.getParameterTypes().get(i)));
+                }
+                if (exact) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private List<JavaType.Method> candidates(J.MethodInvocation mi) {
             List<Expression> args = mi.getArguments();
             String methodName = extractStringLiteral(args.get(1));
             if (methodName == null) {
-                return null;
+                return emptyList();
             }
             JavaType targetType = isStaticOverload(mi) ? staticTarget(mi) : args.get(0).getType();
             if (!(targetType instanceof JavaType.FullyQualified)) {
-                return null;
+                return emptyList();
             }
             List<JavaType.Method> candidates = new ArrayList<>();
             for (JavaType.FullyQualified current = (JavaType.FullyQualified) targetType;
@@ -289,7 +329,7 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
                 }
                 candidates = distinct;
             }
-            return candidates.size() == 1 ? candidates.get(0) : null;
+            return candidates;
         }
 
         private boolean sameParameters(JavaType.Method a, JavaType.Method b) {
@@ -331,7 +371,8 @@ public class PowerMockWhiteboxInvokeMethodToJavaReflection extends Recipe {
             if (parameterClass == null || argumentClass == null) {
                 return true;
             }
-            return TypeUtils.isAssignableTo(parameterClass.getFullyQualifiedName(), argumentClass);
+            return TypeUtils.isAssignableTo(parameterClass.getFullyQualifiedName(), argumentClass) ||
+                   TypeUtils.isAssignableTo(argumentClass.getFullyQualifiedName(), parameterClass);
         }
 
         private JavaType.@Nullable FullyQualified erasedClass(@Nullable JavaType type) {

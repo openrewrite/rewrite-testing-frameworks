@@ -1818,4 +1818,34 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void statementsThatCannotLeaveLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(boolean skip) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          if (skip) {
+                              return;
+                          }
+                          use(1);
+                      });
+                      assertThrows(IllegalStateException.class, () -> {
+                          int i = 0;
+                          i++;
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
 }
