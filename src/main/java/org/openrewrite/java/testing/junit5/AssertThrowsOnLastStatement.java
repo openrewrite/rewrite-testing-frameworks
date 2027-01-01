@@ -290,7 +290,8 @@ public class AssertThrowsOnLastStatement extends Recipe {
                 JavaType expected = classType != null && classType.getTypeParameters().size() == 1 ? classType.getTypeParameters().get(0) : null;
                 boolean kotlin = getCursor().firstEnclosing(K.CompilationUnit.class) != null;
                 List<NameTree> handled = testMethod.getThrows() == null ? emptyList() : testMethod.getThrows();
-                return thrown -> expected == null ||
+                // Kotlin's `X::class.java` has the type `Class<T>`, which doesn't tell the exception
+                return thrown -> !(expected instanceof JavaType.FullyQualified) ||
                         TypeUtils.isAssignableTo(expected, thrown) ||
                         TypeUtils.isAssignableTo(thrown, expected) ||
                         !kotlin && isChecked(thrown) && handled.stream().noneMatch(h -> TypeUtils.isAssignableTo(h.getType(), thrown));
@@ -310,10 +311,66 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         } else if (t instanceof J.MethodInvocation || t instanceof J.NewClass) {
                             JavaType.Method methodType = ((MethodCall) t).getMethodType();
                             found.set(methodType == null || methodType.getThrownExceptions().stream().anyMatch(mustStayInLambda));
+                        } else {
+                            JavaType thrown = thrownBy(t);
+                            found.set(thrown != null && mustStayInLambda.test(thrown));
                         }
                         return t;
                     }
                 }.reduce(tree, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The exception of code that throws without a call
+             */
+            private @Nullable JavaType thrownBy(J tree) {
+                if (tree instanceof J.Throw) {
+                    return ((J.Throw) tree).getException().getType();
+                }
+                if (tree instanceof J.Assert) {
+                    return exceptionType("java.lang.AssertionError", "java.lang.Error");
+                }
+                if (tree instanceof J.ArrayAccess) {
+                    return exceptionType("java.lang.ArrayIndexOutOfBoundsException", "java.lang.IndexOutOfBoundsException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.NewArray && ((J.NewArray) tree).getDimensions().stream().anyMatch(d -> !(d.getIndex() instanceof J.Literal))) {
+                    return exceptionType("java.lang.NegativeArraySizeException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.TypeCast && !(((J.TypeCast) tree).getType() instanceof JavaType.Primitive) &&
+                    !TypeUtils.isAssignableTo(((J.TypeCast) tree).getType(), ((J.TypeCast) tree).getExpression().getType())) {
+                    return exceptionType("java.lang.ClassCastException", "java.lang.RuntimeException", "java.lang.Exception");
+                }
+                if (tree instanceof J.Binary) {
+                    J.Binary binary = (J.Binary) tree;
+                    if (binary.getOperator() == J.Binary.Type.Division || binary.getOperator() == J.Binary.Type.Modulo) {
+                        return thrownByDivision(binary.getType(), binary.getRight());
+                    }
+                }
+                if (tree instanceof J.AssignmentOperation) {
+                    J.AssignmentOperation assignment = (J.AssignmentOperation) tree;
+                    if (assignment.getOperator() == J.AssignmentOperation.Type.Division || assignment.getOperator() == J.AssignmentOperation.Type.Modulo) {
+                        return thrownByDivision(assignment.getType(), assignment.getAssignment());
+                    }
+                }
+                return null;
+            }
+
+            /**
+             * The type of an exception with its superclasses below `Throwable`, from the nearest one on
+             */
+            private JavaType.Class exceptionType(String className, String... superclasses) {
+                JavaType.Class type = JavaType.ShallowClass.build("java.lang.Throwable");
+                for (int i = superclasses.length - 1; i >= 0; i--) {
+                    type = JavaType.ShallowClass.build(superclasses[i]).withSupertype(type);
+                }
+                return JavaType.ShallowClass.build(className).withSupertype(type);
+            }
+
+            private @Nullable JavaType thrownByDivision(@Nullable JavaType type, Expression divisor) {
+                boolean nonZero = divisor.unwrap() instanceof J.Literal && ((J.Literal) divisor.unwrap()).getValue() instanceof Number &&
+                        ((Number) ((J.Literal) divisor.unwrap()).getValue()).doubleValue() != 0;
+                return nonZero || type == JavaType.Primitive.Double || type == JavaType.Primitive.Float ? null :
+                        exceptionType("java.lang.ArithmeticException", "java.lang.RuntimeException", "java.lang.Exception");
             }
 
             private void maybeAddImports(JavaType type) {
