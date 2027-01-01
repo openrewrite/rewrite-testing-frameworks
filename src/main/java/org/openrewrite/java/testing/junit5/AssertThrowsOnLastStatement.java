@@ -130,7 +130,18 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         return methodStatement;
                     }
 
-                    // TODO Check to see if last line in lambda does not use a non-final variable
+                    if (returnsFromLambda(moving)) {
+                        return methodStatement;
+                    }
+
+                    List<Statement> variableAssignments = new ArrayList<>();
+                    Space prefix = methodStatement.getPrefix().withComments(emptyList());
+                    Statement lastStatement = lambdaStatements.get(lambdaStatements.size() - 1);
+                    Statement newLambdaStatement = extractExpressionArguments(body, lastStatement, mustStayInLambda, variableAssignments, prefix);
+                    if (getCursor().firstEnclosing(K.CompilationUnit.class) == null &&
+                            !Scope.lambdaCanCapture(stayingInLambda(Scope.cursorTo(statementCursor, body), lastStatement, newLambdaStatement))) {
+                        return methodStatement;
+                    }
 
                     // move all the statements from the body into before the method invocation, except last one
                     return ListUtils.flatMap(lambdaStatements, (idx, lambdaStatement) -> {
@@ -141,9 +152,6 @@ public class AssertThrowsOnLastStatement extends Recipe {
                                     ListUtils.map(lambdaStatement.getPrefix().getComments(), c -> c.withSuffix(whitespace))));
                         }
 
-                        List<Statement> variableAssignments = new ArrayList<>();
-                        Space prefix = methodStatement.getPrefix().withComments(emptyList());
-                        final Statement newLambdaStatement = extractExpressionArguments(body, lambdaStatement, mustStayInLambda, variableAssignments, prefix);
                         J.MethodInvocation newAssertThrows = methodInvocation.withArguments(
                                 ListUtils.map(arguments, (argIdx, argument) -> {
                                     // The second argument is the lambda which is tested.
@@ -168,6 +176,52 @@ public class AssertThrowsOnLastStatement extends Recipe {
                         return variableAssignments;
                     });
                 })));
+            }
+
+            private boolean returnsFromLambda(J.Block block) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Return visitReturn(J.Return return_, AtomicBoolean found) {
+                        found.set(true);
+                        return return_;
+                    }
+
+                    @Override
+                    public J.Lambda visitLambda(J.Lambda lambda, AtomicBoolean found) {
+                        return lambda;
+                    }
+
+                    @Override
+                    public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, AtomicBoolean found) {
+                        return classDecl;
+                    }
+
+                    @Override
+                    public J.NewClass visitNewClass(J.NewClass newClass, AtomicBoolean found) {
+                        return newClass;
+                    }
+                }.reduce(block, new AtomicBoolean()).get();
+            }
+
+            /**
+             * The parts of the last statement that are not extracted to a variable.
+             */
+            private List<Cursor> stayingInLambda(Cursor body, Statement before, Statement after) {
+                Cursor statement = new Cursor(body, before);
+                if (!(before instanceof J.MethodInvocation)) {
+                    return singletonList(statement);
+                }
+                J.MethodInvocation call = (J.MethodInvocation) before;
+                List<Cursor> staying = new ArrayList<>();
+                if (call.getSelect() != null) {
+                    staying.add(new Cursor(statement, call.getSelect()));
+                }
+                for (int i = 0; i < call.getArguments().size(); i++) {
+                    if (call.getArguments().get(i) == ((J.MethodInvocation) after).getArguments().get(i)) {
+                        staying.add(new Cursor(statement, call.getArguments().get(i)));
+                    }
+                }
+                return staying;
             }
 
             private Statement extractExpressionArguments(J.Block body, Statement lambdaStatement, Predicate<JavaType> mustStayInLambda, List<Statement> precedingVars, Space varPrefix) {
