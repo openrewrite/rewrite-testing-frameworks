@@ -18,6 +18,7 @@ package org.openrewrite.java.testing.assertj;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.*;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.JavaParser;
@@ -164,6 +165,11 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     return mi;
                 }
 
+                // `Collection.contains(Object)` takes anything, where the assertions take elements of the collection's type
+                if (!assertThatArgumentIsEmpty && !takesElement(actual.getType(), assertThatArg.getArguments().get(0).getType())) {
+                    return mi;
+                }
+
                 List<Expression> arguments = new ArrayList<>();
                 arguments.add(actual);
 
@@ -190,6 +196,20 @@ public class SimplifyChainedAssertJAssertion extends Recipe {
                     result = result.withSelect(chain);
                 }
                 return result;
+            }
+
+            private boolean takesElement(@Nullable JavaType collection, @Nullable JavaType argument) {
+                JavaType.Parameterized actual = TypeUtils.asParameterized(collection);
+                if (actual == null || actual.getTypeParameters().size() != 1 || !TypeUtils.isAssignableTo("java.util.Collection", actual)) {
+                    return true;
+                }
+                JavaType element = actual.getTypeParameters().get(0);
+                if ("contains".equals(chainedAssertion)) {
+                    return argument instanceof JavaType.Primitive || TypeUtils.isAssignableTo(element, argument);
+                }
+                JavaType.Parameterized elements = TypeUtils.asParameterized(argument);
+                return !"containsAll".equals(chainedAssertion) || elements == null || elements.getTypeParameters().size() != 1 ||
+                       TypeUtils.isAssignableTo(element, elements.getTypeParameters().get(0));
             }
 
             private boolean isIntermediate(J.MethodInvocation method) {
