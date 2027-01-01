@@ -20,10 +20,12 @@ import org.junit.jupiter.api.Test;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
+import org.openrewrite.kotlin.KotlinParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
 
 import static org.openrewrite.java.Assertions.java;
+import static org.openrewrite.kotlin.Assertions.kotlin;
 
 class TempDirNonFinalTest implements RewriteTest {
 
@@ -97,6 +99,26 @@ class TempDirNonFinalTest implements RewriteTest {
 
     @Nested
     class NoChange {
+
+        @Test
+        void kotlinVal() {
+            //language=kotlin
+            rewriteRun(
+              spec -> spec.parser(KotlinParser.builder()
+                .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5")),
+              kotlin(
+                """
+                  import org.junit.jupiter.api.io.TempDir
+                  import java.io.File
+
+                  class MyTest {
+                      @TempDir
+                      val tempDir: File? = null
+                  }
+                  """
+              )
+            );
+        }
 
         @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/241, https://github.com/openrewrite/rewrite-testing-frameworks/issues/483")
         @Test

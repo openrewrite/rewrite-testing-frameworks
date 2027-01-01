@@ -24,6 +24,7 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.J.Modifier.Type;
+import org.openrewrite.kotlin.tree.K;
 
 import java.time.Duration;
 
@@ -48,7 +49,9 @@ public class TempDirNonFinal extends Recipe {
         public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
             J.VariableDeclarations varDecls = super.visitVariableDeclarations(multiVariable, ctx);
             if (varDecls.getLeadingAnnotations().stream().anyMatch(TEMPDIR_ANNOTATION_MATCHER::matches) &&
-                varDecls.hasModifier(Type.Final) && isField(getCursor())) {
+                varDecls.hasModifier(Type.Final) && isField(getCursor()) &&
+                // the final modifier of a Kotlin property is its keyword `val`
+                getCursor().firstEnclosing(K.CompilationUnit.class) == null) {
                 return maybeAutoFormat(varDecls, varDecls.withModifiers(ListUtils
                                 .filter(varDecls.getModifiers(), modifier -> modifier.getType() != Type.Final)),
                         ctx, getCursor().getParentOrThrow());
