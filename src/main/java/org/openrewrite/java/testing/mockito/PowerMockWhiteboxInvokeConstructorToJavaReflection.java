@@ -29,6 +29,7 @@ import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.BiPredicate;
 
 import static org.openrewrite.java.VariableNameUtils.GenerationStrategy.INCREMENT_NUMBER;
 import static org.openrewrite.java.VariableNameUtils.generateVariableName;
@@ -76,6 +77,10 @@ public class PowerMockWhiteboxInvokeConstructorToJavaReflection extends Recipe {
             if (!explicit && hasArrayArg(args, 1)) {
                 // An array passed to the `Object...` varargs overload is ambiguous (spread vs single arg);
                 // leave for manual migration (flagged downstream).
+                return null;
+            }
+            if (!explicit && resolvedMethod == null && constructorsWithParameterCount(args).size() > 1) {
+                // The arguments don't say which constructor `Whitebox` calls
                 return null;
             }
             JavaType.FullyQualified elem = classLiteralElementType(args.get(0));
@@ -183,28 +188,65 @@ public class PowerMockWhiteboxInvokeConstructorToJavaReflection extends Recipe {
         }
 
         /**
-         * Resolve the target constructor from the {@code Class} literal's element type, by parameter count.
+         * Resolve the target constructor from the {@code Class} literal's element type, by parameter count and,
+         * where that leaves several, by the types of the arguments.
          * Returns null if not unambiguously resolvable (so parameter types fall back to {@code arg.getClass()}).
          */
         private JavaType.@Nullable Method resolveTargetConstructor(List<Expression> args) {
             if (args.size() <= 1) {
                 return null;
             }
-            JavaType.FullyQualified type = classLiteralElementType(args.get(0));
-            if (type == null) {
-                return null;
-            }
-            int expectedParamCount = args.size() - 1;
-            JavaType.Method match = null;
-            for (JavaType.Method method : type.getMethods()) {
-                if (method.isConstructor() && method.getParameterTypes().size() == expectedParamCount) {
-                    if (match != null) {
-                        return null; // ambiguous overload
+            List<JavaType.Method> candidates = constructorsWithParameterCount(args);
+            if (candidates.size() > 1) {
+                for (JavaType.Method candidate : candidates) {
+                    if (takes(candidate, args, InvokeConstructorVisitor::isSameType)) {
+                        return candidate;
                     }
-                    match = method;
+                }
+                candidates.removeIf(candidate -> !takes(candidate, args, InvokeConstructorVisitor::isPassable));
+            }
+            return candidates.size() == 1 ? candidates.get(0) : null;
+        }
+
+        private List<JavaType.Method> constructorsWithParameterCount(List<Expression> args) {
+            List<JavaType.Method> constructors = new ArrayList<>();
+            JavaType.FullyQualified type = classLiteralElementType(args.get(0));
+            if (type != null) {
+                for (JavaType.Method method : type.getMethods()) {
+                    if (method.isConstructor() && method.getParameterTypes().size() == args.size() - 1) {
+                        constructors.add(method);
+                    }
                 }
             }
-            return match;
+            return constructors;
+        }
+
+        private static boolean takes(JavaType.Method constructor, List<Expression> args, BiPredicate<JavaType, @Nullable JavaType> takes) {
+            for (int i = 1; i < args.size(); i++) {
+                if (!takes.test(constructor.getParameterTypes().get(i - 1), args.get(i).getType())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static boolean isSameType(JavaType parameter, @Nullable JavaType argument) {
+            if (TypeUtils.isString(parameter)) {
+                return TypeUtils.isString(argument);
+            }
+            return parameter instanceof JavaType.Primitive || argument instanceof JavaType.Primitive ?
+                    parameter == argument : TypeUtils.isOfType(parameter, argument);
+        }
+
+        private static boolean isPassable(JavaType parameter, @Nullable JavaType argument) {
+            if (argument == JavaType.Primitive.Null) {
+                return !(parameter instanceof JavaType.Primitive);
+            }
+            return TypeUtils.isAssignableTo(boxed(parameter), boxed(argument));
+        }
+
+        private static @Nullable JavaType boxed(@Nullable JavaType type) {
+            return type instanceof JavaType.Primitive ? JavaType.ShallowClass.build(((JavaType.Primitive) type).getClassName()) : type;
         }
 
         // Extract the element type X from a Class<X>-typed expression (e.g. MyService.class).
