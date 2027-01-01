@@ -1512,4 +1512,66 @@ class TestsShouldNotBePublicTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepStaticMethodThatHidesPublicOne() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeAll;
+              import org.junit.jupiter.api.TestInfo;
+
+              public class AuthTest {
+                  @BeforeAll
+                  public static void setup() {
+                  }
+
+                  @BeforeAll
+                  static void prepare() {
+                  }
+
+                  @BeforeAll
+                  public static void start(TestInfo info) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.junit.jupiter.api.BeforeAll;
+
+              class AuthSHA2Test extends AuthTest {
+                  @BeforeAll
+                  public static void setup() {
+                  }
+
+                  @BeforeAll
+                  public static void prepare() {
+                  }
+
+                  @BeforeAll
+                  public static void start() {
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.BeforeAll;
+
+              class AuthSHA2Test extends AuthTest {
+                  @BeforeAll
+                  public static void setup() {
+                  }
+
+                  @BeforeAll
+                  static void prepare() {
+                  }
+
+                  @BeforeAll
+                  static void start() {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
