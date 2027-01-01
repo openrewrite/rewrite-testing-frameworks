@@ -338,6 +338,29 @@ class AwaitilityUntilAssertedTest implements RewriteTest {
         }
 
         @Test
+        void arrays() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import java.util.List;
+                  import static org.awaitility.Awaitility.await;
+
+                  class A {
+                      void test(List<int[]> list, int[] array, Object o) {
+                          await().until(() -> array.equals(o));
+                          await().until(() -> o.equals(array));
+                          await().until(() -> list.contains(array));
+                          await().until(() -> !list.contains(array));
+                      }
+                  }
+                  """,
+                WITH_ASSERTJ
+              )
+            );
+        }
+
+        @Test
         void unsupportedConditions() {
             rewriteRun(
               //language=java

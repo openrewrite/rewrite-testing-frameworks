@@ -17,6 +17,8 @@ package org.openrewrite.java.testing.assertj;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openrewrite.DocumentExample;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
@@ -495,6 +497,41 @@ class JUnitTryFailToAssertThatThrownByTest implements RewriteTest {
                       void doSomething() { }
                   }
                   """
+              )
+            );
+        }
+
+        @ParameterizedTest
+        @ValueSource(strings = {"Throwable", "Error", "AssertionError", "org.opentest4j.AssertionFailedError"})
+        void doNotChangeIfCatchCatchesFail(String type) {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package org.opentest4j;
+
+                  public class AssertionFailedError extends AssertionError {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import org.junit.jupiter.api.Test;
+                  import static org.junit.jupiter.api.Assertions.fail;
+
+                  class MyTest {
+                      @Test
+                      void testException() {
+                          try {
+                              doSomething();
+                              fail("No exception thrown");
+                          } catch (%s e) {
+                          }
+                      }
+
+                      void doSomething() { }
+                  }
+                  """.formatted(type)
               )
             );
         }
