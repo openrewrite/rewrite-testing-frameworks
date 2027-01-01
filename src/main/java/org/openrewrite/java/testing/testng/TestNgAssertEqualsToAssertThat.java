@@ -193,9 +193,11 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
             }
 
             private String comparedActual(J.MethodInvocation method) {
-                // AssertJ has an `isEqualTo(long)` for an `int`
+                // AssertJ has an `isEqualTo(long)` for an `int`, which a `Long` doesn't select
+                List<JavaType> parameterTypes = requireNonNull(method.getMethodType()).getParameterTypes();
                 return TypeUtils.asPrimitive(method.getArguments().get(0).getType()) == JavaType.Primitive.Int &&
-                       TypeUtils.asPrimitive(requireNonNull(method.getMethodType()).getParameterTypes().get(0)) == JavaType.Primitive.Long ?
+                       TypeUtils.asPrimitive(parameterTypes.get(0)) == JavaType.Primitive.Long &&
+                       TypeUtils.asPrimitive(parameterTypes.get(1)) == JavaType.Primitive.Long ?
                         "#{any()}" : TestNgAsserts.widened(method, 0);
             }
 
