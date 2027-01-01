@@ -133,9 +133,11 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
             }
 
             private String comparedActual(J.MethodInvocation mi, Expression actual) {
-                // AssertJ has an `isEqualTo(long)` for an `int`
+                // AssertJ has an `isEqualTo(long)` for an `int`, which a `Long` doesn't select
+                List<JavaType> parameterTypes = requireNonNull(mi.getMethodType()).getParameterTypes();
                 return TypeUtils.asPrimitive(actual.getType()) == JavaType.Primitive.Int &&
-                       TypeUtils.asPrimitive(requireNonNull(mi.getMethodType()).getParameterTypes().get(1)) == JavaType.Primitive.Long ?
+                       TypeUtils.asPrimitive(parameterTypes.get(0)) == JavaType.Primitive.Long &&
+                       TypeUtils.asPrimitive(parameterTypes.get(1)) == JavaType.Primitive.Long ?
                         "#{any()}" : widenedActual(mi, actual);
             }
 
