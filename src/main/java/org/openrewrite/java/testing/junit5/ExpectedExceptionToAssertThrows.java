@@ -62,8 +62,14 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
         private static final String CANNOT_MIGRATE = "cannotMigrate";
         private static final String REASSIGNED_LOCAL_COMMENT = " TODO Migrate by hand and remove this rule: a test below reads a reassigned local, which the `assertThrows(..)` lambda can not capture.";
         private static final String LIFECYCLE_METHOD_COMMENT = " TODO Migrate by hand and remove this rule: a setup or teardown method sets an expectation, which applies to the test as a whole and can not be wrapped in `assertThrows(..)`.";
+        private static final String HELPER_METHOD_COMMENT = " TODO Migrate by hand and remove this rule: a method sets an expectation for the test that calls it, which can not be wrapped in `assertThrows(..)`.";
         private static final AnnotationMatcher LIFECYCLE_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.Before*", false);
         private static final AnnotationMatcher LIFECYCLE_AFTER_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.After*", false);
+        // The JUnit 4 to 5 migration changes the annotations before it gets to the rules
+        private static final AnnotationMatcher JUPITER_BEFORE_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.jupiter.api.Before*", false);
+        private static final AnnotationMatcher JUPITER_AFTER_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.jupiter.api.After*", false);
+        private static final AnnotationMatcher TEST_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.Test", false);
+        private static final AnnotationMatcher JUPITER_TEST_ANNOTATION_MATCHER = new AnnotationMatcher("@org.junit.jupiter.api.Test", false);
 
         private static final MethodMatcher EXPECTED_EXCEPTION_ALL_MATCHER = new MethodMatcher("org.junit.rules.ExpectedException expect*(..)");
         private static final MethodMatcher EXPECTED_EXCEPTION_CLASS_MATCHER = new MethodMatcher("org.junit.rules.ExpectedException expect(java.lang.Class)");
@@ -337,6 +343,12 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
                 getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, CANNOT_MIGRATE, LIFECYCLE_METHOD_COMMENT);
                 return method;
             }
+            List<Statement> successorStatements = findSuccessorStatements(getCursor());
+            if (enclosingMethod != null && !isTestMethod(enclosingMethod) && successorStatements.stream().allMatch(this::setsExpectation)) {
+                getCursor().putMessageOnFirstEnclosing(J.MethodDeclaration.class, CANNOT_MIGRATE, HELPER_METHOD_COMMENT);
+                getCursor().putMessageOnFirstEnclosing(J.ClassDeclaration.class, CANNOT_MIGRATE, HELPER_METHOD_COMMENT);
+                return method;
+            }
             getCursor().dropParentUntil(J.MethodDeclaration.class::isInstance).putMessage("hasExpectException", true);
             Cursor blockCursor = getCursor().dropParentUntil(J.Block.class::isInstance);
             blockCursor.computeMessageIfAbsent(FIRST_EXPECTED_EXCEPTION_METHOD_INVOCATION, k -> method);
@@ -345,7 +357,6 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
             getCursor().dropParentUntil(J.MethodDeclaration.class::isInstance)
                     .computeMessageIfAbsent(STATEMENTS_BEFORE_EXPECT_EXCEPTION, k -> predecessorStatements);
 
-            List<Statement> successorStatements = findSuccessorStatements(getCursor());
             getCursor().putMessageOnFirstEnclosing(J.Block.class, STATEMENTS_AFTER_EXPECT_EXCEPTION, successorStatements);
             if (EXPECTED_EXCEPTION_CLASS_MATCHER.matches(method)) {
                 getCursor().putMessageOnFirstEnclosing(J.Block.class, EXCEPTION_CLASS, method.getArguments().get(0));
@@ -358,11 +369,22 @@ public class ExpectedExceptionToAssertThrows extends Recipe {
         private static boolean isLifecycleMethod(J.MethodDeclaration method) {
             for (J.Annotation annotation : method.getLeadingAnnotations()) {
                 if (LIFECYCLE_ANNOTATION_MATCHER.matches(annotation) ||
-                    LIFECYCLE_AFTER_ANNOTATION_MATCHER.matches(annotation)) {
+                    LIFECYCLE_AFTER_ANNOTATION_MATCHER.matches(annotation) ||
+                    JUPITER_BEFORE_ANNOTATION_MATCHER.matches(annotation) ||
+                    JUPITER_AFTER_ANNOTATION_MATCHER.matches(annotation)) {
                     return true;
                 }
             }
             return false;
+        }
+
+        private static boolean isTestMethod(J.MethodDeclaration method) {
+            return method.getLeadingAnnotations().stream().anyMatch(annotation ->
+                    TEST_ANNOTATION_MATCHER.matches(annotation) || JUPITER_TEST_ANNOTATION_MATCHER.matches(annotation));
+        }
+
+        private boolean setsExpectation(Statement statement) {
+            return statement instanceof J.MethodInvocation && EXPECTED_EXCEPTION_ALL_MATCHER.matches((J.MethodInvocation) statement);
         }
 
         /**
