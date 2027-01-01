@@ -119,7 +119,7 @@ public class AwaitilityUntilAsserted extends Recipe {
                 if (isEmptyCall(call)) {
                     return assertion(call.getSelect(), "isNotEmpty()");
                 }
-                if (isContainsCall(call)) {
+                if (isContainsCall(call) && !comparesArray(call)) {
                     return assertion(call.getSelect(), "doesNotContain(#{any(java.lang.Object)})", call.getArguments().get(0));
                 }
             }
@@ -129,6 +129,9 @@ public class AwaitilityUntilAsserted extends Recipe {
             J.MethodInvocation call = (J.MethodInvocation) e;
             if (isEmptyCall(call)) {
                 return assertion(call.getSelect(), "isEmpty()");
+            }
+            if ((isContainsCall(call) || EQUALS.matches(call)) && comparesArray(call)) {
+                return null;
             }
             if (isContainsCall(call)) {
                 return assertion(call.getSelect(), "contains(#{any(java.lang.Object)})", call.getArguments().get(0));
@@ -189,6 +192,12 @@ public class AwaitilityUntilAsserted extends Recipe {
 
     private static boolean isContainsCall(J.MethodInvocation call) {
         return CONTAINS.matches(call) && call.getSelect() != null && TypeUtils.isAssignableTo("java.util.Collection", call.getSelect().getType());
+    }
+
+    // An array equals only itself, where AssertJ compares the elements
+    private static boolean comparesArray(J.MethodInvocation call) {
+        return call.getArguments().get(0).getType() instanceof JavaType.Array ||
+                call.getSelect() != null && call.getSelect().getType() instanceof JavaType.Array;
     }
 
     private static boolean isSized(@Nullable Expression e) {

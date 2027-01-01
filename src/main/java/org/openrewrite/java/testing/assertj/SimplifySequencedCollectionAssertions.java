@@ -93,12 +93,36 @@ public class SimplifySequencedCollectionAssertions extends Recipe {
                             if (chained.getSelect() != selected) {
                                 break;
                             }
-                            if (!isAvailableOnObjectAssert(chained)) {
+                            if (!isAvailableOnObjectAssert(chained) || comparesAfterConversion(chained)) {
                                 return false;
                             }
                             selected = chained;
                         }
                         return true;
+                    }
+
+                    /**
+                     * `isEqualTo(long)` of a `LongAssert` takes an `int`, and `isEqualTo(String)` of a `BigDecimalAssert`
+                     * parses the text. An `ObjectAssert` calls `equals`, and a `Long` never equals an `Integer`.
+                     */
+                    private boolean comparesAfterConversion(J.MethodInvocation assertion) {
+                        String name = assertion.getSimpleName();
+                        if (!"isEqualTo".equals(name) && !"isNotEqualTo".equals(name) ||
+                                assertion.getMethodType() == null || assertion.getMethodType().getParameterTypes().size() != 1) {
+                            return false;
+                        }
+                        JavaType expected = assertion.getMethodType().getParameterTypes().get(0);
+                        JavaType element = ((J.MethodInvocation) getCursor().getValue()).getArguments().get(0).getType();
+                        if (TypeUtils.isString(expected)) {
+                            return !TypeUtils.isString(element);
+                        }
+                        if (!(expected instanceof JavaType.Primitive)) {
+                            return false;
+                        }
+                        JavaType argument = assertion.getArguments().get(0).getType();
+                        return argument == JavaType.Primitive.Double || argument == JavaType.Primitive.Float ||
+                                argument instanceof JavaType.Primitive &&
+                                        !TypeUtils.isOfClassType(element, ((JavaType.Primitive) argument).getClassName());
                     }
 
                     private boolean isAvailableOnObjectAssert(J.MethodInvocation assertion) {
