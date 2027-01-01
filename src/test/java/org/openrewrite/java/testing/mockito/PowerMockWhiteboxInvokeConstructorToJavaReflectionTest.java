@@ -81,6 +81,63 @@ class PowerMockWhiteboxInvokeConstructorToJavaReflectionTest implements RewriteT
     }
 
     @Test
+    void keepsCallWhoseExceptionTheTestExpects() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3", "powermock-core-1", "powermock-reflect-1")),
+          java(
+            """
+              class MyService {
+                  private MyService(int limit) {
+                      throw new IllegalArgumentException();
+                  }
+
+                  private void fail() {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+              import org.powermock.reflect.Whitebox;
+
+              public class MyServiceTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  MyService service;
+
+                  @Test(expected = IllegalArgumentException.class)
+                  public void attribute() throws Exception {
+                      Whitebox.invokeConstructor(MyService.class, 1);
+                  }
+
+                  @Test
+                  public void rule() throws Exception {
+                      thrown.expect(IllegalArgumentException.class);
+                      Whitebox.invokeConstructor(MyService.class, 1);
+                  }
+
+                  @Test
+                  public void caught() throws Exception {
+                      try {
+                          Whitebox.invokeConstructor(MyService.class, 1);
+                      } catch (IllegalArgumentException e) {
+                          System.out.println("expected");
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void invokeConstructorWithResolvedParamTypes() {
         //language=java
         rewriteRun(
