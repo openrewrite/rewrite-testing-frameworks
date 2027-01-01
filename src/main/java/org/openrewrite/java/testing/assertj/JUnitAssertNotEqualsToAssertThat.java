@@ -29,6 +29,7 @@ import org.openrewrite.java.tree.JavaType;
 import java.util.List;
 
 import static org.openrewrite.java.testing.assertj.JUnitDelta.floatingPointDeltaType;
+import static org.openrewrite.java.testing.assertj.JUnitDelta.widenedActual;
 import static org.openrewrite.java.testing.assertj.JUnitDelta.widenedTo;
 
 public class JUnitAssertNotEqualsToAssertThat extends Recipe {
@@ -70,7 +71,7 @@ public class JUnitAssertNotEqualsToAssertThat extends Recipe {
                     actual = args.get(0);
                 }
                 if (args.size() == 2) {
-                    return JavaTemplate.builder("assertThat(#{any()}).isNotEqualTo(#{any()});")
+                    return JavaTemplate.builder("assertThat(" + widenedActual(mi, actual) + ").isNotEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                             .build()
@@ -79,7 +80,7 @@ public class JUnitAssertNotEqualsToAssertThat extends Recipe {
                 JavaType.Primitive deltaType = floatingPointDeltaType(mi);
                 if (deltaType == null) {
                     Expression message = args.get(2);
-                    return JavaTemplate.builder("assertThat(#{any()}).as(#{any()}).isNotEqualTo(#{any()});")
+                    return JavaTemplate.builder("assertThat(" + widenedActual(mi, actual) + ").as(#{any()}).isNotEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                             .build()
