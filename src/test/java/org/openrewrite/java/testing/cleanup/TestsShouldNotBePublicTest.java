@@ -536,6 +536,111 @@ class TestsShouldNotBePublicTest implements RewriteTest {
     }
 
     @Test
+    void preserveMethodCalledFromAnotherPackage() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package fixture;
+
+              import org.junit.jupiter.api.Test;
+
+              public class FixtureTest {
+                  @Test
+                  public void called() {
+                  }
+
+                  @Test
+                  public void referenced() {
+                  }
+
+                  @Test
+                  public void works() {
+                  }
+              }
+              """,
+            """
+              package fixture;
+
+              import org.junit.jupiter.api.Test;
+
+              public class FixtureTest {
+                  @Test
+                  public void called() {
+                  }
+
+                  @Test
+                  public void referenced() {
+                  }
+
+                  @Test
+                  void works() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package consumer;
+
+              import fixture.FixtureTest;
+
+              class Consumer {
+                  Runnable run(FixtureTest test) {
+                      test.called();
+                      return test::referenced;
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void preserveClassWhoseMethodIsCalledFromAnotherPackage() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package fixture;
+
+              import org.junit.jupiter.api.Test;
+
+              public class FixtureTest {
+                  @Test
+                  public void works() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package fixture;
+
+              public class Fixtures {
+                  public static FixtureTest create() {
+                      return new FixtureTest();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package consumer;
+
+              import fixture.Fixtures;
+
+              class Consumer {
+                  void run() {
+                      Fixtures.create().works();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void removePublicClassWhenOnlyReferencedInSamePackage() {
         rewriteRun(
           java(
