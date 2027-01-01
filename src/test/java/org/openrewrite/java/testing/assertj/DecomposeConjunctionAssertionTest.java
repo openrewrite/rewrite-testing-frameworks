@@ -184,6 +184,25 @@ class DecomposeConjunctionAssertionTest implements RewriteTest {
     class NoChange {
 
         @Test
+        void doesNotDecomposeWhereLaterConjunctUsesPatternVariable() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class A {
+                      void foo(Object o, boolean b) {
+                          assertThat(o instanceof String s && s.isEmpty()).isTrue();
+                          assertThat(b && o instanceof String s && s.length() == 1).isTrue();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doesNotDecomposeIsFalse() {
             rewriteRun(
               //language=java
