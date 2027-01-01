@@ -387,4 +387,56 @@ class JUnitAssertArrayEqualsToAssertThatTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void twoDimensionalArrays() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+
+              class MyTest {
+                  void test(int[][] expected, int[][] actual, int[][][] cube, int[][][] otherCube, Object[] objects, String[] strings) {
+                      assertArrayEquals(expected, actual);
+                      assertArrayEquals(expected, actual, "message");
+                      assertArrayEquals(strings, objects);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(int[][] expected, int[][] actual, int[][][] cube, int[][][] otherCube, Object[] objects, String[] strings) {
+                      assertThat(actual).isDeepEqualTo(expected);
+                      assertThat(actual).as("message").isDeepEqualTo(expected);
+                      assertThat(objects).containsExactly(strings);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepArraysThatAssertJDoesNotTake() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+
+              class MyTest {
+                  void test(int[][] expected, int[][] actual, int[][][] cube, int[][][] otherCube, Object[] objects, String[] strings) {
+                      assertArrayEquals(cube, otherCube);
+                      assertArrayEquals(objects, strings);
+                      assertArrayEquals(objects, actual);
+                      assertArrayEquals(new double[][]{{0.0}}, new double[][]{{-0.0}});
+                  }
+              }
+              """
+          )
+        );
+    }
 }
