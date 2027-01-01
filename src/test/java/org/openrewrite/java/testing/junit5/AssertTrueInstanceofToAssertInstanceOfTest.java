@@ -111,6 +111,27 @@ class AssertTrueInstanceofToAssertInstanceOfTest implements RewriteTest {
     }
 
     @Test
+    void leaveJUnit4AloneWithoutJupiter() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4")),
+          java(
+            """
+              import org.junit.Test;
+
+              public class ATest {
+                  @Test
+                  public void test() {
+                      Object value = "hello";
+                      org.junit.Assert.assertTrue(value instanceof String);
+                  }
+              }
+              """
+          ));
+    }
+
+    @Test
     void jUnit4() {
         //language=java
         rewriteRun(
