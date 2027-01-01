@@ -34,6 +34,8 @@ import java.util.Set;
 
 import static java.util.Arrays.asList;
 
+import static java.util.Objects.requireNonNull;
+
 public class ReturnActual extends Recipe {
     private static final MethodMatcher ASSERT_THAT = new MethodMatcher("org.assertj.core.api.Assertions assertThat(..)");
 
@@ -107,6 +109,7 @@ public class ReturnActual extends Recipe {
                     if (ASSERT_THAT.matches(select)) {
                         return !(select.getArguments().get(0) instanceof MethodCall) &&
                                !hasWildcardParameter(select) &&
+                               isActualReturnable(select) &&
                                isTypeCompatible(select, mi);
                     }
                     current = select;
@@ -134,6 +137,26 @@ public class ReturnActual extends Recipe {
                     }
                 }
                 return false;
+            }
+
+            /**
+             * Overloads such as `assertThat(Map<K, V>)` have `actual()` return a `Map`, which can't be returned as the
+             * `HashMap` it was called with.
+             */
+            private boolean isActualReturnable(J.MethodInvocation assertThat) {
+                // `assertThat(StringBuilder)` has `actual()` return a `CharSequence`
+                JavaType.FullyQualified actual = TypeUtils.isOfClassType(assertThat.getType(), "org.assertj.core.api.AbstractCharSequenceAssert") ?
+                        JavaType.ShallowClass.build("java.lang.CharSequence") :
+                        TypeUtils.asFullyQualified(requireNonNull(assertThat.getMethodType()).getParameterTypes().get(0));
+                if (actual == null || TypeUtils.isOfClassType(assertThat.getArguments().get(0).getType(), actual.getFullyQualifiedName())) {
+                    return true;
+                }
+                Object enclosing = getCursor().dropParentUntil(it -> it instanceof J.MethodDeclaration || it instanceof J.Lambda || it == Cursor.ROOT_VALUE).getValue();
+                if (!(enclosing instanceof J.MethodDeclaration) || ((J.MethodDeclaration) enclosing).getReturnTypeExpression() == null) {
+                    return false;
+                }
+                JavaType.FullyQualified returned = TypeUtils.asFullyQualified(((J.MethodDeclaration) enclosing).getReturnTypeExpression().getType());
+                return returned != null && TypeUtils.isAssignableTo(returned.getFullyQualifiedName(), actual);
             }
 
             private boolean isTypeCompatible(J.MethodInvocation assertThat, J.MethodInvocation outermost) {
