@@ -260,4 +260,28 @@ class HamcrestNotMatcherToAssertJTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void notAllOfSeveralItems() {
+        rewriteRun(
+          spec -> spec.recipe(new HamcrestNotMatcherToAssertJ("hasItems", "doesNotContain")),
+          //language=java
+          java(
+            """
+              import java.util.List;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.hasItems;
+              import static org.hamcrest.Matchers.not;
+
+              class ATest {
+                  void test(List<String> list, String[] items) {
+                      assertThat(list, not(hasItems("a", "b")));
+                      assertThat(list, not(hasItems(items)));
+                  }
+              }
+              """
+          )
+        );
+    }
 }
