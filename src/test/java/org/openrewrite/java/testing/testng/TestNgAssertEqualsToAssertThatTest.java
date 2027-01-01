@@ -67,6 +67,90 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void nestedArraysAndNulls() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertEquals(matrix, otherMatrix);
+                      assertEquals(matrix, otherMatrix, "message");
+                      assertEquals(list, null);
+                      assertEquals(null, string);
+                  }
+              }
+              """,
+            """
+              import java.util.*;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertThat(matrix).isDeepEqualTo(otherMatrix);
+                      assertThat(matrix).as("message").isDeepEqualTo(otherMatrix);
+                      assertThat(list).isEqualTo(null);
+                      assertThat(string).isEqualTo(null);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPaths() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.nio.file.Path;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(Path path, Path otherPath) {
+                      assertEquals(path, otherPath);
+                      assertEquals(path, otherPath, "message");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepElementsOfOtherTypes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(List<? extends Number> numbers, List<Integer> integers, List<String> strings, Collection<Object> objects, int[][][] cube, int[][][] otherCube, String[] array, Object[] otherArray) {
+                      assertEquals(numbers, integers);
+                      assertEquals(strings, objects);
+                      assertEquals(cube, otherCube);
+                      assertEquals(array, otherArray);
+                      Iterator<String> iterator = strings.iterator();
+                      iterator = strings.iterator();
+                      assertEquals(strings.iterator(), iterator);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void arraysUseContainsExactly() {
         rewriteRun(
           //language=java
