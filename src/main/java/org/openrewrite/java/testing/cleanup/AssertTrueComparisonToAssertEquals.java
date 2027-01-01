@@ -109,10 +109,19 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                 if (leftType instanceof JavaType.Primitive && rightType instanceof JavaType.Primitive) {
                     return !(leftType == JavaType.Primitive.String && rightType == JavaType.Primitive.String);
                 }
-                return (isPrimitiveValueType(leftType) && isNumericWrapper(rightType)) ||
-                       (isNumericWrapper(leftType) && isPrimitiveValueType(rightType));
+                return widensToUnboxed(leftType, rightType) || widensToUnboxed(rightType, leftType);
             }
         });
+    }
+
+    /**
+     * No overload of `assertEquals` fits a wrapper and a primitive that doesn't widen to what the wrapper holds,
+     * such as an `Integer` and a `long`, so that call wouldn't compile.
+     */
+    private static boolean widensToUnboxed(JavaType primitive, JavaType wrapper) {
+        JavaType.FullyQualified boxed = TypeUtils.asFullyQualified(wrapper);
+        return boxed != null && isNumericWrapper(wrapper) && isPrimitiveValueType(primitive) &&
+               TypeUtils.isAssignableTo(JavaType.Primitive.fromClassName(boxed.getFullyQualifiedName()), primitive);
     }
 
     private static boolean isPrimitiveValueType(JavaType type) {
