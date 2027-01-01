@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
@@ -49,10 +50,13 @@ public class AssertFalseNullToAssertNotNull extends Recipe {
                     Expression nonNullExpression = getNonNullExpression(binary);
 
                     StringBuilder sb = new StringBuilder();
-                    if (mi.getSelect() == null) {
+                    boolean unqualified = mi.getSelect() == null && !isHidden("assertNotNull");
+                    if (unqualified) {
                         maybeRemoveImport("org.junit.jupiter.api.Assertions");
                         maybeAddImport("org.junit.jupiter.api.Assertions", "assertNotNull");
                     } else {
+                        maybeRemoveImport("org.junit.jupiter.api.Assertions.assertFalse");
+                        maybeAddImport("org.junit.jupiter.api.Assertions");
                         sb.append("Assertions.");
                     }
                     sb.append("assertNotNull(#{any(java.lang.Object)}");
@@ -66,7 +70,7 @@ public class AssertFalseNullToAssertNotNull extends Recipe {
                     }
                     sb.append(")");
                     JavaTemplate t;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         t = JavaTemplate.builder(sb.toString())
                                 .staticImports("org.junit.jupiter.api.Assertions.assertNotNull")
                                 .javaParser(JavaParser.fromJavaVersion()
@@ -82,6 +86,15 @@ public class AssertFalseNullToAssertNotNull extends Recipe {
                     return t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private Expression getNonNullExpression(J.Binary binary) {

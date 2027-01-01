@@ -26,11 +26,13 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import static java.util.Objects.requireNonNull;
 import static org.openrewrite.java.testing.assertj.JUnitDelta.*;
 
 public class JUnitAssertEqualsToAssertThat extends Recipe {
@@ -56,7 +58,12 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                if (!ASSERT_EQUALS_MATCHER.matches(mi)) {
+                if (!ASSERT_EQUALS_MATCHER.matches(mi) || JavaAssertToAssertJ.hidesAssertThat(getCursor())) {
+                    return mi;
+                }
+                if (mi.getArguments().get(0).getType() instanceof JavaType.Array ||
+                    mi.getArguments().get(1).getType() instanceof JavaType.Array) {
+                    // JUnit calls `equals`, which is identity for an array, where `isEqualTo` compares the elements
                     return mi;
                 }
 
@@ -72,7 +79,7 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                     actual = args.get(0);
                 }
                 if (args.size() == 2) {
-                    JavaTemplate.Builder template = JavaTemplate.builder("assertThat(#{any()}).isEqualTo(#{any()});")
+                    JavaTemplate.Builder template = JavaTemplate.builder("assertThat(" + comparedActual(mi, actual) + ").isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"));
                     if (needsContext(actual.getType()) || needsContext(expected.getType())) {
@@ -87,7 +94,7 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                 JavaType.Primitive deltaType = floatingPointDeltaType(mi);
                 if (args.size() == 3 && deltaType == null) {
                     Expression message = args.get(2);
-                    return JavaTemplate.builder("assertThat(#{any()}).as(#{any()}).isEqualTo(#{any()});")
+                    return JavaTemplate.builder("assertThat(" + comparedActual(mi, actual) + ").as(#{any()}).isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .imports("java.util.function.Supplier")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
@@ -128,6 +135,15 @@ public class JUnitAssertEqualsToAssertThat extends Recipe {
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .build()
                         .apply(getCursor(), mi.getCoordinates().replace(), actual, message, expected, delta);
+            }
+
+            private String comparedActual(J.MethodInvocation mi, Expression actual) {
+                // AssertJ has an `isEqualTo(long)` for an `int`, which a `Long` doesn't select
+                List<JavaType> parameterTypes = requireNonNull(mi.getMethodType()).getParameterTypes();
+                return TypeUtils.asPrimitive(actual.getType()) == JavaType.Primitive.Int &&
+                       TypeUtils.asPrimitive(parameterTypes.get(0)) == JavaType.Primitive.Long &&
+                       TypeUtils.asPrimitive(parameterTypes.get(1)) == JavaType.Primitive.Long ?
+                        "#{any()}" : widenedActual(mi, actual);
             }
 
             private boolean isNullLiteral(Expression expression) {

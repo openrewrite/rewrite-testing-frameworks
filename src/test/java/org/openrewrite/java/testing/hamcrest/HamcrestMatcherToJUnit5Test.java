@@ -124,6 +124,65 @@ class HamcrestMatcherToJUnit5Test implements RewriteTest {
     }
 
     @Test
+    void equalToArray() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.equalTo;
+
+              class ATest {
+                  void test(String[] actual, String[] expected, int[] numbers, Object[] objects, int[][] matrix) {
+                      assertThat(actual, equalTo(expected));
+                      assertThat("reason", numbers, equalTo(new int[]{1}));
+                      assertThat(objects, equalTo(expected));
+                      assertThat(matrix, equalTo(new int[][]{{1}}));
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+
+              class ATest {
+                  void test(String[] actual, String[] expected, int[] numbers, Object[] objects, int[][] matrix) {
+                      assertArrayEquals(expected, actual);
+                      assertArrayEquals(new int[]{1}, numbers, "reason");
+                      assertArrayEquals(expected, objects);
+                      assertArrayEquals(new int[][]{{1}}, matrix);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepArraysWithoutJUnitAssertion() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.Map;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.equalTo;
+              import static org.hamcrest.Matchers.hasEntry;
+              import static org.hamcrest.Matchers.not;
+
+              class ATest {
+                  void test(String[] actual, String[] expected, Object object, Map<String, int[]> map) {
+                      assertThat(actual, not(equalTo(expected)));
+                      assertThat(object, equalTo(expected));
+                      assertThat(map, hasEntry("a", new int[]{1}));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void notEqualToString() {
         //language=java
         rewriteRun(
@@ -484,6 +543,63 @@ class HamcrestMatcherToJUnit5Test implements RewriteTest {
                       assertEquals(0, ints.length);
                       Iterable<Integer> iterable = Arrays.stream(ints).toList();
                       assertFalse(iterable.iterator().hasNext());
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepComparisonsWithoutOperators() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.math.BigDecimal;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.*;
+
+              class ATest {
+                  <T extends Comparable<T>> void test(BigDecimal decimal, String string, T any) {
+                      assertThat(decimal, closeTo(new BigDecimal("1.0"), new BigDecimal("0.5")));
+                      assertThat(decimal, lessThanOrEqualTo(BigDecimal.ONE));
+                      assertThat(string, greaterThan("b"));
+                      assertThat("reason", string, not(lessThan("b")));
+                      assertThat(any, greaterThanOrEqualTo(any));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void comparisonsOfBoxedNumbers() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.greaterThan;
+
+              class ATest {
+                  void test(Integer number, char letter, Long count) {
+                      assertThat(number, greaterThan(1));
+                      assertThat(letter, greaterThan('a'));
+                      assertThat(count, greaterThan(1L));
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class ATest {
+                  void test(Integer number, char letter, Long count) {
+                      assertTrue(number > 1);
+                      assertTrue(letter > 'a');
+                      assertTrue(count > 1L);
                   }
               }
               """

@@ -151,6 +151,12 @@ public class JUnitTryFailToAssertThatThrownBy extends Recipe {
                 if (exceptionFqType == null) {
                     return try_;
                 }
+                // The catch block also catches the error that `fail()` throws
+                if (TypeUtils.isOfClassType(exceptionFqType, "java.lang.Throwable") ||
+                    TypeUtils.isOfClassType(exceptionFqType, "java.lang.Error") ||
+                    TypeUtils.isAssignableTo("java.lang.AssertionError", exceptionFqType)) {
+                    return try_;
+                }
                 String exceptionType = exceptionFqType.getClassName();
 
                 // Extract assertions from catch block

@@ -98,4 +98,39 @@ class AssertFalseNegationToAssertTrueTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void qualifyWhereInheritedMethodHidesTheImport() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static void assertTrue(boolean condition) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+
+              class Test extends Base {
+                  void test(boolean b) {
+                      assertFalse(!b);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class Test extends Base {
+                  void test(boolean b) {
+                      Assertions.assertTrue(b);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

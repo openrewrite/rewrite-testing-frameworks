@@ -59,6 +59,7 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
 
     enum Replacement {
         EQUALTO("equalTo", "assertEquals", "assertNotEquals", "#{any(java.lang.Object)}, #{any(java.lang.Object)}", "examinedObjThenMatcherArgs"),
+        EQUALTOARRAY("equalTo", "assertArrayEquals", "assertArrayEquals", "#{anyArray()}, #{anyArray()}", "matcherArgsThenExaminedObj"),
         EMPTYARRAY("emptyArray", "assertEquals", "assertNotEquals", "0, #{anyArray(java.lang.Object)}.length", "examinedObjOnly"),
         HASENTRY("hasEntry", "assertEquals", "assertNotEquals", "#{any(java.lang.Object)}, #{any(java.util.Map)}.get(#{any(java.lang.Object)})", "matcher1ExaminedObjMatcher0"),
         HASSIZE("hasSize", "assertEquals", "assertNotEquals", "#{any(java.util.Collection)}.size(), #{any(double)}", "#{any(java.util.Collection)}.size, #{any(double)}", "examinedObjThenMatcherArgs"),
@@ -180,10 +181,18 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
                     }
 
                     Replacement replacement = Replacement.of(matcherInvocation);
-                    if (replacement == null) {
+                    if (replacement == null || !hasOperators(replacement, examinedObject)) {
                         return mi;
                     }
                     boolean kotlin = getCursor().firstEnclosing(K.CompilationUnit.class) != null;
+                    if (comparesArrays(replacement, examinedObject, matcherInvocation)) {
+                        // JUnit's `assertEquals` calls `equals`, which is identity for an array, where Hamcrest compares the elements
+                        if (replacement != Replacement.EQUALTO || !logicalContext || kotlin ||
+                            !haveAssertArrayEquals(examinedObject.getType(), matcherInvocation.getArguments().get(0).getType())) {
+                            return mi;
+                        }
+                        replacement = Replacement.EQUALTOARRAY;
+                    }
                     String assertion = logicalContext ? replacement.junitPositive : replacement.junitNegative;
                     String templateBody = kotlin ? replacement.kotlinTemplate : replacement.template;
                     String templateString = assertion + "(" + templateBody + (reason == null ? ")" : ", #{any(java.lang.String)})");
@@ -224,6 +233,24 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
         }
     }
 
+    private static boolean hasOperators(Replacement replacement, Expression examinedObject) {
+        switch (replacement) {
+            case CLOSETO:
+            case GREATERTHAN:
+            case GREATERTHANOREQUALTO:
+            case LESSTHAN:
+            case LESSTHANOREQUALTO:
+                // Hamcrest also compares a `BigDecimal` or any other `Comparable`, which have no `-`, `<` or `>`
+                JavaType type = examinedObject.getType();
+                JavaType.Primitive primitive = type instanceof JavaType.Primitive ? (JavaType.Primitive) type :
+                        type instanceof JavaType.FullyQualified ? JavaType.Primitive.fromClassName(((JavaType.FullyQualified) type).getFullyQualifiedName()) : null;
+                return type == null || type instanceof JavaType.Unknown ||
+                       primitive != null && primitive.isNumeric() || primitive == JavaType.Primitive.Char;
+            default:
+                return true;
+        }
+    }
+
     private static List<JavaType> argumentTypes(J.MethodInvocation mi) {
         List<JavaType> types = new ArrayList<>();
         for (Expression argument : mi.getArguments()) {
@@ -232,5 +259,24 @@ public class HamcrestMatcherToJUnit5 extends Recipe {
             }
         }
         return types;
+    }
+
+    private static boolean comparesArrays(Replacement replacement, Expression examinedObject, J.MethodInvocation matcher) {
+        return replacement == Replacement.EQUALTO && (examinedObject.getType() instanceof JavaType.Array ||
+                                                      matcher.getArguments().get(0).getType() instanceof JavaType.Array) ||
+               replacement == Replacement.HASENTRY && matcher.getArguments().get(1).getType() instanceof JavaType.Array;
+    }
+
+    private static boolean haveAssertArrayEquals(@Nullable JavaType actual, @Nullable JavaType expected) {
+        if (!(actual instanceof JavaType.Array) || !(expected instanceof JavaType.Array)) {
+            return false;
+        }
+        JavaType actualElement = ((JavaType.Array) actual).getElemType();
+        JavaType expectedElement = ((JavaType.Array) expected).getElemType();
+        return actualElement == expectedElement || !isPrimitive(actualElement) && !isPrimitive(expectedElement);
+    }
+
+    private static boolean isPrimitive(JavaType type) {
+        return type instanceof JavaType.Primitive && type != JavaType.Primitive.String;
     }
 }

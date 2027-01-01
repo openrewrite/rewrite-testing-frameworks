@@ -281,4 +281,64 @@ class JUnitAssertNotNullToAssertThatTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepWhereInheritedMethodHidesAssertThat() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static Base assertThat(Object actual) {
+                      return new Base();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+              class Test extends Base {
+                  void test(Object o) {
+                      assertNotNull(o);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void convertWhereAssertThatIsInheritedFromAssertJ() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
+          java(
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.junit.jupiter.api.Assertions.assertNotNull;
+
+              class Test implements WithAssertions {
+                  void test(Object o) {
+                      assertNotNull(o);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test implements WithAssertions {
+                  void test(Object o) {
+                      assertThat(o).isNotNull();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

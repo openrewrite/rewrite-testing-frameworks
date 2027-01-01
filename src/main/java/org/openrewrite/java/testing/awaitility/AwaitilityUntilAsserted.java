@@ -44,6 +44,7 @@ public class AwaitilityUntilAsserted extends Recipe {
     private static final MethodMatcher IS_EMPTY = new MethodMatcher("*..* isEmpty()");
     private static final MethodMatcher CONTAINS = new MethodMatcher("*..* contains(java.lang.Object)");
     private static final String ASSERT_THAT = "org.assertj.core.api.Assertions";
+    private static final List<String> SUPERTYPES_OF_BOXES = Arrays.asList("java.lang.Object", "java.lang.Number", "java.lang.Comparable", "java.lang.CharSequence", "java.io.Serializable");
     private static final List<JavaType.Primitive> NUMERIC_WIDENING = Arrays.asList(JavaType.Primitive.Byte, JavaType.Primitive.Short, JavaType.Primitive.Int, JavaType.Primitive.Long, JavaType.Primitive.Float, JavaType.Primitive.Double);
 
     @Getter
@@ -119,7 +120,7 @@ public class AwaitilityUntilAsserted extends Recipe {
                 if (isEmptyCall(call)) {
                     return assertion(call.getSelect(), "isNotEmpty()");
                 }
-                if (isContainsCall(call)) {
+                if (isContainsCall(call) && !comparesArray(call)) {
                     return assertion(call.getSelect(), "doesNotContain(#{any(java.lang.Object)})", call.getArguments().get(0));
                 }
             }
@@ -129,6 +130,9 @@ public class AwaitilityUntilAsserted extends Recipe {
             J.MethodInvocation call = (J.MethodInvocation) e;
             if (isEmptyCall(call)) {
                 return assertion(call.getSelect(), "isEmpty()");
+            }
+            if ((isContainsCall(call) || EQUALS.matches(call)) && comparesArray(call)) {
+                return null;
             }
             if (isContainsCall(call)) {
                 return assertion(call.getSelect(), "contains(#{any(java.lang.Object)})", call.getArguments().get(0));
@@ -188,7 +192,38 @@ public class AwaitilityUntilAsserted extends Recipe {
     }
 
     private static boolean isContainsCall(J.MethodInvocation call) {
-        return CONTAINS.matches(call) && call.getSelect() != null && TypeUtils.isAssignableTo("java.util.Collection", call.getSelect().getType());
+        return CONTAINS.matches(call) && call.getSelect() != null && TypeUtils.isAssignableTo("java.util.Collection", call.getSelect().getType()) &&
+                takesElement(call.getSelect().getType(), call.getArguments().get(0).getType());
+    }
+
+    // `Collection.contains(Object)` takes anything, where AssertJ takes only elements of the collection's type
+    private static boolean takesElement(JavaType collection, @Nullable JavaType argument) {
+        JavaType.Parameterized parameterized = TypeUtils.asParameterized(collection);
+        if (parameterized == null || parameterized.getTypeParameters().size() != 1) {
+            return true;
+        }
+        JavaType element = parameterized.getTypeParameters().get(0);
+        if (element instanceof JavaType.GenericTypeVariable) {
+            String name = ((JavaType.GenericTypeVariable) element).getName();
+            return !"?".equals(name) && argument instanceof JavaType.GenericTypeVariable && name.equals(((JavaType.GenericTypeVariable) argument).getName());
+        }
+        if (argument == JavaType.Primitive.Null) {
+            // This would be the array of the assertion's varargs
+            return false;
+        }
+        if (TypeUtils.isAssignableTo(element, argument)) {
+            return true;
+        }
+        JavaType.FullyQualified elementClass = TypeUtils.asFullyQualified(element);
+        return argument instanceof JavaType.Primitive && elementClass != null &&
+                (elementClass.getFullyQualifiedName().equals(((JavaType.Primitive) argument).getClassName()) ||
+                        SUPERTYPES_OF_BOXES.contains(elementClass.getFullyQualifiedName()));
+    }
+
+    // An array equals only itself, where AssertJ compares the elements
+    private static boolean comparesArray(J.MethodInvocation call) {
+        return call.getArguments().get(0).getType() instanceof JavaType.Array ||
+                call.getSelect() != null && call.getSelect().getType() instanceof JavaType.Array;
     }
 
     private static boolean isSized(@Nullable Expression e) {

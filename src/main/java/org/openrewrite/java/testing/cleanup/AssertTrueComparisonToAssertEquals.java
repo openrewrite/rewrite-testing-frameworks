@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
@@ -50,8 +51,11 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                 if (ASSERT_TRUE.matches(mi) && isEqualBinary(mi)) {
                     J.Binary binary = (J.Binary) mi.getArguments().get(0);
                     StringBuilder sb = new StringBuilder();
+                    boolean unqualified = mi.getSelect() == null && !isHidden("assertEquals");
                     Object[] args;
-                    if (mi.getSelect() != null) {
+                    if (!unqualified) {
+                        maybeRemoveImport("org.junit.jupiter.api.Assertions.assertTrue");
+                        maybeAddImport("org.junit.jupiter.api.Assertions");
                         sb.append("Assertions.");
                     }
                     sb.append("assertEquals(#{any(java.lang.Object)}, #{any(java.lang.Object)}");
@@ -63,7 +67,7 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                     }
                     sb.append(")");
                     JavaTemplate t;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         maybeRemoveImport("org.junit.jupiter.api.Assertions");
                         maybeAddImport("org.junit.jupiter.api.Assertions", "assertEquals");
                         t = JavaTemplate.builder(sb.toString())
@@ -80,6 +84,15 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                     return t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private boolean isEqualBinary(J.MethodInvocation method) {
@@ -109,10 +122,19 @@ public class AssertTrueComparisonToAssertEquals extends Recipe {
                 if (leftType instanceof JavaType.Primitive && rightType instanceof JavaType.Primitive) {
                     return !(leftType == JavaType.Primitive.String && rightType == JavaType.Primitive.String);
                 }
-                return (isPrimitiveValueType(leftType) && isNumericWrapper(rightType)) ||
-                       (isNumericWrapper(leftType) && isPrimitiveValueType(rightType));
+                return widensToUnboxed(leftType, rightType) || widensToUnboxed(rightType, leftType);
             }
         });
+    }
+
+    /**
+     * No overload of `assertEquals` fits a wrapper and a primitive that doesn't widen to what the wrapper holds,
+     * such as an `Integer` and a `long`, so that call wouldn't compile.
+     */
+    private static boolean widensToUnboxed(JavaType primitive, JavaType wrapper) {
+        JavaType.FullyQualified boxed = TypeUtils.asFullyQualified(wrapper);
+        return boxed != null && isNumericWrapper(wrapper) && isPrimitiveValueType(primitive) &&
+               TypeUtils.isAssignableTo(JavaType.Primitive.fromClassName(boxed.getFullyQualifiedName()), primitive);
     }
 
     private static boolean isPrimitiveValueType(JavaType type) {

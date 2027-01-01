@@ -918,6 +918,50 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
+    void keepCommentsOfMovedStatements() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test() {
+                      // the service is closed
+                      assertThrows(IllegalStateException.class, () -> {
+                          // a negative number
+                          int i = -1;
+                          /* not final */
+                          int j = 2; // trailing
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test() {
+                      // a negative number
+                      int i = -1;
+                      /* not final */
+                      int j = 2;
+                      // the service is closed
+                      assertThrows(IllegalStateException.class, () -> // trailing
+                          use(i));
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void uniqueVariableNames() {
         rewriteRun(
           //language=java
@@ -1773,5 +1817,35 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void statementsThatCannotLeaveLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(boolean skip) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          if (skip) {
+                              return;
+                          }
+                          use(1);
+                      });
+                      assertThrows(IllegalStateException.class, () -> {
+                          int i = 0;
+                          i++;
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
     }
 }

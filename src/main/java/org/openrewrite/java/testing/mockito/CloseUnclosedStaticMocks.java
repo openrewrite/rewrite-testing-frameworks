@@ -170,7 +170,7 @@ public class CloseUnclosedStaticMocks extends Recipe {
         @Override
         public J visitBlock(J.Block block, ExecutionContext ctx) {
             J.Block b = (J.Block) super.visitBlock(block, ctx);
-            if (insideLifecycleMethod() || isClassBody()) {
+            if (insideLifecycleMethod() || isClassBody() || hasStatementsAfterBlock()) {
                 return b;
             }
             AtomicBoolean removeStatement = new AtomicBoolean(false);
@@ -263,6 +263,26 @@ public class CloseUnclosedStaticMocks extends Recipe {
         private boolean isClassBody() {
             Object parent = getCursor().getParentTreeCursor().getValue();
             return parent instanceof J.ClassDeclaration || parent instanceof J.NewClass;
+        }
+
+        /**
+         * A static mock stays open after the block that creates it, so later statements of the test may need it.
+         */
+        private boolean hasStatementsAfterBlock() {
+            Cursor nested = getCursor();
+            for (Cursor c = nested.getParentTreeCursor(); c.getValue() instanceof J && !(c.getValue() instanceof J.MethodDeclaration) &&
+                    !(c.getValue() instanceof J.ClassDeclaration) && !(c.getValue() instanceof J.NewClass); c = c.getParentTreeCursor()) {
+                if (c.getValue() instanceof J.Block) {
+                    List<Statement> statements = ((J.Block) c.getValue()).getStatements();
+                    for (int i = 0; i < statements.size() - 1; i++) {
+                        if (statements.get(i).getId().equals(((J) nested.getValue()).getId())) {
+                            return true;
+                        }
+                    }
+                }
+                nested = c;
+            }
+            return false;
         }
 
         private boolean insideLifecycleMethod() {

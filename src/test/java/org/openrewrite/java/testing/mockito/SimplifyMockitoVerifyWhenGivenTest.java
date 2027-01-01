@@ -564,4 +564,33 @@ class SimplifyMockitoVerifyWhenGivenTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepEqOfAnotherPrimitiveType() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.mockito.ArgumentMatchers.eq;
+              import static org.mockito.Mockito.mock;
+              import static org.mockito.Mockito.never;
+              import static org.mockito.Mockito.verify;
+              import static org.mockito.Mockito.when;
+
+              class Test {
+                  interface Service {
+                      long find(long id);
+                  }
+
+                  void test(Integer id) {
+                      Service service = mock(Service.class);
+                      when(service.find(eq(1))).thenReturn(2L);
+                      verify(service, never()).find(eq(1));
+                      verify(service, never()).find(eq(id));
+                  }
+              }
+              """
+          )
+        );
+    }
 }

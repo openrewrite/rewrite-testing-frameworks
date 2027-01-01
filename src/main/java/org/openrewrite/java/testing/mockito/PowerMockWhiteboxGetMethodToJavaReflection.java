@@ -25,6 +25,7 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,6 +63,9 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
                 // Explicit Class[] varargs array is not supported; leave for manual migration (flagged downstream)
                 return null;
             }
+            if (!isReferable(lookupOwner(mi, null), mi)) {
+                return null;
+            }
             String varName = resultLocalName(sink, args.get(1), scope, false);
             StringBuilder sb = new StringBuilder("Method ").append(varName)
                     .append(" = #{any(java.lang.Class)}.getDeclaredMethod(#{any(java.lang.String)}");
@@ -74,7 +78,45 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
 
         @Override
         JavaType.@Nullable FullyQualified lookupOwner(J.MethodInvocation mi, JavaType.@Nullable Method resolvedMethod) {
-            return classLiteralType(mi.getArguments().get(0));
+            // `Whitebox` also finds a method that a superclass declares
+            List<Expression> args = mi.getArguments();
+            JavaType.FullyQualified literal = classLiteralType(args.get(0));
+            String name = extractStringLiteral(args.get(1));
+            for (JavaType.FullyQualified type = name == null ? null : literal; type != null; type = type.getSupertype()) {
+                for (JavaType.Method method : type.getMethods()) {
+                    if (method.getName().equals(name) && takes(method, args)) {
+                        return type;
+                    }
+                }
+            }
+            return literal;
+        }
+
+        private boolean takes(JavaType.Method method, List<Expression> args) {
+            List<JavaType> parameterTypes = method.getParameterTypes();
+            if (parameterTypes.size() != args.size() - 2) {
+                return false;
+            }
+            for (int i = 0; i < parameterTypes.size(); i++) {
+                JavaType parameterType = parameterTypes.get(i);
+                JavaType literal = args.get(i + 2) instanceof J.FieldAccess ? ((J.FieldAccess) args.get(i + 2)).getTarget().getType() : null;
+                if (literal instanceof JavaType.Primitive || parameterType instanceof JavaType.Primitive ?
+                        literal != null && literal != parameterType :
+                        TypeUtils.asFullyQualified(literal) != null && TypeUtils.asFullyQualified(parameterType) != null &&
+                                !TypeUtils.isOfClassType(parameterType, TypeUtils.asFullyQualified(literal).getFullyQualifiedName())) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private boolean declaredInSuperclass(JavaType.@Nullable FullyQualified owner, J.MethodInvocation mi) {
+            JavaType.FullyQualified literal = classLiteralType(mi.getArguments().get(0));
+            return owner != null && literal != null && !owner.getFullyQualifiedName().equals(literal.getFullyQualifiedName());
+        }
+
+        private boolean isReferable(JavaType.@Nullable FullyQualified owner, J.MethodInvocation mi) {
+            return !declaredInSuperclass(owner, mi) || isAccessible(owner);
         }
 
         /// The method of a call that is only used as the target of another, or returned from a lambda, such as
@@ -82,7 +124,7 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
         @Override
         @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
             List<Expression> args = mi.getArguments();
-            if (lookupOwner(mi, null) == null || hasArrayArg(args, 2) || !args.stream().skip(2).allMatch(a -> classLiteralType(a) != null)) {
+            if (lookupOwner(mi, null) == null || !isReferable(lookupOwner(mi, null), mi) || hasArrayArg(args, 2) || !args.stream().skip(2).allMatch(a -> classLiteralType(a) != null)) {
                 return null;
             }
             String varName = methodVarName(args.get(1), scope);
@@ -104,7 +146,12 @@ public class PowerMockWhiteboxGetMethodToJavaReflection extends Recipe {
         @Override
         Object[] buildArgs(J.MethodInvocation mi, JavaType.@Nullable Method resolvedMethod) {
             // declaringClass, methodName, paramType0, paramType1, ...
-            return mi.getArguments().toArray();
+            Object[] args = mi.getArguments().toArray();
+            JavaType.FullyQualified owner = lookupOwner(mi, null);
+            if (declaredInSuperclass(owner, mi)) {
+                args[0] = classLiteral(owner);
+            }
+            return args;
         }
     }
 }
