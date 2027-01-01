@@ -22,6 +22,7 @@ import org.openrewrite.*;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
@@ -69,7 +70,8 @@ public class SimplifyTestThrows extends Recipe {
                         // reject invalid methods
                         if (TypeUtils.isOverride(m.getMethodType()) ||
                             !hasJUnit5MethodAnnotation(m) ||
-                            throwsNothingOrExceptionOrThrowable(m.getThrows())) {
+                            throwsNothingOrExceptionOrThrowable(m.getThrows()) ||
+                            exceptionIsAnotherType()) {
                             return m;
                         }
 
@@ -90,6 +92,12 @@ public class SimplifyTestThrows extends Recipe {
                                 JavaType.ShallowClass.build(FQN_JAVA_LANG_EXCEPTION),
                                 null);
                         return m.withThrows(singletonList(exceptionIdentifier));
+                    }
+
+                    private boolean exceptionIsAnotherType() {
+                        return Scope.at(getCursor()).lookup("Exception", Scope.Namespace.TYPE)
+                                .filter(type -> !TypeUtils.isOfClassType(type.getType(), FQN_JAVA_LANG_EXCEPTION))
+                                .isPresent();
                     }
 
                     /**

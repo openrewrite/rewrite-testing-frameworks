@@ -67,6 +67,29 @@ class SimplifyTestThrowsTest implements RewriteTest {
     class NoChange {
 
         @Test
+        void anotherTypeCalledException() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      static class Exception extends RuntimeException {
+                      }
+
+                      @Test
+                      void throwsIOException() throws IOException {
+                          throw new IOException();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void normalMethodNoChanges() {
             //language=java
             rewriteRun(
