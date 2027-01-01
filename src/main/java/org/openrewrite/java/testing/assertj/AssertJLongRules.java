@@ -76,7 +76,7 @@ public class AssertJLongRules {
     @BeforeTemplate
     AbstractLongAssert<?> before(
         @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
-      return Refaster.anyOf(longAssert.isEqualTo(0), longAssert.isSameAs(0));
+      return Refaster.anyOf(longAssert.isEqualTo(0), longAssert.isSameAs(0L));
     }
 
     @AfterTemplate
@@ -93,7 +93,7 @@ public class AssertJLongRules {
     @BeforeTemplate
     AbstractLongAssert<?> before(
         @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
-      return Refaster.anyOf(longAssert.isNotEqualTo(0), longAssert.isNotSameAs(0));
+      return Refaster.anyOf(longAssert.isNotEqualTo(0), longAssert.isNotSameAs(0L));
     }
 
     @AfterTemplate
@@ -110,7 +110,7 @@ public class AssertJLongRules {
     @BeforeTemplate
     AbstractLongAssert<?> before(
         @Matches(NumberAssertions.NaturalOrder.class) AbstractLongAssert<?> longAssert) {
-      return Refaster.anyOf(longAssert.isEqualTo(1), longAssert.isSameAs(1));
+      return Refaster.anyOf(longAssert.isEqualTo(1), longAssert.isSameAs(1L));
     }
 
     @AfterTemplate

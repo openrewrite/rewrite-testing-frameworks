@@ -100,6 +100,57 @@ class AssertTrueComparisonToAssertEqualsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepWhereNoAssertEqualsFitsBothTypes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  void test(Integer boxedInt, Byte boxedByte, Character boxedChar, long l, int i, double d) {
+                      assertTrue(boxedInt == l);
+                      assertTrue(l == boxedInt);
+                      assertTrue(boxedByte == 5);
+                      assertTrue(boxedChar == i);
+                      assertTrue(d == boxedInt);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void wrapperAndNarrowerPrimitive() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test {
+                  void test(Long boxed, int i, short s) {
+                      assertTrue(boxed == i);
+                      assertTrue(s == boxed);
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class Test {
+                  void test(Long boxed, int i, short s) {
+                      assertEquals(boxed, i);
+                      assertEquals(s, boxed);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Issue("https://github.com/openrewrite/rewrite-testing-frameworks/issues/204")
     @SuppressWarnings({"ConstantConditions", "SimplifiableAssertion"})
     @Test

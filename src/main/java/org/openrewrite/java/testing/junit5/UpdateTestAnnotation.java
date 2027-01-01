@@ -229,6 +229,12 @@ public class UpdateTestAnnotation extends Recipe {
                             .classpathFromResources(ctx, "junit-jupiter-api-5", "apiguardian-api-1.1");
             }
 
+            private boolean isZero(Expression timeout) {
+                // Zero is JUnit 4's default and means no timeout, where `@Timeout` takes only a positive number
+                Object value = timeout.unwrap() instanceof J.Literal ? ((J.Literal) timeout.unwrap()).getValue() : null;
+                return value instanceof Number && ((Number) value).longValue() == 0;
+            }
+
             @Override
             public J.Annotation visitAnnotation(J.Annotation a, ExecutionContext ctx) {
                 if (!found && JUNIT4_TEST.matches(a)) {
@@ -245,7 +251,7 @@ public class UpdateTestAnnotation extends Recipe {
                             Expression e = assign.getAssignment();
                             if ("expected".equals(assignParamName)) {
                                 expectedException = e;
-                            } else if ("timeout".equals(assignParamName)) {
+                            } else if ("timeout".equals(assignParamName) && !isZero(e)) {
                                 timeout = e;
                             }
                         }
