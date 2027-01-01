@@ -17,6 +17,7 @@ package org.openrewrite.java.testing.testcontainers;
 
 import org.junit.jupiter.api.Test;
 import org.openrewrite.DocumentExample;
+import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
@@ -33,22 +34,7 @@ class ReplaceContainerImageNameTest implements RewriteTest {
             "confluentinc/cp-kafka",
             "apache/kafka-native:4.0.2"))
           .parser(JavaParser.fromJavaVersion()
-            //language=java
-            .dependsOn(
-              """
-                package org.testcontainers.utility;
-                public class DockerImageName {
-                    public DockerImageName(String image) {}
-                    public static DockerImageName parse(String image) { return new DockerImageName(image); }
-                }
-                """,
-              """
-                package org.testcontainers.containers;
-                import org.testcontainers.utility.DockerImageName;
-                public class KafkaContainer {
-                    public KafkaContainer(DockerImageName image) {}
-                }
-                """));
+            .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "kafka-1.20.6", "junit-4"));
     }
 
     @DocumentExample
@@ -71,6 +57,60 @@ class ReplaceContainerImageNameTest implements RewriteTest {
 
               class A {
                   KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("apache/kafka-native:4.0.2"));
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void preservesVaultImageSuffix() {
+        rewriteRun(
+          spec -> spec
+            .recipeFromResource("/META-INF/rewrite/testcontainers.yml",
+              "org.openrewrite.java.testing.testcontainers.ExplicitContainerImages")
+            .parser(JavaParser.fromJavaVersion()
+              .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-1", "vault-1.20.6", "junit-4")),
+          //language=java
+          java(
+            """
+              import org.testcontainers.utility.DockerImageName;
+              import org.testcontainers.vault.VaultContainer;
+
+              class A {
+                  VaultContainer<?> tagged = new VaultContainer<>(DockerImageName.parse("vault:1.13.3"));
+                  VaultContainer<?> digest = new VaultContainer<>(DockerImageName.parse("vault@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"));
+                  VaultContainer<?> plain = new VaultContainer<>(DockerImageName.parse("vault"));
+              }
+              """,
+            """
+              import org.testcontainers.utility.DockerImageName;
+              import org.testcontainers.vault.VaultContainer;
+
+              class A {
+                  VaultContainer<?> tagged = new VaultContainer<>(DockerImageName.parse("hashicorp/vault:1.13.3"));
+                  VaultContainer<?> digest = new VaultContainer<>(DockerImageName.parse("hashicorp/vault@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"));
+                  VaultContainer<?> plain = new VaultContainer<>(DockerImageName.parse("hashicorp/vault"));
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void leavesSimilarNamesAndUnrelatedImagesAlone() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.testcontainers.containers.GenericContainer;
+              import org.testcontainers.containers.KafkaContainer;
+              import org.testcontainers.utility.DockerImageName;
+
+              class A {
+                  KafkaContainer kafka = new KafkaContainer(DockerImageName.parse("confluentinc/cp-kafka-rest:7.5.3"));
+                  GenericContainer<?> other = new GenericContainer<>(DockerImageName.parse("confluentinc/cp-kafka:7.5.3"));
+                  DockerImageName standalone = new DockerImageName("confluentinc/cp-kafka:7.5.3");
               }
               """
           )
@@ -128,22 +168,7 @@ class ReplaceContainerImageNameTest implements RewriteTest {
               "yandex/clickhouse-server",
               "clickhouse/clickhouse-server"))
             .parser(JavaParser.fromJavaVersion()
-              //language=java
-              .dependsOn(
-                """
-                  package org.testcontainers.utility;
-                  public class DockerImageName {
-                      public DockerImageName(String image) {}
-                      public static DockerImageName parse(String image) { return new DockerImageName(image); }
-                  }
-                  """,
-                """
-                  package org.testcontainers.containers;
-                  import org.testcontainers.utility.DockerImageName;
-                  public class ClickHouseContainer {
-                      public ClickHouseContainer(DockerImageName image) {}
-                  }
-                  """)),
+              .classpathFromResources(new InMemoryExecutionContext(), "testcontainers-2", "testcontainers-clickhouse-2")),
           //language=java
           java(
             """
