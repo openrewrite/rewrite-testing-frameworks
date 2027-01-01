@@ -36,6 +36,117 @@ class RemoveTestPrefixTest implements RewriteTest {
           .recipe(new RemoveTestPrefix());
     }
 
+    @Test
+    void keepsOnlyTheOverloadCalledFromAnotherSource() {
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import org.junit.jupiter.params.ParameterizedTest;
+              import org.junit.jupiter.params.provider.ValueSource;
+
+              class ATest {
+                  @Test
+                  void testMethod() {
+                  }
+
+                  @ParameterizedTest
+                  @ValueSource(ints = 1)
+                  void testMethod(int n) {
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Test;
+              import org.junit.jupiter.params.ParameterizedTest;
+              import org.junit.jupiter.params.provider.ValueSource;
+
+              class ATest {
+                  @Test
+                  void testMethod() {
+                  }
+
+                  @ParameterizedTest
+                  @ValueSource(ints = 1)
+                  void method(int n) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class Caller {
+                  void call() {
+                      ATest fixture = new ATest();
+                      fixture.testMethod();
+                      Runnable task = fixture::testMethod;
+                      task.run();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsAnInheritedTestCalledFromAnotherSource() {
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+
+              class BaseTest {
+                  @Test
+                  void testGetConcurrent() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class ChildTest extends BaseTest {
+                  void call() {
+                      testGetConcurrent();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepsAnImpliedMethodSourceCalledFromAnotherSource() {
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.params.ParameterizedTest;
+              import org.junit.jupiter.params.provider.MethodSource;
+              import java.util.stream.Stream;
+
+              class ATest {
+                  @ParameterizedTest
+                  @MethodSource
+                  void testValues(String value) {
+                  }
+
+                  static Stream<String> testValues() {
+                      return Stream.of("value");
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class Caller {
+                  void call() {
+                      ATest.testValues();
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @DocumentExample
     @Test
     void removeTestPrefixes() {
