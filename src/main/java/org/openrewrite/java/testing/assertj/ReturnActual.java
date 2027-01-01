@@ -28,10 +28,18 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.staticanalysis.LambdaBlockToExpression;
 
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+
+import static java.util.Arrays.asList;
 
 public class ReturnActual extends Recipe {
     private static final MethodMatcher ASSERT_THAT = new MethodMatcher("org.assertj.core.api.Assertions assertThat(..)");
+
+    // These return an assertion of the same type on another object, such as the cause or some of the elements
+    private static final Set<String> NAVIGATION = new HashSet<>(asList(
+            "cause", "elements", "filteredOn", "filteredOnAssertions", "filteredOnNull", "getCause", "getRootCause", "rootCause"));
 
     @Getter
     final String displayName = "Collapse `assertThat` followed by `return` into single statement";
@@ -93,6 +101,9 @@ public class ReturnActual extends Recipe {
                 J.MethodInvocation current = mi;
                 while (current.getSelect() instanceof J.MethodInvocation) {
                     J.MethodInvocation select = (J.MethodInvocation) current.getSelect();
+                    if (NAVIGATION.contains(current.getSimpleName())) {
+                        return false;
+                    }
                     if (ASSERT_THAT.matches(select)) {
                         return !(select.getArguments().get(0) instanceof MethodCall) &&
                                !hasWildcardParameter(select) &&
