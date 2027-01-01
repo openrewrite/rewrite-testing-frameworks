@@ -34,6 +34,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
+import static org.openrewrite.java.testing.assertj.JUnitDelta.floatingPointDeltaType;
+import static org.openrewrite.java.testing.assertj.JUnitDelta.widenedTo;
+
 public class TestNgAssertionToAssertJ extends Recipe {
 
     @Getter
@@ -72,9 +75,9 @@ public class TestNgAssertionToAssertJ extends Recipe {
                     case "assertEqualsNoOrder":
                         return binary(method, ctx, args, "containsExactlyInAnyOrder(#{any()})");
                     case "assertEquals":
-                        return equals(method, ctx, args, "isEqualTo(#{any()})", "isCloseTo(#{any()}, within(#{any()}))");
+                        return equals(method, ctx, args, "isEqualTo(#{any()})", "isCloseTo");
                     case "assertNotEquals":
-                        return equals(method, ctx, args, "isNotEqualTo(#{any()})", "isNotCloseTo(#{any()}, within(#{any()}))");
+                        return equals(method, ctx, args, "isNotEqualTo(#{any()})", "isNotCloseTo");
                     case "fail":
                         return fail(method, ctx, args);
                     default:
@@ -128,14 +131,20 @@ public class TestNgAssertionToAssertJ extends Recipe {
                 if (args.size() == 2) {
                     return apply(method, ctx, "assertThat(#{any()})." + terminal, false, actual, expected);
                 }
-                if (args.size() == 3 && !TestNgAsserts.isFloatingPointType(args.get(2))) {
+                JavaType.Primitive deltaType = floatingPointDeltaType(method);
+                if (deltaType == null) {
+                    if (args.size() != 3 || method.getMethodType() == null) {
+                        return method; // Only the resolved overload tells a message from a delta
+                    }
                     return apply(method, ctx, "assertThat(#{any()}).as(#{any(String)})." + terminal, false, actual, args.get(2), expected);
                 }
+                String assertThat = "assertThat(" + widenedTo(deltaType, actual) + ")";
+                String isCloseTo = "." + closeTo + "(#{any()}, within(" + widenedTo(deltaType, args.get(2)) + "))";
                 if (args.size() == 3) {
-                    return apply(method, ctx, "assertThat(#{any()})." + closeTo, true, actual, expected, args.get(2));
+                    return apply(method, ctx, assertThat + isCloseTo, true, actual, expected, args.get(2));
                 }
                 // 4 args: (actual, expected, delta, message)
-                return apply(method, ctx, "assertThat(#{any()}).as(#{any(String)})." + closeTo, true, actual, args.get(3), expected, args.get(2));
+                return apply(method, ctx, assertThat + ".as(#{any(String)})" + isCloseTo, true, actual, args.get(3), expected, args.get(2));
             }
 
             private J.MethodInvocation apply(J.MethodInvocation method, ExecutionContext ctx, String template,

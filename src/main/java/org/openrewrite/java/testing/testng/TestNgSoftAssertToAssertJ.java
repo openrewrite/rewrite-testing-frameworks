@@ -26,9 +26,13 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
+
+import static org.openrewrite.java.testing.assertj.JUnitDelta.floatingPointDeltaType;
+import static org.openrewrite.java.testing.assertj.JUnitDelta.widenedTo;
 
 public class TestNgSoftAssertToAssertJ extends Recipe {
 
@@ -68,9 +72,9 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
                     case "assertNotSame":
                         return binary(method, ctx, select, args, "isNotSameAs(#{any()})");
                     case "assertEquals":
-                        return equals(method, ctx, select, args, "isEqualTo(#{any()})", "isCloseTo(#{any()}, within(#{any()}))");
+                        return equals(method, ctx, select, args, "isEqualTo(#{any()})", "isCloseTo");
                     case "assertNotEquals":
-                        return equals(method, ctx, select, args, "isNotEqualTo(#{any()})", "isNotCloseTo(#{any()}, within(#{any()}))");
+                        return equals(method, ctx, select, args, "isNotEqualTo(#{any()})", "isNotCloseTo");
                     case "assertEqualsNoOrder":
                         return binary(method, ctx, select, args, "containsExactlyInAnyOrder(#{any()})");
                     case "assertAll":
@@ -121,14 +125,20 @@ public class TestNgSoftAssertToAssertJ extends Recipe {
                 if (args.size() == 2) {
                     return apply(method, ctx, SELECT + "." + terminal, false, select, actual, expected);
                 }
-                if (args.size() == 3 && !TestNgAsserts.isFloatingPointType(args.get(2))) {
+                JavaType.Primitive deltaType = floatingPointDeltaType(method);
+                if (deltaType == null) {
+                    if (args.size() != 3 || method.getMethodType() == null) {
+                        return method; // Only the resolved overload tells a message from a delta
+                    }
                     return apply(method, ctx, SELECT + ".as(#{any(String)})." + terminal, false, select, actual, args.get(2), expected);
                 }
+                String assertThat = "#{any(org.assertj.core.api.SoftAssertions)}.assertThat(" + widenedTo(deltaType, actual) + ")";
+                String isCloseTo = "." + closeToTerminal + "(#{any()}, within(" + widenedTo(deltaType, args.get(2)) + "))";
                 if (args.size() == 3) {
-                    return apply(method, ctx, SELECT + "." + closeToTerminal, true, select, actual, expected, args.get(2));
+                    return apply(method, ctx, assertThat + isCloseTo, true, select, actual, expected, args.get(2));
                 }
                 // 4 args: (actual, expected, delta, message)
-                return apply(method, ctx, SELECT + ".as(#{any(String)})." + closeToTerminal, true, select, actual, args.get(3), expected, args.get(2));
+                return apply(method, ctx, assertThat + ".as(#{any(String)})" + isCloseTo, true, select, actual, args.get(3), expected, args.get(2));
             }
 
             private J.MethodInvocation apply(J.MethodInvocation method, ExecutionContext ctx, String template,

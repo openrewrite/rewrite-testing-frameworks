@@ -21,6 +21,7 @@ import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 
@@ -587,6 +588,74 @@ class TestNgToAssertJTest implements RewriteTest {
                       SoftAssertions softAssert = new SoftAssertions();
                       softAssert.assertThat(actual).isCloseTo(expected, within(delta));
                       softAssert.assertAll();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void softAssertDeltaTypeFollowsResolvedOverload() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.testng.asserts.SoftAssert;
+
+              class Test {
+                  void test(double d, float f, long elapsed, int count) {
+                      SoftAssert softAssert = new SoftAssert();
+                      softAssert.assertEquals(d, 1.0, 0);
+                      softAssert.assertEquals(d, 1.0, 0, "foo");
+                      softAssert.assertEquals(f, 1.0f, 0.001);
+                      softAssert.assertEquals(elapsed, 100, 10);
+                      softAssert.assertNotEquals(d, 1.0, count);
+                      softAssert.assertNotEquals(count, 5, 1.0, "foo");
+                      softAssert.assertAll();
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.SoftAssertions;
+
+              import static org.assertj.core.api.Assertions.within;
+
+              class Test {
+                  void test(double d, float f, long elapsed, int count) {
+                      SoftAssertions softAssert = new SoftAssertions();
+                      softAssert.assertThat(d).isCloseTo(1.0, within((double) 0));
+                      softAssert.assertThat(d).as("foo").isCloseTo(1.0, within((double) 0));
+                      softAssert.assertThat((double) f).isCloseTo(1.0f, within(0.001));
+                      softAssert.assertThat((float) elapsed).isCloseTo(100, within((float) 10));
+                      softAssert.assertThat(d).isNotCloseTo(1.0, within((double) count));
+                      softAssert.assertThat((double) count).as("foo").isNotCloseTo(5, within(1.0));
+                      softAssert.assertAll();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void softAssertUnresolvedOverloadIsNotChanged() {
+        rewriteRun(
+          // No overload takes these arguments, so the invocations have no method type to tell a delta from a message.
+          spec -> spec
+            .recipe(new TestNgSoftAssertToAssertJ())
+            .typeValidationOptions(TypeValidation.all().methodInvocations(false)),
+          //language=java
+          java(
+            """
+              import org.testng.asserts.SoftAssert;
+
+              import java.math.BigDecimal;
+
+              class Test {
+                  void test(SoftAssert softAssert, BigDecimal actual, BigDecimal expected, BigDecimal tolerance) {
+                      softAssert.assertEquals(actual, expected, tolerance);
+                      softAssert.assertNotEquals(actual, expected, tolerance, "foo");
                   }
               }
               """
