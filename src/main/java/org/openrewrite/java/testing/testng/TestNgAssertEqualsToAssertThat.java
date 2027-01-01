@@ -31,6 +31,7 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.List;
+import static java.util.Objects.requireNonNull;
 
 public class TestNgAssertEqualsToAssertThat extends Recipe {
 
@@ -143,7 +144,7 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
 
             private J.MethodInvocation scalarAssertion(J.MethodInvocation method, List<Expression> args, Expression actual, Expression expected, ExecutionContext ctx) {
                 if (args.size() == 2) {
-                    return JavaTemplate.builder("assertThat(#{any()}).isEqualTo(#{any()});")
+                    return JavaTemplate.builder("assertThat(" + comparedActual(method) + ").isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                             .build()
@@ -151,16 +152,15 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                 }
                 if (args.size() == 3 && !TestNgAsserts.isFloatingPointType(args.get(2))) {
                     Expression message = args.get(2);
-                    return JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isEqualTo(#{any()});")
+                    return JavaTemplate.builder("assertThat(" + comparedActual(method) + ").as(#{any(String)}).isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                             .build()
                             .apply(getCursor(), method.getCoordinates().replace(), actual, message, expected);
                 }
                 if (args.size() == 3) {
-                    // When actual is integral but delta is floating-point, use isEqualTo instead of isCloseTo
-                    // to avoid a type mismatch (e.g. AbstractIntegerAssert.isCloseTo requires Offset<Integer>, not Offset<Double>).
-                    if (isIntegralType(actual)) {
+                    // Two integral values that may differ by zero are equal
+                    if (isIntegralType(actual) && isIntegralType(expected) && TestNgAsserts.isLiteralZero(args.get(2))) {
                         return JavaTemplate.builder("assertThat(#{any()}).isEqualTo(#{any()});")
                                 .staticImports(ASSERTJ + ".assertThat")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
@@ -168,7 +168,7 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                                 .apply(getCursor(), method.getCoordinates().replace(), actual, expected);
                     }
                     maybeAddImport(ASSERTJ, "within");
-                    return JavaTemplate.builder("assertThat(#{any()}).isCloseTo(#{any()}, within(#{any()}));")
+                    return JavaTemplate.builder("assertThat(" + TestNgAsserts.widened(method, 0) + ").isCloseTo(#{any()}, within(" + TestNgAsserts.widened(method, 2) + "));")
                             .staticImports(ASSERTJ + ".assertThat", ASSERTJ + ".within")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                             .build()
@@ -177,7 +177,7 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
 
                 // The assertEquals is using a floating point with a delta argument and a message.
                 Expression message = args.get(3);
-                if (isIntegralType(actual)) {
+                if (isIntegralType(actual) && isIntegralType(expected) && TestNgAsserts.isLiteralZero(args.get(2))) {
                     return JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isEqualTo(#{any()});")
                             .staticImports(ASSERTJ + ".assertThat")
                             .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
@@ -185,11 +185,18 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                             .apply(getCursor(), method.getCoordinates().replace(), actual, message, expected);
                 }
                 maybeAddImport(ASSERTJ, "within");
-                return JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isCloseTo(#{any()}, within(#{any()}));")
+                return JavaTemplate.builder("assertThat(" + TestNgAsserts.widened(method, 0) + ").as(#{any(String)}).isCloseTo(#{any()}, within(" + TestNgAsserts.widened(method, 2) + "));")
                         .staticImports(ASSERTJ + ".assertThat", ASSERTJ + ".within")
                         .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                         .build()
                         .apply(getCursor(), method.getCoordinates().replace(), actual, message, expected, args.get(2));
+            }
+
+            private String comparedActual(J.MethodInvocation method) {
+                // AssertJ has an `isEqualTo(long)` for an `int`
+                return TypeUtils.asPrimitive(method.getArguments().get(0).getType()) == JavaType.Primitive.Int &&
+                       TypeUtils.asPrimitive(requireNonNull(method.getMethodType()).getParameterTypes().get(0)) == JavaType.Primitive.Long ?
+                        "#{any()}" : TestNgAsserts.widened(method, 0);
             }
 
             private boolean isIntegralType(Expression expression) {
