@@ -1036,8 +1036,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
     private static boolean noMatchers(List<Expression> args) {
         for (Expression arg : args) {
-            if (isMatcher(arg) || arg.getType() instanceof JavaType.Array &&
-                                  TypeUtils.isAssignableTo("org.hamcrest.Matcher", ((JavaType.Array) arg.getType()).getElemType())) {
+            if (HamcrestMatcherToAssertJ.isOrHoldsMatcher(arg.getType())) {
                 return false;
             }
         }
