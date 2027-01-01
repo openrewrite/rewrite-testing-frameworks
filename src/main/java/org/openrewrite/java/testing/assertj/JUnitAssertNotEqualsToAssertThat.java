@@ -58,6 +58,11 @@ public class JUnitAssertNotEqualsToAssertThat extends Recipe {
                 if (!ASSERT_NOT_EQUALS_MATCHER.matches(mi)) {
                     return mi;
                 }
+                if (mi.getArguments().get(0).getType() instanceof JavaType.Array ||
+                    mi.getArguments().get(1).getType() instanceof JavaType.Array) {
+                    // JUnit calls `equals`, which is identity for an array, where `isNotEqualTo` compares the elements
+                    return mi;
+                }
 
                 maybeRemoveImport(JUNIT);
                 maybeAddImport(ASSERTJ, "assertThat");
