@@ -80,7 +80,7 @@ public class TestNgAssertNotEqualsToAssertThat extends Recipe {
                             .build()
                             .apply(getCursor(), method.getCoordinates().replace(), actual, message, expected);
                 } else if (args.size() == 3) {
-                    if (isIntegralType(actual)) {
+                    if (isIntegralType(actual) && isIntegralType(expected) && TestNgAsserts.isLiteralZero(args.get(2))) {
                         method = JavaTemplate.builder("assertThat(#{any()}).isNotEqualTo(#{any()});")
                                 .staticImports(ASSERTJ + ".assertThat")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
@@ -88,7 +88,7 @@ public class TestNgAssertNotEqualsToAssertThat extends Recipe {
                                 .apply(getCursor(), method.getCoordinates().replace(), actual, expected);
                     } else {
                         maybeAddImport(ASSERTJ, "within");
-                        method = JavaTemplate.builder("assertThat(#{any()}).isNotCloseTo(#{any()}, within(#{any()}));")
+                        method = JavaTemplate.builder("assertThat(" + TestNgAsserts.widened(method, 0) + ").isNotCloseTo(#{any()}, within(" + TestNgAsserts.widened(method, 2) + "));")
                                 .staticImports(ASSERTJ + ".assertThat", ASSERTJ + ".within")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                                 .build()
@@ -96,7 +96,7 @@ public class TestNgAssertNotEqualsToAssertThat extends Recipe {
                     }
                 } else {
                     Expression message = args.get(3);
-                    if (isIntegralType(actual)) {
+                    if (isIntegralType(actual) && isIntegralType(expected) && TestNgAsserts.isLiteralZero(args.get(2))) {
                         method = JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isNotEqualTo(#{any()});")
                                 .staticImports(ASSERTJ + ".assertThat")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
@@ -104,7 +104,7 @@ public class TestNgAssertNotEqualsToAssertThat extends Recipe {
                                 .apply(getCursor(), method.getCoordinates().replace(), actual, message, expected);
                     } else {
                         maybeAddImport(ASSERTJ, "within");
-                        method = JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isNotCloseTo(#{any()}, within(#{any()}));")
+                        method = JavaTemplate.builder("assertThat(" + TestNgAsserts.widened(method, 0) + ").as(#{any(String)}).isNotCloseTo(#{any()}, within(" + TestNgAsserts.widened(method, 2) + "));")
                                 .staticImports(ASSERTJ + ".assertThat", ASSERTJ + ".within")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                                 .build()
