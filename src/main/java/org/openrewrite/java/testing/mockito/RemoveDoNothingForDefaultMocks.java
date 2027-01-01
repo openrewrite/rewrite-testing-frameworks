@@ -210,6 +210,10 @@ public class RemoveDoNothingForDefaultMocks extends Recipe {
                         if (isDoNothingOnMockField(mi)) {
                             // Retain because if removed would leave a dangling -> producing uncompilable code
                             Object value = getCursor().getParentTreeCursor().getValue();
+                            if (value instanceof J.If || value instanceof J.If.Else || value instanceof Loop || value instanceof J.Label) {
+                                // An `if`, `else`, loop or label without braces needs its statement
+                                return mi;
+                            }
                             if (value instanceof J.Lambda || value instanceof J.Case && ((J.Case) value).getStatements().isEmpty()) {
                                 return mi;
                             }

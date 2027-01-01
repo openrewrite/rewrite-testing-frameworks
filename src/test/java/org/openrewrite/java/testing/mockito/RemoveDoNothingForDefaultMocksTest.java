@@ -617,6 +617,36 @@ class RemoveDoNothingForDefaultMocksTest implements RewriteTest {
         );
     }
 
+    @Test
+    void keepOnlyStatementOfIfOrLoop() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.Test;
+              import org.junit.runner.RunWith;
+              import org.mockito.Mock;
+              import org.mockito.junit.MockitoJUnitRunner;
+
+              import static org.mockito.Mockito.doNothing;
+
+              @RunWith(MockitoJUnitRunner.StrictStubs.class)
+              public class MyTest {
+                  @Mock
+                  Runnable task;
+
+                  private void stub(boolean b) {
+                      if (b) doNothing().when(task).run();
+                      if (b) task.run();
+                      else doNothing().when(task).run();
+                      for (int i = 0; i < 2; i++) doNothing().when(task).run();
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
