@@ -147,4 +147,39 @@ class AssertFalseEqualToAssertNotEqualsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void qualifyWhereInheritedMethodHidesTheImport() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static void assertNotEquals(Object unexpected, Object actual) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertFalse;
+
+              class Test extends Base {
+                  void test(String a, String b) {
+                      assertFalse(a.equals(b));
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class Test extends Base {
+                  void test(String a, String b) {
+                      Assertions.assertNotEquals(a, b);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

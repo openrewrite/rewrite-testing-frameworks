@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 
@@ -46,11 +47,14 @@ public class AssertFalseEqualsToAssertNotEquals extends Recipe {
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (ASSERT_FALSE.matches(method) && isEquals(method.getArguments().get(0))) {
                     StringBuilder sb = new StringBuilder();
+                    boolean unqualified = mi.getSelect() == null && !isHidden("assertNotEquals");
                     Object[] args;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         maybeRemoveImport("org.junit.jupiter.api.Assertions");
                         maybeAddImport("org.junit.jupiter.api.Assertions", "assertNotEquals");
                     } else {
+                        maybeRemoveImport("org.junit.jupiter.api.Assertions.assertFalse");
+                        maybeAddImport("org.junit.jupiter.api.Assertions");
                         sb.append("Assertions.");
                     }
                     sb.append("assertNotEquals(#{any(java.lang.Object)}, #{any(java.lang.Object)}");
@@ -62,7 +66,7 @@ public class AssertFalseEqualsToAssertNotEquals extends Recipe {
                     J.MethodInvocation s = (J.MethodInvocation) method.getArguments().get(0);
                     args = method.getArguments().size() == 2 ? new Object[]{s.getSelect(), s.getArguments().get(0), mi.getArguments().get(1)} : new Object[]{s.getSelect(), s.getArguments().get(0)};
                     JavaTemplate t;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         t = JavaTemplate.builder(sb.toString())
                                 .staticImports("org.junit.jupiter.api.Assertions.assertNotEquals")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
@@ -76,6 +80,15 @@ public class AssertFalseEqualsToAssertNotEquals extends Recipe {
                     return  t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private boolean isEquals(Expression expr) {
