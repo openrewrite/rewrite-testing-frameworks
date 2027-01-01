@@ -82,7 +82,7 @@ public class TruthThrowableAssertions extends Recipe {
                             maybeRemoveImport("com.google.common.truth.Truth");
                             maybeRemoveImport("com.google.common.truth.Truth.assertThat");
                             maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
-                            return JavaTemplate.builder("assertThat(#{any()}).hasMessageMatching(#{any(java.lang.String)})")
+                            return JavaTemplate.builder("assertThat(#{any()}).hasMessageFindingMatch(#{any(java.lang.String)})")
                                     .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                                     .staticImports("org.assertj.core.api.Assertions.assertThat")
                                     .build()

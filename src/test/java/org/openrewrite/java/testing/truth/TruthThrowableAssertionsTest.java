@@ -145,7 +145,7 @@ class TruthThrowableAssertionsTest implements RewriteTest {
               class Test {
                   void test() {
                       Exception e = new IllegalArgumentException("Invalid argument provided");
-                      assertThat(e).hasMessageMatching("(?i:invalid)");
+                      assertThat(e).hasMessageFindingMatch("(?i:invalid)");
                   }
               }
               """
