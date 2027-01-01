@@ -1571,7 +1571,8 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
               class MyTest {
                   void test(int[] array) {
                       int i = array[5];
-                      assertThrows(IllegalStateException.class, () -> use(i));
+                      assertThrows(IllegalStateException.class, () ->
+                          use(i));
                   }
 
                   void use(int i) {}

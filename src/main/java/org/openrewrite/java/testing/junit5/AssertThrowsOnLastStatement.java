@@ -236,7 +236,8 @@ public class AssertThrowsOnLastStatement extends Recipe {
                 JavaType expected = classType != null && classType.getTypeParameters().size() == 1 ? classType.getTypeParameters().get(0) : null;
                 boolean kotlin = getCursor().firstEnclosing(K.CompilationUnit.class) != null;
                 List<NameTree> handled = testMethod.getThrows() == null ? emptyList() : testMethod.getThrows();
-                return thrown -> expected == null ||
+                // Kotlin's `X::class.java` has the type `Class<T>`, which doesn't tell the exception
+                return thrown -> !(expected instanceof JavaType.FullyQualified) ||
                         TypeUtils.isAssignableTo(expected, thrown) ||
                         TypeUtils.isAssignableTo(thrown, expected) ||
                         !kotlin && isChecked(thrown) && handled.stream().noneMatch(h -> TypeUtils.isAssignableTo(h.getType(), thrown));
