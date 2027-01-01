@@ -1520,6 +1520,33 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
+    void kotlinCodeThatThrowsSubclassOfExpectedExceptionStaysInLambda() {
+        //language=kotlin
+        rewriteRun(
+          kotlin(
+            """
+              import org.junit.jupiter.api.Assertions.assertThrows
+
+              class MyTest {
+                  fun test(array: IntArray, count: Int) {
+                      assertThrows(RuntimeException::class.java) {
+                          val i = array[5]
+                          use(i)
+                      }
+                      assertThrows(RuntimeException::class.java) {
+                          val i = 1 / count
+                          use(i)
+                      }
+                  }
+
+                  fun use(i: Int) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void codeThatThrowsOtherExceptionMovesOutOfLambda() {
         //language=java
         rewriteRun(
