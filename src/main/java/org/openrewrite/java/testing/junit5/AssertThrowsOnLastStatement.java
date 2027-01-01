@@ -146,7 +146,10 @@ public class AssertThrowsOnLastStatement extends Recipe {
                     // move all the statements from the body into before the method invocation, except last one
                     return ListUtils.flatMap(lambdaStatements, (idx, lambdaStatement) -> {
                         if (idx < lambdaStatements.size() - 1) {
-                            return lambdaStatement.withPrefix(methodStatement.getPrefix().withComments(emptyList()));
+                            String whitespace = methodStatement.getPrefix().getComments().isEmpty() ?
+                                    methodStatement.getPrefix().getWhitespace() : methodStatement.getPrefix().getLastWhitespace();
+                            return lambdaStatement.withPrefix(Space.build(methodStatement.getPrefix().getWhitespace(),
+                                    ListUtils.map(lambdaStatement.getPrefix().getComments(), c -> c.withSuffix(whitespace))));
                         }
 
                         J.MethodInvocation newAssertThrows = methodInvocation.withArguments(
