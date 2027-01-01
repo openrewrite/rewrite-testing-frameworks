@@ -654,4 +654,53 @@ class PowerMockWhiteboxInvokeMethodToJavaReflectionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepsCallWhoseMethodIsNotCertain() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class MyService {
+                  private void over(int i) {
+                  }
+
+                  private void over(String s) {
+                  }
+
+                  private void single(String s) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.powermock.reflect.Whitebox;
+
+              class MyServiceTest {
+                  void test(MyService service, Object o) throws Exception {
+                      Whitebox.invokeMethod(service, "over", o);
+                      Whitebox.invokeMethod(service, "over", new Class[]{String.class}, "a");
+                      Whitebox.invokeMethod(service, "single", o);
+                  }
+              }
+              """,
+            """
+              import org.powermock.reflect.Whitebox;
+
+              import java.lang.reflect.Method;
+
+              class MyServiceTest {
+                  void test(MyService service, Object o) throws Exception {
+                      Whitebox.invokeMethod(service, "over", o);
+                      Whitebox.invokeMethod(service, "over", new Class[]{String.class}, "a");
+                      Method singleMethod = MyService.class.getDeclaredMethod("single", String.class);
+                      singleMethod.setAccessible(true);
+                      singleMethod.invoke(service, o);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
