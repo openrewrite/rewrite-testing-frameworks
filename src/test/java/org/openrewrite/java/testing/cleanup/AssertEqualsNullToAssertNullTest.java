@@ -184,4 +184,102 @@ class AssertEqualsNullToAssertNullTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void qualifyWhereAnotherAssertNullIsInScope() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static void assertNull(Object o) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class InheritedTest extends Base {
+                  void test(String s) {
+                      assertEquals(null, s);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class InheritedTest extends Base {
+                  void test(String s) {
+                      Assertions.assertNull(s);
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class OuterTest {
+                  void assertNull(String s) {
+                  }
+
+                  class Inner {
+                      void test(String s) {
+                          assertEquals(null, s, "message");
+                      }
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class OuterTest {
+                  void assertNull(String s) {
+                  }
+
+                  class Inner {
+                      void test(String s) {
+                          Assertions.assertNull(s, "message");
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void qualifiedCallWhereAnotherAssertNullIsInScope() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class QualifiedTest {
+                  void assertNull(Object o) {
+                  }
+
+                  void test(String s) {
+                      Assertions.assertEquals(null, s);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class QualifiedTest {
+                  void assertNull(Object o) {
+                  }
+
+                  void test(String s) {
+                      Assertions.assertNull(s);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
