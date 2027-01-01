@@ -1152,7 +1152,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             return false;
         }
         J.MethodInvocation inner = (J.MethodInvocation) negated;
-        return !NEGATABLE.contains(inner.getSimpleName()) || HamcrestMatcherToAssertJ.takesMatcher(inner);
+        return !NEGATABLE.contains(inner.getSimpleName()) || HamcrestMatcherToAssertJ.takesMatcher(inner) ||
+               HamcrestNotMatcherToAssertJ.hasSeveralItems(inner);
     }
 
     private static boolean isValueMatcher(Expression matcher) {
