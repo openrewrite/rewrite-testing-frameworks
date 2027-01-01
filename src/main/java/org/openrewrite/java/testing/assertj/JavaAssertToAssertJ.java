@@ -177,7 +177,7 @@ public class JavaAssertToAssertJ extends ScanningRecipe<AddDependency.Accumulato
      * A method that a class declares or inherits hides a static import of the same name,
      * and so does one that an anonymous class declares or inherits.
      */
-    private static boolean hidesAssertThat(Cursor cursor) {
+    static boolean hidesAssertThat(Cursor cursor) {
         return cursor.getPathAsStream().anyMatch(t ->
                 t instanceof J.ClassDeclaration && hasAssertThat(((J.ClassDeclaration) t).getType()) ||
                 t instanceof J.NewClass && anonymousClassHasAssertThat((J.NewClass) t));
