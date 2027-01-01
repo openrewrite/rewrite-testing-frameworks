@@ -77,6 +77,63 @@ class PowerMockWhiteboxInvokeMethodToJavaReflectionTest implements RewriteTest {
     }
 
     @Test
+    void keepsCallWhoseExceptionTheTestExpects() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-4", "hamcrest-3", "powermock-core-1", "powermock-reflect-1")),
+          java(
+            """
+              class MyService {
+                  private MyService(int limit) {
+                      throw new IllegalArgumentException();
+                  }
+
+                  private void fail() {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import org.junit.Rule;
+              import org.junit.Test;
+              import org.junit.rules.ExpectedException;
+              import org.powermock.reflect.Whitebox;
+
+              public class MyServiceTest {
+                  @Rule
+                  public ExpectedException thrown = ExpectedException.none();
+
+                  MyService service;
+
+                  @Test(expected = IllegalStateException.class)
+                  public void attribute() throws Exception {
+                      Whitebox.invokeMethod(service, "fail");
+                  }
+
+                  @Test
+                  public void rule() throws Exception {
+                      thrown.expect(IllegalStateException.class);
+                      Whitebox.invokeMethod(service, "fail");
+                  }
+
+                  @Test
+                  public void caught() throws Exception {
+                      try {
+                          Whitebox.invokeMethod(service, "fail");
+                      } catch (IllegalStateException e) {
+                          System.out.println("expected");
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void invokeMethodWithArgs() {
         //language=java
         rewriteRun(
