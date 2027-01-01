@@ -523,6 +523,51 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
     }
 
     @Test
+    void simplifyHasSizeOfTheExpectedElements() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+              import java.util.*;
+
+              class Test {
+                  void test(List<String> list, List<String> expected, String[] array, Map<String, String> map, Map<String, String> map2, double[] doubles) {
+                      assertThat(list).hasSize(expected.size()).containsExactlyElementsOf(expected);
+                      assertThat(list).hasSize(array.length).containsExactly(array);
+                      assertThat(list).hasSize(2).containsExactly(new String[]{"a", "b"});
+                      assertThat(list).hasSize(0).containsExactly();
+                      assertThat(list).hasSize(2).containsExactlyElementsOf(Arrays.asList("a", "b"));
+                      assertThat(map).hasSize(map2.size()).containsExactlyEntriesOf(map2);
+                      assertThat(map).hasSize(1).containsExactlyInAnyOrderEntriesOf(Map.of("a", "b"));
+                      assertThat(doubles).hasSize(1).containsExactly(new double[]{1.0}, within(0.1));
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+              import java.util.*;
+
+              class Test {
+                  void test(List<String> list, List<String> expected, String[] array, Map<String, String> map, Map<String, String> map2, double[] doubles) {
+                      assertThat(list).containsExactlyElementsOf(expected);
+                      assertThat(list).containsExactly(array);
+                      assertThat(list).containsExactly(new String[]{"a", "b"});
+                      assertThat(list).containsExactly();
+                      assertThat(list).containsExactlyElementsOf(Arrays.asList("a", "b"));
+                      assertThat(map).containsExactlyEntriesOf(map2);
+                      assertThat(map).containsExactlyInAnyOrderEntriesOf(Map.of("a", "b"));
+                      assertThat(doubles).containsExactly(new double[]{1.0}, within(0.1));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void preservesMethodArguments() {
         rewriteRun(
           //language=java
@@ -615,6 +660,34 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
                       void test(Object obj, String str) {
                           assertThat(obj).isNotNull().matches(Objects::isNull);
                           assertThat(str).isNotNull().matches(s -> s == null || s.isEmpty());
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void doesNotSimplifyHasSizeThatMayDifferFromContainsExactly() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+                  import java.util.*;
+
+                  class Test {
+                      void test(List<String> list, List<String> expected, String[] array, int size, Map<String, String> map, Map<String, String> map2, List<String[]> arrays) {
+                          assertThat(list).hasSize(3).containsExactly("a", "b");
+                          assertThat(list).hasSize(size).containsExactly("a");
+                          assertThat(list).hasSize(3).containsExactly(array);
+                          assertThat(list).hasSize(3).containsExactlyElementsOf(expected);
+                          assertThat(list).hasSize(list.size()).containsExactlyElementsOf(expected);
+                          assertThat(list).hasSize(1).containsExactlyInAnyOrderElementsOf(List.of(array));
+                          assertThat(list).hasSize(1).containsExactlyElementsOf(new ArrayList<>(expected));
+                          assertThat(map).hasSize(1).containsExactlyEntriesOf(map2);
+                          assertThat(map).hasSize(2).containsExactlyEntriesOf(Map.of("a", "b"));
+                          assertThat(arrays).hasSize(2).containsExactly(new String[]{"a", "b"});
                       }
                   }
                   """
