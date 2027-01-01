@@ -97,8 +97,8 @@ class MigrateTruthToAssertJTest implements RewriteTest {
               class Test {
                   void test() {
                       String str = "hello world";
-                      assertThat(str).matches("h.*d");
-                      assertThat(str).doesNotMatch("foo");
+                      assertThat(str).containsPattern("h.*d");
+                      assertThat(str).doesNotContainPattern("foo");
                       assertThat(str).hasSize(11);
                       assertThat(str).startsWith("hello");
                       assertThat(str).endsWith("world");

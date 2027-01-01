@@ -70,10 +70,10 @@ recipeList:
   # String assertions
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: "com.google.common.truth.StringSubject containsMatch(..)"
-      newMethodName: matches
+      newMethodName: containsPattern
   - org.openrewrite.java.ChangeMethodName:
       methodPattern: "com.google.common.truth.StringSubject doesNotContainMatch(..)"
-      newMethodName: doesNotMatch
+      newMethodName: doesNotContainPattern
   - org.openrewrite.java.ChangeType:
       oldFullyQualifiedTypeName: com.google.common.truth.StringSubject
       newFullyQualifiedTypeName: org.assertj.core.api.AbstractStringAssert
