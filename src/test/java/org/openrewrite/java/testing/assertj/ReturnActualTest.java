@@ -154,6 +154,40 @@ class ReturnActualTest implements RewriteTest {
         );
     }
 
+    @Test
+    void returnTypeAsWideAsActual() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.HashMap;
+              import java.util.Map;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  Map<String, String> test(HashMap<String, String> map) {
+                      assertThat(map).isNotEmpty();
+                      return map;
+                  }
+              }
+              """,
+            """
+              import java.util.HashMap;
+              import java.util.Map;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  Map<String, String> test(HashMap<String, String> map) {
+                      return assertThat(map).isNotEmpty().actual();
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -264,6 +298,37 @@ class ReturnActualTest implements RewriteTest {
                       Node test(Node node) {
                           assertThat(node).extracting(Node::getParent).isNotNull();
                           return node;
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void noChangeWhenActualHasAWiderType() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.HashMap;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      HashMap<String, String> map(HashMap<String, String> map) {
+                          assertThat(map).isNotEmpty();
+                          return map;
+                      }
+
+                      StringBuilder builder(StringBuilder builder) {
+                          assertThat(builder).isNotEmpty();
+                          return builder;
+                      }
+
+                      java.sql.Timestamp timestamp(java.sql.Timestamp timestamp) {
+                          assertThat(timestamp).isNotNull();
+                          return timestamp;
                       }
                   }
                   """
