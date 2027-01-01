@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaParser;
 import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 
@@ -52,6 +53,14 @@ public class RemoveTimesZeroAndOne extends Recipe {
                         J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
                         if (TIMES_MATCHER.matches(mi) && J.Literal.isLiteralValue(mi.getArguments().get(0), 0)) {
                             maybeRemoveImport("org.mockito.Mockito.times");
+                            if (isNeverHidden()) {
+                                maybeAddImport("org.mockito.Mockito");
+                                return JavaTemplate.builder("Mockito.never()")
+                                        .imports("org.mockito.Mockito")
+                                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "mockito-core"))
+                                        .build()
+                                        .apply(getCursor(), mi.getCoordinates().replace());
+                            }
                             maybeAddImport("org.mockito.Mockito", "never");
                             return JavaTemplate.builder("never()")
                                     .staticImports("org.mockito.Mockito.never")
@@ -81,6 +90,15 @@ public class RemoveTimesZeroAndOne extends Recipe {
                             }
                         }
                         return mi;
+                    }
+
+                    /**
+                     * Whether an enclosing class declares or inherits a method `never`, which hides a statically imported one.
+                     */
+                    private boolean isNeverHidden() {
+                        return Scope.at(getCursor()).lookup("never", Scope.Namespace.METHOD)
+                                .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                                .isPresent();
                     }
                 }
         );
