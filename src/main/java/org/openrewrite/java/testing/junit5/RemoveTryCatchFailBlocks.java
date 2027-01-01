@@ -16,20 +16,25 @@
 package org.openrewrite.java.testing.junit5;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.*;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.*;
 
 import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static java.util.Collections.singleton;
+import static java.util.Collections.singletonList;
 
 public class RemoveTryCatchFailBlocks extends Recipe {
     private static final MethodMatcher ASSERT_FAIL_NO_ARG = new MethodMatcher("org.junit.jupiter.api.Assertions fail()");
@@ -70,6 +75,10 @@ public class RemoveTryCatchFailBlocks extends Recipe {
                 }
             }.reduce(try_, new AtomicBoolean(false), getCursor().getParentOrThrow());
             if (returnFound.get()) {
+                return try_;
+            }
+            Cursor body = new Cursor(getCursor(), jtry.getBody());
+            if (!Scope.lambdaCanCapture(singletonList(body)) || jumpsOut(jtry.getBody())) {
                 return try_;
             }
 
@@ -119,6 +128,34 @@ public class RemoveTryCatchFailBlocks extends Recipe {
 
             // Fall back to making no change at all
             return try_;
+        }
+
+        /**
+         * Whether a `break` or `continue` leaves the block, which it can't do from a lambda.
+         */
+        private static boolean jumpsOut(J.Block block) {
+            return new JavaIsoVisitor<AtomicBoolean>() {
+                @Override
+                public J.Break visitBreak(J.Break breakStatement, AtomicBoolean found) {
+                    if (!isTargetInBlock(breakStatement.getLabel(), it -> it instanceof Loop || it instanceof J.Switch)) {
+                        found.set(true);
+                    }
+                    return breakStatement;
+                }
+
+                @Override
+                public J.Continue visitContinue(J.Continue continueStatement, AtomicBoolean found) {
+                    if (!isTargetInBlock(continueStatement.getLabel(), it -> it instanceof Loop)) {
+                        found.set(true);
+                    }
+                    return continueStatement;
+                }
+
+                private boolean isTargetInBlock(J.@Nullable Identifier label, Predicate<Object> target) {
+                    return getCursor().getPathAsStream().anyMatch(it -> label == null ? target.test(it) :
+                            it instanceof J.Label && ((J.Label) it).getLabel().getSimpleName().equals(label.getSimpleName()));
+                }
+            }.reduce(block, new AtomicBoolean()).get();
         }
 
         private static boolean isException(Expression expression) {
