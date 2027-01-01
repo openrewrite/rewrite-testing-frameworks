@@ -123,4 +123,89 @@ class LifecycleNonPrivateTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepPrivateWhereASubclassHasTheSameMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeEach;
+
+              class BaseTest {
+                  private int value;
+
+                  @BeforeEach
+                  private void setUp() {
+                      value = 1;
+                  }
+
+                  int value() {
+                      setUp();
+                      return value;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class MyTest extends BaseTest {
+                  void setUp() {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void subclassInAnotherPackageOrWithOtherParameters() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.junit.jupiter.api.BeforeEach;
+
+              public class BaseTest {
+                  @BeforeEach
+                  private void setUp() {
+                  }
+              }
+              """,
+            """
+              package a;
+
+              import org.junit.jupiter.api.BeforeEach;
+
+              public class BaseTest {
+                  @BeforeEach
+                  void setUp() {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package a;
+
+              class OverloadTest extends BaseTest {
+                  void setUp(int value) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              package b;
+
+              class MyTest extends a.BaseTest {
+                  void setUp() {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
