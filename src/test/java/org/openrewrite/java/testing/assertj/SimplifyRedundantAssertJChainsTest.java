@@ -648,6 +648,25 @@ class SimplifyRedundantAssertJChainsTest implements RewriteTest {
         }
 
         @Test
+        void doesNotSimplifyIsNotNullBeforeIsEqualToIgnoringCaseOfNull() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class Test {
+                      void test(String str, String other) {
+                          assertThat(str).isNotNull().isEqualToIgnoringCase(null);
+                          assertThat(str).isNotNull().isEqualToIgnoringCase(other);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void doesNotSimplifyIsNotNullBeforeMatchesPredicate() {
             rewriteRun(
               //language=java
