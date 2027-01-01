@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.cleanup;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -27,10 +28,13 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 public class AssertFalseEqualsToAssertNotEquals extends Recipe {
     private static final MethodMatcher ASSERT_FALSE = new MethodMatcher(
             "org.junit.jupiter.api.Assertions assertFalse(..)");
+    private static final MethodMatcher EQUALS = new MethodMatcher("java.lang.Object equals(java.lang.Object)", true);
 
     @Getter
     final String displayName = "Replace JUnit `assertFalse(a.equals(b))` to `assertNotEquals(a,b)`";
@@ -85,9 +89,24 @@ public class AssertFalseEqualsToAssertNotEquals extends Recipe {
 
                 J.MethodInvocation methodInvocation = (J.MethodInvocation) expr;
 
-                return "equals".equals(methodInvocation.getName().getSimpleName()) &&
-                        methodInvocation.getArguments().size() == 1 &&
-                        !isNullLiteral(methodInvocation.getArguments().get(0));
+                return EQUALS.matches(methodInvocation) &&
+                        isValue(methodInvocation.getSelect()) &&
+                        !isNullLiteral(methodInvocation.getArguments().get(0)) &&
+                        !isOtherPrimitive(methodInvocation.getSelect(), methodInvocation.getArguments().get(0));
+            }
+
+            private boolean isValue(@Nullable Expression select) {
+                return select != null && !(select instanceof J.Identifier && "super".equals(((J.Identifier) select).getSimpleName()));
+            }
+
+            /**
+             * A `Long` never equals the `Integer` that an `int` is boxed to, but `assertNotEquals(Long, int)` compares them as `long`.
+             */
+            private boolean isOtherPrimitive(Expression wrapper, Expression argument) {
+                JavaType.FullyQualified boxed = TypeUtils.asFullyQualified(wrapper.getType());
+                JavaType.Primitive unboxed = boxed == null ? null : JavaType.Primitive.fromClassName(boxed.getFullyQualifiedName());
+                return unboxed != null && unboxed != JavaType.Primitive.String &&
+                        argument.getType() instanceof JavaType.Primitive && argument.getType() != unboxed;
             }
 
             private boolean isNullLiteral(Expression expr) {

@@ -1413,4 +1413,31 @@ class MinimumJreConditionsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void valueAndVersionsCombined() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import org.junit.jupiter.api.condition.DisabledOnJre;
+              import org.junit.jupiter.api.condition.EnabledOnJre;
+              import org.junit.jupiter.api.condition.JRE;
+
+              class MyTest {
+                  @Test
+                  @EnabledOnJre(value = JRE.JAVA_11, versions = 21)
+                  void enabled() {
+                  }
+
+                  @Test
+                  @DisabledOnJre(value = JRE.JAVA_11, versions = 21)
+                  void disabled() {
+                  }
+              }
+              """
+          )
+        );
+    }
 }
