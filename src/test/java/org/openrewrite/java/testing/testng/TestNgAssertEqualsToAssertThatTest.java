@@ -67,6 +67,69 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void pathsNestedArraysAndNulls() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.nio.file.Path;
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(Path path, Path otherPath, int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertEquals(path, otherPath);
+                      assertEquals(matrix, otherMatrix);
+                      assertEquals(matrix, otherMatrix, "message");
+                      assertEquals(list, null);
+                      assertEquals(null, string);
+                  }
+              }
+              """,
+            """
+              import java.nio.file.Path;
+              import java.util.*;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(Path path, Path otherPath, int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertThat(path).isEqualTo(otherPath);
+                      assertThat(matrix).isDeepEqualTo(otherMatrix);
+                      assertThat(matrix).as("message").isDeepEqualTo(otherMatrix);
+                      assertThat(list).isEqualTo(null);
+                      assertThat(string).isEqualTo(null);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepElementsOfOtherTypes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(List<? extends Number> numbers, List<Integer> integers, List<String> strings, Collection<Object> objects, int[][][] cube, int[][][] otherCube) {
+                      assertEquals(numbers, integers);
+                      assertEquals(strings, objects);
+                      assertEquals(cube, otherCube);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void arraysUseContainsExactly() {
         rewriteRun(
           //language=java

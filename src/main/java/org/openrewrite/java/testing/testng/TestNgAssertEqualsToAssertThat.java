@@ -16,6 +16,7 @@
 package org.openrewrite.java.testing.testng;
 
 import lombok.Getter;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.Recipe;
@@ -57,12 +58,29 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                 List<Expression> args = method.getArguments();
                 Expression actual = args.get(0);
                 Expression expected = args.get(1);
+                if (J.Literal.isLiteralValue(actual.unwrap(), null) && !J.Literal.isLiteralValue(expected.unwrap(), null)) {
+                    // `assertThat(null)` is an ambiguous method call
+                    actual = expected;
+                    expected = args.get(0);
+                }
                 JavaType actualType = actual.getType();
+                JavaType.Array actualArray = TypeUtils.asArray(actualType);
+                boolean nestedArray = actualArray != null && actualArray.getElemType() instanceof JavaType.Array;
+                if (nestedArray && ((JavaType.Array) actualArray.getElemType()).getElemType() instanceof JavaType.Array ||
+                    !isElementTypeCompatible(actualType, expected.getType())) {
+                    return method;
+                }
 
                 maybeRemoveImport("org.testng.Assert");
                 maybeAddImport(ASSERTJ, "assertThat");
 
-                if (TypeUtils.asArray(actualType) != null) {
+                if (J.Literal.isLiteralValue(expected.unwrap(), null) || TypeUtils.isAssignableTo("java.nio.file.Path", actualType)) {
+                    return scalarAssertion(method, args, actual, expected, ctx);
+                }
+                if (nestedArray) {
+                    return nestedArrayAssertion(method, args, actual, expected, ctx);
+                }
+                if (actualArray != null) {
                     return arrayAssertion(method, args, actual, expected, ctx);
                 }
                 // Iterators are single-pass; `isEqualTo` would compare iterator identity. Convert through
@@ -78,6 +96,43 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                     return elementsOfAssertion(method, args, actual, expected, "containsExactlyElementsOf", ctx);
                 }
                 return scalarAssertion(method, args, actual, expected, ctx);
+            }
+
+            /**
+             * `assertThat(Iterable<E>).containsExactlyElementsOf(..)` takes an `Iterable<? extends E>`, where TestNG takes
+             * elements of any type.
+             */
+            private boolean isElementTypeCompatible(@Nullable JavaType actual, @Nullable JavaType expected) {
+                JavaType.Parameterized actualType = TypeUtils.asParameterized(actual);
+                JavaType.Parameterized expectedType = TypeUtils.asParameterized(expected);
+                if (!TypeUtils.isAssignableTo("java.lang.Iterable", actual) && !TypeUtils.isAssignableTo("java.util.Iterator", actual) ||
+                    actualType == null || actualType.getTypeParameters().size() != 1) {
+                    return true;
+                }
+                JavaType element = actualType.getTypeParameters().get(0);
+                if (element instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) element).getName())) {
+                    return false;
+                }
+                if (expectedType == null || expectedType.getTypeParameters().size() != 1) {
+                    return true;
+                }
+                JavaType expectedElement = expectedType.getTypeParameters().get(0);
+                return TypeUtils.isOfType(element, expectedElement) || TypeUtils.isAssignableTo(element, expectedElement);
+            }
+
+            private J.MethodInvocation nestedArrayAssertion(J.MethodInvocation method, List<Expression> args, Expression actual, Expression expected, ExecutionContext ctx) {
+                if (args.size() == 2) {
+                    return JavaTemplate.builder("assertThat(#{any()}).isDeepEqualTo(#{any()});")
+                            .staticImports(ASSERTJ + ".assertThat")
+                            .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
+                            .build()
+                            .apply(getCursor(), method.getCoordinates().replace(), actual, expected);
+                }
+                return JavaTemplate.builder("assertThat(#{any()}).as(#{any(String)}).isDeepEqualTo(#{any()});")
+                        .staticImports(ASSERTJ + ".assertThat")
+                        .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
+                        .build()
+                        .apply(getCursor(), method.getCoordinates().replace(), actual, args.get(2), expected);
             }
 
             private J.MethodInvocation arrayAssertion(J.MethodInvocation method, List<Expression> args, Expression actual, Expression expected, ExecutionContext ctx) {
