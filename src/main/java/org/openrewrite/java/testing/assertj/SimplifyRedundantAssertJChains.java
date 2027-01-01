@@ -50,6 +50,8 @@ public class SimplifyRedundantAssertJChains extends Recipe {
     // Matcher for isNotNull() method - use wildcard to match any AbstractAssert subclass
     private static final MethodMatcher isNotNullMatcher = new MethodMatcher("org.assertj.core.api..* isNotNull()");
 
+    private static final MethodMatcher isEqualToIgnoringCaseMatcher = new MethodMatcher("org.assertj.core.api..* isEqualToIgnoringCase(..)");
+
     // Matchers for assertions that already imply non-null - use wildcards for flexibility
     private static final MethodMatcher[] nonNullImplyingMatchers = {
             // String assertions
@@ -63,7 +65,7 @@ public class SimplifyRedundantAssertJChains extends Recipe {
             new MethodMatcher("org.assertj.core.api..* endsWith(..)"),
             // Not AbstractAssert#matches(Predicate), which hands a null actual to the predicate
             new MethodMatcher("org.assertj.core.api.AbstractCharSequenceAssert matches(..)", true),
-            new MethodMatcher("org.assertj.core.api..* isEqualToIgnoringCase(..)"),
+            isEqualToIgnoringCaseMatcher,
 
             // More assertions that imply non-null - using wildcards consistently
             exactSizeImplyingMatchers,
@@ -125,7 +127,7 @@ public class SimplifyRedundantAssertJChains extends Recipe {
                 // Check for isNotNull() followed by an assertion that implies non-null
                 if (isNotNullMatcher.matches(select)) {
                     for (MethodMatcher matcher : nonNullImplyingMatchers) {
-                        if (matcher.matches(mi)) {
+                        if (matcher.matches(mi) && !mayExpectNull(mi)) {
                             // Remove the redundant isNotNull() by returning the method with the select's select
                             return mi.withSelect(select.getSelect());
                         }
@@ -170,5 +172,18 @@ public class SimplifyRedundantAssertJChains extends Recipe {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether this is a call of `isEqualToIgnoringCase` that may be given null, which a null actual equals.
+     */
+    private static boolean mayExpectNull(J.MethodInvocation mi) {
+        if (!isEqualToIgnoringCaseMatcher.matches(mi)) {
+            return false;
+        }
+        Expression expected = mi.getArguments().get(0).unwrap();
+        // A concatenation is never null
+        return !(expected instanceof J.Binary) &&
+               !(expected instanceof J.Literal && ((J.Literal) expected).getValue() != null);
     }
 }
