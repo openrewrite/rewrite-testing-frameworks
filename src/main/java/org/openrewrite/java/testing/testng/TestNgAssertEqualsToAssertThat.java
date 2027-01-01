@@ -65,7 +65,9 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                 JavaType actualType = actual.getType();
                 JavaType.Array actualArray = TypeUtils.asArray(actualType);
                 boolean nestedArray = actualArray != null && actualArray.getElemType() instanceof JavaType.Array;
-                if (nestedArray && ((JavaType.Array) actualArray.getElemType()).getElemType() instanceof JavaType.Array ||
+                // TestNG compares two paths by their names alone, so that `/a/b` equals `a/b`
+                if (TypeUtils.isAssignableTo("java.nio.file.Path", actualType) ||
+                    nestedArray && ((JavaType.Array) actualArray.getElemType()).getElemType() instanceof JavaType.Array ||
                     !TestNgAsserts.canAssertElements(actual, expected, getCursor())) {
                     return method;
                 }
@@ -73,7 +75,7 @@ public class TestNgAssertEqualsToAssertThat extends Recipe {
                 maybeRemoveImport("org.testng.Assert");
                 maybeAddImport(ASSERTJ, "assertThat");
 
-                if (J.Literal.isLiteralValue(expected.unwrap(), null) || TypeUtils.isAssignableTo("java.nio.file.Path", actualType)) {
+                if (J.Literal.isLiteralValue(expected.unwrap(), null)) {
                     return scalarAssertion(method, args, actual, expected, ctx);
                 }
                 if (nestedArray) {
