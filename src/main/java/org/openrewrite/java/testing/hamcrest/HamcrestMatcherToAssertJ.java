@@ -221,7 +221,7 @@ public class HamcrestMatcherToAssertJ extends Recipe {
                method.getArguments().stream().anyMatch(arg -> isOrHoldsMatcher(arg.getType()));
     }
 
-    private static boolean isOrHoldsMatcher(@Nullable JavaType type) {
+    static boolean isOrHoldsMatcher(@Nullable JavaType type) {
         if (type instanceof JavaType.Array) {
             return isOrHoldsMatcher(((JavaType.Array) type).getElemType());
         }

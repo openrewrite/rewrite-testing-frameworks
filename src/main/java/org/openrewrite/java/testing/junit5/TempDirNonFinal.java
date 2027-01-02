@@ -24,6 +24,8 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.J.Modifier.Type;
+import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 import org.openrewrite.kotlin.tree.K;
 
 import java.time.Duration;
@@ -49,7 +51,7 @@ public class TempDirNonFinal extends Recipe {
         public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
             J.VariableDeclarations varDecls = super.visitVariableDeclarations(multiVariable, ctx);
             if (varDecls.getLeadingAnnotations().stream().anyMatch(TEMPDIR_ANNOTATION_MATCHER::matches) &&
-                varDecls.hasModifier(Type.Final) && isField(getCursor()) &&
+                varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls) &&
                 // the final modifier of a Kotlin property is its keyword `val`
                 getCursor().firstEnclosing(K.CompilationUnit.class) == null) {
                 return maybeAutoFormat(varDecls, varDecls.withModifiers(ListUtils
@@ -58,6 +60,11 @@ public class TempDirNonFinal extends Recipe {
             }
             return varDecls;
         }
+    }
+
+    // JUnit accepts no such field, and without `final` a constant can no longer be a `case` label or an annotation value
+    private static boolean canBeConstant(J.VariableDeclarations varDecls) {
+        return varDecls.getType() instanceof JavaType.Primitive || TypeUtils.isString(varDecls.getType());
     }
 
     private static boolean isField(Cursor declarations) {

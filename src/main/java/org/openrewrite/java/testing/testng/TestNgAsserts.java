@@ -15,14 +15,50 @@
  */
 package org.openrewrite.java.testing.testng;
 
+import org.jspecify.annotations.Nullable;
+import org.openrewrite.Cursor;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
+import static java.util.Collections.singletonList;
+
 final class TestNgAsserts {
 
     private TestNgAsserts() {
+    }
+
+    /**
+     * AssertJ's element assertions take expected elements of the actual value's element type, where TestNG takes elements
+     * of any type. They take an {@code Iterable}, so an expected {@code Iterator} has to go into a lambda.
+     */
+    static boolean canAssertElements(Expression actual, Expression expected, Cursor invocation) {
+        JavaType actualType = actual.getType();
+        JavaType.Array actualArray = TypeUtils.asArray(actualType);
+        JavaType.Array expectedArray = TypeUtils.asArray(expected.getType());
+        if (actualArray != null && expectedArray != null) {
+            return TypeUtils.isAssignableTo(actualArray.getElemType(), expectedArray.getElemType());
+        }
+
+        boolean iterator = TypeUtils.isAssignableTo("java.util.Iterator", actualType);
+        if (iterator && !Scope.lambdaCanCapture(singletonList(new Cursor(invocation, expected)))) {
+            return false;
+        }
+
+        JavaType.Parameterized actualIterable = TypeUtils.asParameterized(actualType);
+        if (!iterator && !TypeUtils.isAssignableTo("java.lang.Iterable", actualType) ||
+            actualIterable == null || actualIterable.getTypeParameters().size() != 1) {
+            return true;
+        }
+        JavaType element = actualIterable.getTypeParameters().get(0);
+        if (element instanceof JavaType.GenericTypeVariable && "?".equals(((JavaType.GenericTypeVariable) element).getName())) {
+            return false;
+        }
+        JavaType.Parameterized expectedIterable = TypeUtils.asParameterized(expected.getType());
+        return expectedIterable == null || expectedIterable.getTypeParameters().size() != 1 ||
+               TypeUtils.isAssignableTo(element, expectedIterable.getTypeParameters().get(0));
     }
 
     /**
@@ -46,7 +82,7 @@ final class TestNgAsserts {
      */
     static String widened(J.MethodInvocation mi, int index) {
         Expression argument = mi.getArguments().get(index);
-        JavaType.Primitive type = TypeUtils.asPrimitive(argument.getType());
+        JavaType.Primitive type = unboxed(argument);
         JavaType.Method methodType = mi.getMethodType();
         JavaType.Primitive parameter = methodType == null ? null : TypeUtils.asPrimitive(methodType.getParameterTypes().get(index));
         if (type == null || parameter == null || parameter == type || parameter == JavaType.Primitive.String) {
@@ -55,6 +91,14 @@ final class TestNgAsserts {
         boolean bindsLooserThanCast = argument instanceof J.Binary || argument instanceof J.Ternary ||
                 argument instanceof J.Assignment || argument instanceof J.AssignmentOperation;
         return "(" + parameter.getKeyword() + ") " + (bindsLooserThanCast ? "(#{any()})" : "#{any()}");
+    }
+
+    /**
+     * The primitive type of an expression, also where it is boxed. Java casts a boxed value to a wider primitive type too.
+     */
+    static JavaType.@Nullable Primitive unboxed(Expression expression) {
+        JavaType.FullyQualified boxed = TypeUtils.asFullyQualified(expression.getType());
+        return boxed == null ? TypeUtils.asPrimitive(expression.getType()) : JavaType.Primitive.fromClassName(boxed.getFullyQualifiedName());
     }
 
     static boolean isLiteralZero(Expression expression) {

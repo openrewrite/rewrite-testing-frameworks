@@ -58,6 +58,8 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
     private static final List<String> CATCHES_REFLECTIVE_EXCEPTIONS = Arrays.asList(
             "java.lang.ReflectiveOperationException", "java.lang.Exception", "java.lang.Throwable");
 
+    private static final MethodMatcher EXPECTED_EXCEPTION = new MethodMatcher("org.junit.rules.ExpectedException expect*(..)");
+
     private static final String HIERARCHY_LOOKUP_NEEDED = "whiteboxHierarchyLookupNeeded";
 
     static final String FIELD_LOOKUP_HELPER = "declaredFieldInHierarchy";
@@ -286,7 +288,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
         return new JavaIsoVisitor<AtomicBoolean>() {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, AtomicBoolean found) {
-                if (!found.get() && matches(method)) {
+                if (!found.get() && matches(method) && !expectsExceptionOfInvokedMember(method, getCursor())) {
                     Cursor outer = WhiteboxToReflectionVisitor.this.getCursor();
                     WhiteboxToReflectionVisitor.this.setCursor(classCursor);
                     try {
@@ -380,7 +382,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
                 continue;
             }
             Cursor blockCursor = new Cursor(getCursor().getParentOrThrow(), b);
-            if (!isOutsideLambdaAndAnonymousClass(blockCursor)) {
+            if (!isOutsideLambdaAndAnonymousClass(blockCursor) || expectsExceptionOfInvokedMember(mi, blockCursor)) {
                 continue;
             }
             JavaType.Method resolvedMethod = resolve(mi);
@@ -493,7 +495,7 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
                 Statement statement = findStatement(b, statementId);
                 hoistingFrom = statement;
                 Hoisted hoisted = firstHoistable(statement, blockCursor);
-                if (hoisted == null) {
+                if (hoisted == null || expectsExceptionOfInvokedMember(hoisted.call, blockCursor)) {
                     break;
                 }
                 J.MethodInvocation nested = hoisted.call;
@@ -633,6 +635,58 @@ abstract class WhiteboxToReflectionVisitor extends JavaIsoVisitor<ExecutionConte
             }
             child = value;
         }
+    }
+
+    /**
+     * Whether the test expects an exception of the method or constructor it invokes. {@code Whitebox} throws that
+     * exception itself, where reflection wraps it in an {@link java.lang.reflect.InvocationTargetException}.
+     */
+    private static boolean expectsExceptionOfInvokedMember(J.MethodInvocation mi, Cursor cursor) {
+        if (!mi.getSimpleName().startsWith("invoke")) {
+            return false;
+        }
+        Object child = cursor.getValue();
+        for (Cursor c = cursor.getParentTreeCursor(); ; c = c.getParentTreeCursor()) {
+            Object value = c.getValue();
+            if (value instanceof J.MethodDeclaration) {
+                return expectsException((J.MethodDeclaration) value);
+            }
+            if (value instanceof J.Lambda || value instanceof J.ClassDeclaration || value instanceof JavaSourceFile) {
+                return false;
+            }
+            if (value instanceof J.Try && child instanceof J.Block &&
+                ((J.Try) value).getBody().getId().equals(((J.Block) child).getId())) {
+                for (J.Try.Catch aCatch : ((J.Try) value).getCatches()) {
+                    if (!catchesReflectiveExceptions(aCatch.getParameter().getTree().getType())) {
+                        return true;
+                    }
+                }
+            }
+            child = value;
+        }
+    }
+
+    private static boolean expectsException(J.MethodDeclaration method) {
+        for (J.Annotation annotation : method.getLeadingAnnotations()) {
+            if (TypeUtils.isOfClassType(annotation.getType(), "org.junit.Test") && annotation.getArguments() != null) {
+                for (Expression argument : annotation.getArguments()) {
+                    if (argument instanceof J.Assignment && "expected".equals(((J.Assignment) argument).getVariable().toString()) &&
+                        ((J.Assignment) argument).getAssignment() instanceof J.FieldAccess &&
+                        !catchesReflectiveExceptions(((J.FieldAccess) ((J.Assignment) argument).getAssignment()).getTarget().getType())) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return new JavaIsoVisitor<AtomicBoolean>() {
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation mi, AtomicBoolean found) {
+                if (EXPECTED_EXCEPTION.matches(mi)) {
+                    found.set(true);
+                }
+                return super.visitMethodInvocation(mi, found);
+            }
+        }.reduce(method, new AtomicBoolean()).get();
     }
 
     private static boolean catchesReflectiveExceptions(@Nullable JavaType caught) {

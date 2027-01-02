@@ -250,4 +250,58 @@ class PowerMockWhiteboxGetMethodToJavaReflectionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void getsMethodDeclaredInSuperclass() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  private String name;
+
+                  private int next(int i) {
+                      return i + 1;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class MyService extends Base {
+                  private String own;
+
+                  private int next(String s) {
+                      return 0;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import java.lang.reflect.Method;
+              import org.powermock.reflect.Whitebox;
+
+              class MyServiceTest {
+                  void test() {
+                      Method f = Whitebox.getMethod(MyService.class, "next", int.class);
+                      Method own = Whitebox.getMethod(MyService.class, "next", String.class);
+                  }
+              }
+              """,
+            """
+              import java.lang.reflect.Method;
+
+              class MyServiceTest {
+                  void test() throws Exception {
+                      Method f = Base.class.getDeclaredMethod("next", int.class);
+                      f.setAccessible(true);
+                      Method own = MyService.class.getDeclaredMethod("next", String.class);
+                      own.setAccessible(true);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

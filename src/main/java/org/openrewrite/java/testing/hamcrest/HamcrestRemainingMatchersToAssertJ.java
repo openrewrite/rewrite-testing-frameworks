@@ -1036,8 +1036,7 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
 
     private static boolean noMatchers(List<Expression> args) {
         for (Expression arg : args) {
-            if (isMatcher(arg) || arg.getType() instanceof JavaType.Array &&
-                                  TypeUtils.isAssignableTo("org.hamcrest.Matcher", ((JavaType.Array) arg.getType()).getElemType())) {
+            if (HamcrestMatcherToAssertJ.isOrHoldsMatcher(arg.getType())) {
                 return false;
             }
         }
@@ -1152,7 +1151,8 @@ public class HamcrestRemainingMatchersToAssertJ extends ScanningRecipe<HamcrestR
             return false;
         }
         J.MethodInvocation inner = (J.MethodInvocation) negated;
-        return !NEGATABLE.contains(inner.getSimpleName()) || HamcrestMatcherToAssertJ.takesMatcher(inner);
+        return !NEGATABLE.contains(inner.getSimpleName()) || HamcrestMatcherToAssertJ.takesMatcher(inner) ||
+               HamcrestNotMatcherToAssertJ.hasSeveralItems(inner);
     }
 
     private static boolean isValueMatcher(Expression matcher) {

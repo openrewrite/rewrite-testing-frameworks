@@ -138,4 +138,58 @@ class PowerMockWhiteboxGetFieldToJavaReflectionTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void getsFieldDeclaredInSuperclass() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  private String name;
+
+                  private int next(int i) {
+                      return i + 1;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              class MyService extends Base {
+                  private String own;
+
+                  private int next(String s) {
+                      return 0;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import java.lang.reflect.Field;
+              import org.powermock.reflect.Whitebox;
+
+              class MyServiceTest {
+                  void test() {
+                      Field f = Whitebox.getField(MyService.class, "name");
+                      Field own = Whitebox.getField(MyService.class, "own");
+                  }
+              }
+              """,
+            """
+              import java.lang.reflect.Field;
+
+              class MyServiceTest {
+                  void test() throws Exception {
+                      Field f = Base.class.getDeclaredField("name");
+                      f.setAccessible(true);
+                      Field own = MyService.class.getDeclaredField("own");
+                      own.setAccessible(true);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

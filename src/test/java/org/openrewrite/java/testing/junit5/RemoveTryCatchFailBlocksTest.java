@@ -74,6 +74,49 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
     }
 
     @Test
+    void exceptionsThatTheCatchLetsThrough() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.Test;
+              import java.io.IOException;
+
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+              import static org.junit.jupiter.api.Assertions.fail;
+              import static org.junit.jupiter.api.Assumptions.assumeTrue;
+
+              class MyTest {
+                  @Test
+                  void aborts() {
+                      try {
+                          assumeTrue(available());
+                      } catch (IOException e) {
+                          fail("not available");
+                      }
+                  }
+
+                  @Test
+                  void expects() {
+                      assertThrows(IllegalStateException.class, () -> {
+                          try {
+                              available();
+                          } catch (IOException e) {
+                              fail("not available");
+                          }
+                      });
+                  }
+
+                  boolean available() throws IOException {
+                      throw new IllegalStateException();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void removeStaticImportFail() {
         //language=java
         rewriteRun(
@@ -818,5 +861,67 @@ class RemoveTryCatchFailBlocksTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepTryWhoseBodyCannotMoveIntoLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.io.IOException;
+
+              import static org.junit.jupiter.api.Assertions.fail;
+
+              class Test {
+                  String read() throws IOException {
+                      return "a";
+                  }
+
+                  void assignsLocal() {
+                      String s = null;
+                      try {
+                          s = read();
+                      } catch (IOException e) {
+                          fail();
+                      }
+                      System.out.println(s);
+                  }
+
+                  void assignsLocalOnce() {
+                      String s;
+                      try {
+                          s = read();
+                      } catch (IOException e) {
+                          fail();
+                      }
+                  }
+
+                  void readsChangedLocal() {
+                      int i = 0;
+                      i++;
+                      try {
+                          read().charAt(i);
+                      } catch (IOException e) {
+                          fail();
+                      }
+                  }
+
+                  void leavesLoop() {
+                      for (int i = 0; i < 3; i++) {
+                          try {
+                              if (read() == null) {
+                                  continue;
+                              }
+                              break;
+                          } catch (IOException e) {
+                              fail();
+                          }
+                      }
+                  }
+              }
+              """
+          )
+        );
     }
 }

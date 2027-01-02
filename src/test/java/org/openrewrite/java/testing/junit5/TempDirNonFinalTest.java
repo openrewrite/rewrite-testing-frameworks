@@ -183,4 +183,38 @@ class TempDirNonFinalTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepsFinalOnConstants() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.junit.jupiter.api.io.TempDir;
+
+              class MyTest {
+                  @TempDir
+                  static final String NAME = "name";
+
+                  @TempDir
+                  static final int SIZE = 1;
+
+                  boolean isName(String s) {
+                      switch (s) {
+                          case NAME:
+                              return true;
+                          default:
+                              return false;
+                      }
+                  }
+
+                  byte size() {
+                      byte size = SIZE;
+                      return size;
+                  }
+              }
+              """
+          )
+        );
+    }
 }

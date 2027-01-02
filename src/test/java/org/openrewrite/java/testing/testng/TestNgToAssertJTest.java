@@ -562,6 +562,47 @@ class TestNgToAssertJTest implements RewriteTest {
     }
 
     @Test
+    void softAssertWidensActualAsTestNgDoes() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.testng.asserts.SoftAssert;
+
+              class Test {
+                  void test(SoftAssert softAssert, byte[] bytes, int i, long l, float f) {
+                      softAssert.assertEquals(bytes[0], 2);
+                      softAssert.assertNotEquals(i, 10.0, 2.0);
+                      softAssert.assertEquals(i, 2L);
+                      softAssert.assertEquals(i, 10.0, 2.0);
+                      softAssert.assertEquals(l, 10, 2.0, "message");
+                      softAssert.assertEquals(f, 1.0, 0.1);
+                      softAssert.assertAll();
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.SoftAssertions;
+
+              import static org.assertj.core.api.Assertions.within;
+
+              class Test {
+                  void test(SoftAssertions softAssert, byte[] bytes, int i, long l, float f) {
+                      softAssert.assertThat((int) bytes[0]).isEqualTo(2);
+                      softAssert.assertThat((double) i).isNotCloseTo(10.0, within(2.0));
+                      softAssert.assertThat(i).isEqualTo(2L);
+                      softAssert.assertThat((double) i).isCloseTo(10.0, within(2.0));
+                      softAssert.assertThat((double) l).as("message").isCloseTo(10, within(2.0));
+                      softAssert.assertThat((double) f).isCloseTo(1.0, within(0.1));
+                      softAssert.assertAll();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void softAssertBoxedFloatingPointDelta() {
         rewriteRun(
           //language=java

@@ -2046,6 +2046,131 @@ class MigrateJUnit3TestCaseTest implements RewriteTest {
         }
 
         @Test
+        void leaveClassThatCallsFailNotEquals() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.TestCase;
+
+                  public class FooTest extends TestCase {
+                      public void testIt() {
+                          new Object() {
+                              void check(int expected, int actual) {
+                                  if (expected != actual) {
+                                      failNotEquals("number", expected, actual);
+                                  }
+                              }
+                          }.check(1, 1);
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because it uses `TestCase.failNotEquals()`, which has no JUnit 4 equivalent.)~~>*/public class FooTest extends TestCase {
+                      public void testIt() {
+                          new Object() {
+                              void check(int expected, int actual) {
+                                  if (expected != actual) {
+                                      failNotEquals("number", expected, actual);
+                                  }
+                              }
+                          }.check(1, 1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveClassThatCallsFormat() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.TestCase;
+
+                  public class FooTest extends TestCase {
+                      public void testIt() {
+                          fail(FooTest.format("number", 1, 2));
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because it uses `TestCase.format()`, which has no JUnit 4 equivalent.)~~>*/public class FooTest extends TestCase {
+                      public void testIt() {
+                          fail(FooTest.format("number", 1, 2));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void leaveClassThatReferencesAnInheritedAssertion() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.TestCase;
+
+                  public class FooTest extends TestCase {
+                      public void testIt() {
+                          java.util.function.Consumer<Object> check = FooTest::assertNotNull;
+                          check.accept(1);
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.TestCase;
+
+                  /*~~(This class was not migrated from JUnit 3 because a method reference uses `assertNotNull()` that it inherits from `TestCase`.)~~>*/public class FooTest extends TestCase {
+                      public void testIt() {
+                          java.util.function.Consumer<Object> check = FooTest::assertNotNull;
+                          check.accept(1);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void migrateClassThatCallsFormatOfAssert() {
+            rewriteRun(
+              //language=java
+              java(
+                """
+                  import junit.framework.Assert;
+                  import junit.framework.TestCase;
+
+                  public class FooTest extends TestCase {
+                      public void testIt() {
+                          System.out.println(Assert.format("number", 1, 2));
+                      }
+                  }
+                  """,
+                """
+                  import junit.framework.Assert;
+                  import org.junit.Test;
+
+                  public class FooTest {
+                      @Test
+                      public void testIt() {
+                          System.out.println(Assert.format("number", 1, 2));
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void leaveClassWithAnExplicitRunnerUntouched() {
             rewriteRun(
               //language=java

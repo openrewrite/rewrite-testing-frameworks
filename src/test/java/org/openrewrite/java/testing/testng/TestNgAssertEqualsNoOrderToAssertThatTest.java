@@ -123,4 +123,29 @@ class TestNgAssertEqualsNoOrderToAssertThatTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepElementsOfOtherTypes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEqualsNoOrder;
+
+              class MyTest {
+                  void test(Collection<? extends Number> numbers, Collection<Integer> integers, Collection<String> strings, Collection<Object> objects, String[] array, Object[] otherArray) {
+                      assertEqualsNoOrder(numbers, integers);
+                      assertEqualsNoOrder(strings, objects);
+                      assertEqualsNoOrder(array, otherArray);
+                      Iterator<String> iterator = strings.iterator();
+                      iterator = strings.iterator();
+                      assertEqualsNoOrder(strings.iterator(), iterator);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -67,6 +67,90 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void nestedArraysAndNulls() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertEquals(matrix, otherMatrix);
+                      assertEquals(matrix, otherMatrix, "message");
+                      assertEquals(list, null);
+                      assertEquals(null, string);
+                  }
+              }
+              """,
+            """
+              import java.util.*;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(int[][] matrix, int[][] otherMatrix, List<String> list, String string) {
+                      assertThat(matrix).isDeepEqualTo(otherMatrix);
+                      assertThat(matrix).as("message").isDeepEqualTo(otherMatrix);
+                      assertThat(list).isEqualTo(null);
+                      assertThat(string).isEqualTo(null);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPaths() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.nio.file.Path;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(Path path, Path otherPath) {
+                      assertEquals(path, otherPath);
+                      assertEquals(path, otherPath, "message");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepElementsOfOtherTypes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.util.*;
+
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(List<? extends Number> numbers, List<Integer> integers, List<String> strings, Collection<Object> objects, int[][][] cube, int[][][] otherCube, String[] array, Object[] otherArray) {
+                      assertEquals(numbers, integers);
+                      assertEquals(strings, objects);
+                      assertEquals(cube, otherCube);
+                      assertEquals(array, otherArray);
+                      Iterator<String> iterator = strings.iterator();
+                      iterator = strings.iterator();
+                      assertEquals(strings.iterator(), iterator);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void arraysUseContainsExactly() {
         rewriteRun(
           //language=java
@@ -210,6 +294,88 @@ class TestNgAssertEqualsToAssertThatTest implements RewriteTest {
                   void test() {
                       assertThat(1).isEqualTo(1);
                       assertThat("a").as("foo").isEqualTo("a");
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void widenBoxedActualAsTestNgDoes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(Integer count, Long total, Float ratio, Integer expected) {
+                      assertEquals(count, 10.0, 2.0);
+                      assertEquals(total, 10.0, 2.0, "message");
+                      assertEquals(ratio, 1.0, 0.1);
+                      assertEquals(count, expected, 2.0);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+
+              class MyTest {
+                  void test(Integer count, Long total, Float ratio, Integer expected) {
+                      assertThat((double) count).isCloseTo(10.0, within(2.0));
+                      assertThat((double) total).as("message").isCloseTo(10.0, within(2.0));
+                      assertThat((double) ratio).isCloseTo(1.0, within(0.1));
+                      assertThat((double) count).isCloseTo(expected, within(2.0));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void widenActualAsTestNgDoes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.testng.Assert.assertEquals;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f, Long boxed) {
+                      assertEquals(bytes[0], 1);
+                      assertEquals(c, 97);
+                      assertEquals(s, 1, "message");
+                      assertEquals(i, 1L);
+                      assertEquals(i, boxed);
+                      assertEquals(l, 1);
+                      assertEquals(i, 10.0, 2.0);
+                      assertEquals(i + 1, 10, 2.0);
+                      assertEquals(l, 10, 2.0, "message");
+                      assertEquals(f, 1.0, 0.1);
+                      assertEquals(i, 10, 0.0);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+              import static org.assertj.core.api.Assertions.within;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f, Long boxed) {
+                      assertThat((int) bytes[0]).isEqualTo(1);
+                      assertThat((int) c).isEqualTo(97);
+                      assertThat((int) s).as("message").isEqualTo(1);
+                      assertThat(i).isEqualTo(1L);
+                      assertThat((long) i).isEqualTo(boxed);
+                      assertThat(l).isEqualTo(1);
+                      assertThat((double) i).isCloseTo(10.0, within(2.0));
+                      assertThat((double) (i + 1)).isCloseTo(10, within(2.0));
+                      assertThat((double) l).as("message").isCloseTo(10, within(2.0));
+                      assertThat((double) f).isCloseTo(1.0, within(0.1));
+                      assertThat(i).isEqualTo(10);
                   }
               }
               """
