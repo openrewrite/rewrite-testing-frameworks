@@ -112,8 +112,12 @@ tags:
 recipeList:
   # AssertionsForClassTypes / AssertionsForInterfaceTypes are converged onto Assertions by
   # MigrateAssertionsForClassAndInterfaceTypes; see https://github.com/openrewrite/rewrite-testing-frameworks/issues/664
+  # Not `fail(Throwable)`, as `Fail` gives the error no message there, and `Assertions` an empty one
   - org.openrewrite.java.ChangeMethodTargetToStatic:
-      methodPattern: "org.assertj.core.api.Fail fail(..)"
+      methodPattern: "org.assertj.core.api.Fail fail()"
+      fullyQualifiedTargetTypeName: "org.assertj.core.api.Assertions"
+  - org.openrewrite.java.ChangeMethodTargetToStatic:
+      methodPattern: "org.assertj.core.api.Fail fail(java.lang.String, ..)"
       fullyQualifiedTargetTypeName: "org.assertj.core.api.Assertions"
   - org.openrewrite.java.UseStaticImport:
       methodPattern: "org.assertj.core.api.Assertions *(..)"
