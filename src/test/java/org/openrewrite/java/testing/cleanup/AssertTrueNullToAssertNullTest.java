@@ -169,4 +169,39 @@ class AssertTrueNullToAssertNullTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void qualifyWhereInheritedMethodHidesTheImport() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static void assertNull(Object actual) {
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class Test extends Base {
+                  void test(Object o) {
+                      assertTrue(o == null);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+
+              class Test extends Base {
+                  void test(Object o) {
+                      Assertions.assertNull(o);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

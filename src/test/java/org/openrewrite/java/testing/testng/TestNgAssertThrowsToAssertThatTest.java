@@ -187,4 +187,27 @@ class TestNgAssertThrowsToAssertThatTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepThrowingRunnableVariable() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.testng.Assert.ThrowingRunnable;
+
+              import static org.testng.Assert.assertThrows;
+              import static org.testng.Assert.expectThrows;
+
+              class MyTest {
+                  void test(ThrowingRunnable runnable) {
+                      assertThrows(runnable);
+                      assertThrows(IllegalStateException.class, runnable);
+                      IllegalStateException e = expectThrows(IllegalStateException.class, runnable);
+                  }
+              }
+              """
+          )
+        );
+    }
 }

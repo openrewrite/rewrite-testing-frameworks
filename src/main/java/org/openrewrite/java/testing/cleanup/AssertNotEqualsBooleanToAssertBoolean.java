@@ -25,6 +25,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
@@ -50,11 +51,14 @@ public class AssertNotEqualsBooleanToAssertBoolean extends Recipe {
                     StringBuilder sb = new StringBuilder();
                     String assertMethod = Boolean.parseBoolean(((J.Literal) mi.getArguments().get(0)).getValueSource()) ?
                             "assertFalse" : "assertTrue";
+                    boolean unqualified = mi.getSelect() == null && !isHidden(assertMethod);
                     Expression assertion = mi.getArguments().get(1);
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         maybeRemoveImport("org.junit.jupiter.api.Assertions");
                         maybeAddImport("org.junit.jupiter.api.Assertions", assertMethod);
                     } else {
+                        maybeRemoveImport("org.junit.jupiter.api.Assertions.assertNotEquals");
+                        maybeAddImport("org.junit.jupiter.api.Assertions");
                         sb.append("Assertions.");
                     }
                     sb.append("#{}(#{any(java.lang.Boolean)}");
@@ -67,7 +71,7 @@ public class AssertNotEqualsBooleanToAssertBoolean extends Recipe {
                     }
                     sb.append(")");
                     JavaTemplate t;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         t = JavaTemplate.builder(sb.toString())
                                 .staticImports(String.format("org.junit.jupiter.api.Assertions.%s", assertMethod))
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
@@ -81,6 +85,15 @@ public class AssertNotEqualsBooleanToAssertBoolean extends Recipe {
                     return t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private boolean isBooleanLiteral(J.MethodInvocation method) {

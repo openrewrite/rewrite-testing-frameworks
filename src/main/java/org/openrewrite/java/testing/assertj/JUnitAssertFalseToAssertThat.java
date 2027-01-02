@@ -48,7 +48,7 @@ public class JUnitAssertFalseToAssertThat extends Recipe {
             @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 J.MethodInvocation mi = super.visitMethodInvocation(method, ctx);
-                if (!ASSERT_FALSE_MATCHER.matches(mi)) {
+                if (!ASSERT_FALSE_MATCHER.matches(mi) || JavaAssertToAssertJ.hidesAssertThat(getCursor())) {
                     return mi;
                 }
 

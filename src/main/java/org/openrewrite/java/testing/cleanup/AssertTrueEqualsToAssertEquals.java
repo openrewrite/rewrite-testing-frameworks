@@ -26,6 +26,7 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.JavaVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
@@ -51,10 +52,12 @@ public class AssertTrueEqualsToAssertEquals extends Recipe {
                 J.MethodInvocation mi = (J.MethodInvocation) super.visitMethodInvocation(method, ctx);
                 if (ASSERT_TRUE.matches(mi) && isEquals(mi.getArguments().get(0))) {
                     StringBuilder sb = new StringBuilder();
-                    if (mi.getSelect() == null) {
+                    boolean unqualified = mi.getSelect() == null && !isHidden("assertEquals");
+                    if (unqualified) {
                         maybeRemoveImport("org.junit.jupiter.api.Assertions");
                         maybeAddImport("org.junit.jupiter.api.Assertions", "assertEquals");
                     } else {
+                        maybeRemoveImport("org.junit.jupiter.api.Assertions.assertTrue");
                         maybeAddImport("org.junit.jupiter.api.Assertions");
                         sb.append("Assertions.");
                     }
@@ -69,7 +72,7 @@ public class AssertTrueEqualsToAssertEquals extends Recipe {
                     }
                     sb.append(")");
                     JavaTemplate t;
-                    if (mi.getSelect() == null) {
+                    if (unqualified) {
                         t = JavaTemplate.builder(sb.toString())
                                 .staticImports("org.junit.jupiter.api.Assertions.assertEquals")
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "junit-jupiter-api-5"))
@@ -83,6 +86,15 @@ public class AssertTrueEqualsToAssertEquals extends Recipe {
                     return  t.apply(updateCursor(mi), mi.getCoordinates().replace(), args);
                 }
                 return mi;
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private boolean isEquals(Expression expr) {

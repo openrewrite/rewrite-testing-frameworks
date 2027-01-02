@@ -25,10 +25,16 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Space;
 import org.openrewrite.java.tree.TypeUtils;
+import org.openrewrite.marker.Markers;
+
+import static java.util.Collections.emptyList;
+import static org.openrewrite.Tree.randomId;
 
 public class AssertTrueNullToAssertNull extends Recipe {
     private static final MethodMatcher ASSERT_TRUE = new MethodMatcher(
@@ -55,7 +61,13 @@ public class AssertTrueNullToAssertNull extends Recipe {
 
                 if (mi.getSelect() == null) {
                     maybeRemoveImport("org.junit.jupiter.api.Assertions.assertTrue");
-                    maybeAddImport("org.junit.jupiter.api.Assertions", "assertNull");
+                    if (isHidden("assertNull")) {
+                        maybeAddImport("org.junit.jupiter.api.Assertions");
+                        mi = mi.withSelect(new J.Identifier(randomId(), Space.EMPTY, Markers.EMPTY, emptyList(),
+                                "Assertions", mi.getMethodType().getDeclaringType(), null));
+                    } else {
+                        maybeAddImport("org.junit.jupiter.api.Assertions", "assertNull");
+                    }
                 }
 
                 JavaType.Method newType = assertNullMethodType(mi.getMethodType(), mi.getArguments().size());
@@ -63,6 +75,15 @@ public class AssertTrueNullToAssertNull extends Recipe {
                         .withMethodType(newType)
                         .withArguments(ListUtils.mapFirst(mi.getArguments(),
                                 arg -> nonNullExpression.withPrefix(binary.getPrefix())));
+            }
+
+            /**
+             * Whether an enclosing class declares or inherits a method of this name, which hides a statically imported one.
+             */
+            private boolean isHidden(String assertion) {
+                return Scope.at(getCursor()).lookup(assertion, Scope.Namespace.METHOD)
+                        .filter(method -> method.getKind() != Scope.Kind.IMPORTED)
+                        .isPresent();
             }
 
             private JavaType.@Nullable Method assertNullMethodType(JavaType.@Nullable Method assertTrue, int parameterCount) {

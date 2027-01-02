@@ -82,6 +82,26 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
     }
 
     @Test
+    void keepArrays() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class MyTest {
+                  void test(int[] expected, int[] actual, Object object) {
+                      assertEquals(expected, actual);
+                      assertEquals(expected, actual, "message");
+                      assertEquals(object, actual);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void singleStaticMethodWithMessage() {
         //language=java
         rewriteRun(
@@ -659,6 +679,51 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
         );
     }
 
+    @Test
+    void widenActualAsJUnitDoes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f, Long boxed) {
+                      assertEquals(1, bytes[0]);
+                      assertEquals(97, c);
+                      assertEquals(1L, s, "message");
+                      assertEquals(0.5, f);
+                      assertEquals(1.0, i + 1);
+                      assertEquals(1L, i);
+                      assertEquals(boxed, i);
+                      assertEquals(1, l);
+                      assertEquals((byte) 1, bytes[0]);
+                      assertEquals(s, i);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f, Long boxed) {
+                      assertThat((int) bytes[0]).isEqualTo(1);
+                      assertThat((int) c).isEqualTo(97);
+                      assertThat((long) s).as("message").isEqualTo(1L);
+                      assertThat((double) f).isEqualTo(0.5);
+                      assertThat((double) (i + 1)).isEqualTo(1.0);
+                      assertThat(i).isEqualTo(1L);
+                      assertThat((long) i).isEqualTo(boxed);
+                      assertThat(l).isEqualTo(1);
+                      assertThat(bytes[0]).isEqualTo((byte) 1);
+                      assertThat(i).isEqualTo(s);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
 
@@ -741,5 +806,65 @@ class JUnitAssertEqualsToAssertThatTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void keepWhereInheritedMethodHidesAssertThat() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              class Base {
+                  static Base assertThat(int actual) {
+                      return new Base();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class Test extends Base {
+                  void test(int i) {
+                      assertEquals(1, i);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void convertWhereAssertThatIsInheritedFromAssertJ() {
+        //language=java
+        rewriteRun(
+          spec -> spec.parser(JavaParser.fromJavaVersion()
+            .classpathFromResources(new InMemoryExecutionContext(), "junit-jupiter-api-5", "assertj-core-3")),
+          java(
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.junit.jupiter.api.Assertions.assertEquals;
+
+              class Test implements WithAssertions {
+                  void test(int i) {
+                      assertEquals(1, i);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.WithAssertions;
+
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class Test implements WithAssertions {
+                  void test(int i) {
+                      assertThat(i).isEqualTo(1);
+                  }
+              }
+              """
+          )
+        );
     }
 }

@@ -551,6 +551,63 @@ class HamcrestMatcherToJUnit5Test implements RewriteTest {
     }
 
     @Test
+    void keepComparisonsWithoutOperators() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.math.BigDecimal;
+
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.*;
+
+              class ATest {
+                  <T extends Comparable<T>> void test(BigDecimal decimal, String string, T any) {
+                      assertThat(decimal, closeTo(new BigDecimal("1.0"), new BigDecimal("0.5")));
+                      assertThat(decimal, lessThanOrEqualTo(BigDecimal.ONE));
+                      assertThat(string, greaterThan("b"));
+                      assertThat("reason", string, not(lessThan("b")));
+                      assertThat(any, greaterThanOrEqualTo(any));
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void comparisonsOfBoxedNumbers() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.hamcrest.MatcherAssert.assertThat;
+              import static org.hamcrest.Matchers.greaterThan;
+
+              class ATest {
+                  void test(Integer number, char letter, Long count) {
+                      assertThat(number, greaterThan(1));
+                      assertThat(letter, greaterThan('a'));
+                      assertThat(count, greaterThan(1L));
+                  }
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertTrue;
+
+              class ATest {
+                  void test(Integer number, char letter, Long count) {
+                      assertTrue(number > 1);
+                      assertTrue(letter > 'a');
+                      assertTrue(count > 1L);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void lessThan() {
         //language=java
         rewriteRun(

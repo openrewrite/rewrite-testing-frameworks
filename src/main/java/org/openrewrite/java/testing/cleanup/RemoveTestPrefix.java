@@ -17,9 +17,11 @@ package org.openrewrite.java.testing.cleanup;
 
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
 import org.openrewrite.ExecutionContext;
 import org.openrewrite.Preconditions;
 import org.openrewrite.ScanningRecipe;
+import org.openrewrite.Tree;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.internal.NameCaseConvention;
 import org.openrewrite.java.AnnotationMatcher;
@@ -30,7 +32,9 @@ import org.openrewrite.java.search.UsesType;
 import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.J.MethodDeclaration;
+import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.Javadoc;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.time.Duration;
@@ -41,6 +45,8 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
+
+    private static final String OTHER_SOURCE_CALL = "other-source-call:";
 
     private static final List<String> RESERVED_KEYWORDS = Arrays.asList("abstract", "continue", "for", "new", "switch",
             "assert", "default", "if", "package", "synchronized", "boolean", "do", "goto", "private", "this", "break",
@@ -75,12 +81,11 @@ public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
     }
 
     /**
-     * Collects the overridden methods, as {@code declaringType#name}. Renaming such a method would leave its
-     * overrides, which can live in other source files, with a name that no longer overrides anything.
+     * Collects overridden methods and calls from other source files before deciding which methods can be renamed.
      */
     @Override
     public TreeVisitor<?, ExecutionContext> getScanner(Set<String> overridden) {
-        return Preconditions.check(precondition(), new JavaIsoVisitor<ExecutionContext>() {
+        TreeVisitor<?, ExecutionContext> overrides = Preconditions.check(precondition(), new JavaIsoVisitor<ExecutionContext>() {
             @Override
             public J.MethodDeclaration visitMethodDeclaration(J.MethodDeclaration method, ExecutionContext ctx) {
                 JavaType.Method type = method.getMethodType();
@@ -94,6 +99,46 @@ public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
                 return method;
             }
         });
+        TreeVisitor<?, ExecutionContext> callers = new JavaIsoVisitor<ExecutionContext>() {
+            private void recordCall(JavaType.@Nullable Method method) {
+                if (method == null || !method.getName().startsWith("test") ||
+                        method.getDeclaringType() == null ||
+                        getCursor().firstEnclosing(Javadoc.class) != null) {
+                    return;
+                }
+                JavaSourceFile source = getCursor().firstEnclosing(JavaSourceFile.class);
+                if (source == null) {
+                    return;
+                }
+                String owner = method.getDeclaringType().getFullyQualifiedName();
+                for (JavaType.Method declared : source.getTypesInUse().getDeclaredMethods()) {
+                    if (declared.getDeclaringType() != null && owner.equals(declared.getDeclaringType().getFullyQualifiedName())) {
+                        return;
+                    }
+                }
+                overridden.add(OTHER_SOURCE_CALL + MethodMatcher.methodPattern(method));
+            }
+
+            @Override
+            public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
+                recordCall(method.getMethodType());
+                return super.visitMethodInvocation(method, ctx);
+            }
+
+            @Override
+            public J.MemberReference visitMemberReference(J.MemberReference reference, ExecutionContext ctx) {
+                recordCall(reference.getMethodType());
+                return super.visitMemberReference(reference, ctx);
+            }
+        };
+        return new TreeVisitor<Tree, ExecutionContext>() {
+            @Override
+            public @Nullable Tree visit(@Nullable Tree tree, ExecutionContext ctx) {
+                callers.visit(tree, ctx);
+                overrides.visit(tree, ctx);
+                return tree;
+            }
+        };
     }
 
     @Override
@@ -156,7 +201,8 @@ public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
             }
 
             JavaType.Method type = m.getMethodType();
-            if (type == null || methodExists(type, newMethodName)) {
+            if (type == null || methodExists(type, newMethodName) ||
+                    overridden.contains(OTHER_SOURCE_CALL + MethodMatcher.methodPattern(type))) {
                 return m;
             }
 
@@ -199,6 +245,9 @@ public class RemoveTestPrefix extends ScanningRecipe<Set<String>> {
                     for (JavaType.Method declaredMethod : declaringType.getMethods()) {
                         if (declaredMethod.getName().equals(simpleName) &&
                                 declaredMethod.hasFlags(Flag.Static)) {
+                            if (overridden.contains(OTHER_SOURCE_CALL + MethodMatcher.methodPattern(declaredMethod))) {
+                                return m;
+                            }
                             if (TypeUtils.findDeclaredMethod(declaringType, newMethodName,
                                     declaredMethod.getParameterTypes()).isPresent()) {
                                 return m;
