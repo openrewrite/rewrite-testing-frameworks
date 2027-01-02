@@ -55,6 +55,31 @@ final class JUnitDelta {
         return "(" + type.getKeyword() + ") " + (bindsLooserThanCast(argument) ? "(#{any()})" : "#{any()}");
     }
 
+    /**
+     * The actual value as JUnit compares it. JUnit widens a `byte` and an `int` to `int`, where AssertJ would compare a
+     * `Byte` with an `Integer`, which are never equal.
+     */
+    static String widenedActual(J.MethodInvocation mi, Expression actual) {
+        JavaType.Method methodType = mi.getMethodType();
+        if (methodType == null || methodType.getParameterTypes().size() < 2 || TypeUtils.asPrimitive(actual.getType()) == null) {
+            return "#{any()}";
+        }
+        JavaType.Primitive compared = TypeUtils.asPrimitive(methodType.getParameterTypes().get(1));
+        if (compared == null) {
+            return "#{any()}";
+        }
+        switch (compared) {
+            case Short:
+            case Int:
+            case Long:
+            case Float:
+            case Double:
+                return widenedTo(compared, actual);
+            default:
+                return "#{any()}";
+        }
+    }
+
     private static boolean bindsLooserThanCast(Expression expression) {
         return expression instanceof J.Binary || expression instanceof J.Ternary || expression instanceof J.Assignment || expression instanceof J.AssignmentOperation;
     }

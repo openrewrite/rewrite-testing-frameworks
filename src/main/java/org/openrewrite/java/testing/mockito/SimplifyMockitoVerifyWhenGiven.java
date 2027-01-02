@@ -26,6 +26,7 @@ import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.MethodCall;
 
 import java.util.ArrayList;
@@ -95,9 +96,38 @@ public class SimplifyMockitoVerifyWhenGiven extends Recipe {
                         return mi;
                     }
 
+                    /**
+                     * `eq(1)` matches an `Integer`, which never equals the `Long` that a `long` parameter receives. The
+                     * plain argument `1` is widened first, and does match.
+                     */
+                    private boolean widensArgument(J.MethodInvocation methodInvocation) {
+                        if (methodInvocation.getMethodType() == null) {
+                            return false;
+                        }
+                        List<JavaType> parameterTypes = methodInvocation.getMethodType().getParameterTypes();
+                        List<Expression> arguments = methodInvocation.getArguments();
+                        for (int i = 0; i < arguments.size() && !parameterTypes.isEmpty(); i++) {
+                            JavaType parameterType = parameterTypes.get(Math.min(i, parameterTypes.size() - 1));
+                            if (i >= parameterTypes.size() - 1 && parameterType instanceof JavaType.Array && arguments.get(i).getType() instanceof JavaType.Primitive) {
+                                parameterType = ((JavaType.Array) parameterType).getElemType();
+                            }
+                            if (!(arguments.get(i) instanceof MethodCall) || !(parameterType instanceof JavaType.Primitive)) {
+                                continue;
+                            }
+                            JavaType matched = ((MethodCall) arguments.get(i)).getArguments().get(0).getType();
+                            String matchedClass = matched instanceof JavaType.Primitive ? ((JavaType.Primitive) matched).getClassName() :
+                                    matched instanceof JavaType.FullyQualified ? ((JavaType.FullyQualified) matched).getFullyQualifiedName() : null;
+                            if (matchedClass != null && !matchedClass.equals(((JavaType.Primitive) parameterType).getClassName())) {
+                                return true;
+                            }
+                        }
+                        return false;
+                    }
+
                     private J.MethodInvocation checkAndUpdateEq(J.MethodInvocation methodInvocation) {
                         if (methodInvocation.getArguments().stream().allMatch(arg -> EQ_MATCHER.matches(arg) ||
-                                                                                     MOCKITO_EQ_MATCHER.matches(arg))) {
+                                                                                     MOCKITO_EQ_MATCHER.matches(arg)) &&
+                            !widensArgument(methodInvocation)) {
                             return methodInvocation.withArguments(ListUtils.map(methodInvocation.getArguments(), invocation ->
                                     ((MethodCall) invocation).getArguments().get(0).withPrefix(invocation.getPrefix())));
                         }

@@ -243,7 +243,30 @@ public class CsvSourceToValueSource extends Recipe {
                             return false;
                         }
                         // Non-String types can't represent values containing whitespace as unquoted literals
-                        return "String".equals(paramType) || !StringUtils.containsWhitespace(value);
+                        return "String".equals(paramType) || !StringUtils.containsWhitespace(value) && isSameJavaLiteral(value, paramType);
+                    }
+
+                    /**
+                     * Whether Java reads this text as the value that JUnit converts it to. `TRUE`, `NaN` and `#FF` are
+                     * no Java literals, and `010` is 8 in Java, but 10.0 when converted to a `double`.
+                     */
+                    private boolean isSameJavaLiteral(String value, String paramType) {
+                        switch (paramType) {
+                            case "boolean":
+                            case "Boolean":
+                                return "true".equals(value) || "false".equals(value);
+                            case "char":
+                            case "Character":
+                                return !"\\".equals(value);
+                            case "double":
+                            case "Double":
+                                return value.matches("[+-]?(0|[1-9][0-9]{0,8}|([0-9]+\\.[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?[dD]?|[0-9]+([eE][+-]?[0-9]+[dD]?|[dD]))");
+                            case "float":
+                            case "Float":
+                                return value.matches("[+-]?([0-9]+\\.?[0-9]*|\\.[0-9]+)([eE][+-]?[0-9]+)?[fF]?");
+                            default:
+                                return value.matches("[+-]?(0[xX][0-9a-fA-F]+|0[0-7]*|[1-9][0-9]*(_[0-9]+)*)");
+                        }
                     }
 
                     private List<String> parseTextBlockLines(String textBlock) {

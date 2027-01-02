@@ -22,6 +22,7 @@ import org.openrewrite.Recipe;
 import org.openrewrite.TreeVisitor;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.MethodMatcher;
+import org.openrewrite.java.search.SemanticallyEqual;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
@@ -29,6 +30,7 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import static java.util.Arrays.asList;
@@ -47,8 +49,18 @@ public class SimplifyRedundantAssertJChains extends Recipe {
     // Matchers for assertions that already imply exact size
     private static final MethodMatcher exactSizeImplyingMatchers = new MethodMatcher("org.assertj.core.api..* containsExactly*(..)");
 
+    // Matchers for expected elements whose number is known
+    private static final MethodMatcher collectionSizeMatcher = new MethodMatcher("java.util.Collection size()", true);
+    private static final MethodMatcher mapSizeMatcher = new MethodMatcher("java.util.Map size()", true);
+    private static final MethodMatcher listOfMatcher = new MethodMatcher("java.util.List of(..)");
+    private static final MethodMatcher setOfMatcher = new MethodMatcher("java.util.Set of(..)");
+    private static final MethodMatcher mapOfMatcher = new MethodMatcher("java.util.Map of(..)");
+    private static final MethodMatcher asListMatcher = new MethodMatcher("java.util.Arrays asList(..)");
+
     // Matcher for isNotNull() method - use wildcard to match any AbstractAssert subclass
     private static final MethodMatcher isNotNullMatcher = new MethodMatcher("org.assertj.core.api..* isNotNull()");
+
+    private static final MethodMatcher isEqualToIgnoringCaseMatcher = new MethodMatcher("org.assertj.core.api..* isEqualToIgnoringCase(..)");
 
     // Matchers for assertions that already imply non-null - use wildcards for flexibility
     private static final MethodMatcher[] nonNullImplyingMatchers = {
@@ -63,7 +75,7 @@ public class SimplifyRedundantAssertJChains extends Recipe {
             new MethodMatcher("org.assertj.core.api..* endsWith(..)"),
             // Not AbstractAssert#matches(Predicate), which hands a null actual to the predicate
             new MethodMatcher("org.assertj.core.api.AbstractCharSequenceAssert matches(..)", true),
-            new MethodMatcher("org.assertj.core.api..* isEqualToIgnoringCase(..)"),
+            isEqualToIgnoringCaseMatcher,
 
             // More assertions that imply non-null - using wildcards consistently
             exactSizeImplyingMatchers,
@@ -125,7 +137,7 @@ public class SimplifyRedundantAssertJChains extends Recipe {
                 // Check for isNotNull() followed by an assertion that implies non-null
                 if (isNotNullMatcher.matches(select)) {
                     for (MethodMatcher matcher : nonNullImplyingMatchers) {
-                        if (matcher.matches(mi)) {
+                        if (matcher.matches(mi) && !mayExpectNull(mi)) {
                             // Remove the redundant isNotNull() by returning the method with the select's select
                             return mi.withSelect(select.getSelect());
                         }
@@ -145,7 +157,8 @@ public class SimplifyRedundantAssertJChains extends Recipe {
                 }
 
                 // Check for hasSize() followed by containsExactly() or similar
-                if (hasSizeMatcher.matches(select) && exactSizeImplyingMatchers.matches(mi)) {
+                if (hasSizeMatcher.matches(select) && exactSizeImplyingMatchers.matches(mi) &&
+                    isSizeOfExpected(select.getArguments().get(0), mi)) {
                     // Remove the redundant hasSize()
                     return mi.withSelect(select.getSelect());
                 }
@@ -153,6 +166,69 @@ public class SimplifyRedundantAssertJChains extends Recipe {
                 return mi;
             }
         });
+    }
+
+    /**
+     * Whether `size` is known to be the number of elements that a `containsExactly*` call expects. With any other size
+     * the chain always fails, which the `containsExactly*` call alone need not do.
+     */
+    private static boolean isSizeOfExpected(Expression size, J.MethodInvocation containsExactly) {
+        List<Expression> expected = containsExactly.getArguments();
+        Expression first = expected.get(0);
+        int perElement = 1;
+        if (containsExactly.getSimpleName().endsWith("Of") || isArrayOfAllExpected(containsExactly)) {
+            if (first instanceof J.Identifier) {
+                return isSizeOf(size, first);
+            }
+            if (first instanceof J.NewArray && ((J.NewArray) first).getInitializer() != null) {
+                expected = ((J.NewArray) first).getInitializer();
+            } else if (listOfMatcher.matches(first) || setOfMatcher.matches(first) || asListMatcher.matches(first)) {
+                expected = ((J.MethodInvocation) first).getArguments();
+                if (expected.size() == 1 && isArrayOrNull(expected.get(0))) {
+                    return false;
+                }
+            } else if (mapOfMatcher.matches(first)) {
+                expected = ((J.MethodInvocation) first).getArguments();
+                perElement = 2;
+            } else {
+                return false;
+            }
+        } else if (expected.size() == 1 && isArrayOrNull(first)) {
+            return false;
+        }
+        int count = expected.size() == 1 && expected.get(0) instanceof J.Empty ? 0 : expected.size();
+        return J.Literal.isLiteralValue(size, count / perElement);
+    }
+
+    private static boolean isSizeOf(Expression size, Expression variable) {
+        if (size instanceof J.MethodInvocation) {
+            Expression select = ((J.MethodInvocation) size).getSelect();
+            return (collectionSizeMatcher.matches(size) || mapSizeMatcher.matches(size)) &&
+                   select instanceof J.Identifier && SemanticallyEqual.areEqual(select, variable);
+        }
+        return size instanceof J.FieldAccess && "length".equals(((J.FieldAccess) size).getSimpleName()) &&
+               variable.getType() instanceof JavaType.Array &&
+               SemanticallyEqual.areEqual(((J.FieldAccess) size).getTarget(), variable);
+    }
+
+    /**
+     * Whether the first argument is an array of all the expected elements, rather than one element that is an array.
+     */
+    private static boolean isArrayOfAllExpected(J.MethodInvocation containsExactly) {
+        List<Expression> arguments = containsExactly.getArguments();
+        if (!(arguments.get(0).getType() instanceof JavaType.Array) ||
+            arguments.size() > 1 && !TypeUtils.isOfClassType(arguments.get(1).getType(), "org.assertj.core.data.Offset")) {
+            return false;
+        }
+        JavaType.Parameterized assertion = containsExactly.getSelect() == null ? null :
+                TypeUtils.asParameterized(containsExactly.getSelect().getType());
+        return assertion == null || assertion.getTypeParameters().stream().noneMatch(JavaType.Array.class::isInstance);
+    }
+
+    private static boolean isArrayOrNull(Expression expression) {
+        return !(expression instanceof J.Empty) &&
+               (expression.getType() == null || expression.getType() == JavaType.Primitive.Null ||
+                expression.getType() instanceof JavaType.Array);
     }
 
     private static boolean impliesNotEmpty(J.MethodInvocation mi) {
@@ -170,5 +246,18 @@ public class SimplifyRedundantAssertJChains extends Recipe {
             }
         }
         return true;
+    }
+
+    /**
+     * Whether this is a call of `isEqualToIgnoringCase` that may be given null, which a null actual equals.
+     */
+    private static boolean mayExpectNull(J.MethodInvocation mi) {
+        if (!isEqualToIgnoringCaseMatcher.matches(mi)) {
+            return false;
+        }
+        Expression expected = mi.getArguments().get(0).unwrap();
+        // A concatenation is never null
+        return !(expected instanceof J.Binary) &&
+               !(expected instanceof J.Literal && ((J.Literal) expected).getValue() != null);
     }
 }

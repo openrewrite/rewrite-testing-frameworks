@@ -53,8 +53,11 @@ public class PowerMockWhiteboxGetFieldToJavaReflection extends Recipe {
         }
 
         @Override
-        String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
+        @Nullable String buildTemplate(J.MethodInvocation mi, ResultSink sink, Cursor scope,
                              JavaType.@Nullable Method resolvedMethod) {
+            if (!isReferable(lookupOwner(mi, null), mi)) {
+                return null;
+            }
             String varName = resultLocalName(sink, mi.getArguments().get(1), scope, true);
             return "Field " + varName + " = #{any(java.lang.Class)}.getDeclaredField(#{any(java.lang.String)});\n" +
                     varName + ".setAccessible(true);";
@@ -62,13 +65,26 @@ public class PowerMockWhiteboxGetFieldToJavaReflection extends Recipe {
 
         @Override
         JavaType.@Nullable FullyQualified lookupOwner(J.MethodInvocation mi, JavaType.@Nullable Method resolvedMethod) {
-            return classLiteralType(mi.getArguments().get(0));
+            // `Whitebox` also finds a field that a superclass declares
+            JavaType.FullyQualified literal = classLiteralType(mi.getArguments().get(0));
+            JavaType.FullyQualified declaring = fieldDeclaringType(literal, extractStringLiteral(mi.getArguments().get(1)));
+            return declaring == null ? literal : declaring;
+        }
+
+        private boolean declaredInSuperclass(JavaType.@Nullable FullyQualified owner, J.MethodInvocation mi) {
+            JavaType.FullyQualified literal = classLiteralType(mi.getArguments().get(0));
+            return owner != null && literal != null && !owner.getFullyQualifiedName().equals(literal.getFullyQualifiedName());
+        }
+
+        private boolean isReferable(JavaType.@Nullable FullyQualified owner, J.MethodInvocation mi) {
+            return !declaredInSuperclass(owner, mi) || isAccessible(owner);
         }
 
         /// The field of a call that is only used as the target of another, such as `getField(Type.class, "name").set(...)`
         @Override
         @Nullable Hoisted hoist(J.MethodInvocation mi, Cursor scope) {
-            if (lookupOwner(mi, null) == null) {
+            JavaType.FullyQualified owner = lookupOwner(mi, null);
+            if (owner == null || !isReferable(owner, mi)) {
                 return null;
             }
             String varName = fieldVarName(mi.getArguments().get(1), scope);
@@ -87,7 +103,8 @@ public class PowerMockWhiteboxGetFieldToJavaReflection extends Recipe {
         Object[] buildArgs(J.MethodInvocation mi, JavaType.@Nullable Method resolvedMethod) {
             List<Expression> args = mi.getArguments();
             // declaringClass, fieldName
-            return new Object[]{args.get(0), args.get(1)};
+            JavaType.FullyQualified owner = lookupOwner(mi, null);
+            return new Object[]{declaredInSuperclass(owner, mi) ? classLiteral(owner) : args.get(0), args.get(1)};
         }
     }
 }

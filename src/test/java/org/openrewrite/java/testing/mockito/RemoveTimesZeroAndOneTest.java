@@ -137,4 +137,46 @@ class RemoveTimesZeroAndOneTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void qualifyNeverWhereInheritedMethodHidesTheImport() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.mockito.Mockito;
+              import org.mockito.verification.VerificationMode;
+
+              class Base {
+                  static VerificationMode never() {
+                      return Mockito.atLeastOnce();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static org.mockito.Mockito.times;
+              import static org.mockito.Mockito.verify;
+
+              class Test extends Base {
+                  void test(Runnable runnable) {
+                      verify(runnable, times(0)).run();
+                  }
+              }
+              """,
+            """
+              import org.mockito.Mockito;
+
+              import static org.mockito.Mockito.verify;
+
+              class Test extends Base {
+                  void test(Runnable runnable) {
+                      verify(runnable, Mockito.never()).run();
+                  }
+              }
+              """
+          )
+        );
+    }
 }

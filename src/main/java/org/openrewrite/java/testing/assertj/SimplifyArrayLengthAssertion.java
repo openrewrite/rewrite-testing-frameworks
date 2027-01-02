@@ -29,6 +29,7 @@ import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.tree.Expression;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 import static java.util.Objects.requireNonNull;
 
@@ -66,6 +67,18 @@ public class SimplifyArrayLengthAssertion extends Recipe {
                             return mi;
                         }
 
+                        // Whatever uses the result expects an assertion on the length, and `hasSize(3).isNotEqualTo(4)`
+                        // would compare the array itself
+                        Object parent = getCursor().getParentTreeCursor().getValue();
+                        if (parent instanceof J.MethodInvocation || parent instanceof J.VariableDeclarations.NamedVariable ||
+                            parent instanceof J.Assignment || parent instanceof J.Return) {
+                            return mi;
+                        }
+                        // AssertJ has no `hasSize` for a two-dimensional array, and calls one with only empty rows empty
+                        if (((JavaType.Array) requireNonNull(array.getType())).getElemType() instanceof JavaType.Array) {
+                            return mi;
+                        }
+
                         Expression argument = mi.getArguments().isEmpty() ? null : mi.getArguments().get(0);
                         String template;
                         Expression secondArgument;
@@ -82,6 +95,8 @@ public class SimplifyArrayLengthAssertion extends Recipe {
                                 } else if (otherArray != null) {
                                     template = "assertThat(#{any()}).hasSameSizeAs(#{any()})";
                                     secondArgument = otherArray;
+                                } else if (!isInt(argument)) {
+                                    return mi;
                                 } else {
                                     template = "assertThat(#{any()}).hasSize(#{any(int)})";
                                     secondArgument = argument;
@@ -118,6 +133,13 @@ public class SimplifyArrayLengthAssertion extends Recipe {
                                 .javaParser(JavaParser.fromJavaVersion().classpathFromResources(ctx, "assertj-core-3"))
                                 .build()
                                 .apply(getCursor(), mi.getCoordinates().replace(), parameters);
+                    }
+
+                    private boolean isInt(@Nullable Expression expression) {
+                        JavaType type = expression == null ? null : expression.getType();
+                        return type == JavaType.Primitive.Int || type == JavaType.Primitive.Short ||
+                               type == JavaType.Primitive.Char || type == JavaType.Primitive.Byte ||
+                               TypeUtils.isOfClassType(type, "java.lang.Integer");
                     }
 
                     private @Nullable Expression arrayOfLength(@Nullable Expression expression) {

@@ -448,4 +448,47 @@ class JUnitAssertNotEqualsToAssertThatTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void widenActualAsJUnitDoes() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertNotEquals;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f) {
+                      assertNotEquals(1, bytes[0]);
+                      assertNotEquals(97, c);
+                      assertNotEquals(1L, s, "message");
+                      assertNotEquals(0.5, f);
+                      assertNotEquals(1.0, i + 1);
+                      assertNotEquals(1L, i);
+                      assertNotEquals(1, l);
+                      assertNotEquals((byte) 1, bytes[0]);
+                      assertNotEquals(s, i);
+                  }
+              }
+              """,
+            """
+              import static org.assertj.core.api.Assertions.assertThat;
+
+              class MyTest {
+                  void test(byte[] bytes, short s, char c, int i, long l, float f) {
+                      assertThat((int) bytes[0]).isNotEqualTo(1);
+                      assertThat((int) c).isNotEqualTo(97);
+                      assertThat((long) s).as("message").isNotEqualTo(1L);
+                      assertThat((double) f).isNotEqualTo(0.5);
+                      assertThat((double) (i + 1)).isNotEqualTo(1.0);
+                      assertThat((long) i).isNotEqualTo(1L);
+                      assertThat(l).isNotEqualTo(1);
+                      assertThat(bytes[0]).isNotEqualTo((byte) 1);
+                      assertThat(i).isNotEqualTo(s);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
