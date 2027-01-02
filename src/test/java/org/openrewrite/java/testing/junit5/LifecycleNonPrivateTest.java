@@ -208,4 +208,134 @@ class LifecycleNonPrivateTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepPrivateWhereASubclassImplementsTheSameMethod() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeEach;
+
+              class OuterTest {
+                  interface SetUp {
+                      default void setUp() {
+                      }
+                  }
+
+                  static class BaseTest {
+                      @BeforeEach
+                      private void setUp() {
+                      }
+                  }
+
+                  static class MyTest extends BaseTest implements SetUp {
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPrivateWhereASubclassCallsAnotherMethodOfTheSameName() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeEach;
+
+              class OuterTest {
+                  static void setUp() {
+                  }
+
+                  static class BaseTest {
+                      @BeforeEach
+                      private void setUp() {
+                      }
+                  }
+
+                  static class MyTest extends BaseTest {
+                      void reset() {
+                          setUp();
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void keepPrivateWhereAnotherClassCallsAnOverload() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeEach;
+              import org.junit.jupiter.api.TestInfo;
+
+              class MyTest {
+                  @BeforeEach
+                  private void setUp(TestInfo info) {
+                  }
+
+                  void setUp(Object value) {
+                  }
+              }
+
+              class Caller {
+                  void call(MyTest test) {
+                      test.setUp(null);
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void staticMethodThatASubclassHides() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.api.BeforeAll;
+
+              class BaseTest {
+                  @BeforeAll
+                  private static void init() {
+                  }
+              }
+
+              class MyTest extends BaseTest {
+                  static void init() {
+                  }
+
+                  void call() {
+                      init();
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.BeforeAll;
+
+              class BaseTest {
+                  @BeforeAll
+                  static void init() {
+                  }
+              }
+
+              class MyTest extends BaseTest {
+                  static void init() {
+                  }
+
+                  void call() {
+                      init();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
