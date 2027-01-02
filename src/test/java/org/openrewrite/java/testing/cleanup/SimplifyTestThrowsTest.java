@@ -133,6 +133,85 @@ class SimplifyTestThrowsTest implements RewriteTest {
     class NoChange {
 
         @Test
+        void anotherTypeCalledException() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      static class Exception extends RuntimeException {
+                      }
+
+                      @Test
+                      void throwsIOException() throws IOException {
+                          throw new IOException();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void exceptionFromAnotherFile() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  package a;
+
+                  public class BaseTest {
+                      public static class Exception extends RuntimeException {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package b;
+
+                  class Exception extends RuntimeException {
+                  }
+                  """
+              ),
+              java(
+                """
+                  import a.BaseTest;
+                  import org.junit.jupiter.api.Test;
+
+                  import java.io.IOException;
+
+                  class InheritingTest extends BaseTest {
+                      @Test
+                      void throwsIOException() throws IOException {
+                          throw new IOException();
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  package b;
+
+                  import org.junit.jupiter.api.Test;
+
+                  import java.io.IOException;
+
+                  class SamePackageTest {
+                      @Test
+                      void throwsIOException() throws IOException {
+                          throw new IOException();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void callersThatDoNotTakeAnException() {
             //language=java
             rewriteRun(

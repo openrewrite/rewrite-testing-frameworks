@@ -22,6 +22,7 @@ import org.openrewrite.*;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.*;
 import org.openrewrite.marker.Markers;
 
@@ -67,6 +68,11 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
          */
         private final Map<String, Set<String>> callingTests = new HashMap<>();
 
+        /**
+         * Classes with the simple name `Exception` that other files can see.
+         */
+        private final Set<String> otherExceptions = new HashSet<>();
+
         private boolean isLimited(String method, Set<String> seen) {
             return limited.contains(method) || seen.add(method) &&
                     callingTests.getOrDefault(method, emptySet()).stream().anyMatch(test -> isLimited(test, seen));
@@ -84,6 +90,9 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 if (classDecl.getType() != null) {
+                    if ("Exception".equals(classDecl.getSimpleName()) && !classDecl.hasModifier(J.Modifier.Type.Private)) {
+                        acc.otherExceptions.add(classDecl.getType().getFullyQualifiedName());
+                    }
                     limitImplementations(classDecl.getType().getSupertype(), classDecl.getType().getInterfaces());
                 }
                 return super.visitClassDeclaration(classDecl, ctx);
@@ -212,7 +221,8 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
 
                         // reject invalid methods
                         if (!isTestWithOtherThrows(m) ||
-                            m.getMethodType() != null && acc.isLimited(signature(m.getMethodType()), new HashSet<>())) {
+                            m.getMethodType() != null && acc.isLimited(signature(m.getMethodType()), new HashSet<>()) ||
+                            exceptionIsAnotherType()) {
                             return m;
                         }
 
@@ -233,6 +243,27 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
                                 JavaType.ShallowClass.build(FQN_JAVA_LANG_EXCEPTION),
                                 null);
                         return m.withThrows(singletonList(exceptionIdentifier));
+                    }
+
+                    private boolean exceptionIsAnotherType() {
+                        if (Scope.at(getCursor()).lookup("Exception", Scope.Namespace.TYPE)
+                                .filter(type -> !TypeUtils.isOfClassType(type.getType(), FQN_JAVA_LANG_EXCEPTION))
+                                .isPresent()) {
+                            return true;
+                        }
+                        JavaSourceFile cu = getCursor().firstEnclosingOrThrow(JavaSourceFile.class);
+                        String packageName = cu.getPackageDeclaration() == null ? "" : cu.getPackageDeclaration().getPackageName() + '.';
+                        return acc.otherExceptions.contains(packageName + "Exception") ||
+                                cu.getImports().stream().anyMatch(i -> "*".equals(i.getClassName()) &&
+                                        acc.otherExceptions.contains(i.getPackageName() + ".Exception")) ||
+                                getCursor().getPathAsStream(J.ClassDeclaration.class::isInstance)
+                                        .anyMatch(c -> inheritsOtherException(((J.ClassDeclaration) c).getType()));
+                    }
+
+                    private boolean inheritsOtherException(JavaType.@Nullable FullyQualified type) {
+                        return type != null && (acc.otherExceptions.contains(type.getFullyQualifiedName() + "$Exception") ||
+                                inheritsOtherException(type.getSupertype()) ||
+                                type.getInterfaces().stream().anyMatch(this::inheritsOtherException));
                     }
                 });
     }
