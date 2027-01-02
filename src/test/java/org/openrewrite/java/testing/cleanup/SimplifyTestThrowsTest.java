@@ -63,8 +63,134 @@ class SimplifyTestThrowsTest implements RewriteTest {
         );
     }
 
+    @Test
+    void callersThatTakeAnException() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import java.io.IOException;
+              import org.junit.jupiter.api.Assertions;
+              import org.junit.jupiter.api.Test;
+
+              class ATest {
+                  @Test
+                  void called() throws IOException {
+                  }
+
+                  @Test
+                  void callingTest() throws IOException {
+                      called();
+                  }
+
+                  void declares() throws Exception {
+                      called();
+                  }
+
+                  void catches() {
+                      try {
+                          called();
+                      } catch (Exception e) {
+                      }
+                      Assertions.assertDoesNotThrow(() -> called());
+                      Assertions.assertDoesNotThrow(this::called);
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.Assertions;
+              import org.junit.jupiter.api.Test;
+
+              class ATest {
+                  @Test
+                  void called() throws Exception {
+                  }
+
+                  @Test
+                  void callingTest() throws Exception {
+                      called();
+                  }
+
+                  void declares() throws Exception {
+                      called();
+                  }
+
+                  void catches() {
+                      try {
+                          called();
+                      } catch (Exception e) {
+                      }
+                      Assertions.assertDoesNotThrow(() -> called());
+                      Assertions.assertDoesNotThrow(this::called);
+                  }
+              }
+              """
+          )
+        );
+    }
+
     @Nested
     class NoChange {
+
+        @Test
+        void callersThatDoNotTakeAnException() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void called() throws IOException {
+                      }
+
+                      @Test
+                      void calledByATest() throws IOException {
+                          called();
+                      }
+
+                      void declares() throws IOException {
+                          calledByATest();
+                      }
+
+                      @Test
+                      void referenced() throws IllegalStateException {
+                      }
+
+                      Runnable reference() {
+                          return this::referenced;
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class BaseTest {
+                      @Test
+                      void overridden() throws IOException {
+                      }
+                  }
+                  """
+              ),
+              java(
+                """
+                  import java.io.IOException;
+
+                  class SubTest extends BaseTest {
+                      @Override
+                      void overridden() throws IOException {
+                          super.overridden();
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void normalMethodNoChanges() {
@@ -120,6 +246,59 @@ class SimplifyTestThrowsTest implements RewriteTest {
             );
         }
 
+
+        @Test
+        void subclassImplementsAnInterface() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  interface Loader {
+                      void load() throws IOException;
+                  }
+
+                  class ATest {
+                      @Test
+                      public void load() throws IOException {
+                      }
+                  }
+
+                  class LoaderTest extends ATest implements Loader {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void callerRethrows() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void load() throws IOException {
+                      }
+
+                      void reload() throws IOException {
+                          try {
+                              load();
+                          } catch (Exception e) {
+                              throw e;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
 
         @Test
         void retainThrowable() {
