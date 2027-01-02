@@ -53,7 +53,7 @@ public class TempDirNonFinal extends Recipe {
                 varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls)) {
                 return maybeAutoFormat(varDecls, varDecls.withModifiers(ListUtils
                                 .filter(varDecls.getModifiers(), modifier -> modifier.getType() != Type.Final)),
-                        ctx, getCursor().getParentOrThrow());
+                        varDecls.getTypeExpression(), ctx, getCursor().getParentOrThrow());
             }
             return varDecls;
         }

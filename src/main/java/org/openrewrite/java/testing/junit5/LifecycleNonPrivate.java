@@ -68,7 +68,7 @@ public class LifecycleNonPrivate extends Recipe {
                 return maybeAutoFormat(md,
                         md.withModifiers(ListUtils.filter(md.getModifiers(),
                                 modifier -> modifier.getType() != Type.Private)),
-                        ctx, getCursor().getParentOrThrow());
+                        md.getName(), ctx, getCursor().getParentOrThrow());
             }
             return md;
         }

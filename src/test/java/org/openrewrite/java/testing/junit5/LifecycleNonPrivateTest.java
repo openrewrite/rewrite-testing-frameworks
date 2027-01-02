@@ -123,4 +123,51 @@ class LifecycleNonPrivateTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void leavesTheBodyAsItIs() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.junit.jupiter.api.BeforeEach;
+
+              import java.lang.annotation.ElementType;
+              import java.lang.annotation.Target;
+
+              @Target(ElementType.TYPE_USE)
+              @interface Size {
+                  String value();
+              }
+
+              class MyTest {
+                  @BeforeEach
+                  private void setUp() {
+                      Object array = new int @Size(
+                          "two") [2];
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.BeforeEach;
+
+              import java.lang.annotation.ElementType;
+              import java.lang.annotation.Target;
+
+              @Target(ElementType.TYPE_USE)
+              @interface Size {
+                  String value();
+              }
+
+              class MyTest {
+                  @BeforeEach
+                  void setUp() {
+                      Object array = new int @Size(
+                          "two") [2];
+                  }
+              }
+              """
+          )
+        );
+    }
 }
