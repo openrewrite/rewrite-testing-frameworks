@@ -238,6 +238,7 @@ recipeList:
   - org.openrewrite.java.testing.testcontainers.ExplicitContainerImage:
       containerClass: org.testcontainers.containers.InfluxDBContainer
       image: "influxdb:1.4.3"
+      parseImage: true
   - org.openrewrite.java.testing.testcontainers.ExplicitContainerImage:
       containerClass: org.testcontainers.containers.MariaDBContainer
       image: "mariadb:10.3.6"
