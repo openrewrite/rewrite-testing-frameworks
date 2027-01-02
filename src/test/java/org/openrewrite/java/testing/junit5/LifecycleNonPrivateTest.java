@@ -21,6 +21,7 @@ import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.TypeValidation;
 
 import static org.openrewrite.java.Assertions.java;
 
@@ -127,6 +128,8 @@ class LifecycleNonPrivateTest implements RewriteTest {
     @Test
     void leavesTheBodyAsItIs() {
         rewriteRun(
+          // the parser keeps the annotation of an array's size in the whitespace
+          spec -> spec.typeValidationOptions(TypeValidation.all().allowNonWhitespaceInWhitespace(true)),
           //language=java
           java(
             """
