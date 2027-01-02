@@ -27,6 +27,7 @@ import org.openrewrite.marker.Markers;
 
 import java.time.Duration;
 import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static java.util.Arrays.asList;
 import static java.util.Collections.emptyList;
@@ -81,6 +82,28 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
     public TreeVisitor<?, ExecutionContext> getScanner(Accumulator acc) {
         return new JavaIsoVisitor<ExecutionContext>() {
             @Override
+            public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
+                if (classDecl.getType() != null) {
+                    limitImplementations(classDecl.getType().getSupertype(), classDecl.getType().getInterfaces());
+                }
+                return super.visitClassDeclaration(classDecl, ctx);
+            }
+
+            // a method that a subclass inherits may implement a method of the subclass's interfaces
+            private void limitImplementations(JavaType.@Nullable FullyQualified superclass, List<JavaType.FullyQualified> interfaces) {
+                for (JavaType.FullyQualified i : interfaces) {
+                    for (JavaType.Method m : i.getMethods()) {
+                        if (m.getThrownExceptions().stream().noneMatch(SimplifyTestThrows::isExceptionOrThrowable)) {
+                            for (JavaType.FullyQualified c = superclass; c != null; c = c.getSupertype()) {
+                                acc.limited.add(signature(c, m));
+                            }
+                        }
+                    }
+                    limitImplementations(superclass, i.getInterfaces());
+                }
+            }
+
+            @Override
             public J.MethodInvocation visitMethodInvocation(J.MethodInvocation method, ExecutionContext ctx) {
                 if (method.getMethodType() != null) {
                     scanCall(signature(method.getMethodType()));
@@ -128,9 +151,25 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
 
             private boolean catchesException(J.Try tryable, Object inner) {
                 return !(inner instanceof J.Try.Catch) && inner != tryable.getFinally() &&
-                        tryable.getCatches().stream()
-                                .map(c -> c.getParameter().getTree().getTypeExpression())
-                                .anyMatch(type -> type != null && isExceptionOrThrowable(type.getType()));
+                        tryable.getCatches().stream().anyMatch(c -> {
+                            J.VariableDeclarations parameter = c.getParameter().getTree();
+                            return parameter.getTypeExpression() != null && isExceptionOrThrowable(parameter.getTypeExpression().getType()) &&
+                                    !rethrows(c, parameter.getVariables().get(0).getSimpleName());
+                        });
+            }
+
+            // `throw e` throws only the exceptions that the body of the `try` can throw
+            private boolean rethrows(J.Try.Catch catchClause, String parameter) {
+                return new JavaIsoVisitor<AtomicBoolean>() {
+                    @Override
+                    public J.Throw visitThrow(J.Throw thrown, AtomicBoolean found) {
+                        if (thrown.getException().unwrap() instanceof J.Identifier &&
+                                ((J.Identifier) thrown.getException().unwrap()).getSimpleName().equals(parameter)) {
+                            found.set(true);
+                        }
+                        return super.visitThrow(thrown, found);
+                    }
+                }.reduce(catchClause.getBody(), new AtomicBoolean()).get();
             }
 
             private boolean mayThrowException(@Nullable JavaType functionalInterface) {
@@ -144,7 +183,11 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
     }
 
     private static String signature(JavaType.Method method) {
-        return method.getDeclaringType().getFullyQualifiedName() + '#' + method.getName() + '/' + method.getParameterTypes().size();
+        return signature(method.getDeclaringType(), method);
+    }
+
+    private static String signature(JavaType.FullyQualified declaringType, JavaType.Method method) {
+        return declaringType.getFullyQualifiedName() + '#' + method.getName() + '/' + method.getParameterTypes().size();
     }
 
     private static boolean isExceptionOrThrowable(@Nullable JavaType type) {

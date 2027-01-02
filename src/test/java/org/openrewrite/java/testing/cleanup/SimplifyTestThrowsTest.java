@@ -248,6 +248,59 @@ class SimplifyTestThrowsTest implements RewriteTest {
 
 
         @Test
+        void subclassImplementsAnInterface() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  interface Loader {
+                      void load() throws IOException;
+                  }
+
+                  class ATest {
+                      @Test
+                      public void load() throws IOException {
+                      }
+                  }
+
+                  class LoaderTest extends ATest implements Loader {
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
+        void callerRethrows() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.io.IOException;
+                  import org.junit.jupiter.api.Test;
+
+                  class ATest {
+                      @Test
+                      void load() throws IOException {
+                      }
+
+                      void reload() throws IOException {
+                          try {
+                              load();
+                          } catch (Exception e) {
+                              throw e;
+                          }
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void retainThrowable() {
             //language=java
             rewriteRun(
