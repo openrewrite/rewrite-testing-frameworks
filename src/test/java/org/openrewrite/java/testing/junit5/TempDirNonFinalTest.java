@@ -195,4 +195,63 @@ class TempDirNonFinalTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepsFinalOnResources() {
+        rewriteRun(
+          //language=java
+          java(
+            """
+              import org.junit.jupiter.api.io.TempDir;
+
+              import java.nio.file.Path;
+
+              class MyTest {
+                  static class Resource implements AutoCloseable {
+                      @Override
+                      public void close() {
+                      }
+                  }
+
+                  @TempDir
+                  static final Resource RESOURCE = new Resource();
+
+                  @TempDir
+                  static final Path dir = null;
+
+                  Path use() {
+                      try (RESOURCE) {
+                          return dir;
+                      }
+                  }
+              }
+              """,
+            """
+              import org.junit.jupiter.api.io.TempDir;
+
+              import java.nio.file.Path;
+
+              class MyTest {
+                  static class Resource implements AutoCloseable {
+                      @Override
+                      public void close() {
+                      }
+                  }
+
+                  @TempDir
+                  static final Resource RESOURCE = new Resource();
+
+                  @TempDir
+                  static Path dir = null;
+
+                  Path use() {
+                      try (RESOURCE) {
+                          return dir;
+                      }
+                  }
+              }
+              """
+          )
+        );
+    }
 }

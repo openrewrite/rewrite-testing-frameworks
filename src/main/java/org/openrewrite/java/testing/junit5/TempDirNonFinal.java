@@ -50,7 +50,7 @@ public class TempDirNonFinal extends Recipe {
         public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
             J.VariableDeclarations varDecls = super.visitVariableDeclarations(multiVariable, ctx);
             if (varDecls.getLeadingAnnotations().stream().anyMatch(TEMPDIR_ANNOTATION_MATCHER::matches) &&
-                varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls)) {
+                varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls) && !canBeResource(varDecls)) {
                 return maybeAutoFormat(varDecls, varDecls.withModifiers(ListUtils
                                 .filter(varDecls.getModifiers(), modifier -> modifier.getType() != Type.Final)),
                         ctx, getCursor().getParentOrThrow());
@@ -62,6 +62,11 @@ public class TempDirNonFinal extends Recipe {
     // JUnit accepts no such field, and without `final` a constant can no longer be a `case` label or an annotation value
     private static boolean canBeConstant(J.VariableDeclarations varDecls) {
         return varDecls.getType() instanceof JavaType.Primitive || TypeUtils.isString(varDecls.getType());
+    }
+
+    // JUnit accepts no such field either, and `try (field)` needs a final one
+    private static boolean canBeResource(J.VariableDeclarations varDecls) {
+        return TypeUtils.isAssignableTo("java.lang.AutoCloseable", varDecls.getType());
     }
 
     private static boolean isField(Cursor declarations) {
