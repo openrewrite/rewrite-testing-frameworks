@@ -69,7 +69,7 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
         private final Map<String, Set<String>> callingTests = new HashMap<>();
 
         /**
-         * Classes with the simple name `Exception`.
+         * Classes with the simple name `Exception` that other files can see.
          */
         private final Set<String> otherExceptions = new HashSet<>();
 
@@ -90,7 +90,7 @@ public class SimplifyTestThrows extends ScanningRecipe<SimplifyTestThrows.Accumu
             @Override
             public J.ClassDeclaration visitClassDeclaration(J.ClassDeclaration classDecl, ExecutionContext ctx) {
                 if (classDecl.getType() != null) {
-                    if ("Exception".equals(classDecl.getSimpleName())) {
+                    if ("Exception".equals(classDecl.getSimpleName()) && !classDecl.hasModifier(J.Modifier.Type.Private)) {
                         acc.otherExceptions.add(classDecl.getType().getFullyQualifiedName());
                     }
                     limitImplementations(classDecl.getType().getSupertype(), classDecl.getType().getInterfaces());
