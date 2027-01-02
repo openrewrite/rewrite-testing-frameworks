@@ -21,6 +21,7 @@ import org.openrewrite.internal.ListUtils;
 import org.openrewrite.java.AnnotationMatcher;
 import org.openrewrite.java.JavaIsoVisitor;
 import org.openrewrite.java.search.UsesType;
+import org.openrewrite.java.service.AnnotationService;
 import org.openrewrite.java.trait.Scope;
 import org.openrewrite.java.tree.J;
 import org.openrewrite.java.tree.J.Modifier.Type;
@@ -28,11 +29,14 @@ import org.openrewrite.java.tree.JavaType;
 import org.openrewrite.java.tree.TypeUtils;
 
 import java.time.Duration;
+import java.util.Arrays;
 
 public class TempDirNonFinal extends Recipe {
 
     private static final AnnotationMatcher TEMPDIR_ANNOTATION_MATCHER = new AnnotationMatcher(
             "@org.junit.jupiter.api.io.TempDir");
+
+    private static final AnnotationMatcher LAZY_GETTER_MATCHER = new AnnotationMatcher("@lombok.Getter(lazy=true)");
 
     @Getter
     final String displayName = "Make `@TempDir` fields non-final";
@@ -50,12 +54,43 @@ public class TempDirNonFinal extends Recipe {
         public J.VariableDeclarations visitVariableDeclarations(J.VariableDeclarations multiVariable, ExecutionContext ctx) {
             J.VariableDeclarations varDecls = super.visitVariableDeclarations(multiVariable, ctx);
             if (varDecls.getLeadingAnnotations().stream().anyMatch(TEMPDIR_ANNOTATION_MATCHER::matches) &&
-                varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls)) {
+                varDecls.hasModifier(Type.Final) && isField(getCursor()) && !canBeConstant(varDecls) &&
+                !isReadByLombok(varDecls)) {
                 return maybeAutoFormat(varDecls, varDecls.withModifiers(ListUtils
                                 .filter(varDecls.getModifiers(), modifier -> modifier.getType() != Type.Final)),
                         ctx, getCursor().getParentOrThrow());
             }
             return varDecls;
+        }
+
+        // Lombok leaves initialized final fields out of constructors and builders, and requires the other final fields
+        private boolean isReadByLombok(J.VariableDeclarations field) {
+            J declaring = getCursor().getParentTreeCursor().getParentTreeCursor().getValue();
+            if (field.hasModifier(Type.Static) || !(declaring instanceof J.ClassDeclaration)) {
+                return false;
+            }
+            if (field.getVariables().stream().anyMatch(v -> v.getInitializer() != null) &&
+                (isAnnotated(declaring, "AllArgsConstructor", "Builder", "With", "experimental.SuperBuilder") ||
+                 isAnnotated(field, "With") ||
+                 field.getLeadingAnnotations().stream().anyMatch(LAZY_GETTER_MATCHER::matches))) {
+                return true;
+            }
+            return field.getVariables().stream().anyMatch(v -> v.getInitializer() == null) &&
+                   !isAnnotated(field, "NonNull") &&
+                   (isAnnotated(declaring, "RequiredArgsConstructor") ||
+                    isAnnotated(declaring, "Data") && !hasOtherConstructor((J.ClassDeclaration) declaring));
+        }
+
+        // `@Data` adds its constructor only to a class without any other
+        private boolean hasOtherConstructor(J.ClassDeclaration declaring) {
+            return isAnnotated(declaring, "AllArgsConstructor", "NoArgsConstructor", "Builder", "experimental.SuperBuilder") ||
+                   declaring.getBody().getStatements().stream()
+                           .anyMatch(s -> s instanceof J.MethodDeclaration && ((J.MethodDeclaration) s).isConstructor());
+        }
+
+        private boolean isAnnotated(J j, String... lombokAnnotations) {
+            AnnotationService annotations = service(AnnotationService.class);
+            return Arrays.stream(lombokAnnotations).anyMatch(a -> annotations.isAnnotatedWith(j, "lombok." + a));
         }
     }
 
