@@ -17,11 +17,14 @@ package org.openrewrite.java.testing.junit5;
 
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openrewrite.InMemoryExecutionContext;
 import org.openrewrite.Issue;
 import org.openrewrite.java.JavaParser;
 import org.openrewrite.test.RecipeSpec;
 import org.openrewrite.test.RewriteTest;
+import org.openrewrite.test.SourceSpecs;
 
 import static org.openrewrite.java.Assertions.java;
 
@@ -252,6 +255,99 @@ class TempDirNonFinalTest implements RewriteTest {
               }
               """
           )
+        );
+    }
+
+    @CsvSource({
+      "RequiredArgsConstructor, final Path tempDir;",
+      "Data,                    final Path tempDir;",
+      "AllArgsConstructor,      final Path tempDir = null;",
+      "Builder,                 final Path tempDir = null;",
+      "With,                    final Path tempDir = null;"
+    })
+    @ParameterizedTest
+    void keepsFinalThatDecidesWhatLombokWrites(String annotation, String field) {
+        rewriteRun(
+          lombok(annotation),
+          //language=java
+          java(
+            """
+              import lombok.%1$s;
+              import org.junit.jupiter.api.io.TempDir;
+
+              import java.nio.file.Path;
+
+              @%1$s
+              class MyTest {
+                  @TempDir
+                  %2$s
+              }
+              """.formatted(annotation, field)
+          )
+        );
+    }
+
+    @Test
+    void keepsFinalForLazyGetter() {
+        rewriteRun(
+          lombok("Getter"),
+          //language=java
+          java(
+            """
+              import lombok.Getter;
+              import org.junit.jupiter.api.io.TempDir;
+
+              import java.nio.file.Path;
+
+              class MyTest {
+                  @TempDir
+                  @Getter(lazy = true)
+                  private final Path tempDir = null;
+              }
+              """
+          )
+        );
+    }
+
+    @CsvSource({
+      "AllArgsConstructor,      final Path tempDir;,             Path tempDir;",
+      "Builder,                 final Path tempDir;,             Path tempDir;",
+      "RequiredArgsConstructor, final Path tempDir = null;,      Path tempDir = null;",
+      "RequiredArgsConstructor, static final Path DIR = null;,   static Path DIR = null;",
+      "Data,                    final Path tempDir = null;,      Path tempDir = null;",
+      "Data,                    final Path tempDir; MyTest() { tempDir = null; }, Path tempDir; MyTest() { tempDir = null; }",
+      "Getter,                  final Path tempDir = null;,      Path tempDir = null;"
+    })
+    @ParameterizedTest
+    void removesFinalThatDoesNotChangeWhatLombokWrites(String annotation, String before, String after) {
+        //language=java
+        String source = """
+          import lombok.%1$s;
+          import org.junit.jupiter.api.io.TempDir;
+
+          import java.nio.file.Path;
+
+          @%1$s
+          class MyTest {
+              @TempDir
+              %2$s
+          }
+          """;
+        rewriteRun(
+          lombok(annotation),
+          java(source.formatted(annotation, before), source.formatted(annotation, after))
+        );
+    }
+
+    private static SourceSpecs lombok(String annotation) {
+        return java(
+          """
+            package lombok;
+
+            public @interface %s {
+                boolean lazy() default false;
+            }
+            """.formatted(annotation)
         );
     }
 }
