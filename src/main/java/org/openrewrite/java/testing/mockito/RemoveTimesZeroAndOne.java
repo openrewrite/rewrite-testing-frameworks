@@ -27,8 +27,11 @@ import org.openrewrite.java.JavaTemplate;
 import org.openrewrite.java.MethodMatcher;
 import org.openrewrite.java.search.UsesMethod;
 import org.openrewrite.java.trait.Scope;
+import org.openrewrite.java.tree.Flag;
 import org.openrewrite.java.tree.J;
+import org.openrewrite.java.tree.JavaSourceFile;
 import org.openrewrite.java.tree.JavaType;
+import org.openrewrite.java.tree.TypeUtils;
 
 public class RemoveTimesZeroAndOne extends Recipe {
     @Getter
@@ -71,7 +74,8 @@ public class RemoveTimesZeroAndOne extends Recipe {
                         if (VERIFY_MATCHER.matches(mi) && mi.getArguments().size() == 2 &&
                                 mi.getArguments().get(1) instanceof J.MethodInvocation) {
                             J.MethodInvocation times = (J.MethodInvocation) mi.getArguments().get(1);
-                            if (TIMES_MATCHER.matches(times) && J.Literal.isLiteralValue(times.getArguments().get(0), 1)) {
+                            if (TIMES_MATCHER.matches(times) && J.Literal.isLiteralValue(times.getArguments().get(0), 1) &&
+                                    !isOtherVerifyCalled(mi)) {
                                 maybeRemoveImport("org.mockito.Mockito.times");
                                 // Only update method type if parameter types are available
                                 JavaType.Method methodType = mi.getMethodType();
@@ -90,6 +94,47 @@ public class RemoveTimesZeroAndOne extends Recipe {
                             }
                         }
                         return mi;
+                    }
+
+                    /**
+                     * Whether `verify(mock)` in place of this call would also find a `verify` that isn't Mockito's.
+                     */
+                    private boolean isOtherVerifyCalled(J.MethodInvocation verify) {
+                        JavaType mock = verify.getArguments().get(0).getType();
+                        if (verify.getSelect() != null) {
+                            return hasOtherVerify(verify.getSelect().getType(), mock, false);
+                        }
+                        JavaType mockitoSubclass = getCursor().getPathAsStream(J.ClassDeclaration.class::isInstance)
+                                .map(c -> (JavaType) ((J.ClassDeclaration) c).getType())
+                                .filter(type -> TypeUtils.isAssignableTo("org.mockito.Mockito", type))
+                                .findFirst()
+                                .orElse(null);
+                        if (mockitoSubclass != null) {
+                            return hasOtherVerify(mockitoSubclass, mock, false);
+                        }
+                        return getCursor().firstEnclosingOrThrow(JavaSourceFile.class).getImports().stream()
+                                .filter(i -> i.isStatic() && ("verify".equals(i.getQualid().getSimpleName()) || "*".equals(i.getQualid().getSimpleName())))
+                                .anyMatch(i -> hasOtherVerify(i.getQualid().getTarget().getType(), mock, true));
+                    }
+
+                    private boolean hasOtherVerify(@Nullable JavaType type, @Nullable JavaType mock, boolean onlyStatic) {
+                        JavaType.FullyQualified owner = TypeUtils.asFullyQualified(type);
+                        if (owner == null || TypeUtils.isOfClassType(owner, "org.mockito.Mockito")) {
+                            return false;
+                        }
+                        return owner.getMethods().stream().anyMatch(m -> "verify".equals(m.getName()) &&
+                                                                         m.getParameterTypes().size() == 1 &&
+                                                                         !m.hasFlags(Flag.Varargs) &&
+                                                                         (!onlyStatic || m.hasFlags(Flag.Static)) &&
+                                                                         accepts(m.getParameterTypes().get(0), mock)) ||
+                               hasOtherVerify(owner.getSupertype(), mock, onlyStatic) ||
+                               owner.getInterfaces().stream().anyMatch(i -> hasOtherVerify(i, mock, onlyStatic));
+                    }
+
+                    private boolean accepts(JavaType parameter, @Nullable JavaType argument) {
+                        return parameter instanceof JavaType.GenericTypeVariable ?
+                                ((JavaType.GenericTypeVariable) parameter).getBounds().stream().allMatch(bound -> accepts(bound, argument)) :
+                                TypeUtils.isAssignableTo(parameter, argument);
                     }
 
                     /**

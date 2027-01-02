@@ -179,4 +179,127 @@ class RemoveTimesZeroAndOneTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void retainTimesOneWhereSubclassOfMockitoHasItsOwnVerify() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              import org.mockito.Mockito;
+
+              public class CustomMockito extends Mockito {
+                  public static <T> T verify(T mock) {
+                      return Mockito.verify(mock, never());
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import a.CustomMockito;
+              import org.mockito.Mockito;
+
+              class MyTest {
+                  void test(Runnable runnable) {
+                      CustomMockito.verify(runnable, Mockito.times(1)).run();
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import a.CustomMockito;
+
+              class InheritingTest extends CustomMockito {
+                  void test(Runnable runnable) {
+                      verify(runnable, times(1)).run();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void retainTimesOneWhereAnotherVerifyIsImported() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              package a;
+
+              public class Checks {
+                  public static Runnable verify(Runnable runnable) {
+                      return runnable;
+                  }
+              }
+              """
+          ),
+          java(
+            """
+              import static a.Checks.verify;
+              import static org.mockito.Mockito.times;
+              import static org.mockito.Mockito.verify;
+
+              class MyTest {
+                  void test(Runnable runnable) {
+                      verify(runnable, times(1)).run();
+                  }
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void removeTimesOneWhereOtherVerifyDoesNotFit() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.mockito.Mockito;
+
+              class MyTest extends Mockito {
+                  static String verify(String text) {
+                      return text;
+                  }
+
+                  static <T extends Number> T verify(T number) {
+                      return number;
+                  }
+
+                  static void verify(Runnable... runnables) {
+                  }
+
+                  void test(Runnable runnable) {
+                      verify(runnable, times(1)).run();
+                  }
+              }
+              """,
+            """
+              import org.mockito.Mockito;
+
+              class MyTest extends Mockito {
+                  static String verify(String text) {
+                      return text;
+                  }
+
+                  static <T extends Number> T verify(T number) {
+                      return number;
+                  }
+
+                  static void verify(Runnable... runnables) {
+                  }
+
+                  void test(Runnable runnable) {
+                      verify(runnable).run();
+                  }
+              }
+              """
+          )
+        );
+    }
 }
