@@ -73,6 +73,15 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
         return Preconditions.check(new UsesMethod<>("org.hamcrest.*Matchers " + notMatcher + "(..)"), new MigrateToAssertJVisitor());
     }
 
+    /**
+     * {@code not(hasItems("a", "b"))} passes where one of the items is missing, and {@code doesNotContain("a", "b")} only
+     * where all of them are.
+     */
+    static boolean hasSeveralItems(J.MethodInvocation matcher) {
+        return "hasItems".equals(matcher.getSimpleName()) &&
+               (matcher.getArguments().size() != 1 || matcher.getArguments().get(0).getType() instanceof JavaType.Array);
+    }
+
     private class MigrateToAssertJVisitor extends JavaIsoVisitor<ExecutionContext> {
         private final MethodMatcher matchersMatcher = new MethodMatcher("org.hamcrest.*Matchers " + notMatcher + "(..)");
 
@@ -88,7 +97,8 @@ public class HamcrestNotMatcherToAssertJ extends Recipe {
                 return mi;
             }
             Expression matcherArgument = ((J.MethodInvocation) notMethodInvocation).getArguments().get(0);
-            if (!matchersMatcher.matches(matcherArgument) || HamcrestMatcherToAssertJ.takesMatcher((J.MethodInvocation) matcherArgument)) {
+            if (!matchersMatcher.matches(matcherArgument) || HamcrestMatcherToAssertJ.takesMatcher((J.MethodInvocation) matcherArgument) ||
+                hasSeveralItems((J.MethodInvocation) matcherArgument)) {
                 return mi;
             }
             Expression reasonArgument = mia.size() == 3 ? mia.get(0) : null;

@@ -424,6 +424,35 @@ class CollapseConsecutiveAssertThatStatementsTest implements RewriteTest {
         }
 
         @Test
+        void ignoreIfAssertThatArgumentHasSideEffects() {
+            //language=java
+            rewriteRun(
+              java(
+                """
+                  import java.util.Iterator;
+
+                  import static org.assertj.core.api.Assertions.assertThat;
+
+                  class MyTest {
+                      void test(Iterator<Object> it, String[] values, int i) {
+                          assertThat((String) it.next()).isEqualTo("a");
+                          assertThat((String) it.next()).isEqualTo("b");
+                          assertThat("" + it.next()).isEqualTo("c");
+                          assertThat("" + it.next()).isEqualTo("d");
+                          assertThat(values[i++]).isEqualTo("a");
+                          assertThat(values[i++]).isEqualTo("b");
+                          assertThat(i++).isEqualTo(2);
+                          assertThat(i++).isEqualTo(3);
+                          assertThat(i += 2).isEqualTo(6);
+                          assertThat(i += 2).isEqualTo(8);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void ignoreIfAssertThatChainExists() {
             //language=java
             rewriteRun(

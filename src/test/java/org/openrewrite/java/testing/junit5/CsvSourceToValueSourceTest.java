@@ -890,4 +890,54 @@ class CsvSourceToValueSourceTest implements RewriteTest {
             );
         }
     }
+
+    @Test
+    void keepValuesThatJavaReadsDifferently() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.junit.jupiter.params.ParameterizedTest;
+              import org.junit.jupiter.params.provider.CsvSource;
+
+              class TestClass {
+                  @ParameterizedTest
+                  @CsvSource({"TRUE", "false"})
+                  void upperCase(boolean value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"NaN", "1.0"})
+                  void notANumber(double value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"Infinity"})
+                  void infinity(Double value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"#FF", "1"})
+                  void hash(int value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"\\\\", "a"})
+                  void backslash(char value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"010"})
+                  void leadingZero(double value) {
+                  }
+
+                  @ParameterizedTest
+                  @CsvSource({"3000000000"})
+                  void tooLongForInt(double value) {
+                  }
+              }
+              """
+          )
+        );
+    }
 }

@@ -268,6 +268,7 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             recordArgumentsOfJUnit3Types(type, method.getArguments());
             String declaring = type.getDeclaringType().getFullyQualifiedName();
             String enclosing = enclosingTestCase();
+            pinIfInheritedStaticMethodIsNeeded(method, type);
             if (JUnit3MigrationPlan.TEST_CASE.equals(declaring) && !type.hasFlags(Flag.Static) &&
                 method.getSelect() != null && !isThisOrSuper(method.getSelect())) {
                 pinIfInstanceNeedsTestCase(method.getSelect(), type);
@@ -292,6 +293,36 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
             }
         }
         return super.visitMethodInvocation(method, ctx);
+    }
+
+    /**
+     * {@code org.junit.Assert} has no public {@code format()} or {@code failNotEquals()}, so these calls need the
+     * methods that the class inherits.
+     */
+    private void pinIfInheritedStaticMethodIsNeeded(J.MethodInvocation method, JavaType.Method type) {
+        if (!type.hasFlags(Flag.Static) || !type.getDeclaringType().getFullyQualifiedName().startsWith("junit.framework.") ||
+            JUnit3AssertionsVisitor.SUPPORTED.contains(type.getName())) {
+            return;
+        }
+        String reason = "it uses `TestCase." + type.getName() + "()`, which has no JUnit 4 equivalent";
+        if (method.getSelect() != null) {
+            pinIfTestCase(method.getSelect().getType(), reason);
+        } else if (getCursor().firstEnclosingOrThrow(J.CompilationUnit.class).getImports().stream()
+                .noneMatch(i -> i.isStatic() && ("*".equals(i.getQualid().getSimpleName()) || type.getName().equals(i.getQualid().getSimpleName())))) {
+            for (Cursor c = getCursor(); c != null; c = c.getParent()) {
+                if (c.getValue() instanceof J.ClassDeclaration && pinIfTestCase(((J.ClassDeclaration) c.getValue()).getType(), reason)) {
+                    return;
+                }
+            }
+        }
+    }
+
+    private boolean pinIfTestCase(@Nullable JavaType type, String reason) {
+        if (!isTestCaseClass(type)) {
+            return false;
+        }
+        plan.pin(TypeUtils.asFullyQualified(type).getFullyQualifiedName(), reason);
+        return true;
     }
 
     private void pinIfInstanceNeedsTestCase(Expression instance, JavaType.Method testCaseMethod) {
@@ -511,6 +542,11 @@ class JUnit3Scanner extends JavaIsoVisitor<ExecutionContext> {
         JavaType.FullyQualified type = TypeUtils.asFullyQualified(memberRef.getContaining().getType());
         if ("new".equals(memberRef.getReference().getSimpleName()) && type != null) {
             plan.unsafeNameArgumentFqns.add(type.getFullyQualifiedName());
+        }
+        JavaType.Method referenced = memberRef.getMethodType();
+        if (referenced != null && referenced.hasFlags(Flag.Static) &&
+            referenced.getDeclaringType().getFullyQualifiedName().startsWith("junit.framework.")) {
+            pinIfTestCase(type, "a method reference uses `" + referenced.getName() + "()` that it inherits from `TestCase`");
         }
         return super.visitMemberReference(memberRef, ctx);
     }

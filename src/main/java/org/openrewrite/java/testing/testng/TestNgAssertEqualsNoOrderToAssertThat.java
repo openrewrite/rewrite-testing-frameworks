@@ -53,12 +53,16 @@ public class TestNgAssertEqualsNoOrderToAssertThat extends Recipe {
                     return method;
                 }
 
-                maybeRemoveImport("org.testng.Assert");
-                maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
-
                 List<Expression> args = method.getArguments();
                 Expression actual = args.get(0);
                 Expression expected = args.get(1);
+                if (!TestNgAsserts.canAssertElements(actual, expected, getCursor())) {
+                    return method;
+                }
+
+                maybeRemoveImport("org.testng.Assert");
+                maybeAddImport("org.assertj.core.api.Assertions", "assertThat");
+
                 boolean hasMessage = args.size() == 3;
                 String as = hasMessage ? ".as(#{any(String)})" : "";
 

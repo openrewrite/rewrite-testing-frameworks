@@ -1481,6 +1481,150 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
     }
 
     @Test
+    void codeThatThrowsSubclassOfExpectedExceptionStaysInLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array, int count, Object object) throws Exception {
+                      assertThrows(RuntimeException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                      assertThrows(IndexOutOfBoundsException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                      assertThrows(Exception.class, () -> {
+                          int i = 1 / count;
+                          use(i);
+                      });
+                      assertThrows(Throwable.class, () -> {
+                          Integer i = (Integer) object;
+                          use(i);
+                      });
+                      assertThrows(Error.class, () -> {
+                          assert count > 0;
+                          use(1);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void kotlinCodeThatThrowsSubclassOfExpectedExceptionStaysInLambda() {
+        //language=kotlin
+        rewriteRun(
+          kotlin(
+            """
+              import org.junit.jupiter.api.Assertions.assertThrows
+
+              class MyTest {
+                  fun test(array: IntArray, count: Int) {
+                      assertThrows(RuntimeException::class.java) {
+                          val i = array[5]
+                          use(i)
+                      }
+                      assertThrows(RuntimeException::class.java) {
+                          val i = 1 / count
+                          use(i)
+                      }
+                  }
+
+                  fun use(i: Int) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void codeThatThrowsOtherExceptionMovesOutOfLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """,
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(int[] array) {
+                      int i = array[5];
+                      assertThrows(IllegalStateException.class, () ->
+                          use(i));
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
+    void codeThatThrowsExpectedExceptionStaysInLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(boolean closed, int[] array, int count, Object object) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          if (closed) {
+                              throw new IllegalStateException();
+                          }
+                          use(1);
+                      });
+                      assertThrows(ArrayIndexOutOfBoundsException.class, () -> {
+                          int i = array[5];
+                          use(i);
+                      });
+                      assertThrows(ArithmeticException.class, () -> {
+                          int i = 1 / count;
+                          use(i);
+                      });
+                      assertThrows(ClassCastException.class, () -> {
+                          Integer i = (Integer) object;
+                          use(i);
+                      });
+                      assertThrows(AssertionError.class, () -> {
+                          assert count > 0;
+                          use(1);
+                      });
+                      assertThrows(ArrayIndexOutOfBoundsException.class, () -> use(array[5]));
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void argumentDeclaringExpectedExceptionStaysInline() {
         rewriteRun(
           //language=java
@@ -1817,5 +1961,35 @@ class AssertThrowsOnLastStatementTest implements RewriteTest {
               )
             );
         }
+    }
+
+    @Test
+    void statementsThatCannotLeaveLambda() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import static org.junit.jupiter.api.Assertions.assertThrows;
+
+              class MyTest {
+                  void test(boolean skip) {
+                      assertThrows(IllegalStateException.class, () -> {
+                          if (skip) {
+                              return;
+                          }
+                          use(1);
+                      });
+                      assertThrows(IllegalStateException.class, () -> {
+                          int i = 0;
+                          i++;
+                          use(i);
+                      });
+                  }
+
+                  void use(int i) {}
+              }
+              """
+          )
+        );
     }
 }

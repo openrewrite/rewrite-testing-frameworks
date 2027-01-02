@@ -224,6 +224,26 @@ class AssertEqualsIntegralDeltaToAssertEqualsTest implements RewriteTest {
         }
 
         @Test
+        void noChangeForBoxedIntegerWithLong() {
+            rewriteRun(
+              java(
+                """
+                  import static org.junit.jupiter.api.Assertions.assertEquals;
+
+                  class Test {
+                      void test(Integer boxedInt, long l, Long boxedLong) {
+                          assertEquals(boxedInt, l, 0.0);
+                          assertEquals(l, boxedInt, 0.0, "message");
+                          assertEquals(boxedInt, boxedLong, 0.0);
+                          assertEquals(boxedLong, boxedInt, 0.0);
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void noChangeForDeltaVariable() {
             rewriteRun(
               java(
