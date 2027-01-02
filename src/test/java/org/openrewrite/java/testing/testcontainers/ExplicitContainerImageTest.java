@@ -107,6 +107,57 @@ class ExplicitContainerImageTest implements RewriteTest {
     }
 
     @Test
+    void explicitContainerImagesParsesImageWhereStringIsOnlyTheVersion() {
+        rewriteRun(
+          spec -> spec.recipeFromResource(
+            "/META-INF/rewrite/testcontainers.yml",
+            "org.openrewrite.java.testing.testcontainers.ExplicitContainerImages"),
+          //language=java
+          java(
+            """
+              package org.testcontainers.containers;
+
+              import org.testcontainers.utility.DockerImageName;
+
+              public class InfluxDBContainer<SELF extends InfluxDBContainer<SELF>> extends GenericContainer<SELF> {
+                  private static final DockerImageName DEFAULT_IMAGE_NAME = DockerImageName.parse("influxdb");
+
+                  public InfluxDBContainer() {
+                      this(DEFAULT_IMAGE_NAME.withTag("1.4.3"));
+                  }
+
+                  public InfluxDBContainer(String version) {
+                      this(DEFAULT_IMAGE_NAME.withTag(version));
+                  }
+
+                  public InfluxDBContainer(DockerImageName dockerImageName) {
+                      super(dockerImageName);
+                  }
+              }
+              """
+          ),
+          //language=java
+          java(
+            """
+              import org.testcontainers.containers.InfluxDBContainer;
+
+              class Foo {
+                  InfluxDBContainer<?> container = new InfluxDBContainer<>();
+              }
+              """,
+            """
+              import org.testcontainers.containers.InfluxDBContainer;
+              import org.testcontainers.utility.DockerImageName;
+
+              class Foo {
+                  InfluxDBContainer<?> container = new InfluxDBContainer<>(DockerImageName.parse("influxdb:1.4.3"));
+              }
+              """
+          )
+        );
+    }
+
+    @Test
     void instanceNameNamesImageAndContainer() {
         assertThat(new ExplicitContainerImage("org.testcontainers.containers.PostgreSQLContainer", "postgres:9.6.12", null).getInstanceName())
           .isEqualTo("Add image argument to container constructor `postgres:9.6.12` for `PostgreSQLContainer`");
