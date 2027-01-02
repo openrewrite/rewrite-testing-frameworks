@@ -77,4 +77,39 @@ class StaticImportsTest implements RewriteTest {
           )
         );
     }
+
+    @Test
+    void keepFailWithOnlyACause() {
+        //language=java
+        rewriteRun(
+          java(
+            """
+              import org.assertj.core.api.Fail;
+
+              public class Test {
+                  void method(Throwable cause) {
+                      if (cause == null) {
+                          Fail.fail("message");
+                      }
+                      Fail.fail(cause);
+                  }
+              }
+              """,
+            """
+              import org.assertj.core.api.Fail;
+
+              import static org.assertj.core.api.Assertions.fail;
+
+              public class Test {
+                  void method(Throwable cause) {
+                      if (cause == null) {
+                          fail("message");
+                      }
+                      Fail.fail(cause);
+                  }
+              }
+              """
+          )
+        );
+    }
 }
