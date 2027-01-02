@@ -146,6 +146,16 @@ class SimplifyTestThrowsTest implements RewriteTest {
                       }
 
                       @Test
+                      void throwsIOException() throws IOException {
+                          throw new IOException();
+                      }
+                  }
+                  """
+              )
+            );
+        }
+
+        @Test
         void exceptionFromAnotherFile() {
             //language=java
             rewriteRun(
